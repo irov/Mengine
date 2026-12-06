@@ -37,7 +37,8 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         bool createRenderWindow( const Resolution & _windowResolution, const Viewport & _renderViewport, bool _vsync, uint32_t _bits, bool _fullscreen, int32_t _FSAAType, int32_t _FSAAQuality ) override;

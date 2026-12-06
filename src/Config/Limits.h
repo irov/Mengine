@@ -13,6 +13,10 @@
 #define MENGINE_INT_MAX (INT_MAX)
 #endif
 
+#ifndef MENGINE_MB_LEN_MAX
+#define MENGINE_MB_LEN_MAX (MB_LEN_MAX)
+#endif
+
 #ifndef MENGINE_FLT_MIN
 #define MENGINE_FLT_MIN (FLT_MIN)
 #endif

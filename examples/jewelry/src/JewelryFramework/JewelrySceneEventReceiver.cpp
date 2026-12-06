@@ -180,8 +180,8 @@ namespace Mengine
 
             cache_stage = m_stage;
 
-            Char arg_buffer[16];
-            Helper::stringalized( m_stage, arg_buffer, 16 );
+            Char arg_buffer[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( m_stage, arg_buffer );
 
             _arg->assign( arg_buffer );
 
@@ -224,8 +224,8 @@ namespace Mengine
 
             cache_time = timesecond;
 
-            Char arg_buffer[16];
-            Helper::stringalized( timesecond, arg_buffer, 16 );
+            Char arg_buffer[MENGINE_STRINGALIZED_UINT64_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( timesecond, arg_buffer );
 
             _arg->assign( arg_buffer );
 

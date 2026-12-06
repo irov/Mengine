@@ -42,8 +42,8 @@ namespace Mengine
     public:
         bool _initializeService() override;
         void _finalizeService() override;
-        bool _runService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         PyObject * initModule( const Char * _name );
@@ -104,7 +104,7 @@ namespace Mengine
             PyObject * py_value = pybind::ptr( kernel, _value );
             this->addGlobalModule( _name, py_value );
 
-            kernel->decref( py_value );
+            kernel->xdecref( py_value );
         }
 
     protected:

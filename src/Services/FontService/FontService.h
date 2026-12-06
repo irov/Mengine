@@ -23,7 +23,8 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         FontGlyphInterfacePtr createGlyph( const ConstString & _glyphName, const ConstString & _glyphType, const DocumentInterfacePtr & _doc ) override;

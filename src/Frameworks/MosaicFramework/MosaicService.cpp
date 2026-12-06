@@ -184,7 +184,14 @@ namespace Mengine
         return mesh;
     }
     //////////////////////////////////////////////////////////////////////////
-    void MosaicService::_stopService()
+    bool MosaicService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void MosaicService::_deactivateService()
     {
         if( m_fontProvider != nullptr )
         {

@@ -619,9 +619,8 @@ namespace Mengine
                 {
                     VectorString text_args;
 
-                    Char str[32];
-
-                    Helper::stringalized( idx + 1, str, 32 );
+                    Char str[MENGINE_STRINGALIZED_INT32_MAX_LENGTH + 1] = {'\0'};
+                    Helper::stringalized( idx + 1, str );
 
                     text_args.emplace_back( str );
 

@@ -36,6 +36,11 @@ INCLUDE_DIRECTORIES(${THIRDPARTY_DIR}/metabuf/include)
 if(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
     ADD_FILTER(
     embedding
+        AssertionJSONCircularReference.cpp
+        AssertionJSONCircularReference.h
+        AssertionJSONKey.cpp
+        AssertionJSONKey.h
+
         JSONScriptEmbedding.cpp
         JSONScriptEmbedding.h
         )

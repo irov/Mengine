@@ -446,8 +446,8 @@ namespace Mengine
         uint32_t projectVersion = APPLICATION_SERVICE()
             ->getProjectVersion();
 
-        Char projectVersionString[32 + 1] = {'\0'};
-        Helper::stringalized( projectVersion, projectVersionString, 32 );
+        Char projectVersionString[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+        Helper::stringalized( projectVersion, projectVersionString );
         
         LOGGER_INFO_PROTECTED( "sentry", "Sentry set extra [Version: %s]"
             , projectVersionString

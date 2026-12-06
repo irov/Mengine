@@ -161,7 +161,7 @@ namespace Mengine
 
             for( const TextLineChunk & chunk : chunks )
             {
-                const FontInterfacePtr & font = _fonts[chunk.fontId].font;
+                const FontInterfacePtr & font = _fonts[chunk.fontId];
 
                 if( font->isTextShaping() == false )
                 {
@@ -203,7 +203,7 @@ namespace Mengine
 
             for( const TextLineChunk & chunk : chunks )
             {
-                const FontInterfacePtr & font = _fonts[chunk.fontId].font;
+                const FontInterfacePtr & font = _fonts[chunk.fontId];
 
                 if( font->isTextShaping() == true )
                 {
@@ -263,6 +263,16 @@ namespace Mengine
             *_length = length;
 
             return true;
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static void releaseCacheFonts( const VectorCacheFonts & _fonts, VectorCacheFonts::size_type _count )
+        {
+            for( VectorCacheFonts::size_type index = 0; index != _count; ++index )
+            {
+                const FontInterfacePtr & font = _fonts[index];
+
+                font->releaseFont();
+            }
         }
         //////////////////////////////////////////////////////////////////////////
     }
@@ -370,12 +380,14 @@ namespace Mengine
             m_totalFont = nullptr;
         }
 
-        for( const CacheFont & cache : m_cacheFonts )
-        {
-            const FontInterfacePtr & font = cache.font;
+        this->releaseCacheFonts_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void TextField::releaseCacheFonts_() const
+    {
+        VectorCacheFonts::size_type count = m_cacheFonts.size();
 
-            font->releaseFont();
-        }
+        Detail::releaseCacheFonts( m_cacheFonts, count );
 
         m_cacheFonts.clear();
     }
@@ -430,10 +442,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     const TextField::VectorTextLinesLayout & TextField::getTextLayots() const
     {
-        if( m_invalidateTextLines == true )
-        {
-            this->updateTextLines_();
-        }
+        this->prepareText();
 
         return m_layouts;
     }
@@ -530,9 +539,7 @@ namespace Mengine
 
         for( VectorCacheFonts::size_type index = 1; index != m_cacheFonts.size(); ++index )
         {
-            CacheFont & cache = m_cacheFonts[index];
-
-            const FontInterfacePtr & font = cache.font;
+            const FontInterfacePtr & font = m_cacheFonts[index];
 
             const Color & fontColor = font->getFontColor();
             Color totalFontColor = fontColor * _color;
@@ -717,10 +724,7 @@ namespace Mengine
             return 0;
         }
 
-        if( m_invalidateTextLines == true )
-        {
-            this->updateTextLines_();
-        }
+        this->prepareText();
 
         return m_cacheCharCount;
     }
@@ -1165,22 +1169,26 @@ namespace Mengine
         this->invalidateTextLines();
     }
     //////////////////////////////////////////////////////////////////////////
+    void TextField::prepareText() const
+    {
+        if( m_invalidateTextLines == false )
+        {
+            return;
+        }
+
+        this->updateTextLines_();
+    }
+    //////////////////////////////////////////////////////////////////////////
     const mt::vec2f & TextField::getTextSize() const
     {
-        if( m_invalidateTextLines == true )
-        {
-            this->updateTextLines_();
-        }
+        this->prepareText();
 
         return m_cacheTextSize;
     }
     //////////////////////////////////////////////////////////////////////////
     const mt::vec2f & TextField::getTextOffset() const
     {
-        if( m_invalidateTextLines == true )
-        {
-            this->updateTextLines_();
-        }
+        this->prepareText();
 
         return m_cacheTextOffset;
     }
@@ -1251,7 +1259,7 @@ namespace Mengine
                 size_t textSize = text.size();
                 fontIds.resize( textSize, chunk.fontId );
 
-                const FontInterfacePtr & font = m_cacheFonts[chunk.fontId].font;
+                const FontInterfacePtr & font = m_cacheFonts[chunk.fontId];
 
                 if( font->isTextShaping() == true )
                 {
@@ -1347,7 +1355,7 @@ namespace Mengine
                     boundaryLength = charOffset;
 
                     uint32_t fontId = fontIds[tokenBegin];
-                    const FontInterfacePtr & font = m_cacheFonts[fontId].font;
+                    const FontInterfacePtr & font = m_cacheFonts[fontId];
 
                     if( fontIds[tokenBegin - 1] == fontId )
                     {
@@ -1445,7 +1453,7 @@ namespace Mengine
                 }
 
                 uint32_t count = m_maxCharCount - charIterator;
-                const FontInterfacePtr & font = m_cacheFonts[chunk.fontId].font;
+                const FontInterfacePtr & font = m_cacheFonts[chunk.fontId];
 
                 if( font->isTextShaping() == true && count < value_size )
                 {
@@ -1512,7 +1520,7 @@ namespace Mengine
 
             for( const TextLineChunk & textChunk : visualChunks )
             {
-                const FontInterfacePtr & font = m_cacheFonts[textChunk.fontId].font;
+                const FontInterfacePtr & font = m_cacheFonts[textChunk.fontId];
                 uint32_t layoutCount = font->getLayoutCount();
 
                 VectorFontShapedGlyphs glyphs;
@@ -1677,7 +1685,6 @@ namespace Mengine
         textSize.x = text_length * charScale;
 
         float fontHeight = _font->getFontHeight();
-        //float fontAscent = _font->getFontAscent();
 
         uint32_t layoutCount = (uint32_t)layouts.size();
 
@@ -1718,6 +1725,8 @@ namespace Mengine
 
         if( totalTextId.empty() == true && m_text.empty() == true )
         {
+            this->releaseCacheFonts_();
+
             return true;
         }
 
@@ -1725,6 +1734,8 @@ namespace Mengine
 
         if( baseFont == nullptr )
         {
+            this->releaseCacheFonts_();
+
             return false;
         }
 
@@ -1738,26 +1749,15 @@ namespace Mengine
                 , m_text.c_str()
             );
 
+            this->releaseCacheFonts_();
+
             return false;
         }
 
-        for( const CacheFont & cache : m_cacheFonts )
-        {
-            const FontInterfacePtr & font = cache.font;
-
-            font->releaseFont();
-        }
-
-        m_cacheFonts.clear();
-
-        CacheFont baseCacheFont;
-        baseCacheFont.font = baseFont;
-
-        m_cacheFonts.emplace_back( baseCacheFont );
-
         m_cacheTextChars.clear();
 
-        if( Helper::test( &m_cacheTextChars, m_cacheText, &m_cacheFonts, 0 ) == false )
+        VectorCacheFonts fonts;
+        if( Helper::makeTextLineChunks( &m_cacheTextChars, m_cacheText, baseFont, &fonts ) == false )
         {
             LOGGER_ERROR( "text field '%s' invalid font tags id '%s' text '%s'"
                 , this->getName().c_str()
@@ -1765,30 +1765,32 @@ namespace Mengine
                 , m_text.c_str()
             );
 
-            m_cacheFonts.clear();
+            this->releaseCacheFonts_();
 
             return false;
         }
 
-        for( VectorCacheFonts::size_type index = 0; index != m_cacheFonts.size(); ++index )
+        for( VectorCacheFonts::size_type index = 0; index != fonts.size(); ++index )
         {
-            const FontInterfacePtr & font = m_cacheFonts[index].font;
+            const FontInterfacePtr & font = fonts[index];
 
             if( font->compileFont() == false )
             {
-                m_cacheFonts.resize( index );
+                Detail::releaseCacheFonts( fonts, index );
+
+                this->releaseCacheFonts_();
 
                 return false;
             }
         }
 
+        this->releaseCacheFonts_();
+
+        m_cacheFonts.swap( fonts );
+
         for( const TextLineChunk & tc : m_cacheTextChars )
         {
-            uint32_t fontId = tc.fontId;
-
-            const CacheFont & cache = m_cacheFonts[fontId];
-
-            const FontInterfacePtr & font = cache.font;
+            const FontInterfacePtr & font = m_cacheFonts[tc.fontId];
 
             if( font->prepareGlyph( tc.value, MENGINE_DOCUMENT_FACTORABLE ) == false )
             {
@@ -1924,6 +1926,11 @@ namespace Mengine
                 , this->getName().c_str()
             );
 
+            return false;
+        }
+
+        if( font->isAvailableFont() == false )
+        {
             return false;
         }
 
@@ -2306,7 +2313,6 @@ namespace Mengine
     {
         float charScale = this->calcCharScale();
         float fontAscender = _font->getFontAscender() * charScale;
-        //float fontDescent = _font->getFontDescent();
         float fontHeight = _font->getFontHeight() * charScale;
         float fontBearingYA = _font->getFontBearingYA() * charScale;
 
@@ -2368,30 +2374,6 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void TextField::_updateBoundingBox( mt::box2f * const _boundingBox, mt::box2f ** const _boundingBoxCurrent ) const
     {
-        //mt::vec2f offset = mt::zero_v2;
-
-        //const mt::mat4f & wm = this->getWorldMatrix();
-
-        //const TListTextLine & lines = this->getTextLines();
-
-        //for( TListTextLine::const_iterator
-        //    it_line = lines.begin(),
-        //    it_line_end = lines.end();
-        //    it_line != it_line_end;
-        //    ++it_line )
-        //{
-        //    mt::vec2f alignOffset;
-
-        //    this->updateAlignOffset_( *it_line, alignOffset );
-
-        //    offset.x = alignOffset.x;
-        //    offset.y += alignOffset.y;
-
-        //    it_line->updateBoundingBox( offset, wm, _boundingBox );
-
-        //    offset.y += m_lineOffset;
-        //}
-
         MENGINE_UNUSED( _boundingBox );
 
         *_boundingBoxCurrent = nullptr;

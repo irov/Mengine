@@ -712,7 +712,7 @@ namespace Mengine
         m_clipboardText.clear();
     }
     //////////////////////////////////////////////////////////////////////////
-    bool UnixPlatformService::_runService()
+    bool UnixPlatformService::_activateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -740,7 +740,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void UnixPlatformService::_stopService()
+    void UnixPlatformService::_deactivateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()

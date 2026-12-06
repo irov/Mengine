@@ -73,7 +73,7 @@ namespace Mengine
         AtomicUInt32 m_readOffset;
         AtomicUInt32 m_writeOffset;
         AtomicUInt32 m_availableBytes;
-        AtomicUInt64 m_playPositionBytes;
+        AtomicUInt64 m_playPositionFrames;
 
         size_t m_ringBufferSize;
 

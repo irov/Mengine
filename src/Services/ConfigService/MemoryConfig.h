@@ -50,6 +50,7 @@ namespace Mengine
         bool hasValue( const Char * _section, const Char * _key, const Tags & _default, Tags * const _value ) const override;
         bool hasValue( const Char * _section, const Char * _key, const Resolution & _default, Resolution * const _value ) const override;
         bool hasValue( const Char * _section, const Char * _key, const Color & _default, Color * const _value ) const override;
+        bool hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const override;
 
     public:
         bool setValue( const Char * _section, const Char * _key, bool _value ) override;

@@ -621,6 +621,7 @@ namespace Mengine
     void NativeBootstrapper::finalize()
     {
         SERVICE_PROVIDER_STOP();
+        SERVICE_PROVIDER_DEACTIVATE();
 
         if( SERVICE_IS_INITIALIZE( NotificationServiceInterface ) == true )
         {
@@ -926,6 +927,11 @@ namespace Mengine
     {
         THREAD_SERVICE()
             ->updateMainThread();
+
+        if( SERVICE_PROVIDER_RUN() == false )
+        {
+            return false;
+        }
 
         NOTIFICATION_NOTIFY( NOTIFICATOR_BOOTSTRAPPER_RUN );
 
@@ -2505,6 +2511,8 @@ namespace Mengine
             APPLICATION_SERVICE()
                 ->finalizeGame();
         }
+
+        SERVICE_PROVIDER_STOP();
 
         if( SERVICE_IS_INITIALIZE( NotificationServiceInterface ) == true )
         {

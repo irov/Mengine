@@ -142,6 +142,13 @@ namespace Mengine
             return false;
         }
 
+        if( SERVICE_PROVIDER_RUN() == false )
+        {
+            this->stop();
+
+            return false;
+        }
+
         m_state = STATE_RUNNING;
 
         NOTIFICATION_NOTIFY( NOTIFICATOR_BOOTSTRAPPER_RUN );
@@ -204,6 +211,12 @@ namespace Mengine
         if( SERVICE_IS_INITIALIZE( NotificationServiceInterface ) == true )
         {
             NOTIFICATION_NOTIFY( NOTIFICATOR_ENGINE_STOP );
+        }
+
+        SERVICE_PROVIDER_STOP();
+
+        if( SERVICE_IS_INITIALIZE( NotificationServiceInterface ) == true )
+        {
             NOTIFICATION_NOTIFY( NOTIFICATOR_ENGINE_PREPARE_FINALIZE );
             NOTIFICATION_NOTIFY( NOTIFICATOR_ENGINE_FINALIZE );
         }
@@ -224,8 +237,7 @@ namespace Mengine
 
         this->stop();
 
-        SERVICE_PROVIDER_GET()
-            ->stopServices();
+        SERVICE_PROVIDER_DEACTIVATE();
 
         if( SERVICE_IS_INITIALIZE( NotificationServiceInterface ) == true )
         {

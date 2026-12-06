@@ -62,7 +62,9 @@ allprojects {
         project.ext.Utils = rootProject.ext.Utils
     }
 
-    layout.buildDirectory.set(layout.projectDirectory.dir(rootProject.projectDir.getAbsolutePath() + "/../outputs/gradle/build/${rootProject.name}/${project.name}"))
+    final String projectBuildName = Utils.getProjectBuildName(project)
+
+    layout.buildDirectory.set(layout.projectDirectory.dir(rootProject.projectDir.getAbsolutePath() + "/../outputs/gradle/build/${rootProject.name}/${projectBuildName}"))
 
     project.ext {
         ndkVersion = ANDROID_APP_NDK_VERSION

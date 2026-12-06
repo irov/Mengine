@@ -70,6 +70,7 @@ namespace Mengine
 
     public:
         virtual bool isCompileFont() const = 0;
+        virtual bool isAvailableFont() const = 0;
 
     public:
         virtual bool prefetch( const PrefetcherObserverInterfacePtr & _observer ) = 0;
@@ -92,7 +93,7 @@ namespace Mengine
         virtual float getCharOffset() const = 0;
 
     public:
-        virtual bool validateText( const ConstString & _key, const Char * _text, size_t _size ) const = 0;
+        virtual bool validateText( const ConstString & _key, const U32String & _preparedText ) const = 0;
         virtual bool prepareText( const Char * _text, size_t _size, U32String * const _out ) const = 0;
         virtual bool prepareGlyph( const U32String & _code, const DocumentInterfacePtr & _doc ) = 0;
 

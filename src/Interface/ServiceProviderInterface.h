@@ -57,7 +57,9 @@ namespace Mengine
         virtual void unlinkService( const Char * _owner ) = 0;
 
     public:
+        virtual bool runServices() = 0;
         virtual void stopServices() = 0;
+        virtual void deactivateServices() = 0;
 
     public:
         // Engine-wide configuration carried by the ServiceProvider for the
@@ -85,8 +87,14 @@ namespace Mengine
 #define SERVICE_PROVIDER_EXIST()\
     Mengine::SingleHolder<Mengine::ServiceProviderInterface>::isKeep()
 //////////////////////////////////////////////////////////////////////////
+#define SERVICE_PROVIDER_RUN()\
+    SERVICE_PROVIDER_GET()->runServices()
+//////////////////////////////////////////////////////////////////////////
 #define SERVICE_PROVIDER_STOP()\
     SERVICE_PROVIDER_GET()->stopServices()
+//////////////////////////////////////////////////////////////////////////
+#define SERVICE_PROVIDER_DEACTIVATE()\
+    SERVICE_PROVIDER_GET()->deactivateServices()
 //////////////////////////////////////////////////////////////////////////
 #define SERVICE_PROVIDER_NAME_CREATE(Name)\
     MENGINE_PP_CONCATENATE(__createMengineProvider, Name)

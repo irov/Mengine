@@ -1,6 +1,5 @@
 #include "AAudioSoundMixer.h"
 
-#include "Kernel/MixerSoundSource.h"
 #include "Kernel/SpinLockScope.h"
 #include "Kernel/SpinLockTryScope.h"
 
@@ -12,6 +11,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     AAudioSoundMixer::AAudioSoundMixer()
         : m_stream( nullptr )
+        , m_outputReady( false )
         , m_error( AAUDIO_OK )
     {
     }
@@ -22,10 +22,55 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AAudioSoundMixer::setStream( AAudioStream * _stream )
     {
+        this->setOutputReady( false );
+
         MENGINE_SPINLOCK_SCOPE( m_busLock );
 
         m_stream = _stream;
         m_error = AAUDIO_OK;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AAudioSoundMixer::setOutputReady( bool _ready )
+    {
+        if( m_outputReady.load() == _ready )
+        {
+            return;
+        }
+
+        m_outputReady = false;
+
+        bool silent = _ready == false;
+
+        for( AAudioSoundMixerBusDesc & bus : m_buses )
+        {
+            AAudioSoundSourcePtr source;
+
+            {
+                // A callback already rendering this bus must finish before we read its position.
+                MENGINE_SPINLOCK_SCOPE( bus.lock );
+
+                source = bus.source;
+            }
+
+            if( source == nullptr )
+            {
+                continue;
+            }
+
+            source->setSilentPlayback( silent );
+        }
+
+        m_outputReady = _ready;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool AAudioSoundMixer::isOutputReady() const
+    {
+        if( m_outputReady.load() == false )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     aaudio_result_t AAudioSoundMixer::takeError()
@@ -46,7 +91,7 @@ namespace Mengine
         }
     }
     //////////////////////////////////////////////////////////////////////////
-    bool AAudioSoundMixer::acquireSourceBus( const SoundSourceInterfacePtr & _source, float _gain, uint32_t * const _busIndex )
+    bool AAudioSoundMixer::acquireSourceBus( const AAudioSoundSourcePtr & _source, float _gain, uint32_t * const _busIndex )
     {
         MENGINE_SPINLOCK_SCOPE( m_busLock );
 
@@ -81,7 +126,7 @@ namespace Mengine
             return;
         }
 
-        SoundSourceInterfacePtr source = this->detachSourceBus_( _busIndex );
+        AAudioSoundSourcePtr source = this->detachSourceBus_( _busIndex );
     }
     //////////////////////////////////////////////////////////////////////////
     bool AAudioSoundMixer::setSourceBusVolume( uint32_t _busIndex, float _gain )
@@ -124,6 +169,11 @@ namespace Mengine
             return AAUDIO_CALLBACK_RESULT_STOP;
         }
 
+        if( m_outputReady.load() == false )
+        {
+            return AAUDIO_CALLBACK_RESULT_CONTINUE;
+        }
+
         for( AAudioSoundMixerBusDesc & bus : m_buses )
         {
             if( bus.enabled.load() == false )
@@ -138,6 +188,16 @@ namespace Mengine
                 continue;
             }
 
+            if( m_stream.load() != _stream )
+            {
+                return AAUDIO_CALLBACK_RESULT_STOP;
+            }
+
+            if( m_outputReady.load() == false )
+            {
+                break;
+            }
+
             if( bus.enabled.load() == false )
             {
                 continue;
@@ -148,10 +208,10 @@ namespace Mengine
                 continue;
             }
 
-            MixerSoundSource * source = static_cast<MixerSoundSource *>(bus.source.get());
             float gain = bus.gain.load();
             uint32_t frames = (uint32_t)_frames;
-            source->renderMixerFrames( frames, AAUDIO_MIXER_OUTPUT_CHANNEL_COUNT, samples, gain );
+
+            bus.source->renderOutputFrames( frames, AAUDIO_MIXER_OUTPUT_CHANNEL_COUNT, samples, gain );
         }
 
         for( size_t index = 0; index != sampleCount; ++index )
@@ -174,7 +234,7 @@ namespace Mengine
         m_error = _error;
     }
     //////////////////////////////////////////////////////////////////////////
-    SoundSourceInterfacePtr AAudioSoundMixer::detachSourceBus_( uint32_t _busIndex )
+    AAudioSoundSourcePtr AAudioSoundMixer::detachSourceBus_( uint32_t _busIndex )
     {
         MENGINE_SPINLOCK_SCOPE( m_busLock );
 
@@ -183,7 +243,7 @@ namespace Mengine
 
         bus.enabled = false;
         bus.gain = 0.f;
-        SoundSourceInterfacePtr source = StdUtility::move( bus.source );
+        AAudioSoundSourcePtr source = StdUtility::move( bus.source );
         bus.busy = false;
 
         return source;

@@ -3,13 +3,13 @@ package org.Mengine.Plugin.AdMob.RewardedAd;
 import androidx.annotation.NonNull;
 import androidx.annotation.Size;
 
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdRequest;
-import com.google.android.gms.ads.FullScreenContentCallback;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.ResponseInfo;
-import com.google.android.gms.ads.rewarded.RewardedAd;
-import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdLoadCallback;
+import com.google.android.libraries.ads.mobile.sdk.common.AdRequest;
+import com.google.android.libraries.ads.mobile.sdk.common.AdValue;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAd;
+import com.google.android.libraries.ads.mobile.sdk.rewarded.RewardedAdEventCallback;
 
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineAdFormat;
@@ -19,6 +19,7 @@ import org.Mengine.Base.MengineAdService;
 import org.Mengine.Base.MengineAnalyticsEventBuilderInterface;
 import org.Mengine.Base.MengineNetwork;
 import org.Mengine.Base.MengineTag;
+import org.Mengine.Base.MengineUtils;
 import org.Mengine.Plugin.AdMob.Core.MengineAdMobBase;
 import org.Mengine.Plugin.AdMob.Core.MengineAdMobPluginInterface;
 import org.Mengine.Plugin.AdMob.Core.MengineAdMobRewardedAdInterface;
@@ -72,8 +73,8 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
     private void destroyRewardedAd() {
         if (m_rewardedAd != null) {
-            m_rewardedAd.setFullScreenContentCallback(null);
-            m_rewardedAd.setOnPaidEventListener(null);
+            m_rewardedAd.setAdEventCallback(null);
+            m_rewardedAd.destroy();
 
             m_rewardedAd = null;
         }
@@ -103,9 +104,9 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
         }
 
         try {
-            AdRequest adRequest = new AdRequest.Builder().build();
+            AdRequest adRequest = new AdRequest.Builder(m_adUnitId).build();
 
-            RewardedAd.load(activity, m_adUnitId, adRequest, m_loadCallback);
+            RewardedAd.load(adRequest, m_loadCallback);
         } catch (final Exception e) {
             this.logError("loadAd", e);
 
@@ -126,55 +127,59 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
         m_rewardedAd = rewardedAd;
 
-        m_rewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
+        m_rewardedAd.setAdEventCallback(new RewardedAdEventCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
-                if (m_rewardedAd != rewardedAd) {
-                    return;
-                }
-
-                m_rewardedAd = null;
-
-                MengineAdMobRewardedAd.this.log("onAdDismissedFullScreenContent");
-
-                MengineAdMobRewardedAd.this.buildRewardedAdEvent("dismissed")
-                    .log();
-
-                MengineAdMobRewardedAd.this.setRewardedState("dismissed");
-
-                String placement = m_fullscreenAdShow.finishShow();
-
-                adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement);
-
                 MengineAdMobRewardedAd.this.performOnMainThread(() -> {
+                    if (m_rewardedAd != rewardedAd) {
+                        return;
+                    }
+
+                    m_rewardedAd = null;
+
+                    rewardedAd.destroy();
+
+                    MengineAdMobRewardedAd.this.log("onAdDismissedFullScreenContent");
+
+                    MengineAdMobRewardedAd.this.buildRewardedAdEvent("dismissed")
+                        .log();
+
+                    MengineAdMobRewardedAd.this.setRewardedState("dismissed");
+
+                    String placement = m_fullscreenAdShow.finishShow();
+
+                    adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement);
+
                     MengineAdMobRewardedAd.this.loadAd();
                 });
             }
 
             @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
-                if (m_rewardedAd != rewardedAd) {
-                    return;
-                }
-
-                m_rewardedAd = null;
-
-                MengineAdMobRewardedAd.this.logAdError("onAdFailedToShowFullScreenContent", adError);
-
-                int errorCode = adError.getCode();
-
-                MengineAdMobRewardedAd.this.buildRewardedAdEvent("show_failed")
-                    .addParameterJSON("error", MengineAdMobRewardedAd.this.getAdErrorParams(adError))
-                    .addParameterLong("error_code", errorCode)
-                    .log();
-
-                MengineAdMobRewardedAd.this.setRewardedState("show_failed." + errorCode);
-
-                String placement = m_fullscreenAdShow.finishShow();
-
-                adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement, errorCode);
-
+            public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError adError) {
                 MengineAdMobRewardedAd.this.performOnMainThread(() -> {
+                    if (m_rewardedAd != rewardedAd) {
+                        return;
+                    }
+
+                    m_rewardedAd = null;
+
+                    rewardedAd.destroy();
+
+                    MengineAdMobRewardedAd.this.logAdError("onAdFailedToShowFullScreenContent", adError);
+
+                    int errorCode = adError.getCode().getValue();
+
+                    MengineAdMobRewardedAd.this.buildRewardedAdEvent("show_failed")
+                        .addParameterJSON("error", MengineAdMobRewardedAd.this.getAdErrorParams(adError))
+                        .addParameterLong("error_code", errorCode)
+                        .log();
+
+                    MengineAdMobRewardedAd.this.setRewardedState("show_failed." + errorCode);
+
+                    String placement = m_fullscreenAdShow.finishShow();
+
+                    adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement, errorCode);
+
                     MengineAdMobRewardedAd.this.loadAd();
                 });
             }
@@ -208,20 +213,17 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
                 MengineAdMobRewardedAd.this.setRewardedState("impression");
             }
-        });
 
-        m_rewardedAd.setOnPaidEventListener(adValue -> {
-            MengineAdMobRewardedAd.this.log("onPaidEvent");
+            @Override
+            public void onAdPaid(@NonNull AdValue adValue) {
+                String placement = m_fullscreenAdShow.getPlacement();
 
-            if (m_rewardedAd != null) {
-                ResponseInfo responseInfo = m_rewardedAd.getResponseInfo();
+                MengineAdMobRewardedAd.this.log("onPaidEvent");
 
                 long valueMicros = adValue.getValueMicros();
                 double value = valueMicros / 1000000.0;
 
-                String placement = m_fullscreenAdShow.getPlacement();
-
-                MengineAdMobRewardedAd.this.revenuePaid(responseInfo, MengineAdFormat.ADFORMAT_REWARDED, placement, value);
+                MengineAdMobRewardedAd.this.revenuePaid(MengineAdFormat.ADFORMAT_REWARDED, placement, value);
             }
         });
 
@@ -240,7 +242,7 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
         this.logLoadAdError("onAdFailedToLoad", loadAdError);
 
-        int errorCode = loadAdError.getCode();
+        int errorCode = loadAdError.getCode().getValue();
 
         this.buildRewardedAdEvent("load_failed")
             .addParameterJSON("error", this.getLoadAdErrorParams(loadAdError))
@@ -329,22 +331,20 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
             return m_rewardedAd == showAd;
         }, () -> {
             showAd.show(activity, rewardItem -> {
-                MengineAdMobRewardedAd.this.performOnMainThread(() -> {
-                    String rewardType = rewardItem.getType();
-                    int rewardAmount = rewardItem.getAmount();
+                String rewardType = rewardItem.getType();
+                int rewardAmount = rewardItem.getAmount();
 
-                    MengineAdMobRewardedAd.this.log("onUserEarnedReward");
+                MengineAdMobRewardedAd.this.log("onUserEarnedReward");
 
-                    MengineAdMobRewardedAd.this.buildRewardedAdEvent("user_rewarded")
-                        .addParameterString("placement", placement)
-                        .addParameterString("reward_type", rewardType)
-                        .addParameterLong("reward_amount", rewardAmount)
-                        .log();
+                MengineAdMobRewardedAd.this.buildRewardedAdEvent("user_rewarded")
+                    .addParameterString("placement", placement)
+                    .addParameterString("reward_type", rewardType)
+                    .addParameterLong("reward_amount", rewardAmount)
+                    .log();
 
-                    MengineAdResponseInterface adResponse = m_adService.getAdResponse();
+                MengineAdResponseInterface adResponse = m_adService.getAdResponse();
 
-                    adResponse.onAdUserRewarded(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement, rewardType, rewardAmount);
-                });
+                adResponse.onAdUserRewarded(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement, rewardType, rewardAmount);
             });
         });
 
@@ -364,7 +364,7 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
         return true;
     }
 
-    private static class LoadCallback extends RewardedAdLoadCallback {
+    private static class LoadCallback implements AdLoadCallback<RewardedAd> {
         private MengineAdMobRewardedAd m_ad;
 
         public LoadCallback(@NonNull MengineAdMobRewardedAd ad) {
@@ -377,20 +377,26 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
         @Override
         public void onAdLoaded(@NonNull RewardedAd ad) {
-            if (m_ad == null) {
-                return;
-            }
+            MengineUtils.performOnMainThread(() -> {
+                if (m_ad == null) {
+                    ad.destroy();
 
-            m_ad.handleAdLoaded(ad);
+                    return;
+                }
+
+                m_ad.handleAdLoaded(ad);
+            });
         }
 
         @Override
         public void onAdFailedToLoad(@NonNull LoadAdError error) {
-            if (m_ad == null) {
-                return;
-            }
+            MengineUtils.performOnMainThread(() -> {
+                if (m_ad == null) {
+                    return;
+                }
 
-            m_ad.handleAdFailedToLoad(error);
+                m_ad.handleAdFailedToLoad(error);
+            });
         }
     }
 }

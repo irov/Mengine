@@ -31,7 +31,8 @@ namespace Mengine
     public:
         virtual bool isAvailableService() const = 0;
         virtual bool isInitializeService() const = 0;
-        virtual bool isStopService() const = 0;
+        virtual bool isDeactivatedService() const = 0;
+        virtual bool isRunService() const = 0;
 
     public:
         virtual const ServiceRequiredList & requiredServices() const = 0;
@@ -45,6 +46,10 @@ namespace Mengine
         virtual bool initializeService( ServiceProviderInterface * _serviceProvider ) = 0;
         virtual void finalizeService() = 0;
         virtual void replaceService() = 0;
+
+        virtual bool activateService() = 0;
+        virtual void deactivateService() = 0;
+
         virtual bool runService() = 0;
         virtual void stopService() = 0;
 

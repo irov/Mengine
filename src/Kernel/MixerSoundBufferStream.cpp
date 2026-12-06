@@ -40,7 +40,7 @@ namespace Mengine
         , m_readOffset( 0 )
         , m_writeOffset( 0 )
         , m_availableBytes( 0 )
-        , m_playPositionBytes( 0 )
+        , m_playPositionFrames( 0 )
         , m_ringBufferSize( 0 )
         , m_ringBuffer( nullptr )
         , m_decodeBuffer( nullptr )
@@ -277,17 +277,15 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool MixerSoundBufferStream::getTimePosition( float * const _position ) const
     {
-        uint32_t bytesPerSecond = m_frequency * m_channels * sizeof( int16_t );
-
-        if( bytesPerSecond == 0 )
+        if( m_frequency == 0 )
         {
             *_position = 0.f;
 
             return true;
         }
 
-        uint64_t absBytes = m_playPositionBytes.load();
-        float position = (float)((double)absBytes * 1000.0 / (double)bytesPerSecond);
+        uint64_t playPositionFrames = m_playPositionFrames.load();
+        float position = (float)((double)playPositionFrames * 1000.0 / m_frequency);
 
         if( m_looped.load() == true )
         {
@@ -434,7 +432,7 @@ namespace Mengine
             uint32_t nextReadOffset = (readOffset + bytesToCopy) % (uint32_t)m_ringBufferSize;
             m_readOffset.store( nextReadOffset );
             m_availableBytes.fetch_sub( bytesToCopy );
-            m_playPositionBytes.fetch_add( bytesToCopy );
+            m_playPositionFrames.fetch_add( copyFrames );
 
             renderedFrames += copyFrames;
         }
@@ -452,7 +450,7 @@ namespace Mengine
         m_readOffset = 0;
         m_writeOffset = 0;
         m_availableBytes = 0;
-        m_playPositionBytes = 0;
+        m_playPositionFrames = 0;
 
         m_soundDecoder = nullptr;
         m_memory = nullptr;
@@ -490,7 +488,7 @@ namespace Mengine
 
         m_updating = false;
         m_finished = true;
-        m_playPositionBytes = 0;
+        m_playPositionFrames = 0;
 
         this->resetRingBuffer_();
 
@@ -527,9 +525,8 @@ namespace Mengine
         {
             if( m_duration > 0.f )
             {
-                uint32_t bytesPerSecond = m_frequency * m_channels * sizeof( int16_t );
-                uint64_t playPositionBytes = m_playPositionBytes.load();
-                float position = (float)((double)playPositionBytes * 1000.0 / (double)bytesPerSecond);
+                uint64_t playPositionFrames = m_playPositionFrames.load();
+                float position = (float)((double)playPositionFrames * 1000.0 / m_frequency);
                 position = StdMath::fmodf( position, m_duration );
 
                 if( this->seekPosition_( position ) == false )
@@ -553,6 +550,7 @@ namespace Mengine
         }
 
         bool previousFinished = m_finished.load();
+        bool endOfStream = this->isEndOfStream();
 
         if( m_soundDecoder->rewind() == false )
         {
@@ -575,6 +573,11 @@ namespace Mengine
             LOGGER_ERROR( "failed to prebuffer stream after enabling loop" );
 
             return false;
+        }
+
+        if( endOfStream == true )
+        {
+            m_playPositionFrames = 0;
         }
 
         return true;
@@ -674,8 +677,6 @@ namespace Mengine
             }
         }
 
-        uint32_t bytesPerSecond = m_frequency * m_channels * sizeof( int16_t );
-
         if( m_looped.load() == false )
         {
             if( m_duration > 0.f )
@@ -687,8 +688,10 @@ namespace Mengine
 
                     m_decodeEOF = true;
                     m_finished = true;
-                    uint64_t playPositionBytes = (uint64_t)((double)m_duration / 1000.0 * (double)bytesPerSecond);
-                    m_playPositionBytes = playPositionBytes;
+
+                    double framePosition = (double)m_duration * m_frequency / 1000.0;
+                    double endFrame = StdMath::ceil( framePosition );
+                    m_playPositionFrames = (uint64_t)endFrame;
 
                     return true;
                 }
@@ -713,8 +716,9 @@ namespace Mengine
             return false;
         }
 
-        uint64_t playPositionBytes = (uint64_t)((double)position / 1000.0 * (double)bytesPerSecond);
-        m_playPositionBytes = playPositionBytes;
+        double framePosition = (double)position * m_frequency / 1000.0;
+        double roundedFrame = StdMath::round( framePosition );
+        m_playPositionFrames = (uint64_t)roundedFrame;
 
         return true;
     }

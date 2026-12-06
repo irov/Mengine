@@ -45,8 +45,8 @@ namespace Mengine
         StdString::strcat_safe( exception_msg, m_file, MENGINE_LOGGER_MAX_MESSAGE );
         StdString::strcat_safe( exception_msg, "\n", MENGINE_LOGGER_MAX_MESSAGE );
 
-        Char lineBuffer[32 + 1] = {'\0'};
-        Helper::stringalized( m_line, lineBuffer, 32 );
+        Char lineBuffer[MENGINE_STRINGALIZED_INT32_MAX_LENGTH + 1] = {'\0'};
+        Helper::stringalized( m_line, lineBuffer );
 
         StdString::strcat_safe( exception_msg, "line: ", MENGINE_LOGGER_MAX_MESSAGE );
         StdString::strcat_safe( exception_msg, lineBuffer, MENGINE_LOGGER_MAX_MESSAGE );

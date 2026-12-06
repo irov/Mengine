@@ -160,7 +160,14 @@ namespace Mengine
         m_nodeDebugRenders.clear();
     }
     //////////////////////////////////////////////////////////////////////////
-    void NodeDebugRenderService::_stopService()
+    bool NodeDebugRenderService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void NodeDebugRenderService::_deactivateService()
     {
         m_hotkeys.removeHotkeys();
 

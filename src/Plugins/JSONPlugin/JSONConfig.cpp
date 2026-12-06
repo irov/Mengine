@@ -41,7 +41,7 @@ namespace Mengine
             MENGINE_ASSERTION_FATAL( jpp::check_object_internal()(j_value.ptr(), static_cast<T *>(nullptr)) == true, "Storage section '%s' key '%s' invalid type '%s' cast '%s'"
                 , _section
                 , _key
-                , jpp::get_jpp_type_string( _j )
+                , jpp::get_jpp_type_string( j_value )
                 , MENGINE_TYPEINFO_NAME( T )
             );
 
@@ -365,6 +365,11 @@ namespace Mengine
     }
     //////////////////////////////////////////////////////////////////////////
     bool JSONConfig::hasValue( const Char * _section, const Char * _key, const Color & _default, Color * const _value ) const
+    {
+        return Detail::hasJSONValueT( m_json, m_platformTags, _section, _key, _default, _value );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool JSONConfig::hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const
     {
         return Detail::hasJSONValueT( m_json, m_platformTags, _section, _key, _default, _value );
     }

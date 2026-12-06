@@ -1233,7 +1233,7 @@ namespace Mengine
 
                             if( Mosaic::checkbox( m_mosaicContext, key.name.c_str(), &v ).changed() == true )
                             {
-                                Helper::stringalized( v, key.value, 256 );
+                                Helper::stringalized( v, key.value );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1247,7 +1247,7 @@ namespace Mengine
 
                             if( Mosaic::inputInt( m_mosaicContext, key.name.c_str(), &v ).committed() == true )
                             {
-                                Helper::stringalized( v, key.value, 256 );
+                                Helper::stringalized( v, key.value );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1261,7 +1261,7 @@ namespace Mengine
 
                             if( Mosaic::inputFloat( m_mosaicContext, key.name.c_str(), &v ).committed() == true )
                             {
-                                Helper::stringalized( v, key.value, 256 );
+                                Helper::stringalized( v, key.value );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1276,7 +1276,7 @@ namespace Mengine
 
                             if( Mosaic::inputText( m_mosaicContext, key.name.c_str(), &value ).committed() == true )
                             {
-                                StdString::strcpy_safe( key.value, value.c_str(), 256 );
+                                StdString::strcpy_safe( key.value, value.c_str(), SettingKeyDesc::VALUE_CAPACITY );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1296,7 +1296,7 @@ namespace Mengine
                             {
                                 v.from_f2( buff );
 
-                                Helper::stringalized( v, key.value, 256 );
+                                Helper::stringalized( v, key.value );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1316,7 +1316,7 @@ namespace Mengine
                             {
                                 v.from_f3( buff );
 
-                                Helper::stringalized( v, key.value, 256 );
+                                Helper::stringalized( v, key.value );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1334,7 +1334,7 @@ namespace Mengine
 
                                 v.setRGBA4( buff );
 
-                                Helper::stringalized( v, key.value, 256 );
+                                Helper::stringalized( v, key.value );
 
                                 this->SendSetting( desc.name, key.name, key.value );
                             }
@@ -1924,7 +1924,7 @@ namespace Mengine
                     key_desc.type = EST_NONE;
                 }
 
-                StdString::strcpy_safe( key_desc.value, key_value, 256 );
+                StdString::strcpy_safe( key_desc.value, key_value, SettingKeyDesc::VALUE_CAPACITY );
 
                 desc.keys.emplace_back( key_desc );
             }

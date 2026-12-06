@@ -21,6 +21,8 @@
 #include "Kernel/OptionHelper.h"
 #include "Kernel/Stringstream.h"
 
+#include "Config/StdUtility.h"
+
 //////////////////////////////////////////////////////////////////////////
 SERVICE_FACTORY( PrefetcherService, Mengine::PrefetcherService );
 //////////////////////////////////////////////////////////////////////////
@@ -124,7 +126,14 @@ namespace Mengine
         m_factoryPrefetchReceiver = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void PrefetcherService::_stopService()
+    bool PrefetcherService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void PrefetcherService::_deactivateService()
     {
         if( this->isAvailableService() == false )
         {
@@ -140,12 +149,12 @@ namespace Mengine
 
         m_prefetchReceivers.clear();
 
-        if( m_threadQueue != nullptr )
+        ThreadQueueInterfacePtr threadQueue = StdUtility::move( m_threadQueue );
+
+        if( threadQueue != nullptr )
         {
             THREAD_SERVICE()
-                ->cancelTaskQueue( m_threadQueue );
-
-            m_threadQueue = nullptr;
+                ->cancelTaskQueue( threadQueue );
         }
 
         for( const ConstString & threadName : m_threads )
@@ -155,6 +164,34 @@ namespace Mengine
         }
 
         m_threads.clear();
+
+        this->dispatchCancelledPrefetches_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void PrefetcherService::_preUpdate()
+    {
+        this->dispatchCancelledPrefetches_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void PrefetcherService::dispatchCancelledPrefetches_()
+    {
+        VectorPrefetchObservers cancelledObservers;
+        cancelledObservers.swap( m_cancelledObservers );
+
+        for( const PrefetcherObserverInterfacePtr & observer : cancelledObservers )
+        {
+            observer->onPrefetchCancel();
+        }
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void PrefetcherService::cancelPrefetch_( const ThreadTaskPrefetchPtr & _prefetcher )
+    {
+        PrefetcherObserverInterfacePtr observer = _prefetcher->cancelAndTakeObserver();
+
+        if( observer != nullptr )
+        {
+            m_cancelledObservers.emplace_back( StdUtility::move( observer ) );
+        }
     }
     //////////////////////////////////////////////////////////////////////////
     bool PrefetcherService::addPrefetchTask( const ThreadTaskInterfacePtr & _task )
@@ -181,7 +218,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool PrefetcherService::prefetchImageDecoder( const ContentInterfacePtr & _content, const PrefetcherObserverInterfacePtr & _observer )
     {
-        if( this->isAvailableService() == false )
+        if( m_threadQueue == nullptr )
         {
             _observer->onPrefetchIgnored();
 
@@ -259,7 +296,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool PrefetcherService::prefetchSoundDecoder( const ContentInterfacePtr & _content, const PrefetcherObserverInterfacePtr & _observer )
     {
-        if( this->isAvailableService() == false )
+        if( m_threadQueue == nullptr )
         {
             _observer->onPrefetchIgnored();
 
@@ -337,7 +374,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool PrefetcherService::prefetchData( const ContentInterfacePtr & _content, const DataflowContext * _context, const PrefetcherObserverInterfacePtr & _observer )
     {
-        if( this->isAvailableService() == false )
+        if( m_threadQueue == nullptr )
         {
             _observer->onPrefetchIgnored();
 
@@ -444,7 +481,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool PrefetcherService::prefetchStream( const ContentInterfacePtr & _content, const ArchivatorInterfacePtr & _archivator, uint32_t _magicNumber, uint32_t _magicVersion, const PrefetcherObserverInterfacePtr & _observer )
     {
-        if( this->isAvailableService() == false )
+        if( m_threadQueue == nullptr )
         {
             _observer->onPrefetchIgnored();
 
@@ -546,14 +583,11 @@ namespace Mengine
             return true;
         }
 
-        const ThreadTaskPrefetchPtr & prefetcher = receiver->getPrefetcher();
-
-        if( prefetcher->cancel() == true )
-        {
-            prefetcher->join();
-        }
+        ThreadTaskPrefetchPtr prefetcher = receiver->getPrefetcher();
 
         m_prefetchReceivers.erase( fileGroup, filePath );
+
+        this->cancelPrefetch_( prefetcher );
 
         return true;
     }
@@ -655,12 +689,9 @@ namespace Mengine
         {
             receiver->finalize();
 
-            if( prefetcher->cancel() == true )
-            {
-                prefetcher->join();
-            }
-
             m_prefetchReceivers.erase( fileGroup, filePath );
+
+            this->cancelPrefetch_( prefetcher );
 
             return false;
         }

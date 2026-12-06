@@ -88,7 +88,14 @@ namespace Mengine
         m_factoryResourceBank = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void ResourceService::_stopService()
+    bool ResourceService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void ResourceService::_deactivateService()
     {
         m_globalBank->finalize();
     }

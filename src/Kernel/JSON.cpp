@@ -189,6 +189,74 @@ namespace jpp
         *_value = Mengine::VectorChar( value, value + size );
     };
     //////////////////////////////////////////////////////////////////////////
+    void cast_object_extern<Mengine::ParamVariant>::operator()( const jpp::object & _obj, Mengine::ParamVariant * const _value ) const
+    {
+        jpp::e_type type = _obj.type();
+
+        switch( type )
+        {
+        case jpp::e_type::JPP_TRUE:
+        case jpp::e_type::JPP_FALSE:
+            *_value = (type == jpp::e_type::JPP_TRUE);
+
+            return;
+        case jpp::e_type::JPP_INTEGER:
+            *_value = (Mengine::ParamInteger)_obj;
+
+            return;
+        case jpp::e_type::JPP_REAL:
+            *_value = (Mengine::ParamDouble)_obj;
+
+            return;
+        case jpp::e_type::JPP_STRING:
+            {
+                jpp_size_t size;
+                const Mengine::Char * data = jpp::get_string_and_size( _obj, &size );
+
+                _value->emplace<Mengine::ParamString>( data, size );
+
+                return;
+            }
+        case jpp::e_type::JPP_ARRAY:
+            *_value = (Mengine::ParamColor)_obj;
+
+            return;
+        case jpp::e_type::JPP_OBJECT:
+        case jpp::e_type::JPP_NULL:
+            break;
+        }
+
+        *_value = nullptr;
+    };
+    //////////////////////////////////////////////////////////////////////////
+    void cast_object_extern<Mengine::Params>::operator()( const jpp::object & _obj, Mengine::Params * const _value ) const
+    {
+        Mengine::Params params;
+
+        jpp::object_iterator it = jpp::begin( _obj );
+        jpp::object_iterator it_end = jpp::end( _obj );
+
+        for( ; it != it_end; ++it )
+        {
+            jpp::object_iterator_pair entry = *it;
+
+            Mengine::ConstString key = Mengine::Helper::stringizeString( entry.key );
+
+            Mengine::ParamVariant value = (Mengine::ParamVariant)entry.value;
+
+            params.emplace( key, Mengine::StdUtility::move( value ) );
+        }
+
+        *_value = Mengine::StdUtility::move( params );
+    };
+    //////////////////////////////////////////////////////////////////////////
+    bool check_object_extern<Mengine::Params>::operator()( const jpp::object & _obj, Mengine::Params * const ) const
+    {
+        bool result = _obj.is_type_object();
+
+        return result;
+    };
+    //////////////////////////////////////////////////////////////////////////
     bool check_object_extern<Mengine::ConstString>::operator()( const jpp::object & _obj, Mengine::ConstString * const ) const
     {
         bool result = _obj.is_type_string();

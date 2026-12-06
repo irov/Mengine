@@ -79,7 +79,14 @@ namespace Mengine
             ->removeTimepipe( TimepipeInterfacePtr::from( this ) );
     }
     //////////////////////////////////////////////////////////////////////////
-    void UpdateService::_stopService()
+    bool UpdateService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void UpdateService::_deactivateService()
     {
         m_beforeLeafs.clear();
         m_leafs.clear();

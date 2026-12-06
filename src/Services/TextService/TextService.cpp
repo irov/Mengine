@@ -565,11 +565,8 @@ namespace Mengine
 
         if( xmlsax_parse( xml_buff, &callbacks, &tmsc ) == false )
         {
-            //ToDo
-            
             LOGGER_ERROR( "text file '%s' invalid parse text locale package"
                 , Helper::getContentFullPath( _content ).c_str()
-                //, _locales.c_str()
             );
 
             return false;
@@ -577,11 +574,8 @@ namespace Mengine
 
         if( tmsc.isSuccessful() == false )
         {
-            //ToDo
-
             LOGGER_ERROR( "text file '%s' invalid load text entry"
                 , Helper::getContentFullPath( _content ).c_str()
-                //, _locales.c_str()
             );
 
             return false;
@@ -833,6 +827,117 @@ namespace Mengine
 
             _lambda( textEntry );
         }
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool TextService::foreachTextFontChunk( const U32String & _text, const FontInterfacePtr & _baseFont, const LambdaTextFontChunk & _lambda ) const
+    {
+        const Char32 fontTagBegin[] = U"{{font=";
+        const Char32 fontNameEnd[] = U"}}";
+        const Char32 fontTagEnd[] = U"{{font}}";
+        constexpr size_t fontNameCapacity = 256;
+
+        const Char32 * text = _text.data();
+        size_t textSize = _text.size();
+
+        size_t offset = 0;
+
+        while( offset != textSize )
+        {
+            size_t tagBegin = _text.find( fontTagBegin, offset );
+
+            if( tagBegin == U32String::npos )
+            {
+                break;
+            }
+
+            if( tagBegin != offset )
+            {
+                const Char32 * chunk = text + offset;
+                size_t chunkSize = tagBegin - offset;
+
+                if( _lambda( _baseFont, chunk, chunkSize ) == false )
+                {
+                    return false;
+                }
+            }
+
+            size_t nameBegin = tagBegin + MENGINE_STATIC_STRING_LENGTH( fontTagBegin );
+            size_t nameEnd = _text.find( fontNameEnd, nameBegin );
+
+            if( nameEnd == U32String::npos )
+            {
+                LOGGER_ERROR( "unterminated font tag at offset %zu"
+                    , tagBegin
+                );
+
+                return false;
+            }
+
+            size_t nameSize = nameEnd - nameBegin;
+
+            MENGINE_ASSERTION_FATAL( nameSize <= fontNameCapacity, "text font name length %zu exceeds %zu characters"
+                , nameSize
+                , fontNameCapacity
+            );
+
+            size_t chunkBegin = nameEnd + MENGINE_STATIC_STRING_LENGTH( fontNameEnd );
+            size_t chunkEnd = _text.find( fontTagEnd, chunkBegin );
+
+            if( chunkEnd == U32String::npos )
+            {
+                LOGGER_ERROR( "missing closing font tag at offset %zu"
+                    , tagBegin
+                );
+
+                return false;
+            }
+
+            if( chunkBegin != chunkEnd )
+            {
+                Char fontName[fontNameCapacity + 1] = {'\0'};
+
+                for( size_t index = 0; index != nameSize; ++index )
+                {
+                    fontName[index] = (Char)text[nameBegin + index];
+                }
+
+                ConstString name = Helper::stringizeString( fontName );
+
+                FontInterfacePtr font;
+                if( FONT_SERVICE()
+                    ->existFont( name, &font ) == false )
+                {
+                    LOGGER_ERROR( "text font '%s' not found"
+                        , name.c_str()
+                    );
+
+                    return false;
+                }
+
+                const Char32 * chunk = text + chunkBegin;
+                size_t chunkSize = chunkEnd - chunkBegin;
+
+                if( _lambda( font, chunk, chunkSize ) == false )
+                {
+                    return false;
+                }
+            }
+
+            offset = chunkEnd + MENGINE_STATIC_STRING_LENGTH( fontTagEnd );
+        }
+
+        if( offset != textSize )
+        {
+            const Char32 * chunk = text + offset;
+            size_t chunkSize = textSize - offset;
+
+            if( _lambda( _baseFont, chunk, chunkSize ) == false )
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void TextService::setTextAlias( const ConstString & _environment, const ConstString & _textId, const ConstString & _key )

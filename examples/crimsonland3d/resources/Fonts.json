@@ -5,7 +5,7 @@
 
     "DungeonFont": {
         "Type": "TTF",
-        "Glyph": "RobotoGlyph",
-        "Height": 36
+        "Glyph": { "all": "RobotoGlyph" },
+        "Height": { "all": 36 }
     }
 }

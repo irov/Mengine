@@ -691,11 +691,13 @@ namespace Mengine
 
     struct SettingKeyDesc
     {
+        static constexpr size_t VALUE_CAPACITY = 256;
+
         String name;
 
         ESettingType type;
         
-        Char value[256 + 1];
+        Char value[VALUE_CAPACITY + 1];
     };
 
     struct SettingDesc

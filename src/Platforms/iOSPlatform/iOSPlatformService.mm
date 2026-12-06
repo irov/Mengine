@@ -403,7 +403,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    bool iOSPlatformService::_runService()
+    bool iOSPlatformService::_activateService()
     {
         m_iOSInput->startAccelerometer();
 
@@ -447,7 +447,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void iOSPlatformService::_stopService()
+    void iOSPlatformService::_deactivateService()
     {
         m_iOSInput->stopAccelerometer();
 

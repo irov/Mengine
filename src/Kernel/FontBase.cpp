@@ -7,6 +7,28 @@
 namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
+    namespace Detail
+    {
+        //////////////////////////////////////////////////////////////////////////
+        static bool isTextLineDelimiter( Char32 _code )
+        {
+            switch( _code )
+            {
+            case U'\r':
+            case U'\n':
+            case U'\u2029':
+                {
+                    return true;
+                }
+            default:
+                break;
+            }
+
+            return false;
+        }
+        //////////////////////////////////////////////////////////////////////////
+    }
+    //////////////////////////////////////////////////////////////////////////
     FontBase::FontBase()
         : m_params( EFP_NONE )
         , m_height( 0 )
@@ -44,6 +66,11 @@ namespace Mengine
     bool FontBase::isCompileFont() const
     {
         return this->isCompile();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool FontBase::isAvailableFont() const
+    {
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     bool FontBase::prefetch( const PrefetcherObserverInterfacePtr & _observer )
@@ -123,88 +150,25 @@ namespace Mengine
         return m_charOffset;
     }
     //////////////////////////////////////////////////////////////////////////
-    bool FontBase::validateText( const ConstString & _key, const Char * _text, size_t _size ) const
+    bool FontBase::validateText( const ConstString & _key, const U32String & _preparedText ) const
     {
+        if( this->isAvailableFont() == false )
+        {
+            return false;
+        }
+
         U32String ttf_codes;
 
-        const Char * text_str = _text;
-        size_t text_len = _size;
-
-        for( const Char
-            * text_it = text_str,
-            *text_end = text_str + text_len + 1;
-            text_it != text_end;
-            )
+        for( Char32 code : _preparedText )
         {
-            uint32_t code;
-            if( Helper::utf8NextCode( &text_it, text_end, &code ) == false )
-            {
-                LOGGER_ERROR( "font '%s' text '%s' have invalid utf8 symbol '%s'"
-                    , this->getName().c_str()
-                    , _text
-                    , text_it 
-                );
-
-                return false;
-            }
-
-            bool control = false;
-
-            if( code == 0 )
-            {
-                continue;
-            }
-            else if( code == 7 )
-            {
-                continue;
-            }
-            else if( code == 8 )
-            {
-                continue;
-            }
-            else if( code == 10 )
-            {
-                control = true;
-            }
-            else if( code == 11 )
-            {
-                continue;
-            }
-            else if( code == 12 )
-            {
-                continue;
-            }
-            else if( code == 13 )
-            {
-                control = true;
-            }
-            else if( code == 26 )
-            {
-                continue;
-            }
-            else if( code == 27 )
-            {
-                continue;
-            }
-            else if( code == 127 )
-            {
-                continue;
-            }
-            else if( code == 160 )
-            {
-                code = 32;
-            }
-            else if( code == 9 )
-            {
-                code = 32;
-            }
-
-            if( control == true )
+            if( Detail::isTextLineDelimiter( code ) == true )
             {
                 continue;
             }
 
-            ttf_codes.push_back( code );
+            Char32 normalizedCode = code == U'\u00A0' ? U' ' : code;
+
+            ttf_codes.push_back( normalizedCode );
         }
 
         if( this->_validateGlyphes( ttf_codes ) == false )
@@ -298,23 +262,14 @@ namespace Mengine
     {
         for( Char32 code : _text )
         {
-            switch( code )
+            if( Detail::isTextLineDelimiter( code ) == true )
             {
-            case 160:
-                {
-                    code = 32;
-                }break;
-            case 10:
-            case 13:
-                {
-                    continue;
-                }break;
-            default:
-                {
-                }break;
-            };
+                continue;
+            }
 
-            if( this->_prepareGlyph( code, _doc ) == false )
+            Char32 normalizedCode = code == U'\u00A0' ? U' ' : code;
+
+            if( this->_prepareGlyph( normalizedCode, _doc ) == false )
             {
                 return false;
             }

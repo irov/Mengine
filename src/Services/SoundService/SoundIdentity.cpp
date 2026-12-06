@@ -2,9 +2,12 @@
 
 #include "Kernel/EnumeratorHelper.h"
 #include "Kernel/Assertion.h"
+#include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/PrototypeHelper.h"
 #include "Kernel/MixerMultiplicative.h"
 #include "Kernel/TimestampHelper.h"
+
+#include "Config/StdAlgorithm.h"
 
 namespace Mengine
 {
@@ -195,7 +198,18 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     float SoundIdentity::getTimeLeft() const
     {
-        return m_timeLeft;
+        if( m_state != ESS_PLAY && m_state != ESS_PAUSE )
+        {
+            return m_timeLeft;
+        }
+
+        MENGINE_ASSERTION_MEMORY_PANIC( m_source, "invalid sound source" );
+
+        float duration = m_source->getDuration();
+        float position = m_source->getPosition();
+        float timeLeft = StdAlgorithm::max( duration - position, 0.f );
+
+        return timeLeft;
     }
     //////////////////////////////////////////////////////////////////////////
     const MixerMultiplicativeInterfacePtr & SoundIdentity::getMixerVolume() const

@@ -26,6 +26,7 @@ namespace Mengine
 
     public:
         bool isCompileFont() const override;
+        bool isAvailableFont() const override;
 
     public:
         bool prefetch( const PrefetcherObserverInterfacePtr & _observer ) override;
@@ -52,7 +53,7 @@ namespace Mengine
         uint32_t getFontParams() const override;
 
     public:
-        bool validateText( const ConstString & _key, const Char * _text, size_t _size ) const override;
+        bool validateText( const ConstString & _key, const U32String & _preparedText ) const override;
         bool prepareText( const Char * _text, size_t _size, U32String * const _out ) const override;
         bool prepareGlyph( const U32String & _text, const DocumentInterfacePtr & _doc ) override;
 

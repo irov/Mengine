@@ -45,7 +45,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool AmplifierService::playMusic( const ConstString & _resourceName, float _position, bool _looped, const AmplifierMusicCallbackInterfacePtr & _callback )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             return false;
         }
@@ -56,7 +56,7 @@ namespace Mengine
 
         this->stopMusic();
 
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             return false;
         }
@@ -292,7 +292,14 @@ namespace Mengine
             ->setPosition( m_soundIdentity, _position );
     }
     //////////////////////////////////////////////////////////////////////////
-    void AmplifierService::_stopService()
+    bool AmplifierService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AmplifierService::_deactivateService()
     {
         if( m_soundIdentity == nullptr )
         {

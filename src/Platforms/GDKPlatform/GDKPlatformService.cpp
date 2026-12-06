@@ -244,7 +244,7 @@ namespace Mengine
         LOGGER_INFO( "platform", "GDK Game Runtime uninitialized" );
     }
     //////////////////////////////////////////////////////////////////////////
-    bool GDKPlatformService::_runService()
+    bool GDKPlatformService::_activateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -262,7 +262,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void GDKPlatformService::_stopService()
+    void GDKPlatformService::_deactivateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -845,8 +845,8 @@ namespace Mengine
             {
                 uint32_t botId = GET_OPTION_VALUE_UINT32( "bot", Engine_BotId );
 
-                WChar suffixBuffer[32 + 1] = {L'\0'};
-                Helper::stringalized( botId, suffixBuffer, 32 );
+                WChar suffixBuffer[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {L'\0'};
+                Helper::stringalized( botId, suffixBuffer );
 
                 StdString::wcscat_safe( currentDirectory, suffixBuffer, MENGINE_MAX_PATH );
             }

@@ -35,7 +35,8 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         void calcGlobalMouseWorldPosition( const mt::vec2f & _screenPoint, mt::vec2f * const _worldPoint ) override;

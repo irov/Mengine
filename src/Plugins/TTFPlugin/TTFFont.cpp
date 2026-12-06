@@ -2,7 +2,10 @@
 
 #include "TTFInterface.h"
 
+#include "Interface/ApplicationInterface.h"
 #include "Interface/FileGroupInterface.h"
+#include "Interface/PackageServiceInterface.h"
+#include "Interface/PlatformServiceInterface.h"
 #include "Interface/PrefetcherServiceInterface.h"
 #include "Interface/FileServiceInterface.h"
 #include "Interface/TextAlgorithmInterface.h"
@@ -15,6 +18,7 @@
 #include "Kernel/FilePathHelper.h"
 #include "Kernel/MemoryStreamHelper.h"
 #include "Kernel/Logger.h"
+#include "Kernel/Error.h"
 #include "Kernel/Assertion.h"
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/AssertionObservable.h"
@@ -24,12 +28,18 @@
 #include "Kernel/VocabularyHelper.h"
 
 #include "Config/StdAlgorithm.h"
+#include "Config/StdUtility.h"
 
 #define MENGINE_FT_FLOOR(X) (((X) & -64) / 64)
 #define MENGINE_FT_CEIL(X) MENGINE_FT_FLOOR((X) + 63)
 #define MENGINE_FT_CEILF(X) ((float)MENGINE_FT_CEIL((X)))
 #define MENGINE_FT_INV64 (1.f / 64.f)
-
+//////////////////////////////////////////////////////////////////////////
+#define MENGINE_TTF_VARIATION_SELECTORS_FIRST 0xFE00UL
+#define MENGINE_TTF_VARIATION_SELECTORS_LAST 0xFE0FUL
+#define MENGINE_TTF_VARIATION_SELECTORS_SUPPLEMENT_FIRST 0xE0100UL
+#define MENGINE_TTF_VARIATION_SELECTORS_SUPPLEMENT_LAST 0xE01EFUL
+//////////////////////////////////////////////////////////////////////////
 namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
@@ -276,6 +286,8 @@ namespace Mengine
     TTFFont::TTFFont()
         : m_ftlibrary( nullptr )
         , m_hbFont( nullptr )
+        , m_prefetchCount( 0 )
+        , m_missingGlyphReported( false )
         , m_ttfAscender( 0.f )
         , m_ttfDescender( 0.f )
         , m_ttfHeight( 0.f )
@@ -316,6 +328,8 @@ namespace Mengine
         this->releaseGlyphs_();
 
         FontBase::setGlyph( _glyph );
+
+        this->unfetchPrefetched_( m_glyph, m_effect );
     }
     //////////////////////////////////////////////////////////////////////////
     void TTFFont::setHeight( uint32_t _height )
@@ -348,6 +362,8 @@ namespace Mengine
         m_effect = _effect;
 
         this->releaseGlyphs_();
+
+        this->unfetchPrefetched_( m_glyph, m_effect );
     }
     //////////////////////////////////////////////////////////////////////////
     const FontEffectInterfacePtr & TTFFont::getEffect() const
@@ -355,36 +371,192 @@ namespace Mengine
         return m_effect;
     }
     //////////////////////////////////////////////////////////////////////////
+    void TTFFont::setSettings( const TTFFontSettingsInterfacePtr & _settings )
+    {
+        MENGINE_ASSERTION_FATAL( this->isCompile() == false, "font '%s' set settings while compiled"
+            , this->getName().c_str()
+        );
+
+        m_localeSettings = _settings;
+    }
+    //////////////////////////////////////////////////////////////////////////
     bool TTFFont::initialize()
     {
         NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_RENDER_DEVICE_LOST_PREPARE, &TTFFont::notifyRenderDeviceLostPrepare, MENGINE_DOCUMENT_FACTORABLE );
+
+        if( m_localeSettings != nullptr )
+        {
+            ConstString locale;
+
+            if( SERVICE_IS_INITIALIZE( ApplicationInterface ) == true )
+            {
+                locale = APPLICATION_SERVICE()
+                    ->getLocale();
+            }
+
+            this->applySettings_( locale );
+
+            NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_CHANGE_LOCALE, &TTFFont::notifyChangeLocale_, MENGINE_DOCUMENT_FACTORABLE );
+        }
 
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void TTFFont::finalize()
     {
-        MENGINE_ASSERTION_FATAL( this->isCompile() == false, "font '%s' not stop compile"
+        MENGINE_ASSERTION_FATAL( this->getCompileReferenceCount() == 0, "font '%s' not stop compile"
             , this->getName().c_str()
         );
 
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_RENDER_DEVICE_LOST_PREPARE );
 
+        if( m_localeSettings != nullptr )
+        {
+            NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_CHANGE_LOCALE );
+
+            m_localeSettings = nullptr;
+        }
+
         m_glyph = nullptr;
+        m_effect = nullptr;
 
         this->releaseGlyphs_();
 
-        m_effect = nullptr;
+        m_prefetchCount = 0;
+
+        this->unfetchPrefetched_( nullptr, nullptr );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void TTFFont::applySettings_( const ConstString & _locale )
+    {
+        MENGINE_ASSERTION_FATAL( this->isCompile() == false, "font '%s' apply settings while compiled"
+            , this->getName().c_str()
+        );
+
+        ConstString canonicalLocale;
+
+        if( _locale.empty() == false && SERVICE_IS_INITIALIZE( PackageServiceInterface ) == true )
+        {
+            const Tags & platformTags = PLATFORM_SERVICE()
+                ->getPlatformTags();
+
+            canonicalLocale = PACKAGE_SERVICE()
+                ->getCanonicalLocale( _locale, platformTags );
+        }
+
+        FontGlyphInterfacePtr glyph = m_localeSettings->getGlyph( _locale, canonicalLocale );
+        FontEffectInterfacePtr effect = m_localeSettings->genEffect( _locale, canonicalLocale );
+        uint32_t height = m_localeSettings->getHeight( _locale, canonicalLocale );
+
+        if( m_glyph != glyph || m_effect != effect || m_height != height )
+        {
+            this->releaseGlyphs_();
+        }
+
+        FontBase::setGlyph( glyph );
+        FontBase::setHeight( height );
+
+        m_effect = StdUtility::move( effect );
+
+        m_shapingLanguage = m_localeSettings->getShapingLanguage( _locale, canonicalLocale );
+
+        m_params = EFP_NONE;
+        m_colorFont = Color();
+        m_lineOffset = 0.f;
+        m_charOffset = 0.f;
+
+        const Color * color = m_localeSettings->getFontColor( _locale, canonicalLocale );
+
+        if( color != nullptr )
+        {
+            FontBase::setFontColor( *color );
+        }
+
+        const double * lineOffset = m_localeSettings->getLineOffset( _locale, canonicalLocale );
+
+        if( lineOffset != nullptr )
+        {
+            FontBase::setLineOffset( (float)*lineOffset );
+        }
+
+        const double * charOffset = m_localeSettings->getCharOffset( _locale, canonicalLocale );
+
+        if( charOffset != nullptr )
+        {
+            FontBase::setCharOffset( (float)*charOffset );
+        }
+
+        m_ttfAscender = 0.f;
+        m_ttfDescender = 0.f;
+        m_ttfHeight = 0.f;
+        m_ttfBearingYA = 0.f;
+        m_ttfSpacing = 0.f;
+
+        if( this->getCompileReferenceCount() != 0 && this->isAvailableFont() == true )
+        {
+            if( Compilable::compile() == false )
+            {
+                MENGINE_ERROR_FATAL( "ttf font '%s' invalid recompile for locale '%s'"
+                    , this->getName().c_str()
+                    , _locale.c_str()
+                );
+            }
+        }
+
+        this->unfetchPrefetched_( m_glyph, m_effect );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void TTFFont::notifyChangeLocale_( const ConstString & _prevLocale, const ConstString & _locale )
+    {
+        MENGINE_UNUSED( _prevLocale );
+
+        // The outstanding references belong to the font across locale changes.
+        Compilable::release();
+
+        this->applySettings_( _locale );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool TTFFont::isAvailableFont() const
+    {
+        if( m_glyph != nullptr )
+        {
+            return true;
+        }
+
+        if( m_missingGlyphReported == false )
+        {
+            m_missingGlyphReported = true;
+
+            LOGGER_ERROR( "ttf font '%s' has no glyph for the current locale"
+                , this->getName().c_str()
+            );
+        }
+
+        return false;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool TTFFont::compile()
+    {
+        if( this->getCompileReferenceCount() != 0 && this->isCompile() == false )
+        {
+            if( Compilable::compile() == false )
+            {
+                return false;
+            }
+        }
+
+        if( CompilableReference::compile() == false )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     bool TTFFont::_compile()
     {
-        if( m_glyph == nullptr )
+        if( this->isAvailableFont() == false )
         {
-            LOGGER_ERROR( "ttf font '%s' not setup glyph"
-                , this->getName().c_str()
-            );
-
             return false;
         }
 
@@ -484,22 +656,103 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool TTFFont::_prefetch( const PrefetcherObserverInterfacePtr & _observer )
     {
-        if( m_effect != nullptr )
+        if( this->isAvailableFont() == false )
         {
-            if( m_effect->prefetch( _observer ) == false )
+            ++m_prefetchCount;
+
+            _observer->onPrefetchIgnored();
+
+            return true;
+        }
+
+        if( m_prefetchedGlyph != nullptr && m_prefetchedEffect == m_effect )
+        {
+            ++m_prefetchCount;
+
+            _observer->onPrefetchAlreadyExist();
+
+            return true;
+        }
+
+        FontGlyphInterfacePtr glyph;
+
+        if( m_prefetchedGlyph == nullptr )
+        {
+            glyph = m_glyph;
+
+            if( glyph->prefetch( _observer ) == false )
             {
                 return false;
             }
         }
+
+        if( m_effect != nullptr && m_prefetchedEffect == nullptr )
+        {
+            FontEffectInterfacePtr effect = m_effect;
+
+            if( effect->prefetch( _observer ) == false )
+            {
+                if( glyph != nullptr )
+                {
+                    glyph->unfetch();
+                }
+
+                return false;
+            }
+
+            m_prefetchedEffect = effect;
+        }
+
+        if( glyph != nullptr )
+        {
+            m_prefetchedGlyph = StdUtility::move( glyph );
+        }
+
+        ++m_prefetchCount;
 
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void TTFFont::_unfetch()
     {
-        if( m_effect != nullptr )
+        if( m_prefetchCount == 0 )
         {
-            m_effect->unfetch();
+            return;
+        }
+
+        --m_prefetchCount;
+
+        if( m_prefetchCount != 0 )
+        {
+            return;
+        }
+
+        this->unfetchPrefetched_( nullptr, nullptr );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void TTFFont::unfetchPrefetched_( const FontGlyphInterfacePtr & _keepGlyph, const FontEffectInterfacePtr & _keepEffect )
+    {
+        FontGlyphInterfacePtr glyph;
+        FontEffectInterfacePtr effect;
+
+        if( m_prefetchedGlyph != _keepGlyph )
+        {
+            glyph = StdUtility::move( m_prefetchedGlyph );
+        }
+
+        if( m_prefetchedEffect != _keepEffect )
+        {
+            effect = StdUtility::move( m_prefetchedEffect );
+        }
+
+        if( glyph != nullptr )
+        {
+            glyph->unfetch();
+        }
+
+        if( effect != nullptr )
+        {
+            effect->unfetch();
         }
     }
     //////////////////////////////////////////////////////////////////////////
@@ -507,8 +760,7 @@ namespace Mengine
     {
         MENGINE_PROFILER_CATEGORY();
 
-        const TTFFontGlyph * fontGlyph = m_glyph.getT<const TTFFontGlyph *>();
-        FT_Face face = this->getFTFace( fontGlyph->getTTFData() );
+        FT_Face face = this->getCompiledFace_();
 
         if( face == nullptr )
         {
@@ -767,6 +1019,37 @@ namespace Mengine
 
             FT_UInt glyph_index = FT_Get_Char_Index( face, ttf_code );
 
+            if( glyph_index == 0 )
+            {
+                hb_unicode_funcs_t * unicodeFunctions = hb_unicode_funcs_get_default();
+                hb_codepoint_t codepoint = (hb_codepoint_t)ttf_code;
+                hb_unicode_general_category_t category = hb_unicode_general_category( unicodeFunctions, codepoint );
+
+                if( category == HB_UNICODE_GENERAL_CATEGORY_FORMAT )
+                {
+                    continue;
+                }
+
+                if( ttf_code >= MENGINE_TTF_VARIATION_SELECTORS_FIRST && ttf_code <= MENGINE_TTF_VARIATION_SELECTORS_LAST )
+                {
+                    continue;
+                }
+
+                if( ttf_code >= MENGINE_TTF_VARIATION_SELECTORS_SUPPLEMENT_FIRST && ttf_code <= MENGINE_TTF_VARIATION_SELECTORS_SUPPLEMENT_LAST )
+                {
+                    continue;
+                }
+
+                LOGGER_ERROR( "ttf font '%s' lacks glyph U+%04lX"
+                    , this->getName().c_str()
+                    , ttf_code
+                );
+
+                successful = false;
+
+                continue;
+            }
+
             err_code = FT_Load_Glyph( face, glyph_index, FT_LOAD_RENDER | FT_LOAD_NO_AUTOHINT | FT_LOAD_COLOR );
 
             if( err_code != FT_Err_Ok )
@@ -822,6 +1105,11 @@ namespace Mengine
 
         FT_Face face = this->getFTFace( dataTTF );
 
+        if( face == nullptr )
+        {
+            return false;
+        }
+
         FT_UInt glyph_index = FT_Get_Char_Index( face, _code );
 
         FT_Error err_code = FT_Load_Glyph( face, glyph_index, FT_LOAD_RENDER | FT_LOAD_NO_AUTOHINT | FT_LOAD_COLOR );
@@ -870,17 +1158,16 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool TTFFont::shapeText( const U32String & _text, ETextDirection _direction, VectorFontShapedGlyphs * const _glyphs, const DocumentInterfacePtr & _doc )
     {
-        MENGINE_ASSERTION_MEMORY_PANIC( m_hbFont, "ttf font '%s' shape text without shaping font"
-            , this->getName().c_str()
-        );
-
-        const TTFFontGlyph * fontGlyph = m_glyph.getT<const TTFFontGlyph *>();
-        FT_Face face = this->getFTFace( fontGlyph->getTTFData() );
+        FT_Face face = this->getCompiledFace_();
 
         if( face == nullptr )
         {
             return false;
         }
+
+        MENGINE_ASSERTION_MEMORY_PANIC( m_hbFont, "ttf font '%s' shape text without shaping font"
+            , this->getName().c_str()
+        );
 
         hb_ft_font_changed( m_hbFont );
 
@@ -915,8 +1202,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool TTFFont::hasGlyph( GlyphCode _code ) const
     {
-        const TTFFontGlyph * fontGlyph = m_glyph.getT<const TTFFontGlyph *>();
-        FT_Face face = this->getFTFace( fontGlyph->getTTFData() );
+        FT_Face face = this->getCompiledFace_();
 
         if( face == nullptr )
         {
@@ -957,8 +1243,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool TTFFont::getGlyph( uint32_t _layout, GlyphCode _code, GlyphCode _next, Glyph * const _glyph ) const
     {
-        const TTFFontGlyph * fontGlyph = m_glyph.getT<const TTFFontGlyph *>();
-        FT_Face face = this->getFTFace( fontGlyph->getTTFData() );
+        FT_Face face = this->getCompiledFace_();
 
         if( face == nullptr )
         {
@@ -1130,6 +1415,21 @@ namespace Mengine
         }
 
         return 1.f;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    FT_Face TTFFont::getCompiledFace_() const
+    {
+        if( this->isCompile() == false )
+        {
+            return nullptr;
+        }
+
+        const TTFFontGlyph * glyph = m_glyph.getT<const TTFFontGlyph *>();
+        const TTFDataInterfacePtr & data = glyph->getTTFData();
+
+        FT_Face face = this->getFTFace( data );
+
+        return face;
     }
     //////////////////////////////////////////////////////////////////////////
     FT_Face TTFFont::getFTFace( const TTFDataInterfacePtr & _data ) const

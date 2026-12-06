@@ -33,7 +33,7 @@ namespace Mengine
         void _finalizeService() override;
 
     public:
-        void _stopService() override;
+        void _deactivateService() override;
 
     public:
         void onTimepipe( const UpdateContext * _context ) override;
@@ -118,6 +118,9 @@ namespace Mengine
         void stopSounds_();
         void pauseSounds_();
         void resumeSounds_();
+
+    protected:
+        bool resumeSoundSource_( const SoundIdentityInterfacePtr & _identity );
 
     protected:
         bool playSoundBufferUpdate_( const SoundIdentityInterfacePtr & _source );

@@ -6,6 +6,10 @@ src
     AAudioSoundSystem.h
     AAudioSoundMixer.cpp
     AAudioSoundMixer.h
+    AAudioSoundSource.cpp
+    AAudioSoundSource.h
+    AAudioSoundBufferStream.cpp
+    AAudioSoundBufferStream.h
 )
 
 ADD_MENGINE_LIBRARY(Systems)

@@ -43,6 +43,7 @@ namespace Mengine
             _config->hasValue( _name.c_str(), "Type", STRINGIZE_STRING_LOCAL( "dir" ), &_pack->type );
             
             _pack->all_locales = false;
+            _pack->language = false;
 
             ConstString all = STRINGIZE_STRING_LOCAL( "all" );
 
@@ -282,6 +283,7 @@ namespace Mengine
 
             PackageDesc pack;
             Detail::configPackageDesc( config, languagePack, &pack, false );
+            pack.language = true;
 
             if( this->addPackage( pack, MENGINE_DOCUMENT_MESSAGE( "language package '%s'", languagePack.c_str() ) ) == false )
             {
@@ -522,6 +524,52 @@ namespace Mengine
         }
 
         *_locales = {localesSet.begin(), localesSet.end()};
+    }
+    //////////////////////////////////////////////////////////////////////////
+    ConstString PackageService::getCanonicalLocale( const ConstString & _locale, const Tags & _platformTags ) const
+    {
+        ConstString canonicalLocale;
+
+        for( const PackageInterfacePtr & package : m_packages )
+        {
+            const PackageDesc & desc = package->getPackageDesc();
+
+            if( desc.language == false )
+            {
+                continue;
+            }
+
+            if( desc.locales.size() < 2 )
+            {
+                continue;
+            }
+
+            if( _platformTags.hasTags( desc.platform ) == false )
+            {
+                continue;
+            }
+
+            if( StdAlgorithm::find( desc.locales.begin(), desc.locales.end(), _locale ) == desc.locales.end() )
+            {
+                continue;
+            }
+
+            const ConstString & primaryLocale = desc.locales.front();
+
+            if( canonicalLocale.empty() == false && canonicalLocale != primaryLocale )
+            {
+                return _locale;
+            }
+
+            canonicalLocale = primaryLocale;
+        }
+
+        if( canonicalLocale.empty() == true )
+        {
+            return _locale;
+        }
+
+        return canonicalLocale;
     }
     //////////////////////////////////////////////////////////////////////////
     const ConstString & PackageService::getDefaultLocale() const

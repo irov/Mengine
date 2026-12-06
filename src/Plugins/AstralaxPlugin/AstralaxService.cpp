@@ -107,7 +107,14 @@ namespace Mengine
         m_factoryPoolAstralaxEmitter = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void AstralaxService::_stopService()
+    bool AstralaxService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AstralaxService::_deactivateService()
     {
         this->updateAtlas();
 

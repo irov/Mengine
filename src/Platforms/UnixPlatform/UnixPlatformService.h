@@ -33,8 +33,8 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        bool _runService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         bool initializeFileService() override;

@@ -380,13 +380,6 @@ namespace Mengine
 
         MENGINE_SPINLOCK_SCOPE( m_renderLock );
 
-        float currentPosition = this->getPosition();
-
-        if( mt::equal_f_f( currentPosition, _position ) == true )
-        {
-            return true;
-        }
-
         float position = _position;
 
         if( position < 0.f )
@@ -404,6 +397,16 @@ namespace Mengine
             );
 
             return false;
+        }
+
+        if( position < total )
+        {
+            float currentPosition = this->getPosition();
+
+            if( mt::equal_f_f( currentPosition, position ) == true )
+            {
+                return true;
+            }
         }
 
         uint32_t totalFrames = soundBuffer->getFrameCount();

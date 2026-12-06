@@ -38,7 +38,7 @@ namespace Mengine
             constexpr size_t valueCapacity = 32;
 
             Char value[valueCapacity] = {'\0'};
-            Helper::stringalized( _value, value, valueCapacity );
+            Helper::stringalized( _value, value );
 
             mengineLocalStorageSetItem( _key, value );
         }

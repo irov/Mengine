@@ -9,6 +9,9 @@
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/AssertionType.h"
 
+#include "Config/StdAlgorithm.h"
+#include "Config/StdMath.h"
+
 #include "math/utils.h"
 
 namespace Mengine
@@ -183,6 +186,10 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool SoundDecoderWAV::_seek( float _time )
     {
+        MENGINE_ASSERTION_ISINFINITE( _time, "sound decoder WAV invalid seek time %f"
+            , _time
+        );
+
         if( _time > m_dataInfo.duration )
         {
             LOGGER_ERROR( "sound decoder WAV timing %f > total %f"
@@ -193,13 +200,37 @@ namespace Mengine
             _time = m_dataInfo.duration;
         }
 
-        size_t wav_carriage = ((size_t)(_time) * (m_dataInfo.frequency * m_dataInfo.channels * m_dataInfo.bits)) / 1000;
+        size_t frameSize = (size_t)m_dataInfo.channels * m_dataInfo.bits;
+        size_t frameCount = m_dataInfo.size / frameSize;
+        size_t frame = frameCount;
+
+        if( frameCount != 0 && _time < m_dataInfo.duration )
+        {
+            double time = StdAlgorithm::max( (double)_time, 0.0 );
+            double framePosition = time * m_dataInfo.frequency / 1000.0;
+            double roundedFrame = StdMath::round( framePosition );
+            double clampedFrame = StdAlgorithm::min( roundedFrame, (double)(frameCount - 1) );
+
+            frame = (size_t)clampedFrame;
+        }
+
+        uint64_t position = (uint64_t)m_chunkDataPos + (uint64_t)frame * frameSize;
 
         const InputStreamInterfacePtr & stream = this->getStream();
 
-        bool result = stream->seek( m_chunkDataPos + wav_carriage );
+        size_t streamSize = stream->size();
 
-        return result;
+        if( position > streamSize )
+        {
+            return false;
+        }
+
+        if( stream->seek( (size_t)position ) == false )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     float SoundDecoderWAV::_tell() const

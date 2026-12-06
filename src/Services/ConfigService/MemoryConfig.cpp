@@ -134,8 +134,10 @@ namespace Mengine
             ArrayString<128> platform_section;
             platform_section.append( _section );
 
-            Char buffer[1024 + 1] = {'\0'};
-            if( Helper::stringalized( _value, buffer, 1024 ) == false )
+            constexpr size_t valueCapacity = 1024;
+
+            Char buffer[valueCapacity + 1] = {'\0'};
+            if( Helper::stringalized( _value, buffer, valueCapacity ) == false )
             {
                 return false;
             }
@@ -310,6 +312,16 @@ namespace Mengine
     bool MemoryConfig::hasValue( const Char * _section, const Char * _key, const Color & _default, Color * const _value ) const
     {
         return Detail::hasValueT( m_records, m_platformTags, _section, _key, _default, _value );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool MemoryConfig::hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const
+    {
+        MENGINE_UNUSED( _section );
+        MENGINE_UNUSED( _key );
+
+        *_value = _default;
+
+        return false;
     }
     //////////////////////////////////////////////////////////////////////////
     bool MemoryConfig::setValue( const Char * _section, const Char * _key, bool _value )

@@ -715,27 +715,25 @@ namespace Mengine
         const Resolution & resolution = APPLICATION_SERVICE()
             ->getCurrentWindowResolution();
 
-        InputGestureEvent gesture;
-        bool recognized = false;
+        TouchGestureRecognizer::Gestures gestures;
+        uint32_t count = 0;
 
         if( event.isDown == true )
         {
-            recognized = m_touchGestureRecognizer.handleButton( event, resolution, &gesture );
+            count = m_touchGestureRecognizer.handleButton( event, resolution, &gestures );
         }
 
         this->dispatchMouseButtonEvent_( event, dispatch );
 
         if( event.isDown == false )
         {
-            recognized = m_touchGestureRecognizer.handleButton( event, resolution, &gesture );
+            count = m_touchGestureRecognizer.handleButton( event, resolution, &gestures );
         }
 
-        if( recognized == false )
+        for( uint32_t index = 0; index != count; ++index )
         {
-            return;
+            this->dispatchEvent_( gestures[index] );
         }
-
-        this->dispatchEvent_( gesture );
     }
     //////////////////////////////////////////////////////////////////////////
     void InputService::dispatchMouseButtonEvent_( const InputMouseButtonEvent & _event, EInputButtonDispatch _dispatch )
@@ -826,13 +824,13 @@ namespace Mengine
         const Resolution & resolution = APPLICATION_SERVICE()
             ->getCurrentWindowResolution();
 
-        InputGestureEvent gesture;
-        if( m_touchGestureRecognizer.finishMove( _event, resolution, &gesture ) == false )
-        {
-            return;
-        }
+        TouchGestureRecognizer::Gestures gestures;
+        uint32_t count = m_touchGestureRecognizer.finishMove( _event, resolution, &gestures );
 
-        this->dispatchEvent_( gesture );
+        for( uint32_t index = 0; index != count; ++index )
+        {
+            this->dispatchEvent_( gestures[index] );
+        }
     }
     //////////////////////////////////////////////////////////////////////////
     void InputService::dispatchEvent_( const InputPointerCancelEvent & _event )

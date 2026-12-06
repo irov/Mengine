@@ -32,7 +32,8 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         UniqueId lockBuffer( size_t _size, void ** const _memory, const DocumentInterfacePtr & _doc );

@@ -68,17 +68,15 @@ namespace Mengine
     {
     }
     //////////////////////////////////////////////////////////////////////////
-    void FontService::_stopService()
+    bool FontService::_activateService()
     {
-        for( const HashtableFontGlyph::value_type & value : m_fontGlyphs )
-        {
-            const FontGlyphInterfacePtr & glyph = value.element;
+        //Empty
 
-            glyph->finalize();
-        }
-
-        m_fontGlyphs.clear();
-
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void FontService::_deactivateService()
+    {
         for( const HashtableFont::value_type & value : m_fonts )
         {
             const FontInterfacePtr & font = value.element;
@@ -87,6 +85,15 @@ namespace Mengine
         }
 
         m_fonts.clear();
+
+        for( const HashtableFontGlyph::value_type & value : m_fontGlyphs )
+        {
+            const FontGlyphInterfacePtr & glyph = value.element;
+
+            glyph->finalize();
+        }
+
+        m_fontGlyphs.clear();
 
         m_defaultFont = nullptr;
     }
@@ -343,8 +350,6 @@ namespace Mengine
                 , glyphName.c_str()
             );
 
-            glyph->unfetch();
-
             glyph->finalize();
         }
 
@@ -405,6 +410,8 @@ namespace Mengine
 
             if( fontConfigLoader->load( font, fileGroup, config, MENGINE_DOCUMENT_FACTORABLE ) == false )
             {
+                m_fonts.erase( fontName );
+
                 LOGGER_ERROR( "invalid load '%s' font '%s'"
                     , Helper::getContentFullPath( _content ).c_str()
                     , fontName.c_str()
@@ -415,6 +422,8 @@ namespace Mengine
 
             if( font->initialize() == false )
             {
+                m_fonts.erase( fontName );
+
                 LOGGER_ERROR( "invalid initialize '%s' font '%s'"
                     , Helper::getContentFullPath( _content ).c_str()
                     , fontName.c_str()

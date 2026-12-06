@@ -1,5 +1,11 @@
 # Android AdMob
 
+The Android provider uses Google Mobile Ads Next-Gen. It starts
+`MobileAds.initialize()` on a worker thread after transparency consent resolves.
+The SDK invokes its callbacks on background threads; the plugin dispatches
+initialization completion and every load, show, revenue and banner callback to
+Android's main thread.
+
 Ad units come from the Remote Config JSON parameter `admob_ad_units`:
 
 ```json
@@ -34,7 +40,10 @@ references. A new Activity gets new objects using the same startup RC snapshot.
 Destruction detaches pending fullscreen load callbacks and cancels queued shows
 and retries. The SDK network request itself has no cancellation API.
 
-The SDK application ID stays in `mengine_google_ads_app_id`. Ad unit resources
+The plugin takes the SDK application ID from the manifest's
+`com.google.android.gms.ads.APPLICATION_ID` entry and passes it to
+`InitializationConfig`. That entry uses `mengine_google_ads_app_id` and also
+provides the ID to UMP. Ad unit resources
 and service-config overrides are no longer used. Put temporary test IDs in RC;
 there is no test-ID substitution in the plugin.
 

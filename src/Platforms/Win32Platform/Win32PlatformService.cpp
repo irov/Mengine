@@ -427,7 +427,7 @@ namespace Mengine
         m_factoryDynamicLibraries = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    bool Win32PlatformService::_runService()
+    bool Win32PlatformService::_activateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -545,7 +545,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32PlatformService::_stopService()
+    void Win32PlatformService::_deactivateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -3524,8 +3524,8 @@ namespace Mengine
             {
                 uint32_t botId = GET_OPTION_VALUE_UINT32( "bot", Engine_BotId );
 
-                WChar suffixBuffer[32 + 1] = {L'\0'};
-                Helper::stringalized( botId, suffixBuffer, 32 );
+                WChar suffixBuffer[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {L'\0'};
+                Helper::stringalized( botId, suffixBuffer );
 
                 StdString::wcscat_safe( currentDirectory, suffixBuffer, MENGINE_MAX_PATH );
             }

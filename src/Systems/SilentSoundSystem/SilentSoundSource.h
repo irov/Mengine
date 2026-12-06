@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Interface/SoundSystemInterface.h"
+#include "Interface/SoundSourceInterface.h"
 
 #include "SilentSoundBuffer.h"
 
@@ -8,8 +8,6 @@
 
 namespace Mengine
 {
-    //////////////////////////////////////////////////////////////////////////
-    class SilentSoundSystem;
     //////////////////////////////////////////////////////////////////////////
     class SilentSoundSource
         : public SoundSourceInterface
@@ -20,9 +18,6 @@ namespace Mengine
     public:
         SilentSoundSource();
         ~SilentSoundSource() override;
-
-    public:
-        void initialize( SilentSoundSystem * _soundSystem );
 
     public:
         bool play() override;
@@ -54,22 +49,21 @@ namespace Mengine
         void setHeadMode( bool _headMode );
         bool getHeadMode() const;
 
-    protected:
-        SilentSoundSystem * m_soundSystem;
-        
+    private:
+        double getPlaybackPosition_( double _duration ) const;
+        void setPlaybackPosition_( double _position );
+
+    private:
         bool m_headMode;
         bool m_playing;
         bool m_pausing;
         float m_volume;
         bool m_loop;
 
-        UniqueId m_sourceId;
-        float m_time;
+        double m_position;
+        double m_startTime;
 
-        SilentSoundBufferPtr m_soundBuffer;        
-
-    protected:
-        void unloadBuffer_();
+        SilentSoundBufferPtr m_soundBuffer;
     };
     //////////////////////////////////////////////////////////////////////////
     typedef IntrusivePtr<SilentSoundSource, SoundSourceInterface> SilentSoundSourcePtr;

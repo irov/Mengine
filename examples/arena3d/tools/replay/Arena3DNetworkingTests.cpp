@@ -293,9 +293,14 @@ namespace Arena3D
                 return true;
             }
 
-            bool isStopService() const override
+            bool isDeactivatedService() const override
             {
                 return false;
+            }
+
+            bool isRunService() const override
+            {
+                return true;
             }
 
             const Mengine::ServiceRequiredList & requiredServices() const override
@@ -332,6 +337,16 @@ namespace Arena3D
             void replaceService() override
             {
                 // Empty
+            }
+
+            bool activateService() override
+            {
+                return true;
+            }
+
+            void deactivateService() override
+            {
+                //Empty
             }
 
             bool runService() override

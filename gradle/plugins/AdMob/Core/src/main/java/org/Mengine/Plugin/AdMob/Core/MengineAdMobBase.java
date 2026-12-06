@@ -6,10 +6,10 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Size;
 
-import com.google.android.gms.ads.AdError;
-import com.google.android.gms.ads.AdListener;
-import com.google.android.gms.ads.LoadAdError;
-import com.google.android.gms.ads.ResponseInfo;
+import com.google.android.libraries.ads.mobile.sdk.common.FullScreenContentError;
+import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError;
+import com.google.android.libraries.ads.mobile.sdk.common.MediationAdError;
+import com.google.android.libraries.ads.mobile.sdk.common.ResponseInfo;
 
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineAdFormat;
@@ -29,7 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-public class MengineAdMobBase extends AdListener implements MengineAdMobAdInterface {
+public class MengineAdMobBase implements MengineAdMobAdInterface {
     protected final MengineAdService m_adService;
     protected final MengineAdMobPluginInterface m_plugin;
     protected final MengineAdFormat m_adFormat;
@@ -41,9 +41,9 @@ public class MengineAdMobBase extends AdListener implements MengineAdMobAdInterf
     private Map<Runnable, Handler> m_mainThreadTasks;
 
     protected int m_enumeratorRequest;
-    protected int m_requestId;
-    protected int m_requestAttempt;
-    protected long m_requestTimestamp;
+    protected volatile int m_requestId;
+    protected volatile int m_requestAttempt;
+    protected volatile long m_requestTimestamp;
 
     public MengineAdMobBase(@NonNull MengineAdService adService, @NonNull MengineAdMobPluginInterface plugin, @NonNull MengineAdFormat adFormat, @NonNull String adUnitId) {
         m_adService = adService;
@@ -183,50 +183,48 @@ public class MengineAdMobBase extends AdListener implements MengineAdMobAdInterf
         return requestTime;
     }
 
-    protected String getAdErrorParams(@NonNull AdError error) {
-        StringBuilder sb = new StringBuilder(512);
-
-        int code = error.getCode();
+    protected String getAdErrorParams(@NonNull FullScreenContentError error) {
+        int code = error.getCode().getValue();
         String message = error.getMessage();
-        String domain = error.getDomain();
 
-        sb.append("{");
-        sb.append(String.format(Locale.US, "\"code\": %d", code));
-        sb.append(String.format(Locale.US, ", \"message\": \"%s\"", message));
-        sb.append(String.format(Locale.US, ", \"domain\": \"%s\"", domain));
+        Map<String, Object> params = new HashMap<>();
+        params.put("code", code);
+        params.put("message", message);
 
-        sb.append("}");
+        MediationAdError mediationAdError = error.getMediationAdError();
 
-        String params = sb.toString();
+        if (mediationAdError != null) {
+            String domain = mediationAdError.getDomain();
 
-        return params;
+            params.put("domain", domain);
+        }
+
+        String json = MengineUtils.jsonStringFromMap(params);
+
+        return json;
     }
 
     protected String getLoadAdErrorParams(@NonNull LoadAdError error) {
-        StringBuilder sb = new StringBuilder(512);
-
-        int code = error.getCode();
+        int code = error.getCode().getValue();
         String message = error.getMessage();
-        String domain = error.getDomain();
 
-        sb.append("{");
-        sb.append(String.format(Locale.US, "\"code\": %d", code));
-        sb.append(String.format(Locale.US, ", \"message\": \"%s\"", message));
-        sb.append(String.format(Locale.US, ", \"domain\": \"%s\"", domain));
+        Map<String, Object> params = new HashMap<>();
+        params.put("code", code);
+        params.put("message", message);
 
         ResponseInfo responseInfo = error.getResponseInfo();
+
         if (responseInfo != null) {
             String responseId = responseInfo.getResponseId();
+
             if (responseId != null) {
-                sb.append(String.format(Locale.US, ", \"response_id\": \"%s\"", responseId));
+                params.put("response_id", responseId);
             }
         }
 
-        sb.append("}");
+        String json = MengineUtils.jsonStringFromMap(params);
 
-        String params = sb.toString();
-
-        return params;
+        return json;
     }
 
     protected void setState(@NonNull @Size(min = 1L, max = 1024L) String name, Object value) {
@@ -279,17 +277,22 @@ public class MengineAdMobBase extends AdListener implements MengineAdMobAdInterf
         m_plugin.logError("%s", message);
     }
 
-    protected void logAdError(String callback, @NonNull AdError error) {
+    protected void logAdError(String callback, @NonNull FullScreenContentError error) {
         StringBuilder sb = new StringBuilder(1024);
 
         this.writeCallback(sb, callback);
         this.writeBaseInfo(sb);
 
-        int errorCode = error.getCode();
+        int errorCode = error.getCode().getValue();
         String errorMessage = error.getMessage();
-        String errorDomain = error.getDomain();
 
-        sb.append(String.format(Locale.US, "AdError: code: %d message: %s domain: %s ", errorCode, errorMessage, errorDomain));
+        sb.append(String.format(Locale.US, "AdError: code: %d message: %s ", errorCode, errorMessage));
+
+        MediationAdError mediationAdError = error.getMediationAdError();
+        if (mediationAdError != null) {
+            String errorDomain = mediationAdError.getDomain();
+            sb.append(String.format(Locale.US, "domain: %s ", errorDomain));
+        }
 
         sb.setLength(sb.length() - 1); //remove last ' '
 
@@ -304,11 +307,10 @@ public class MengineAdMobBase extends AdListener implements MengineAdMobAdInterf
         this.writeCallback(sb, callback);
         this.writeBaseInfo(sb);
 
-        int errorCode = error.getCode();
+        int errorCode = error.getCode().getValue();
         String errorMessage = error.getMessage();
-        String errorDomain = error.getDomain();
 
-        sb.append(String.format(Locale.US, "LoadAdError: code: %d message: %s domain: %s ", errorCode, errorMessage, errorDomain));
+        sb.append(String.format(Locale.US, "LoadAdError: code: %d message: %s ", errorCode, errorMessage));
 
         sb.setLength(sb.length() - 1); //remove last ' '
 
@@ -341,7 +343,7 @@ public class MengineAdMobBase extends AdListener implements MengineAdMobAdInterf
         sb.append(String.format(Locale.US, "RetryAttempt: %d ", m_requestAttempt));
     }
 
-    protected void revenuePaid(@NonNull ResponseInfo responseInfo, @NonNull MengineAdFormat adFormat, @NonNull String placement, double revenueValue) {
+    protected void revenuePaid(@NonNull MengineAdFormat adFormat, @NonNull String placement, double revenueValue) {
         MengineAdMediation mediation = MengineAdMediation.ADMEDIATION_ADMOB;
         String networkName = "AdMob";
         String adUnitId = m_adUnitId;

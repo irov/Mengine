@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Interface/SoundSourceInterface.h"
+#include "AAudioSoundSource.h"
 
 #include "Kernel/Factorable.h"
 #include "Kernel/SpinLock.h"
@@ -33,12 +33,14 @@ namespace Mengine
 
     public:
         void setStream( AAudioStream * _stream );
+        void setOutputReady( bool _ready );
+        bool isOutputReady() const;
 
     public:
         aaudio_result_t takeError();
         void clearSources();
 
-        bool acquireSourceBus( const SoundSourceInterfacePtr & _source, float _gain, uint32_t * const _busIndex );
+        bool acquireSourceBus( const AAudioSoundSourcePtr & _source, float _gain, uint32_t * const _busIndex );
         void releaseSourceBus( uint32_t _busIndex );
         bool setSourceBusVolume( uint32_t _busIndex, float _gain );
         bool enableSourceBus( uint32_t _busIndex, bool _enable );
@@ -48,7 +50,7 @@ namespace Mengine
         void onAAudioSoundMixerAudioError( AAudioStream * _stream, aaudio_result_t _error );
 
     protected:
-        SoundSourceInterfacePtr detachSourceBus_( uint32_t _busIndex );
+        AAudioSoundSourcePtr detachSourceBus_( uint32_t _busIndex );
 
     protected:
         SpinLock m_busLock;
@@ -56,13 +58,14 @@ namespace Mengine
         struct AAudioSoundMixerBusDesc
         {
             SpinLock lock;
-            SoundSourceInterfacePtr source;
+            AAudioSoundSourcePtr source;
             AtomicFloat gain{0.f};
             AtomicBool enabled{false};
             bool busy = false;
         };
         AAudioSoundMixerBusDesc m_buses[MENGINE_ANDROID_MIXER_INPUT_BUS_COUNT];
         AtomicAAudioStream m_stream;
+        AtomicBool m_outputReady;
         aaudio_result_t m_error;
     };
     //////////////////////////////////////////////////////////////////////////

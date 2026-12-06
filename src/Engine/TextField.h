@@ -155,6 +155,7 @@ namespace Mengine
         bool getPixelsnap() const;
 
     public:
+        void prepareText() const;
         const mt::vec2f & getTextSize() const;
         const mt::vec2f & getTextOffset() const;
         bool calcTotalTextViewport( Viewport * const _viewport ) const;
@@ -182,6 +183,7 @@ namespace Mengine
 
     protected:
         void releaseFonts_();
+        void releaseCacheFonts_() const;
 
     protected:
         void notifyChangeLocalePrepare_( const ConstString & _prevLocale, const ConstString & _currentlocale );

@@ -26,5 +26,6 @@ namespace Mengine
         bool immediately;
         bool preload;
         bool all_locales;
+        bool language;
     };
 }

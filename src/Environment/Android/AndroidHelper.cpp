@@ -306,6 +306,10 @@ namespace Mengine
                     value = Helper::AndroidMakeJObjectString( _jenv, _element );
                 }, [_jenv, &value]( const ParamFilePath & _element ) {
                     value = Helper::AndroidMakeJObjectString( _jenv, _element );
+                }, [_jenv, &value]( const ParamColor & _element ) {
+                    int32_t argb = (int32_t)_element.getAsARGB();
+
+                    value = Helper::AndroidMakeJObjectInteger( _jenv, argb );
                 }, []( const ParamFactorablePtr & _element ) {
                     MENGINE_UNUSED( _element );
 
@@ -380,6 +384,12 @@ namespace Mengine
                     Mengine_JNI_DeleteLocalRef( _jenv, jvalue );
                 }, [_jenv, jmap, jkey]( const ParamFilePath & _element ) {
                     jobject jvalue = Helper::AndroidMakeJObjectString( _jenv, _element );
+                    Helper::AndroidPutJObjectMap( _jenv, jmap, jkey, jvalue );
+                    Mengine_JNI_DeleteLocalRef( _jenv, jvalue );
+                }, [_jenv, jmap, jkey]( const ParamColor & _element ) {
+                    int32_t argb = (int32_t)_element.getAsARGB();
+
+                    jobject jvalue = Helper::AndroidMakeJObjectInteger( _jenv, argb );
                     Helper::AndroidPutJObjectMap( _jenv, jmap, jkey, jvalue );
                     Mengine_JNI_DeleteLocalRef( _jenv, jvalue );
                 }, []( const ParamFactorablePtr & _element ) {

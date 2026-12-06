@@ -78,6 +78,8 @@ ADD_FILTER(
 Wrapper
     HelperScriptEmbedding.h
     HelperScriptEmbedding.cpp
+    AccountScriptEmbedding.h
+    AccountScriptEmbedding.cpp
     SoundScriptEmbedding.h
     SoundScriptEmbedding.cpp
     KernelScriptEmbedding.h

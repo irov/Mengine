@@ -27,7 +27,8 @@ namespace Mengine
         bool _availableService() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     protected:
         void setProxy( const String & _proxy ) override;

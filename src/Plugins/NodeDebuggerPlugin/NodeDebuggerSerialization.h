@@ -51,8 +51,8 @@ namespace Mengine
         template<>
         MENGINE_INLINE void setXmlValue<mt::vec2f>( pugi::xml_attribute & _attrib, const mt::vec2f & _value )
         {
-            Char xml_value[64 + 1] = {'\0'};
-            Helper::stringalized( _value, xml_value, 64 );
+            Char xml_value[MENGINE_STRINGALIZED_VEC2F_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( _value, xml_value );
 
             _attrib.set_value( xml_value );
         }
@@ -60,8 +60,8 @@ namespace Mengine
         template<>
         MENGINE_INLINE void setXmlValue<mt::vec3f>( pugi::xml_attribute & _attrib, const mt::vec3f & _value )
         {
-            Char xml_value[128 + 1] = {'\0'};
-            Helper::stringalized( _value, xml_value, 128 );
+            Char xml_value[MENGINE_STRINGALIZED_VEC3F_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( _value, xml_value );
 
             _attrib.set_value( xml_value );
         }
@@ -69,8 +69,8 @@ namespace Mengine
         template<>
         MENGINE_INLINE void setXmlValue<mt::uv4f>( pugi::xml_attribute & _attrib, const mt::uv4f & _value )
         {
-            Char xml_value[512 + 1] = {'\0'};
-            Helper::stringalized( _value, xml_value, 512 );
+            Char xml_value[MENGINE_STRINGALIZED_UV4F_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( _value, xml_value );
 
             _attrib.set_value( xml_value );
         }
@@ -78,8 +78,8 @@ namespace Mengine
         template<>
         MENGINE_INLINE void setXmlValue<Color>( pugi::xml_attribute & _attrib, const Color & _value )
         {
-            Char xml_value[512 + 1] = {'\0'};
-            Helper::stringalized( _value, xml_value, 512 );
+            Char xml_value[MENGINE_STRINGALIZED_COLOR_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( _value, xml_value );
 
             _attrib.set_value( xml_value );
         }

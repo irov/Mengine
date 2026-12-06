@@ -21,7 +21,6 @@
     },
     "Language": {
         "Name": "Language",
-        "Fonts": "Fonts.json",
-        "Texts": "Texts.xml"
+        "Description": "Pak.json"
     }
 }

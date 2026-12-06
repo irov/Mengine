@@ -10,14 +10,10 @@
 #include "Kernel/BaseApplicationLifecycle.h"
 #include "Kernel/Unknowable.h"
 
-#include "Config/Timestamp.h"
-
 #include <aaudio/AAudio.h>
 
 namespace Mengine
 {
-    class MixerSoundSource;
-
     class AAudioSoundSystem
         : public ServiceBase<SoundSystemInterface>
         , public MixerSoundExtensionInterface
@@ -33,12 +29,20 @@ namespace Mengine
 
     public:
         const ServiceRequiredList & requiredServices() const override;
+
+    public:
         bool _initializeService() override;
         void _finalizeService() override;
+
+        bool _runService() override;
+        void _stopService() override;
 
     public:
         void update() override;
         bool isSilent() const override;
+
+    public:
+        bool isOutputReady() const;
 
     public:
         SoundSourceInterfacePtr createSoundSource( bool _isHeadMode, const SoundBufferInterfacePtr & _buffer, const DocumentInterfacePtr & _doc ) override;
@@ -58,16 +62,18 @@ namespace Mengine
         void _onApplicationWillTerminate() override;
 
     protected:
-        bool openStream_();
+        void notifyPlatformUpdate_();
+
+        void openStream_();
         void closeStream_();
         void updateStreamState_();
-        void onDestroyMixerSoundSource_( MixerSoundSource * _source );
+        void onDestroySoundSource_( AAudioSoundSource * _source );
 
     protected:
         AAudioSoundMixerPtr m_mixer;
         AAudioStream * m_stream;
-        Timestamp m_reopenTimestamp;
         bool m_startRequested;
+        bool m_reopenRequested;
         bool m_active;
 
         FactoryInterfacePtr m_factorySoundBuffer;

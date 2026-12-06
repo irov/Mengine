@@ -6,9 +6,7 @@
     },
     "Score": {
         "Type": "TTF",
-        "Precompile": true,
-        "Path": ".downloads/fonts/Roboto-Black.ttf",
-        "Height": 32,
-        "DPI": 96
+        "Glyph": { "all": "Roboto" },
+        "Height": { "all": 32 }
     }
 }

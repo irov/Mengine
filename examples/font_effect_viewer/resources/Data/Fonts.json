@@ -5,17 +5,17 @@
 
     "Preview": {
         "Type": "TTF",
-        "Glyph": "RobotoBold",
-        "Height": 48,
-        "FEType": "FontEffectFile",
-        "FEPath": "Effects.json",
-        "FEName": "GoldTitle",
-        "FESample": 2
+        "Glyph": { "all": "RobotoBold" },
+        "Height": { "all": 48 },
+        "FEType": { "all": "FontEffectFile" },
+        "FEPath": { "all": "Effects.json" },
+        "FEName": { "all": "GoldTitle" },
+        "FESample": { "all": 2 }
     },
 
     "MosaicUI": {
         "Type": "TTF",
-        "Glyph": "RobotoBold",
-        "Height": 12
+        "Glyph": { "all": "RobotoBold" },
+        "Height": { "all": 12 }
     }
 }

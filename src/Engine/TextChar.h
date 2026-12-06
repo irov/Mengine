@@ -17,18 +17,13 @@ namespace Mengine
         size_t visualOrder = 0;
     };
     //////////////////////////////////////////////////////////////////////////
-    struct CacheFont
-    {
-        FontInterfacePtr font;
-    };
-    //////////////////////////////////////////////////////////////////////////
     typedef Vector<TextLineChunk> VectorTextLineChunks;
     typedef Vector<VectorTextLineChunks> VectorTextLineChunks2;
-    typedef Vector<CacheFont> VectorCacheFonts;
+    typedef Vector<FontInterfacePtr> VectorCacheFonts;
     //////////////////////////////////////////////////////////////////////////
     namespace Helper
     {
-        bool test( VectorTextLineChunks * const _out, const U32String & _in, VectorCacheFonts * const _cacheFonts, uint32_t _font );
+        bool makeTextLineChunks( VectorTextLineChunks * const _out, const U32String & _text, const FontInterfacePtr & _baseFont, VectorCacheFonts * const _cacheFonts );
         void substr( VectorTextLineChunks * const _out, const VectorTextLineChunks & _str, VectorTextLineChunks::size_type _offset, VectorTextLineChunks::size_type _size );
         void split( VectorTextLineChunks2 * const _lines, const VectorTextLineChunks & _chunks, const VectorU32String & _delims );
     }

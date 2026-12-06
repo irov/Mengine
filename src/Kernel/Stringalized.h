@@ -13,6 +13,7 @@
 #include "Kernel/WString.h"
 
 #include "Config/Char.h"
+#include "Config/Limits.h"
 #include "Config/StdInt.h"
 #include "Config/StdDef.h"
 
@@ -20,6 +21,27 @@
 #include "math/vec3.h"
 #include "math/vec4.h"
 #include "math/uv4.h"
+
+//////////////////////////////////////////////////////////////////////////
+// Decimal text lengths exclude the terminating null character.
+#define MENGINE_STRINGALIZED_INT8_MAX_LENGTH 4
+#define MENGINE_STRINGALIZED_UINT8_MAX_LENGTH 3
+#define MENGINE_STRINGALIZED_INT16_MAX_LENGTH 6
+#define MENGINE_STRINGALIZED_UINT16_MAX_LENGTH 5
+#define MENGINE_STRINGALIZED_INT32_MAX_LENGTH 11
+#define MENGINE_STRINGALIZED_UINT32_MAX_LENGTH 10
+#define MENGINE_STRINGALIZED_INT64_MAX_LENGTH 20
+#define MENGINE_STRINGALIZED_UINT64_MAX_LENGTH 20
+
+// Reserve space for a multibyte radix character, the sign, and a signed three-digit %g exponent.
+#define MENGINE_STRINGALIZED_FLOAT_MAX_LENGTH (MENGINE_FLT_DECIMAL_DIG + MENGINE_MB_LEN_MAX + 6)
+#define MENGINE_STRINGALIZED_DOUBLE_MAX_LENGTH (MENGINE_DBL_DECIMAL_DIG + MENGINE_MB_LEN_MAX + 6)
+
+#define MENGINE_STRINGALIZED_VEC2F_MAX_LENGTH (MENGINE_STRINGALIZED_FLOAT_MAX_LENGTH * 2 + 1)
+#define MENGINE_STRINGALIZED_VEC3F_MAX_LENGTH (MENGINE_STRINGALIZED_FLOAT_MAX_LENGTH * 3 + 2)
+#define MENGINE_STRINGALIZED_UV4F_MAX_LENGTH (MENGINE_STRINGALIZED_FLOAT_MAX_LENGTH * 8 + 7)
+#define MENGINE_STRINGALIZED_COLOR_MAX_LENGTH (MENGINE_STRINGALIZED_FLOAT_MAX_LENGTH * 4 + 3)
+//////////////////////////////////////////////////////////////////////////
 
 namespace Mengine
 {
@@ -108,6 +130,28 @@ namespace Mengine
         bool stringalized( const Resolution & _value, WChar * const _string, size_t _capacity );
         bool stringalized( const Color & _value, WChar * const _string, size_t _capacity );
         bool stringalized( const AspectRatioViewport & _value, WChar * const _string, size_t _capacity );
+        //////////////////////////////////////////////////////////////////////////
+        template<class T, size_t Capacity>
+        bool stringalized( const T & _value, Char( &_string )[Capacity] )
+        {
+            if( Helper::stringalized( _value, _string, Capacity ) == false )
+            {
+                return false;
+            }
+
+            return true;
+        }
+        //////////////////////////////////////////////////////////////////////////
+        template<class T, size_t Capacity>
+        bool stringalized( const T & _value, WChar( &_string )[Capacity] )
+        {
+            if( Helper::stringalized( _value, _string, Capacity ) == false )
+            {
+                return false;
+            }
+
+            return true;
+        }
         //////////////////////////////////////////////////////////////////////////
     }
 }

@@ -44,10 +44,12 @@ namespace Mengine
                 StdString::strcat_safe( _message, "File: ", _capacity );
                 StdString::strcat_safe( _message, _kernel->traceback_filename( tb ).c_str(), _capacity );
                 StdString::strcat_safe( _message, ", line ", _capacity );
-                uint32_t lineno = _kernel->traceback_lineno( tb );
-                Char lineno_str[32 + 1] = {'\0'};
-                Helper::stringalized( lineno, lineno_str, 32 );
-                StdString::strcat_safe( _message, lineno_str, _capacity );
+
+                uint32_t lineNumber = _kernel->traceback_lineno( tb );
+                Char lineNumberBuffer[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( lineNumber, lineNumberBuffer );
+
+                StdString::strcat_safe( _message, lineNumberBuffer, _capacity );
                 StdString::strcat_safe( _message, ", in ", _capacity );
                 StdString::strcat_safe( _message, _kernel->traceback_function( tb ).c_str(), _capacity );
 

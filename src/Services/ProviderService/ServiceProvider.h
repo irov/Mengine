@@ -63,7 +63,9 @@ namespace Mengine
         bool createService( FServiceProviderGenerator _generator, bool _safe, const DocumentInterfacePtr & _doc ) override;
         bool finalizeService( const Char * _name ) override;
         bool destroyService( const Char * _name ) override;
+        bool runServices() override;
         void stopServices() override;
+        void deactivateServices() override;
         void destroy() override;
 
     protected:
@@ -130,6 +132,8 @@ namespace Mengine
 
         WaitDesc m_waits[MENGINE_SERVICE_PROVIDER_MAX_WAIT];
         uint32_t m_waitsCount;
+
+        bool m_running;
 
         SpinLock m_spinLockServices;
         SpinLock m_spinLockDependencies;

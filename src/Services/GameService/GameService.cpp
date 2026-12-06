@@ -105,7 +105,14 @@ namespace Mengine
         m_currentPackName.clear();
     }
     //////////////////////////////////////////////////////////////////////////
-    void GameService::_stopService()
+    bool GameService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void GameService::_deactivateService()
     {
         this->removeEvents();
 

@@ -176,7 +176,14 @@ namespace Mengine
         }
     }
     //////////////////////////////////////////////////////////////////////////
-    void HttpService::_stopService()
+    bool HttpService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void HttpService::_deactivateService()
     {
         for( ReceiverDesc & desc : m_receiverDescs )
         {
@@ -225,7 +232,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     HttpRequestId HttpService::ping( const URLString & _url, int32_t _timeout, const HttpLambdaPing & _lambda, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -287,7 +294,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     HttpRequestId HttpService::getMessage( const URLString & _url, const HttpHeaders & _headers, int32_t _timeout, uint32_t _flags, const HttpReceiverInterfacePtr & _receiver, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -344,7 +351,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     HttpRequestId HttpService::postMessage( const URLString & _url, const HttpHeaders & _headers, int32_t _timeout, uint32_t _flags, const HttpRequestPostProperties & _params, const HttpReceiverInterfacePtr & _receiver, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -401,7 +408,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     HttpRequestId HttpService::deleteMessage( const URLString & _url, const HttpHeaders & _headers, int32_t _timeout, uint32_t _flags, const HttpReceiverInterfacePtr & _receiver, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -458,7 +465,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     HttpRequestId HttpService::headerData( const URLString & _url, const HttpHeaders & _headers, const Data & _data, int32_t _timeout, uint32_t _flags, const HttpReceiverInterfacePtr & _receiver, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -514,7 +521,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     HttpRequestId HttpService::getAsset( const URLString & _url, const String & _login, const String & _password, const ContentInterfacePtr & _content, int32_t _timeout, uint32_t _flags, const HttpReceiverInterfacePtr & _receiver, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -580,7 +587,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool HttpService::cancelRequest( HttpRequestId _id )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_HTTP_ERROR( "service is stop" );
 
@@ -612,7 +619,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void HttpService::onHttpRequestComplete( const HttpResponseInterfacePtr & _response )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             return;
         }

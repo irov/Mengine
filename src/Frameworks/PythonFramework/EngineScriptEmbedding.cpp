@@ -93,6 +93,7 @@
 #include "Kernel/InputServiceHelper.h"
 #include "Kernel/FileStreamHelper.h"
 #include "Kernel/UnicodeHelper.h"
+#include "Kernel/U32String.h"
 #include "Kernel/Assertion.h"
 #include "Kernel/AssertionResourceType.h"
 #include "Kernel/ConstStringHelper.h"
@@ -2151,6 +2152,8 @@ namespace Mengine
                 desc.dev = false;
                 desc.immediately = true;
                 desc.preload = false;
+                desc.all_locales = false;
+                desc.language = false;
 
                 desc.name = _name;
                 desc.type = _type;
@@ -2333,7 +2336,16 @@ namespace Mengine
                     return false;
                 }
 
-                if( font->validateText( ConstString::none(), _text.c_str(), _text.size() ) == false )
+                const Char * text = _text.c_str();
+                size_t size = _text.size();
+
+                U32String preparedText;
+                if( font->prepareText( text, size, &preparedText ) == false )
+                {
+                    return false;
+                }
+
+                if( font->validateText( ConstString::none(), preparedText ) == false )
                 {
                     return false;
                 }

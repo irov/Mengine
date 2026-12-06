@@ -6,6 +6,7 @@
 #include "PrefetchReceiver.h"
 
 #include "Kernel/ServiceBase.h"
+#include "Kernel/Vector.h"
 #include "Kernel/VectorConstString.h"
 #include "Kernel/Hashtable2.h"
 
@@ -15,6 +16,7 @@ namespace Mengine
         : public ServiceBase<PrefetcherServiceInterface>
     {
         DECLARE_FACTORABLE( PrefetcherService );
+        DECLARE_LIFECYCLEABLE();
 
     public:
         PrefetcherService();
@@ -25,7 +27,8 @@ namespace Mengine
         bool _availableService() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         bool addPrefetchTask( const ThreadTaskInterfacePtr & _task ) override;
@@ -55,6 +58,12 @@ namespace Mengine
         void visitPrefetches( Visitor * _visitor ) const override;
 
     protected:
+        void _preUpdate() override;
+
+    protected:
+        void dispatchCancelledPrefetches_();
+        void cancelPrefetch_( const ThreadTaskPrefetchPtr & _prefetcher );
+
         bool hasPrefetch_( const ContentInterfacePtr & _content, PrefetchReceiverPtr * const _receiver ) const;
         bool getPrefetch_( const ContentInterfacePtr & _content, PrefetchReceiverPtr * const _receiver ) const;
         bool popPrefetch_( const ContentInterfacePtr & _content, ThreadTaskPrefetchPtr * const _prefetch );
@@ -74,5 +83,8 @@ namespace Mengine
 
         typedef Hashtable2<FileGroupInterfacePtr, FilePath, PrefetchReceiverPtr> HashtablePrefetchReceiver;
         HashtablePrefetchReceiver m_prefetchReceivers;
+
+        typedef Vector<PrefetcherObserverInterfacePtr> VectorPrefetchObservers;
+        VectorPrefetchObservers m_cancelledObservers;
     };    
 }

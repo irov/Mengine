@@ -1,0 +1,12 @@
+{
+    "GAME_GLYPHS": {
+        "Glyph": [
+            "Roboto"
+        ]
+    },
+    "Roboto": {
+        "Type": "TTF",
+        "Path": ".downloads/fonts/Roboto-Black.ttf",
+        "License": ".downloads/fonts/Roboto_license.txt"
+    }
+}

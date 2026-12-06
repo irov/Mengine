@@ -73,7 +73,14 @@ namespace Mengine
         MENGINE_ASSERTION_ALLOCATOR( "memory" );
     }
     //////////////////////////////////////////////////////////////////////////
-    void MemoryService::_stopService()
+    bool MemoryService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void MemoryService::_deactivateService()
     {
         this->clearCacheBuffers();
     }

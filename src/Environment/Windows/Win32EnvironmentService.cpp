@@ -221,11 +221,11 @@ namespace Mengine
                 , VolumeSerialNumber
             );
 
-            Path VolumeSerialNumberBuffer = {'\0'};
-            Helper::stringalized( (uint32_t)VolumeSerialNumber, VolumeSerialNumberBuffer, MENGINE_MAX_PATH );
+            Char volumeSerialNumberBuffer[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( (uint32_t)VolumeSerialNumber, volumeSerialNumberBuffer );
 
             fingerprintGarbage.append( "_" );
-            fingerprintGarbage.append( VolumeSerialNumberBuffer );
+            fingerprintGarbage.append( volumeSerialNumberBuffer );
         }
 
         StaticString<MENGINE_SHA1_HEX_COUNT> fingerprint;

@@ -18,6 +18,8 @@ namespace Mengine
         void initialize( const ContentInterfacePtr & _content, const PrefetcherObserverInterfacePtr & _observer );
         void finalize();
 
+        PrefetcherObserverInterfacePtr cancelAndTakeObserver();
+
     protected:
         virtual void _finalize();
 
@@ -27,7 +29,6 @@ namespace Mengine
     protected:
         void _onThreadTaskPreparation() override;
         bool _onThreadTaskRun() override;
-        void _onThreadTaskCancel() override;
         void _onThreadTaskComplete( bool _successful ) override;
 
     protected:

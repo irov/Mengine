@@ -135,6 +135,9 @@ namespace Mengine
         void setDragStartThreshold( float _threshold );
         float getDragStartThreshold() const;
 
+        void setDragDirectionRatio( float _ratio );
+        float getDragDirectionRatio() const;
+
         void setDragInvertedX( bool _inverted );
         bool getDragInvertedX() const;
 
@@ -303,6 +306,7 @@ namespace Mengine
         float m_frictionFactor;
         float m_rigidity;
         float m_dragStartThreshold;
+        float m_dragDirectionRatio;
         float m_returnTime;
         float m_returnDuration;
         float m_snappingCoefficient;

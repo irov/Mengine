@@ -487,6 +487,16 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
+    bool AndroidRemoteConfig::hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const
+    {
+        MENGINE_UNUSED( _section );
+        MENGINE_UNUSED( _key );
+
+        *_value = _default;
+
+        return false;
+    }
+    //////////////////////////////////////////////////////////////////////////
     bool AndroidRemoteConfig::hasSection( const Char * _section ) const
     {
         JNIEnv * jenv = Mengine_JNI_GetEnv();

@@ -682,7 +682,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 MengineWebViewService service = this.getWebViewService();
                 String generation = command.optString("generation");
                 service.connectWebViewDocument(generation);
-                String quotedGeneration = JSONObject.quote(generation);
+                String quotedGeneration = MengineUtils.jsonStringQuote(generation);
                 String script = "window.Mengine && window.Mengine.connect(" + quotedGeneration + ")";
                 browser.evaluateJavascript(script, value -> {
                     this.updateSafeArea_();

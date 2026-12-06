@@ -393,9 +393,8 @@ namespace Mengine
         uint32_t projectVersion = APPLICATION_SERVICE()
             ->getProjectVersion();
 
-        constexpr size_t projectVersionCapacity = 32;
-        Char projectVersionString[projectVersionCapacity + 1] = {'\0'};
-        Helper::stringalized( projectVersion, projectVersionString, projectVersionCapacity );
+        Char projectVersionString[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+        Helper::stringalized( projectVersion, projectVersionString );
 
         bool debugMode = Helper::isDebugMode();
         bool publishMode = Helper::isBuildPublish();

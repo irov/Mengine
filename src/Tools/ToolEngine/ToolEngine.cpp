@@ -189,7 +189,7 @@ namespace Mengine
     {
         PLUGIN_SERVICE()
             ->stopPlugins();
-        SERVICE_PROVIDER_STOP();
+        SERVICE_PROVIDER_DEACTIVATE();
         PLUGIN_SERVICE()->unloadPlugins();
         VOCABULARY_REMOVE( STRINGIZE_STRING_LOCAL( "FileGroup" ), STRINGIZE_STRING_LOCAL( "dev" ) );
         FILE_SERVICE()->unmountFileGroup( STRINGIZE_STRING_LOCAL( "dev" ) );

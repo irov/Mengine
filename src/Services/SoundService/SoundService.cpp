@@ -199,7 +199,7 @@ namespace Mengine
         m_factoryWorkerTaskSoundBufferUpdate = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void SoundService::_stopService()
+    void SoundService::_deactivateService()
     {
         this->stopSounds_();
 
@@ -274,7 +274,7 @@ namespace Mengine
 
             if( source->isPause() == true )
             {
-                if( source->resume() == false )
+                if( this->resumeSoundSource_( identity ) == false )
                 {
                     LOGGER_ASSERTION( "invalid resume (play) identity [%u]"
                         , identity->getUniqueIdentity()
@@ -286,8 +286,6 @@ namespace Mengine
 
                     continue;
                 }
-
-                this->resumeSoundBufferUpdate_( identity );
 
                 continue;
             }
@@ -380,7 +378,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     SoundIdentityInterfacePtr SoundService::createSoundIdentity( bool _isHeadMode, const SoundBufferInterfacePtr & _buffer, ESoundSourceCategory _category, bool _streamable, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_ASSERTION( "service is stopped" );
 
@@ -511,7 +509,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     SoundBufferInterfacePtr SoundService::createSoundBufferFromFile( const ContentInterfacePtr & _content, bool _streamable, const DocumentInterfacePtr & _doc )
     {
-        if( this->isStopService() == true )
+        if( this->isDeactivatedService() == true )
         {
             LOGGER_ASSERTION( "service is stopped" );
 
@@ -768,43 +766,13 @@ namespace Mengine
                 }
             }
 
-            if( identity->getLoop() == true )
-            {
-                continue;
-            }
-
             const SoundSourceInterfacePtr & source = identity->getSoundSource();
 
-            if( source != nullptr && source->isFinished() == true )
+            MENGINE_ASSERTION_MEMORY_PANIC( source, "invalid playing sound source" );
+
+            if( source->isFinished() == false )
             {
-                identity->setState( ESS_STOP );
-
-                m_soundIdentitiesEndAux.emplace_back( identity );
-
                 continue;
-            }
-
-            float timeLeft = identity->getTimeLeft();
-            float timeNew = timeLeft - _context->time;
-
-            if( timeNew > 0.f )
-            {
-                identity->setTimeLeft( timeNew );
-
-                continue;
-            }
-
-            identity->setTimeLeft( 0.f );
-
-            bool silent = SOUND_SYSTEM()
-                ->isSilent();
-
-            if( source != nullptr )
-            {
-                if( silent == false )
-                {
-                    continue;
-                }
             }
 
             identity->setState( ESS_STOP );
@@ -902,13 +870,6 @@ namespace Mengine
                     return false;
                 }
 
-                float duration = source->getDuration();
-                float position = source->getPosition();
-
-                float timeLeft = duration - position;
-
-                _identity->setTimeLeft( timeLeft );
-
                 _identity->setState( ESS_PLAY );
 
                 if( _identity->getTurn() == true )
@@ -952,18 +913,11 @@ namespace Mengine
 
                 const SoundSourceInterfacePtr & source = _identity->getSoundSource();
 
-                float duration = source->getDuration();
-                float position = source->getPosition();
-
-                float timeLeft = duration - position;
-
-                _identity->setTimeLeft( timeLeft );
-
                 _identity->setState( ESS_PLAY );
 
                 if( _identity->getTurn() == true )
                 {
-                    if( source->resume() == false )
+                    if( this->resumeSoundSource_( _identity ) == false )
                     {
                         LOGGER_ASSERTION( "invalid resume identity: %u"
                             , _identity->getUniqueIdentity()
@@ -975,8 +929,6 @@ namespace Mengine
 
                         return false;
                     }
-
-                    this->resumeSoundBufferUpdate_( _identity );
                 }
 
                 const SoundListenerInterfacePtr & listener = _identity->getSoundListener();
@@ -1033,13 +985,6 @@ namespace Mengine
 
                 source->pause();
 
-                float duration = source->getDuration();
-                float position = source->getPosition();
-
-                float timeLeft = duration - position;
-
-                _identity->setTimeLeft( timeLeft );
-
                 const SoundListenerInterfacePtr & listener = _identity->getSoundListener();
 
                 if( listener != nullptr )
@@ -1092,17 +1037,11 @@ namespace Mengine
 
                 const SoundSourceInterfacePtr & source = _identity->getSoundSource();
 
-                float duration = source->getDuration();
-                float position = source->getPosition();
-
-                float timeLeft = duration - position;
-
-                _identity->setTimeLeft( timeLeft );
                 _identity->setState( ESS_PLAY );
 
                 if( _identity->getTurn() == true )
                 {
-                    if( source->resume() == false )
+                    if( this->resumeSoundSource_( _identity ) == false )
                     {
                         LOGGER_ASSERTION( "invalid resume identity: %u"
                             , _identity->getUniqueIdentity()
@@ -1114,8 +1053,6 @@ namespace Mengine
 
                         return false;
                     }
-
-                    this->resumeSoundBufferUpdate_( _identity );
                 }
 
                 const SoundListenerInterfacePtr & listener = _identity->getSoundListener();
@@ -1390,14 +1327,19 @@ namespace Mengine
             _position = duration;
         }
 
-        float currentPosition = source->getPosition();
+        float timeLeft = duration - _position;
 
-        if( mt::equal_f_f( currentPosition, _position ) == true )
+        // The reported position can round to the duration with PCM still queued.
+        if( _position < duration )
         {
-            float timeLeft = duration - _position;
-            _identity->setTimeLeft( timeLeft );
+            float currentPosition = source->getPosition();
 
-            return true;
+            if( mt::equal_f_f( currentPosition, _position ) == true )
+            {
+                _identity->setTimeLeft( timeLeft );
+
+                return true;
+            }
         }
 
         bool hasBufferUpdate = _identity->getWorkerUpdateBuffer() != nullptr;
@@ -1422,7 +1364,7 @@ namespace Mengine
 
         if( resumeBufferUpdate == true )
         {
-            if( source->resume() == false )
+            if( this->resumeSoundSource_( _identity ) == false )
             {
                 LOGGER_ASSERTION( "invalid resume identity: %u"
                     , identityId
@@ -1434,8 +1376,6 @@ namespace Mengine
 
                 return false;
             }
-
-            this->resumeSoundBufferUpdate_( _identity );
         }
 
         if( successful == false )
@@ -1443,8 +1383,40 @@ namespace Mengine
             return false;
         }
 
-        float timeLeft = duration - _position;
         _identity->setTimeLeft( timeLeft );
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool SoundService::resumeSoundSource_( const SoundIdentityInterfacePtr & _identity )
+    {
+        const SoundSourceInterfacePtr & source = _identity->getSoundSource();
+
+        if( source->resume() == false )
+        {
+            return false;
+        }
+
+        const ThreadWorkerSoundBufferUpdatePtr & worker = _identity->getWorkerUpdateBuffer();
+
+        if( worker == nullptr )
+        {
+            return true;
+        }
+
+        if( worker->isDone() == true )
+        {
+            this->stopSoundBufferUpdate_( _identity );
+
+            if( this->playSoundBufferUpdate_( _identity ) == false )
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        this->resumeSoundBufferUpdate_( _identity );
 
         return true;
     }

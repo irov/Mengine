@@ -71,7 +71,14 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void RenderTextureService::_stopService()
+    bool RenderTextureService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void RenderTextureService::_deactivateService()
     {
         m_prefetchQueue->stop();
     }

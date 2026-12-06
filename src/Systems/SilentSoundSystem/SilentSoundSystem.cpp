@@ -1,13 +1,10 @@
 #include "SilentSoundSystem.h"
 
 #include "Interface/ThreadSystemInterface.h"
+#include "Interface/TimelineServiceInterface.h"
 
-#include "Kernel/EnumeratorHelper.h"
-#include "Kernel/Logger.h"
 #include "Kernel/FactoryPool.h"
 #include "Kernel/AssertionFactory.h"
-
-#include "Config/StdAlgorithm.h"
 
 //////////////////////////////////////////////////////////////////////////
 SERVICE_FACTORY( SilentSoundSystem, Mengine::SilentSoundSystem );
@@ -27,7 +24,8 @@ namespace Mengine
     const ServiceRequiredList & SilentSoundSystem::requiredServices() const
     {
         static const ServiceRequiredList required = {
-            SERVICE_ID( ThreadSystemInterface )
+            SERVICE_ID( ThreadSystemInterface ),
+            SERVICE_ID( TimelineServiceInterface )
         };
 
         return required;
@@ -64,8 +62,6 @@ namespace Mengine
     {
         SilentSoundSourcePtr soundSource = m_factorySilentSoundSource->createObject( _doc );
 
-        soundSource->initialize( this );
-
         soundSource->setHeadMode( _isHeadMode );
         soundSource->setSoundBuffer( _buffer );
 
@@ -74,51 +70,13 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     SoundBufferInterfacePtr SilentSoundSystem::createSoundBuffer( const SoundDecoderInterfacePtr & _soundDecoder, bool _streamable, const DocumentInterfacePtr & _doc )
     {
+        MENGINE_UNUSED( _streamable );
+
         SilentSoundBufferPtr buffer = m_factorySilentSoundBuffer->createObject( _doc );
 
-        if( buffer->load( _soundDecoder, _streamable ) == false )
-        {
-            LOGGER_ERROR( "failed to load sound buffer from decoder" );
-
-            return nullptr;
-        }
+        buffer->load( _soundDecoder );
 
         return buffer;
-    }
-    //////////////////////////////////////////////////////////////////////////
-    UniqueId SilentSoundSystem::genSourceId()
-    {
-        UniqueId new_id = Helper::generateUniqueIdentity();
-
-        return new_id;
-    }
-    //////////////////////////////////////////////////////////////////////////
-    void SilentSoundSystem::releaseSourceId( UniqueId _sourceId )
-    {
-        MENGINE_UNUSED( _sourceId );
-
-        //Empty
-    }
-    //////////////////////////////////////////////////////////////////////////
-    UniqueId SilentSoundSystem::genBufferId()
-    {
-        UniqueId new_id = Helper::generateUniqueIdentity();
-
-        return new_id;
-    }
-    //////////////////////////////////////////////////////////////////////////
-    void SilentSoundSystem::releaseBufferId( UniqueId _bufferId )
-    {
-        MENGINE_UNUSED( _bufferId );
-
-        //Empty
-    }
-    //////////////////////////////////////////////////////////////////////////
-    void SilentSoundSystem::clearSourceId( UniqueId _sourceId )
-    {
-        MENGINE_UNUSED( _sourceId );
-
-        //Empty
     }
     //////////////////////////////////////////////////////////////////////////
 }

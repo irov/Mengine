@@ -2,9 +2,13 @@
 
 #include "Interface/ThreadSystemInterface.h"
 #include "Interface/ThreadServiceInterface.h"
+#include "Interface/TimelineServiceInterface.h"
+
+#include "ALSASoundBufferSilent.h"
 
 #include "Kernel/MixerSoundBufferMemory.h"
 #include "Kernel/MixerSoundBufferStream.h"
+#include "Kernel/FactorableUnique.h"
 #include "Kernel/FactoryPool.h"
 #include "Kernel/FactoryPoolWithListener.h"
 #include "Kernel/AssertionFactory.h"
@@ -13,10 +17,10 @@
 #include "Kernel/SpinLockScope.h"
 
 #include "Config/StdAlgorithm.h"
+#include "Config/StdErrno.h"
 #include "Config/StdMath.h"
 
 #include <algorithm>
-#include <cerrno>
 #include <chrono>
 #include <cstdint>
 #include <vector>
@@ -64,7 +68,8 @@ namespace Mengine
     const ServiceRequiredList & ALSASoundSystem::requiredServices() const
     {
         static const ServiceRequiredList required = {
-            SERVICE_ID( ThreadSystemInterface )
+            SERVICE_ID( ThreadSystemInterface ),
+            SERVICE_ID( TimelineServiceInterface )
         };
 
         return required;
@@ -81,7 +86,7 @@ namespace Mengine
 
         m_factorySoundBuffer = Helper::makeFactoryPoolWithMutex<MixerSoundBufferMemory, 32>( MENGINE_DOCUMENT_FACTORABLE );
         m_factorySoundBufferStream = Helper::makeFactoryPoolWithMutex<MixerSoundBufferStream, 32>( MENGINE_DOCUMENT_FACTORABLE );
-        m_factorySoundSource = Helper::makeFactoryPoolWithMutexAndListener<MixerSoundSource, 32>( this, &ALSASoundSystem::onDestroyMixerSoundSource_, MENGINE_DOCUMENT_FACTORABLE );
+        m_factorySoundSource = Helper::makeFactoryPoolWithMutexAndListener<ALSASoundSource, 32>( this, &ALSASoundSystem::onDestroySoundSource_, MENGINE_DOCUMENT_FACTORABLE );
 
         return true;
     }
@@ -101,75 +106,98 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void ALSASoundSystem::update()
     {
-        if( m_renderFailed.load() == true && m_renderFailureReported == false )
+        if( m_renderFailed.load() == false )
         {
-            m_renderFailureReported = true;
+            return;
+        }
 
-            LOGGER_ERROR( "ALSA render thread stopped after an unrecoverable device error" );
+        if( m_renderFailureReported == true )
+        {
+            return;
+        }
+
+        m_renderFailureReported = true;
+
+        LOGGER_ERROR( "ALSA render thread stopped after an unrecoverable device error" );
+
+        for( ALSASoundMixerBusDesc & bus : m_mixerBuses )
+        {
+            ALSASoundSourcePtr source;
+
+            {
+                MENGINE_SPINLOCK_SCOPE( bus.lock );
+
+                source = bus.source;
+            }
+
+            if( source == nullptr )
+            {
+                continue;
+            }
+
+            source->enableSilentPlayback();
         }
     }
     //////////////////////////////////////////////////////////////////////////
     bool ALSASoundSystem::isSilent() const
     {
-        bool silent = m_renderFailed.load();
+        if( m_renderFailed.load() == false )
+        {
+            return false;
+        }
 
-        return silent;
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     SoundSourceInterfacePtr ALSASoundSystem::createSoundSource( bool _isHeadMode, const SoundBufferInterfacePtr & _buffer, const DocumentInterfacePtr & _doc )
     {
-        MixerSoundSourcePtr soundSource = m_factorySoundSource->createObject( _doc );
+        ALSASoundSourcePtr soundSource = m_factorySoundSource->createObject( _doc );
 
         MENGINE_ASSERTION_MEMORY_PANIC( soundSource, "invalid sound source create" );
 
         soundSource->setHeadMode( _isHeadMode );
         soundSource->setSoundBuffer( _buffer );
-
-        if( soundSource->initialize() == false )
-        {
-            LOGGER_ASSERTION( "invalid sound source initialize" );
-
-            return nullptr;
-        }
+        soundSource->initialize( m_renderFailed );
 
         return soundSource;
     }
     //////////////////////////////////////////////////////////////////////////
     SoundBufferInterfacePtr ALSASoundSystem::createSoundBuffer( const SoundDecoderInterfacePtr & _decoder, bool _isStream, const DocumentInterfacePtr & _doc )
     {
-        MixerSoundBufferBasePtr base;
+        MixerSoundBufferBasePtr buffer;
 
-        if( _isStream == false || SERVICE_IS_INITIALIZE( ThreadServiceInterface ) == false )
+        if( m_renderFailed.load() == true )
         {
-            MixerSoundBufferMemoryPtr buffer = m_factorySoundBuffer->createObject( _doc );
-
-            MENGINE_ASSERTION_MEMORY_PANIC( buffer, "invalid create sound buffer" );
-
-            base = buffer;
+            buffer = Helper::makeFactorableUnique<ALSASoundBufferSilent>( _doc );
         }
         else
         {
-            MixerSoundBufferStreamPtr buffer = m_factorySoundBufferStream->createObject( _doc );
+            const FactoryInterfacePtr & factory = _isStream == true && SERVICE_IS_INITIALIZE( ThreadServiceInterface ) == true
+                ? m_factorySoundBufferStream
+                : m_factorySoundBuffer;
 
-            MENGINE_ASSERTION_MEMORY_PANIC( buffer, "invalid create sound stream buffer" );
+            buffer = factory->createObject( _doc );
 
-            base = buffer;
+            MENGINE_ASSERTION_MEMORY_PANIC( buffer, "invalid create sound buffer" );
         }
 
-        base->setOutputFrequency( m_outputSampleRate );
+        buffer->setOutputFrequency( m_outputSampleRate );
 
-        if( base->load( _decoder ) == false )
+        if( buffer->load( _decoder ) == false )
         {
             LOGGER_ASSERTION( "failed to create ALSA sound buffer" );
 
             return nullptr;
         }
 
-        return base;
+        return buffer;
     }
     //////////////////////////////////////////////////////////////////////////
     bool ALSASoundSystem::acquireSourceBus( const SoundSourceInterfacePtr & _source, uint32_t _frequency, uint32_t _channels, float _gain, uint32_t * const _busIndex )
     {
+        MENGINE_UNUSED( _frequency );
+        MENGINE_UNUSED( _channels );
+
         uint32_t busIndex = MENGINE_UNIX_MIXER_INPUT_BUS_COUNT;
 
         {
@@ -200,9 +228,7 @@ namespace Mengine
             ALSASoundMixerBusDesc & busDesc = m_mixerBuses[busIndex];
             MENGINE_SPINLOCK_SCOPE( busDesc.lock );
 
-            busDesc.source = _source;
-            busDesc.frequency = _frequency;
-            busDesc.channels = _channels;
+            busDesc.source = ALSASoundSourcePtr::from( _source );
         }
 
         this->setSourceBusVolume( busIndex, _gain );
@@ -228,8 +254,6 @@ namespace Mengine
             MENGINE_SPINLOCK_SCOPE( busDesc.lock );
 
             busDesc.source = nullptr;
-            busDesc.frequency = 0;
-            busDesc.channels = 0;
         }
 
         {
@@ -351,7 +375,7 @@ namespace Mengine
         for( uint32_t index = 0; index != MENGINE_UNIX_MIXER_INPUT_BUS_COUNT; ++index )
         {
             ALSASoundMixerBusDesc & busDesc = m_mixerBuses[index];
-            SoundSourceInterfacePtr source;
+            ALSASoundSourcePtr source;
 
             busDesc.enabled = false;
             busDesc.gain = 0.f;
@@ -360,8 +384,6 @@ namespace Mengine
                 MENGINE_SPINLOCK_SCOPE( busDesc.lock );
                 source = busDesc.source;
                 busDesc.source = nullptr;
-                busDesc.frequency = 0;
-                busDesc.channels = 0;
             }
 
             {
@@ -381,12 +403,11 @@ namespace Mengine
         std::vector<float> mixBuffer( (size_t)periodFrames * outputChannels );
         std::vector<int16_t> deviceBuffer( (size_t)periodFrames * outputChannels );
 
-        uint32_t pendingOffset = 0;
-        uint32_t pendingFrames = 0;
+        uint32_t pendingOffset = periodFrames;
 
         while( m_renderRunning.load() == true )
         {
-            if( pendingFrames == 0 )
+            if( pendingOffset == periodFrames )
             {
                 this->mixOutputFrames_( mixBuffer.data(), periodFrames, outputChannels );
 
@@ -396,23 +417,29 @@ namespace Mengine
                 }
 
                 pendingOffset = 0;
-                pendingFrames = periodFrames;
             }
 
-            snd_pcm_sframes_t written = ::snd_pcm_writei( m_pcm, deviceBuffer.data() + (size_t)pendingOffset * outputChannels, pendingFrames );
+            const int16_t * samples = deviceBuffer.data() + (size_t)pendingOffset * outputChannels;
+            uint32_t pendingFrames = periodFrames - pendingOffset;
+
+            snd_pcm_sframes_t written = ::snd_pcm_writei( m_pcm, samples, pendingFrames );
 
             if( written > 0 )
             {
                 pendingOffset += (uint32_t)written;
-                pendingFrames -= (uint32_t)written;
 
                 continue;
             }
 
-            if( written == -EAGAIN || written == 0 )
-            {
-                ::snd_pcm_wait( m_pcm, 100 );
+            int error = (int)written;
 
+            if( error == -EAGAIN || error == 0 )
+            {
+                error = ::snd_pcm_wait( m_pcm, 100 );
+            }
+
+            if( error >= 0 || error == -EAGAIN )
+            {
                 continue;
             }
 
@@ -421,11 +448,16 @@ namespace Mengine
                 break;
             }
 
-            int recoverResult = ::snd_pcm_recover( m_pcm, (int)written, 1 );
+            int recoverResult = error == -ESTRPIPE ? this->resumePCM_() : ::snd_pcm_recover( m_pcm, error, 1 );
 
             if( recoverResult >= 0 )
             {
                 continue;
+            }
+
+            if( m_renderRunning.load() == false )
+            {
+                break;
             }
 
             LOGGER_ERROR( "unrecoverable ALSA playback error: %s"
@@ -438,6 +470,36 @@ namespace Mengine
         }
 
         m_renderRunning = false;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    int ALSASoundSystem::resumePCM_()
+    {
+        int result = -EINTR;
+
+        while( m_renderRunning.load() == true )
+        {
+            result = ::snd_pcm_resume( m_pcm );
+
+            if( result != -EAGAIN )
+            {
+                break;
+            }
+
+            THREAD_SYSTEM()
+                ->sleep( 100 );
+        }
+
+        if( m_renderRunning.load() == false )
+        {
+            return -EINTR;
+        }
+
+        if( result < 0 )
+        {
+            result = ::snd_pcm_prepare( m_pcm );
+        }
+
+        return result;
     }
     //////////////////////////////////////////////////////////////////////////
     void ALSASoundSystem::mixOutputFrames_( float * _mixBuffer, uint32_t _frames, uint32_t _outputChannels )
@@ -455,7 +517,7 @@ namespace Mengine
 
             float gain = busDesc.gain.load();
 
-            SoundSourceInterfacePtr source;
+            ALSASoundSourcePtr source;
 
             {
                 MENGINE_SPINLOCK_SCOPE( busDesc.lock );
@@ -467,12 +529,11 @@ namespace Mengine
                 continue;
             }
 
-            MixerSoundSource * mixerSource = static_cast<MixerSoundSource *>(source.get());
-            mixerSource->renderMixerFrames( _frames, _outputChannels, _mixBuffer, gain );
+            source->renderMixerFrames( _frames, _outputChannels, _mixBuffer, gain );
         }
     }
     //////////////////////////////////////////////////////////////////////////
-    void ALSASoundSystem::onDestroyMixerSoundSource_( MixerSoundSource * _soundSource )
+    void ALSASoundSystem::onDestroySoundSource_( ALSASoundSource * _soundSource )
     {
         _soundSource->finalize();
     }

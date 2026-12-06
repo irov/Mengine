@@ -907,6 +907,7 @@ namespace Mengine
                 .def( "hasCharOffset", &TextField::hasCharOffset )
                 .def( "removeCharOffset", &TextField::removeCharOffset )
 
+                .def( "prepareText", &TextField::prepareText )
                 .def( "getTextSize", &TextField::getTextSize )
 
                 .def( "setMaxLength", &TextField::setMaxLength )
@@ -1388,6 +1389,8 @@ namespace Mengine
                 .def( "getVirtualAreaDisableDragIfInvalid", &VirtualArea::getDisableDragIfInvalid )
                 .def( "setVirtualAreaDragStartThreshold", &VirtualArea::setDragStartThreshold )
                 .def( "getVirtualAreaDragStartThreshold", &VirtualArea::getDragStartThreshold )
+                .def( "setVirtualAreaDragDirectionRatio", &VirtualArea::setDragDirectionRatio )
+                .def( "getVirtualAreaDragDirectionRatio", &VirtualArea::getDragDirectionRatio )
                 .def( "setVirtualAreaDragInvertedX", &VirtualArea::setDragInvertedX )
                 .def( "getVirtualAreaDragInvertedX", &VirtualArea::getDragInvertedX )
                 .def( "setVirtualAreaDragInvertedY", &VirtualArea::setDragInvertedY )

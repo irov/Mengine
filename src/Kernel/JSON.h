@@ -12,6 +12,7 @@
 #include "Kernel/PathString.h"
 #include "Kernel/URLString.h"
 #include "Kernel/VectorChar.h"
+#include "Kernel/Params.h"
 
 #include "jpp/jpp.hpp"
 
@@ -132,6 +133,24 @@ namespace jpp
         void operator()( const jpp::object & _obj, Mengine::VectorChar * const _value ) const;
     };
     //////////////////////////////////////////////////////////////////////////    
+    template<>
+    struct cast_object_extern<Mengine::ParamVariant>
+    {
+        void operator()( const jpp::object & _obj, Mengine::ParamVariant * const _value ) const;
+    };
+    //////////////////////////////////////////////////////////////////////////
+    template<>
+    struct cast_object_extern<Mengine::Params>
+    {
+        void operator()( const jpp::object & _obj, Mengine::Params * const _value ) const;
+    };
+    //////////////////////////////////////////////////////////////////////////
+    template<>
+    struct check_object_extern<Mengine::Params>
+    {
+        bool operator()( const jpp::object & _obj, Mengine::Params * const ) const;
+    };
+    //////////////////////////////////////////////////////////////////////////
     template<>
     struct check_object_extern<Mengine::ConstString>
     {

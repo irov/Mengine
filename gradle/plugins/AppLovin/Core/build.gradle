@@ -9,7 +9,7 @@ final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_BIGO = Utils.getBooleanAppPl
 final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_CHARTBOOST = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_CHARTBOOST")
 final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_DTEXCHANGE = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_DTEXCHANGE")
 final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_GOOGLEADMANAGER = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_GOOGLEADMANAGER")
-final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_ADMOB = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_ADMOB", ["MENGINE_APP_PLUGIN_ADMOB"])
+final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_ADMOB = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_ADMOB")
 final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_HYPRMX = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_HYPRMX")
 final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_INMOBI = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_INMOBI")
 final Boolean MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_IRONSOURCE = Utils.getBooleanAppPluginProperty("MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_IRONSOURCE")
@@ -64,14 +64,6 @@ if (MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_AMAZON == true) {
     }
 }
 
-if (MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_ADMOB == true) {
-    final Boolean MENGINE_APP_PLUGIN_ADMOB = Utils.existAppPlugin("MENGINE_APP_PLUGIN_ADMOB")
-
-    if (MENGINE_APP_PLUGIN_ADMOB == false) {
-        throw new GradleException("Plugin [AppLovin] mediation [AdMob] require plugin [AdMob]")
-    }
-}
-
 subprojects {
     repositories {
         maven { url 'https://artifacts.applovin.com/android' }
@@ -85,10 +77,6 @@ android {
 dependencies {
     if (MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_AMAZON == true) {
         implementation project(':plugins:Amazon')
-    }
-
-    if (MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_ADMOB == true) {
-        implementation project(':plugins:AdMob')
     }
 
     implementation api('com.applovin:applovin-sdk:13.7.0')

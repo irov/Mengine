@@ -9,6 +9,9 @@ src
     TTFInterface.h
     TTFFont.h
     TTFFont.cpp
+    TTFFontSettingsInterface.h
+    TTFFontSettings.h
+    TTFFontSettings.cpp
     TTFFontGlyph.h
     TTFFontGlyph.cpp
     TTFFontConfigLoader.h

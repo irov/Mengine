@@ -6,6 +6,7 @@
 #include "Kernel/Observable.h"
 #include "Kernel/BaseLifecycle.h"
 #include "Kernel/AssertionObservable.h"
+#include "Kernel/Assertion.h"
 
 #include "Config/TypeTraits.h"
 
@@ -24,7 +25,8 @@ namespace Mengine
             : m_serviceProvider( nullptr )
             , m_availableService( false )
             , m_initializeService( false )
-            , m_stopService( false )
+            , m_deactivatedService( false )
+            , m_runService( false )
         {
         }
 
@@ -114,11 +116,63 @@ namespace Mengine
             this->_replaceService();
         }
 
+        bool activateService() override
+        {
+            if( this->_activateService() == false )
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        void deactivateService() override
+        {
+            MENGINE_ASSERTION_FATAL( m_runService == false, "service '%s' deactivate while running"
+                , this->getServiceId()
+            );
+
+            if( m_initializeService == false )
+            {
+                return;
+            }
+
+            if( m_deactivatedService == true )
+            {
+                return;
+            }
+
+            m_deactivatedService = true;
+
+            this->_deactivateService();
+        }
+
         bool runService() override
         {
-            bool result = this->_runService();
+            MENGINE_ASSERTION_FATAL( m_runService == false, "service '%s' already run"
+                , this->getServiceId()
+            );
 
-            return result;
+            if( this->_runService() == false )
+            {
+                return false;
+            }
+
+            m_runService = true;
+
+            return true;
+        }
+
+        void stopService() override
+        {
+            if( m_runService == false )
+            {
+                return;
+            }
+
+            m_runService = false;
+
+            this->_stopService();
         }
 
     public:
@@ -130,6 +184,16 @@ namespace Mengine
         bool isInitializeService() const override
         {
             return m_initializeService;
+        }
+
+        bool isDeactivatedService() const override
+        {
+            return m_deactivatedService;
+        }
+
+        bool isRunService() const override
+        {
+            return m_runService;
         }
 
     protected:
@@ -160,6 +224,18 @@ namespace Mengine
             //Empty
         }
 
+        virtual bool _activateService()
+        {
+            //Empty
+
+            return true;
+        }
+
+        virtual void _deactivateService()
+        {
+            //Empty
+        }
+
         virtual bool _runService()
         {
             //Empty
@@ -167,28 +243,9 @@ namespace Mengine
             return true;
         }
 
-    protected:
-        void stopService() override
-        {
-            if( m_stopService == true )
-            {
-                return;
-            }
-
-            m_stopService = true;
-
-            this->_stopService();
-        }
-
-        bool isStopService() const override
-        {
-            return m_stopService;
-        }
-
-    protected:
         virtual void _stopService()
         {
-            //Empty       
+            //Empty
         }
 
     private:
@@ -210,6 +267,7 @@ namespace Mengine
 
         mutable bool m_availableService;
         bool m_initializeService;
-        bool m_stopService;
+        bool m_deactivatedService;
+        bool m_runService;
     };
 }

@@ -57,8 +57,9 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         void _dependencyService() override;
         bool _initializeService() override;
-        bool _runService() override;
         void _finalizeService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     protected:
         bool addHandler( const ConstString & _name, const MCPHandlerInterfacePtr & _handler ) override;

@@ -17,6 +17,7 @@
 #include "Kernel/VectorAspectRatioViewports.h"
 #include "Kernel/Color.h"
 #include "Kernel/VectorString.h"
+#include "Kernel/Params.h"
 
 namespace Mengine
 {
@@ -47,6 +48,7 @@ namespace Mengine
         virtual bool hasValue( const Char * _section, const Char * _key, const Tags & _default, Tags * const _value ) const = 0;
         virtual bool hasValue( const Char * _section, const Char * _key, const Resolution & _default, Resolution * const _value ) const = 0;
         virtual bool hasValue( const Char * _section, const Char * _key, const Color & _default, Color * const _value ) const = 0;
+        virtual bool hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const = 0;
 
     public:
         template<class T>

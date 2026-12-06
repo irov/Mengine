@@ -33,7 +33,8 @@ namespace Mengine
         void _dependencyService() override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     protected:
         Mosaic::Context * getContext() const override;

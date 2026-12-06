@@ -7,6 +7,8 @@
 #include "Kernel/VectorU32String.h"
 #include "Kernel/Tags.h"
 
+#include "Config/Lambda.h"
+
 namespace Mengine
 {
     class TextServiceInterface
@@ -38,6 +40,10 @@ namespace Mengine
     public:
         typedef Lambda<void( const TextEntryInterfacePtr & )> LambdaTextEntry;
         virtual void foreachTextEntry( const LambdaTextEntry & _lambda ) const = 0;
+
+    public:
+        typedef Lambda<bool( const FontInterfacePtr &, const Char32 *, size_t )> LambdaTextFontChunk;
+        virtual bool foreachTextFontChunk( const U32String & _text, const FontInterfacePtr & _baseFont, const LambdaTextFontChunk & _lambda ) const = 0;
 
     public:
         virtual void setTextAlias( const ConstString & _environment, const ConstString & _alias, const ConstString & _key ) = 0;

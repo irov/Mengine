@@ -349,7 +349,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    bool MacOSPlatformService::_runService()
+    bool MacOSPlatformService::_activateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -389,7 +389,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void MacOSPlatformService::_stopService()
+    void MacOSPlatformService::_deactivateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()

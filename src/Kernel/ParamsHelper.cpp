@@ -105,15 +105,15 @@ namespace Mengine
             }
                 , [&string_value]( const ParamInteger & _element )
             {
-                Char buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                Char buffer[MENGINE_STRINGALIZED_INT64_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
 
                 string_value.assign( buffer );
             }
                 , [&string_value]( const ParamDouble & _element )
             {
-                Char buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                Char buffer[MENGINE_STRINGALIZED_DOUBLE_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
 
                 string_value.assign( buffer );
             }
@@ -134,6 +134,13 @@ namespace Mengine
                 , [&string_value]( const ParamFilePath & _element )
             {
                 string_value.assign( _element.c_str(), _element.size() );
+            }
+                , [&string_value]( const ParamColor & _element )
+            {
+                Char buffer[MENGINE_STRINGALIZED_COLOR_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
+
+                string_value.assign( buffer );
             }
                 , [&string_value]( const FactorablePtr & _element )
             {
@@ -181,15 +188,15 @@ namespace Mengine
             }
                 , [&wstring_value]( const ParamInteger & _element )
             {
-                WChar buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                WChar buffer[MENGINE_STRINGALIZED_INT64_MAX_LENGTH + 1] = {L'\0'};
+                Helper::stringalized( _element, buffer );
 
                 wstring_value.assign( buffer );
             }
                 , [&wstring_value]( const ParamDouble & _element )
             {
-                WChar buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                WChar buffer[MENGINE_STRINGALIZED_DOUBLE_MAX_LENGTH + 1] = {L'\0'};
+                Helper::stringalized( _element, buffer );
 
                 wstring_value.assign( buffer );
             }
@@ -214,6 +221,13 @@ namespace Mengine
                 MENGINE_UNUSED( _element );
 
                 MENGINE_ASSERTION_NOT_IMPLEMENTED();
+            }
+                , [&wstring_value]( const ParamColor & _element )
+            {
+                WChar buffer[MENGINE_STRINGALIZED_COLOR_MAX_LENGTH + 1] = {L'\0'};
+                Helper::stringalized( _element, buffer );
+
+                wstring_value.assign( buffer );
             }
                 , [&wstring_value]( const FactorablePtr & _element )
             {
@@ -260,15 +274,15 @@ namespace Mengine
             }
                 , [&const_string_value]( const ParamInteger & _element )
             {
-                Char buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                Char buffer[MENGINE_STRINGALIZED_INT64_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
 
                 const_string_value = Helper::stringizeString( buffer );
             }
                 , [&const_string_value]( const ParamDouble & _element )
             {
-                Char buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                Char buffer[MENGINE_STRINGALIZED_DOUBLE_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
 
                 const_string_value = Helper::stringizeString( buffer );
             }
@@ -291,6 +305,13 @@ namespace Mengine
                 MENGINE_UNUSED( _element );
 
                 MENGINE_ASSERTION_NOT_IMPLEMENTED();
+            }
+                , [&const_string_value]( const ParamColor & _element )
+            {
+                Char buffer[MENGINE_STRINGALIZED_COLOR_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
+
+                const_string_value = Helper::stringizeString( buffer );
             }
                 , [&const_string_value]( const FactorablePtr & _element )
             {
@@ -337,15 +358,15 @@ namespace Mengine
             }
                 , [&file_path_value]( const ParamInteger & _element )
             {
-                Char buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                Char buffer[MENGINE_STRINGALIZED_INT64_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
 
                 file_path_value = Helper::stringizeFilePath( buffer );
             }
                 , [&file_path_value]( const ParamDouble & _element )
             {
-                Char buffer[256 + 1] = {'\0'};
-                Helper::stringalized( _element, buffer, 256 );
+                Char buffer[MENGINE_STRINGALIZED_DOUBLE_MAX_LENGTH + 1] = {'\0'};
+                Helper::stringalized( _element, buffer );
 
                 file_path_value = Helper::stringizeFilePath( buffer );
             }
@@ -368,6 +389,12 @@ namespace Mengine
                 , [&file_path_value]( const ParamFilePath & _element )
             {
                 file_path_value = _element;
+            }
+                , [&file_path_value]( const ParamColor & _element )
+            {
+                MENGINE_UNUSED( _element );
+
+                MENGINE_ASSERTION_NOT_IMPLEMENTED();
             }
                 , [&file_path_value]( const FactorablePtr & _element )
             {

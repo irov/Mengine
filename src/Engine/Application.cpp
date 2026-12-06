@@ -445,7 +445,14 @@ namespace Mengine
         this->unregisterSceneGenerator_();
     }
     //////////////////////////////////////////////////////////////////////////
-    void Application::_stopService()
+    bool Application::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Application::_deactivateService()
     {
         if( SERVICE_IS_INITIALIZE( PlayerServiceInterface ) == true )
         {
@@ -1947,9 +1954,9 @@ namespace Mengine
             , prevLocale.c_str()
         );
 
-        NOTIFICATION_NOTIFY( NOTIFICATOR_CHANGE_LOCALE_PREPARE, prevLocale, _locale );
-        NOTIFICATION_NOTIFY( NOTIFICATOR_CHANGE_LOCALE, prevLocale, _locale );
-        NOTIFICATION_NOTIFY( NOTIFICATOR_CHANGE_LOCALE_POST, prevLocale, _locale );
+        NOTIFICATION_NOTIFY( NOTIFICATOR_CHANGE_LOCALE_PREPARE, prevLocale, m_locale );
+        NOTIFICATION_NOTIFY( NOTIFICATOR_CHANGE_LOCALE, prevLocale, m_locale );
+        NOTIFICATION_NOTIFY( NOTIFICATOR_CHANGE_LOCALE_POST, prevLocale, m_locale );
 
         LOGGER_INFO( "system", "end change locale '%s' old '%s'"
             , m_locale.c_str()

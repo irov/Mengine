@@ -252,7 +252,14 @@ namespace Mengine
         m_factoryLoggerRecord = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void LoggerService::_stopService()
+    bool LoggerService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void LoggerService::_deactivateService()
     {
         m_historically = false;
 

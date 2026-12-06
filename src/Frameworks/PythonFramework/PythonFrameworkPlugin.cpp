@@ -3,6 +3,7 @@
 #include "Interface/ScriptServiceInterface.h"
 #include "Interface/ScriptProviderServiceInterface.h"
 
+#include "AccountScriptEmbedding.h"
 #include "AttributionScriptEmbedding.h"
 #include "ConstsScriptEmbedding.h"
 #include "EngineScriptEmbedding.h"
@@ -110,6 +111,11 @@ namespace Mengine
             return false;
         }
 
+        if( Helper::addScriptEmbedding<AccountScriptEmbedding>( MENGINE_DOCUMENT_FACTORABLE ) == false )
+        {
+            return false;
+        }
+
         if( Helper::addScriptEmbedding<KernelScriptEmbedding>( MENGINE_DOCUMENT_FACTORABLE ) == false )
         {
             return false;
@@ -172,6 +178,9 @@ namespace Mengine
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_BOOTSTRAPPER_INITIALIZE_GAME );
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_BOOTSTRAPPER_FINALIZE_GAME );
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_BOOTSTRAPPER_RUN );
+
+        SCRIPT_SERVICE()
+            ->removeScriptEmbedding( AccountScriptEmbedding::getFactorableType() );
 
         SCRIPT_SERVICE()
             ->removeScriptEmbedding( ConstsScriptEmbedding::getFactorableType() );

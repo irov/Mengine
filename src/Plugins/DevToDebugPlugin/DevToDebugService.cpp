@@ -213,7 +213,14 @@ namespace Mengine
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_BOOTSTRAPPER_FINALIZE_GAME );
     }
     //////////////////////////////////////////////////////////////////////////
-    void DevToDebugService::_stopService()
+    bool DevToDebugService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void DevToDebugService::_deactivateService()
     {
         if( m_thread != nullptr )
         {

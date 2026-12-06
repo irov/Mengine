@@ -36,6 +36,15 @@ namespace Mengine
             return result;
         }
 
+        //////////////////////////////////////////////////////////////////////////
+        template<class T, class ... Types>
+        const T * get( const Variant<Types ...> & _variant )
+        {
+            const T * value = std::get_if<T>( &_variant );
+
+            return value;
+        }
+        //////////////////////////////////////////////////////////////////////////
         template<class ... Types, class T>
         bool get( const Variant<Types ...> & _variant, T * const _value )
         {

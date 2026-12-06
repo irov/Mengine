@@ -288,6 +288,23 @@ namespace Mengine
         return false;
     }
     //////////////////////////////////////////////////////////////////////////
+    bool MultiConfig::hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const
+    {
+        MENGINE_THREAD_MUTEX_SCOPE( m_mutex );
+
+        for( const ConfigInterfacePtr & config : m_configs )
+        {
+            if( config->hasValue( _section, _key, _default, _value ) == true )
+            {
+                return true;
+            }
+        }
+
+        *_value = _default;
+
+        return false;
+    }
+    //////////////////////////////////////////////////////////////////////////
     bool MultiConfig::setValue( const Char * _section, const Char * _key, bool _value )
     {
         MENGINE_UNUSED( _section );

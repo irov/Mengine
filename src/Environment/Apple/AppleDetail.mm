@@ -468,6 +468,10 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
             value = [AppleString NSStringFromConstString:_element];
         }, [&value]( const Mengine::ParamFilePath & _element ) {
             value = [AppleString NSStringFromConstString:_element];
+        }, [&value]( const Mengine::ParamColor & _element ) {
+            int32_t argb = (int32_t)_element.getAsARGB();
+
+            value = [NSNumber numberWithInt:argb];
         }, [&value]( const Mengine::ParamFactorablePtr & _element ) {
             value = [[AppleFactorablePtr alloc] initWithValue:_element];
         } );

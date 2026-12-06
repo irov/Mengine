@@ -19,5 +19,7 @@ namespace Mengine
 
     protected:
         void notifyBootstrapperInitializeGame_();
+        void notifyChangeLocalePost_( const ConstString & _prevLocale, const ConstString & _locale );
+        void validateTexts_();
     };
 }

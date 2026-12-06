@@ -10,13 +10,21 @@ The loader is just another caller of that same API: `FontEffectFile` (a thin sub
 
 Two `FontEffectServiceInterface` factories wrap this:
 
-- `createFontEffectFromFile(content, effectName, sample, doc)` — file-backed effect (`UnknownFontEffectFileInterface`, declared in the engine `Interface/FontEffectInterface.h` and shared with `FEPlugin`). Wired into `Fonts.json` via `FEType: "FontEffectFile"` + `FEPath` + `FEName` (+ optional `FESample`).
+- `createFontEffectFromFile(content, effectName, sample, doc)` creates a file-backed effect (`UnknownFontEffectFileInterface`, declared in `Interface/FontEffectInterface.h` and shared with `FEPlugin`). Set `FEType` to `FontEffectFile` in the relevant locale entry in `Fonts.json`. Set `FEPath` and `FEName` the same way, with an optional `FESample`.
 - `createFontEffect(desc, sample, doc)` — convenience for game code that already has a `FontEffectDesc` in hand: it walks the struct and drives the same builder API, returning `nullptr` if any field is rejected. JSON parsing only ever happens inside the `fontEffect` dataflow; there is no API that turns bare JSON into an effect without going through a presets file.
 
-`Fonts.json` uses one set of keys for both effect backends; `FEType` names the prototype in the `"FontEffect"` category and selects which one is used — `"FEFile"` for `FEPlugin`'s FEF2 bundles (the default when `FEType` is omitted) or `"FontEffectFile"` for this plugin. The config loader (`TTFFontConfigLoader.cpp`) knows about neither plugin: it only generates the prototype and hands it the content, and each effect attaches its own dataflow in `setContent`.
+`Fonts.json` uses the same keys for both effect backends. `FEType` names the prototype in the `FontEffect` category. `FEFile` is the default and reads FEPlugin's FEF2 bundles. Use `FontEffectFile` for this plugin. `TTFFontSettings::genEffect` resolves the settings for the requested locale and creates the effect when the resolved `FEPath` is nonempty. Each effect attaches its own dataflow in `setContent`.
 
 ```json
-"Title": { "Type": "TTF", "Glyph": "RobotoBold", "Height": 48, "FEType": "FontEffectFile", "FEPath": "Fonts/Effects.json", "FEName": "GoldTitle", "FESample": 2 }
+"Title": {
+    "Type": "TTF",
+    "Glyph": { "all": "RobotoBold" },
+    "Height": { "all": 48 },
+    "FEType": { "all": "FontEffectFile" },
+    "FEPath": { "all": "Fonts/Effects.json" },
+    "FEName": { "all": "GoldTitle" },
+    "FESample": { "all": 2 }
+}
 ```
 
 `FESample`/`sample` is a supersample multiplier (glyphs rasterize at `Height * sample`, then downscale): use `1` for effects that are only sharp edges (fill, outline with `Sharpness: 0`), `2` or `4` when blur, glow, bevel or soft outlines need smoother edges. It only affects raster quality, never on-screen size.

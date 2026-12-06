@@ -27,6 +27,7 @@ import org.Mengine.Base.MengineParamAdRevenue;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineUtils;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -161,79 +162,73 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
     }
 
     protected String getMAAdParams(@NonNull MaxAd ad) {
-        StringBuilder sb = new StringBuilder(1024);
-
         MaxAdFormat format = ad.getFormat();
         String formatLabel = format.getLabel();
         AppLovinSdkUtils.Size size = ad.getSize();
         int sizeWidth = size.getWidth();
         int sizeHeight = size.getHeight();
+        List<Integer> dimensions = List.of(sizeWidth, sizeHeight);
         String adUnitId = ad.getAdUnitId();
         String networkName = ad.getNetworkName();
         String networkPlacement = ad.getNetworkPlacement();
         double revenue = ad.getRevenue();
         String revenuePrecision = ad.getRevenuePrecision();
 
-        sb.append("{");
-        sb.append(String.format(Locale.US, "\"format\": \"%s\"", formatLabel));
-        sb.append(String.format(Locale.US, ", \"size\": [%d, %d]", sizeWidth, sizeHeight));
-        sb.append(String.format(Locale.US, ", \"ad_unit_id\": \"%s\"", adUnitId));
-        sb.append(String.format(Locale.US, ", \"network_name\": \"%s\"", networkName));
-        sb.append(String.format(Locale.US, ", \"network_placement\": \"%s\"", networkPlacement));
-        sb.append(String.format(Locale.US, ", \"revenue\": %f", revenue));
-        sb.append(String.format(Locale.US, ", \"revenue_precision\": \"%s\"", revenuePrecision));
+        Map<String, Object> params = new HashMap<>();
+        params.put("format", formatLabel);
+        params.put("size", dimensions);
+        params.put("ad_unit_id", adUnitId);
+        params.put("network_name", networkName);
+        params.put("network_placement", networkPlacement);
+        params.put("revenue", revenue);
+        params.put("revenue_precision", revenuePrecision);
 
         String creativeId = ad.getCreativeId();
 
         if (creativeId != null) {
-            sb.append(String.format(Locale.US, ", \"creative_identifier\": \"%s\"", creativeId));
+            params.put("creative_identifier", creativeId);
         }
 
         String placement = ad.getPlacement();
 
         if (placement != null) {
-            sb.append(String.format(Locale.US, ", \"placement\": \"%s\"", placement));
+            params.put("placement", placement);
         }
 
         String dspName = ad.getDspName();
 
         if (dspName != null) {
-            sb.append(String.format(Locale.US, ", \"dsp_name\": \"%s\"", dspName));
+            params.put("dsp_name", dspName);
         }
 
         String dspId = ad.getDspId();
 
         if (dspId != null) {
-            sb.append(String.format(Locale.US, ", \"dsp_id\": \"%s\"", dspId));
+            params.put("dsp_id", dspId);
         }
 
-        sb.append("}");
+        String json = MengineUtils.jsonStringFromMap(params);
 
-        String params = sb.toString();
-
-        return params;
+        return json;
     }
 
     protected String getMaxErrorParams(@NonNull MaxError error) {
-        StringBuilder sb = new StringBuilder(512);
-
         int code = error.getCode();
         String message = error.getMessage();
-        int mediated_network_error_code = error.getMediatedNetworkErrorCode();
-        String mediated_network_error_message = error.getMediatedNetworkErrorMessage();
+        int mediatedNetworkErrorCode = error.getMediatedNetworkErrorCode();
+        String mediatedNetworkErrorMessage = error.getMediatedNetworkErrorMessage();
         long latency = error.getRequestLatencyMillis();
 
-        sb.append("{");
-        sb.append(String.format(Locale.US, "\"code\": %d", code));
-        sb.append(String.format(Locale.US, ", \"message\": \"%s\"", message));
-        sb.append(String.format(Locale.US, ", \"mediated_network_error_code\": %d", mediated_network_error_code));
-        sb.append(String.format(Locale.US, ", \"mediated_network_error_message\": \"%s\"", mediated_network_error_message));
-        sb.append(String.format(Locale.US, ", \"latency\": %d", latency));
-        sb.append("}");
+        Map<String, Object> params = new HashMap<>();
+        params.put("code", code);
+        params.put("message", message);
+        params.put("mediated_network_error_code", mediatedNetworkErrorCode);
+        params.put("mediated_network_error_message", mediatedNetworkErrorMessage);
+        params.put("latency", latency);
 
-        String params = sb.toString();
+        String json = MengineUtils.jsonStringFromMap(params);
 
-        return params;
+        return json;
     }
 
     protected void setState(@NonNull @Size(min = 1L, max = 1024L) String name, Object value) {

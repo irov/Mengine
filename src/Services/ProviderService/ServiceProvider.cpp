@@ -23,6 +23,7 @@ namespace Mengine
         , m_servicesCount( 0 )
         , m_leaveCount( 0 )
         , m_waitsCount( 0 )
+        , m_running( false )
 #if defined(MENGINE_DEBUG)
         , m_initializeServiceName( nullptr )
 #endif
@@ -107,6 +108,9 @@ namespace Mengine
             {
                 if( desc.exist == true && desc.service != nullptr )
                 {
+                    desc.service->stopService();
+                    desc.service->deactivateService();
+
                     desc.service->replaceService();
                     desc.service->finalizeService();
 
@@ -251,12 +255,12 @@ namespace Mengine
 
         _desc->initialize = true;
 
-        if( service->runService() == false )
+        if( service->activateService() == false )
         {
             *_result = false;
             _desc->initialize = false;
 
-            MENGINE_THROW_EXCEPTION( "invalid run service '%s' (waits) (doc: %s)"
+            MENGINE_THROW_EXCEPTION( "invalid activate service '%s' (doc: %s)"
                 , service->getServiceId()
                 , MENGINE_DOCUMENT_STR( _doc )
             );
@@ -286,6 +290,22 @@ namespace Mengine
                 , service->getServiceId()
                 , MENGINE_DOCUMENT_STR( _doc )
             );
+        }
+
+        if( m_running == true )
+        {
+            if( service->runService() == false )
+            {
+                *_result = false;
+                _desc->initialize = false;
+
+                this->autoUnregistration_( _desc );
+
+                MENGINE_THROW_EXCEPTION( "invalid run service '%s' (doc: %s)"
+                    , service->getServiceId()
+                    , MENGINE_DOCUMENT_STR( _doc )
+                );
+            }
         }
 
         this->deferredRequiredInitialize_( _desc, _doc, _result );
@@ -334,6 +354,9 @@ namespace Mengine
         {
             return false;
         }
+
+        desc->service->stopService();
+        desc->service->deactivateService();
 
         this->markServiceFinalized_( desc );
 
@@ -995,23 +1018,68 @@ namespace Mengine
         }
     }
     //////////////////////////////////////////////////////////////////////////
-    void ServiceProvider::stopServices()
+    bool ServiceProvider::runServices()
     {
-        for( uint32_t index = m_servicesCount; index != 0; --index )
-        {
-            ServiceDesc & desc = m_services[index - 1];
+        m_running = true;
 
-            if( desc.service == nullptr )
+        uint32_t serviceCount = m_servicesCount;
+
+        for( uint32_t index = 0; index != serviceCount; ++index )
+        {
+            ServiceDesc & desc = m_services[index];
+
+            if( desc.initialize == false )
             {
                 continue;
             }
 
-            if( desc.service->isInitializeService() == false )
+            if( desc.service->isRunService() == true )
+            {
+                continue;
+            }
+
+            if( desc.service->runService() == false )
+            {
+                LOGGER_ERROR( "invalid run service '%s'", desc.name.c_str() );
+
+                this->stopServices();
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void ServiceProvider::stopServices()
+    {
+        m_running = false;
+
+        for( uint32_t index = m_servicesCount; index != 0; --index )
+        {
+            ServiceDesc & desc = m_services[index - 1];
+
+            if( desc.initialize == false )
             {
                 continue;
             }
 
             desc.service->stopService();
+        }
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void ServiceProvider::deactivateServices()
+    {
+        for( uint32_t index = m_servicesCount; index != 0; --index )
+        {
+            ServiceDesc & desc = m_services[index - 1];
+
+            if( desc.initialize == false )
+            {
+                continue;
+            }
+
+            desc.service->deactivateService();
         }
     }
     //////////////////////////////////////////////////////////////////////////

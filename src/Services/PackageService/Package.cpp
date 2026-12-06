@@ -391,19 +391,6 @@ namespace Mengine
             }
         }
 
-        for( const PackageGlyphDesc & desc : m_glyphsDesc )
-        {
-            if( desc.platform.empty() == false && desc.platform.hasTags( platformTags ) == false )
-            {
-                continue;
-            }
-
-            if( this->disableGlyph_( desc ) == false )
-            {
-                return false;
-            }
-        }
-
         for( const PackageFontDesc & desc : m_fontsDesc )
         {
             if( desc.platform.empty() == false && desc.platform.hasTags( platformTags ) == false )
@@ -412,6 +399,19 @@ namespace Mengine
             }
 
             if( this->disableFont_( desc ) == false )
+            {
+                return false;
+            }
+        }
+
+        for( const PackageGlyphDesc & desc : m_glyphsDesc )
+        {
+            if( desc.platform.empty() == false && desc.platform.hasTags( platformTags ) == false )
+            {
+                continue;
+            }
+
+            if( this->disableGlyph_( desc ) == false )
             {
                 return false;
             }

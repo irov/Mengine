@@ -7,16 +7,12 @@
     },
     "Stage": {
         "Type": "TTF",
-        "Precompile": true,
-        "Path": ".downloads/fonts/Roboto-Black.ttf",
-        "Height": 32,
-        "DPI": 96
+        "Glyph": { "all": "Roboto" },
+        "Height": { "all": 32 }
     },
     "Time": {
         "Type": "TTF",
-        "Precompile": true,
-        "Path": ".downloads/fonts/Roboto-Black.ttf",
-        "Height": 28,
-        "DPI": 96
+        "Glyph": { "all": "Roboto" },
+        "Height": { "all": 28 }
     }
 }

@@ -29,7 +29,8 @@ namespace Mengine
         const ServiceRequiredList & requiredServices() const override;
         bool _initializeService() override;
         void _finalizeService() override;
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         ResourceBankInterfacePtr createResourceBank( uint32_t _reserved, const DocumentInterfacePtr & _doc ) override;

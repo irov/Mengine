@@ -1156,7 +1156,7 @@ namespace Mengine
         m_activityMutex = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    bool AndroidPlatformService::_runService()
+    bool AndroidPlatformService::_activateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -1174,7 +1174,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void AndroidPlatformService::_stopService()
+    void AndroidPlatformService::_deactivateService()
     {
         PlatformDateTime dateTime;
         DATETIME_SYSTEM()
@@ -1194,6 +1194,9 @@ namespace Mengine
     {
         for(;;)
         {
+            // Hardware updates can block while the UI thread needs the activity mutex.
+            NOTIFICATION_NOTIFY( NOTIFICATOR_PLATFORM_UPDATE );
+
             m_activityMutex->lock();
 
             if( this->updatePlatform() == false )
@@ -1298,6 +1301,8 @@ namespace Mengine
 
         for( ;; )
         {
+            NOTIFICATION_NOTIFY( NOTIFICATOR_PLATFORM_UPDATE );
+
             double currentTime = Helper::getElapsedTime();
 
             float frameTime = (float)(currentTime - m_prevTime);

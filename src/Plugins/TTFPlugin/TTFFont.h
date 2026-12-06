@@ -3,6 +3,7 @@
 #include "TTFIncluder.h"
 #include "TTFInterface.h"
 #include "TTFDataInterface.h"
+#include "TTFFontSettingsInterface.h"
 
 #include "Interface/MemoryInterface.h"
 #include "Interface/FontInterface.h"
@@ -48,8 +49,14 @@ namespace Mengine
         const FontEffectInterfacePtr & getEffect() const override;
 
     public:
+        void setSettings( const TTFFontSettingsInterfacePtr & _settings );
+
+    public:
         bool initialize() override;
         void finalize() override;
+
+        bool compile() override;
+        bool isAvailableFont() const override;
 
     protected:
         bool _compile() override;
@@ -96,6 +103,10 @@ namespace Mengine
 
     protected:
         void notifyRenderDeviceLostPrepare();
+        void notifyChangeLocale_( const ConstString & _prevLocale, const ConstString & _locale );
+
+        void applySettings_( const ConstString & _locale );
+        void unfetchPrefetched_( const FontGlyphInterfacePtr & _keepGlyph, const FontEffectInterfacePtr & _keepEffect );
 
     protected:
         void releaseGlyphs_();
@@ -106,6 +117,7 @@ namespace Mengine
         float getSampleInv() const;
 
     protected:
+        FT_Face getCompiledFace_() const;
         FT_Face getFTFace( const TTFDataInterfacePtr & _data ) const;
         bool updateFTFaceSize( FT_Face _face ) const;
 
@@ -116,6 +128,14 @@ namespace Mengine
         hb_font_t * m_hbFont;
 
         FontEffectInterfacePtr m_effect;
+
+        TTFFontSettingsInterfacePtr m_localeSettings;
+
+        FontGlyphInterfacePtr m_prefetchedGlyph;
+        FontEffectInterfacePtr m_prefetchedEffect;
+        uint32_t m_prefetchCount;
+
+        mutable bool m_missingGlyphReported;
 
         float m_ttfAscender;
         float m_ttfDescender;

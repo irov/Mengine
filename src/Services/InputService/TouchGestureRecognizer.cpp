@@ -3,6 +3,7 @@
 #include "Kernel/Assertion.h"
 
 #include "Config/StdAlgorithm.h"
+#include "Config/StdMath.h"
 
 namespace Mengine
 {
@@ -12,6 +13,7 @@ namespace Mengine
     static const float TOUCH_TAP_MAX_DISTANCE = 0.015f;
     static const float TOUCH_DOUBLE_TAP_MAX_DISTANCE = 0.025f;
     static const float TOUCH_PINCH_MIN_DISTANCE = 0.001f;
+    static const float TOUCH_ROTATION_MIN_RADIUS = 0.025f;
     //////////////////////////////////////////////////////////////////////////
     namespace Detail
     {
@@ -78,10 +80,12 @@ namespace Mengine
         , m_pinchTouch0( TC_TOUCH_INVALID )
         , m_pinchTouch1( TC_TOUCH_INVALID )
         , m_pinchDistance( 0.f )
+        , m_rotating( false )
     {
         for( TouchDesc & touch : m_touches )
         {
             touch.screen = mt::vec2f( 0.f, 0.f );
+            touch.rotationScreen = mt::vec2f( 0.f, 0.f );
             touch.active = false;
         }
     }
@@ -90,7 +94,7 @@ namespace Mengine
     {
     }
     //////////////////////////////////////////////////////////////////////////
-    bool TouchGestureRecognizer::handleButton( const InputMouseButtonEvent & _event, const Resolution & _resolution, InputGestureEvent * const _gesture )
+    uint32_t TouchGestureRecognizer::handleButton( const InputMouseButtonEvent & _event, const Resolution & _resolution, Gestures * const _gestures )
     {
         TouchDesc & touch = m_touches[_event.touchId];
 
@@ -98,16 +102,80 @@ namespace Mengine
             , _event.touchId
         );
 
-        touch.active = _event.isDown;
+        // Flush the old group before rebasing it. A release can carry its last position.
         touch.screen = _event.position.screen;
+        uint32_t count = 0;
+
+        if( m_rotating == true )
+        {
+            if( _event.isCancelled == true )
+            {
+                InputGestureEvent & gesture = (*_gestures)[count];
+                this->makeRotationEvent_( _event.base, _event.special, 0.f, IGP_CANCEL, &gesture );
+
+                ++count;
+                m_rotating = false;
+            }
+            else
+            {
+                if( this->updateRotation_( _event.base, _event.special, _resolution, &(*_gestures)[count] ) == true )
+                {
+                    ++count;
+                }
+
+                if( _event.isDown == false && m_touchCount == 2 )
+                {
+                    InputGestureEvent & gesture = (*_gestures)[count];
+                    this->makeRotationEvent_( _event.base, _event.special, 0.f, IGP_END, &gesture );
+
+                    ++count;
+                    m_rotating = false;
+                }
+            }
+        }
+
+        touch.active = _event.isDown;
+        touch.rotationScreen = touch.screen;
 
         if( _event.isDown == true )
         {
             ++m_touchCount;
+        }
+        else
+        {
+            --m_touchCount;
+        }
 
+        if( this->updatePinchOrTap_( _event, _resolution, &(*_gestures)[count] ) == true )
+        {
+            ++count;
+        }
+
+        if( _event.isDown == true && m_touchCount == 2 )
+        {
+            for( TouchDesc & sample : m_touches )
+            {
+                sample.rotationScreen = sample.screen;
+            }
+
+            m_rotating = true;
+
+            InputGestureEvent & gesture = (*_gestures)[count];
+            this->makeRotationEvent_( _event.base, _event.special, 0.f, IGP_BEGIN, &gesture );
+
+            ++count;
+        }
+
+        return count;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool TouchGestureRecognizer::updatePinchOrTap_( const InputMouseButtonEvent & _event, const Resolution & _resolution, InputGestureEvent * const _gesture )
+    {
+        if( _event.isDown == true )
+        {
             if( m_touchCount == 1 )
             {
-                m_startScreen = touch.screen;
+                m_startScreen = _event.position.screen;
                 m_startTimestamp = _event.base.timestamp;
                 m_tapCandidate = true;
 
@@ -133,8 +201,6 @@ namespace Mengine
 
             return true;
         }
-
-        --m_touchCount;
 
         if( _event.isCancelled == true )
         {
@@ -202,7 +268,24 @@ namespace Mengine
         }
     }
     //////////////////////////////////////////////////////////////////////////
-    bool TouchGestureRecognizer::finishMove( const InputTouchMoveEndEvent & _event, const Resolution & _resolution, InputGestureEvent * const _gesture )
+    uint32_t TouchGestureRecognizer::finishMove( const InputTouchMoveEndEvent & _event, const Resolution & _resolution, Gestures * const _gestures )
+    {
+        uint32_t count = 0;
+
+        if( this->updatePinch_( _event, _resolution, &(*_gestures)[count] ) == true )
+        {
+            ++count;
+        }
+
+        if( this->updateRotation_( _event.base, _event.special, _resolution, &(*_gestures)[count] ) == true )
+        {
+            ++count;
+        }
+
+        return count;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool TouchGestureRecognizer::updatePinch_( const InputTouchMoveEndEvent & _event, const Resolution & _resolution, InputGestureEvent * const _gesture )
     {
         if( m_touchCount != 2 )
         {
@@ -392,6 +475,116 @@ namespace Mengine
         Detail::fillTouchGestureEvent( _base, _special, IGT_MAGNIFICATION, screen, _phase, m_pinchTouch0, m_pinchTouch1, _gesture );
 
         _gesture->scale = _scale;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool TouchGestureRecognizer::updateRotation_( const InputBaseData & _base, const InputSpecialData & _special, const Resolution & _resolution, InputGestureEvent * const _gesture )
+    {
+        if( m_rotating == false )
+        {
+            return false;
+        }
+
+        mt::vec2f previousCenter( 0.f, 0.f );
+        mt::vec2f center( 0.f, 0.f );
+
+        for( const TouchDesc & touch : m_touches )
+        {
+            if( touch.active == false )
+            {
+                continue;
+            }
+
+            previousCenter += touch.rotationScreen;
+            center += touch.screen;
+        }
+
+        float inverseCount = 1.f / static_cast<float>(m_touchCount);
+
+        previousCenter *= inverseCount;
+        center *= inverseCount;
+
+        float dot = 0.f;
+        float cross = 0.f;
+        float previousSpread = 0.f;
+        float spread = 0.f;
+
+        for( TouchDesc & touch : m_touches )
+        {
+            if( touch.active == false )
+            {
+                continue;
+            }
+
+            mt::vec2f previous = Detail::calcTouchDelta( previousCenter, touch.rotationScreen, _resolution );
+            mt::vec2f current = Detail::calcTouchDelta( center, touch.screen, _resolution );
+
+            dot += mt::dot_v2_v2( previous, current );
+            cross += previous.y * current.x - previous.x * current.y;
+            previousSpread += mt::dot_v2_v2( previous, previous );
+            spread += mt::dot_v2_v2( current, current );
+
+            touch.rotationScreen = touch.screen;
+        }
+
+        float minimumSpread = static_cast<float>(m_touchCount) * TOUCH_ROTATION_MIN_RADIUS * TOUCH_ROTATION_MIN_RADIUS;
+
+        if( previousSpread < minimumSpread )
+        {
+            return false;
+        }
+
+        if( spread < minimumSpread )
+        {
+            return false;
+        }
+
+        // Match AppKit's counterclockwise sign even though screen Y increases downward.
+        float angle = StdMath::atan2f( cross, dot );
+
+        if( StdMath::fabsf( angle ) < StdMath::constant_eps )
+        {
+            return false;
+        }
+
+        float degrees = angle * StdMath::constant_rad2deg;
+
+        this->makeRotationEvent_( _base, _special, degrees, IGP_CHANGE, _gesture );
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void TouchGestureRecognizer::makeRotationEvent_( const InputBaseData & _base, const InputSpecialData & _special, float _degrees, EInputGesturePhase _phase, InputGestureEvent * const _gesture ) const
+    {
+        mt::vec2f center( 0.f, 0.f );
+        ETouchCode first = TC_TOUCH_INVALID;
+        ETouchCode second = TC_TOUCH_INVALID;
+
+        for( uint32_t index = 0; index != MENGINE_INPUT_MAX_TOUCH; ++index )
+        {
+            const TouchDesc & touch = m_touches[index];
+
+            if( touch.active == false )
+            {
+                continue;
+            }
+
+            center += touch.screen;
+
+            if( first == TC_TOUCH_INVALID )
+            {
+                first = static_cast<ETouchCode>(index);
+            }
+            else if( second == TC_TOUCH_INVALID )
+            {
+                second = static_cast<ETouchCode>(index);
+            }
+        }
+
+        center *= 1.f / static_cast<float>(m_touchCount);
+
+        Detail::fillTouchGestureEvent( _base, _special, IGT_ROTATION, center, _phase, first, second, _gesture );
+
+        _gesture->degrees = _degrees;
     }
     //////////////////////////////////////////////////////////////////////////
 }

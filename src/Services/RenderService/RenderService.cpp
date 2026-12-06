@@ -162,7 +162,14 @@ namespace Mengine
         m_factoryRenderBatch = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void RenderService::_stopService()
+    bool RenderService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void RenderService::_deactivateService()
     {
         if( m_windowCreated == false )
         {

@@ -2,19 +2,20 @@
 
 #include "Interface/ThreadSystemInterface.h"
 #include "Interface/ThreadServiceInterface.h"
+#include "Interface/TimelineServiceInterface.h"
 
+#include "AAudioSoundBufferStream.h"
 #include "AAudioSoundMixer.h"
+#include "AAudioSoundSource.h"
 
 #include "Kernel/MixerSoundBufferMemory.h"
-#include "Kernel/MixerSoundBufferStream.h"
-#include "Kernel/MixerSoundSource.h"
 #include "Kernel/FactoryPool.h"
 #include "Kernel/FactoryPoolWithListener.h"
 #include "Kernel/FactorableUnique.h"
 #include "Kernel/AssertionFactory.h"
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/Logger.h"
-#include "Kernel/TimestampHelper.h"
+#include "Kernel/NotificationHelper.h"
 
 //////////////////////////////////////////////////////////////////////////
 SERVICE_FACTORY( SoundSystem, Mengine::AAudioSoundSystem );
@@ -42,12 +43,11 @@ namespace Mengine
     }
     //////////////////////////////////////////////////////////////////////////
     const uint32_t OUTPUT_FREQUENCY = 48000;
-    const Timestamp STREAM_REOPEN_DELAY = 1000;
     //////////////////////////////////////////////////////////////////////////
     AAudioSoundSystem::AAudioSoundSystem()
         : m_stream( nullptr )
-        , m_reopenTimestamp( 0 )
         , m_startRequested( false )
+        , m_reopenRequested( false )
         , m_active( true )
     {
     }
@@ -59,7 +59,9 @@ namespace Mengine
     const ServiceRequiredList & AAudioSoundSystem::requiredServices() const
     {
         static const ServiceRequiredList required = {
-            SERVICE_ID( ThreadSystemInterface )
+            SERVICE_ID( ThreadSystemInterface ),
+            SERVICE_ID( NotificationServiceInterface ),
+            SERVICE_ID( TimelineServiceInterface )
         };
 
         return required;
@@ -69,23 +71,15 @@ namespace Mengine
     {
         m_mixer = Helper::makeFactorableUnique<AAudioSoundMixer>( MENGINE_DOCUMENT_FACTORABLE );
 
-        if( this->openStream_() == false )
-        {
-            m_mixer = nullptr;
-
-            return false;
-        }
-
         m_factorySoundBuffer = Helper::makeFactoryPoolWithMutex<MixerSoundBufferMemory, 32>( MENGINE_DOCUMENT_FACTORABLE );
-        m_factorySoundBufferStream = Helper::makeFactoryPoolWithMutex<MixerSoundBufferStream, 32>( MENGINE_DOCUMENT_FACTORABLE );
-        m_factorySoundSource = Helper::makeFactoryPoolWithMutexAndListener<MixerSoundSource, 32>( this, &AAudioSoundSystem::onDestroyMixerSoundSource_, MENGINE_DOCUMENT_FACTORABLE );
+        m_factorySoundBufferStream = Helper::makeFactoryPoolWithMutex<AAudioSoundBufferStream, 32>( MENGINE_DOCUMENT_FACTORABLE );
+        m_factorySoundSource = Helper::makeFactoryPoolWithMutexAndListener<AAudioSoundSource, 32>( this, &AAudioSoundSystem::onDestroySoundSource_, MENGINE_DOCUMENT_FACTORABLE );
 
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void AAudioSoundSystem::_finalizeService()
     {
-        this->closeStream_();
         m_mixer->clearSources();
         m_mixer = nullptr;
 
@@ -98,64 +92,53 @@ namespace Mengine
         m_factorySoundSource = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
+    bool AAudioSoundSystem::_runService()
+    {
+        m_reopenRequested = false;
+
+        this->openStream_();
+        this->updateStreamState_();
+
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_PLATFORM_UPDATE, &AAudioSoundSystem::notifyPlatformUpdate_, MENGINE_DOCUMENT_FACTORABLE );
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AAudioSoundSystem::_stopService()
+    {
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_PLATFORM_UPDATE );
+
+        this->closeStream_();
+    }
+    //////////////////////////////////////////////////////////////////////////
     void AAudioSoundSystem::update()
     {
-        aaudio_result_t error = m_mixer->takeError();
-
-        if( error != AAUDIO_OK )
-        {
-            if( error == AAUDIO_ERROR_DISCONNECTED )
-            {
-                LOGGER_WARNING( "AAudio output disconnected, reopening stream" );
-            }
-            else
-            {
-                LOGGER_ERROR( "AAudio output error: %s, reopening stream"
-                    , AAudio_convertResultToText( error )
-                );
-            }
-
-            this->closeStream_();
-        }
-
-        if( m_stream == nullptr )
-        {
-            if( m_active == false )
-            {
-                return;
-            }
-
-            Timestamp now = Helper::getSystemTimestamp();
-
-            if( now < m_reopenTimestamp )
-            {
-                return;
-            }
-
-            if( this->openStream_() == false )
-            {
-                m_reopenTimestamp = now + STREAM_REOPEN_DELAY;
-
-                return;
-            }
-        }
-
-        this->updateStreamState_();
+        //Empty
     }
     //////////////////////////////////////////////////////////////////////////
     bool AAudioSoundSystem::isSilent() const
     {
-        if( m_stream == nullptr )
+        if( m_stream != nullptr )
         {
-            return true;
+            return false;
         }
 
-        return false;
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool AAudioSoundSystem::isOutputReady() const
+    {
+        if( m_mixer->isOutputReady() == false )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     SoundSourceInterfacePtr AAudioSoundSystem::createSoundSource( bool _isHeadMode, const SoundBufferInterfacePtr & _buffer, const DocumentInterfacePtr & _doc )
     {
-        MixerSoundSourcePtr source = m_factorySoundSource->createObject( _doc );
+        AAudioSoundSourcePtr source = m_factorySoundSource->createObject( _doc );
 
         MENGINE_ASSERTION_MEMORY_PANIC( source, "invalid sound source create" );
 
@@ -216,7 +199,9 @@ namespace Mengine
             return false;
         }
 
-        if( m_mixer->acquireSourceBus( _source, _gain, _busIndex ) == false )
+        AAudioSoundSourcePtr source = AAudioSoundSourcePtr::from( _source );
+
+        if( m_mixer->acquireSourceBus( source, _gain, _busIndex ) == false )
         {
             return false;
         }
@@ -251,8 +236,12 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AAudioSoundSystem::_onApplicationDidBecomeActive()
     {
+        if( m_active == false )
+        {
+            m_reopenRequested = m_stream == nullptr;
+        }
+
         m_active = true;
-        this->update();
     }
     //////////////////////////////////////////////////////////////////////////
     void AAudioSoundSystem::_onApplicationWillEnterForeground()
@@ -268,16 +257,49 @@ namespace Mengine
     void AAudioSoundSystem::_onApplicationWillResignActive()
     {
         m_active = false;
-        this->updateStreamState_();
+
+        m_mixer->setOutputReady( false );
     }
     //////////////////////////////////////////////////////////////////////////
     void AAudioSoundSystem::_onApplicationWillTerminate()
     {
-        m_active = false;
-        this->closeStream_();
+        this->_onApplicationWillResignActive();
     }
     //////////////////////////////////////////////////////////////////////////
-    bool AAudioSoundSystem::openStream_()
+    void AAudioSoundSystem::notifyPlatformUpdate_()
+    {
+        aaudio_result_t error = m_mixer->takeError();
+
+        if( error == AAUDIO_ERROR_DISCONNECTED )
+        {
+            LOGGER_WARNING( "AAudio output disconnected, reopening stream" );
+
+            this->closeStream_();
+
+            m_reopenRequested = true;
+        }
+        else if( error != AAUDIO_OK )
+        {
+            LOGGER_ERROR( "AAudio output error: %s, sound is off until the application becomes active"
+                , AAudio_convertResultToText( error )
+            );
+
+            this->closeStream_();
+
+            m_reopenRequested = false;
+        }
+
+        if( m_reopenRequested == true && m_active == true )
+        {
+            m_reopenRequested = false;
+
+            this->openStream_();
+        }
+
+        this->updateStreamState_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AAudioSoundSystem::openStream_()
     {
         AAudioStreamBuilder * builder = nullptr;
         aaudio_result_t result = AAudio_createStreamBuilder( &builder );
@@ -288,7 +310,7 @@ namespace Mengine
                 , AAudio_convertResultToText( result )
             );
 
-            return false;
+            return;
         }
 
         AAudioSoundMixer * mixer = m_mixer.get();
@@ -313,7 +335,7 @@ namespace Mengine
 
             this->closeStream_();
 
-            return false;
+            return;
         }
 
         int32_t sampleRate = AAudioStream_getSampleRate( m_stream );
@@ -328,7 +350,7 @@ namespace Mengine
 
             this->closeStream_();
 
-            return false;
+            return;
         }
 
         if( channelCount != AAUDIO_MIXER_OUTPUT_CHANNEL_COUNT )
@@ -339,7 +361,7 @@ namespace Mengine
 
             this->closeStream_();
 
-            return false;
+            return;
         }
 
         if( format != AAUDIO_FORMAT_PCM_FLOAT )
@@ -350,19 +372,16 @@ namespace Mengine
 
             this->closeStream_();
 
-            return false;
+            return;
         }
 
         m_mixer->setStream( m_stream );
         m_startRequested = false;
-        m_reopenTimestamp = 0;
 
         LOGGER_MESSAGE( "AAudioSoundSystem initialized with %d Hz, %d channels"
             , sampleRate
             , channelCount
         );
-
-        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void AAudioSoundSystem::closeStream_()
@@ -390,7 +409,15 @@ namespace Mengine
 
         if( active == m_startRequested )
         {
-            return;
+            if( active == false )
+            {
+                return;
+            }
+
+            if( m_mixer->isOutputReady() == true )
+            {
+                return;
+            }
         }
 
         // Refresh asynchronous state transitions without blocking the engine thread.
@@ -405,8 +432,26 @@ namespace Mengine
             return;
         }
 
+        if( state == AAUDIO_STREAM_STATE_DISCONNECTED )
+        {
+            AAudioStream * stream = m_stream;
+            m_mixer->onAAudioSoundMixerAudioError( stream, AAUDIO_ERROR_DISCONNECTED );
+
+            return;
+        }
+
         if( active == true )
         {
+            if( m_startRequested == true )
+            {
+                if( state == AAUDIO_STREAM_STATE_STARTED )
+                {
+                    m_mixer->setOutputReady( true );
+                }
+
+                return;
+            }
+
             if( state == AAUDIO_STREAM_STATE_STARTING )
             {
                 return;
@@ -431,7 +476,7 @@ namespace Mengine
         m_startRequested = active;
     }
     //////////////////////////////////////////////////////////////////////////
-    void AAudioSoundSystem::onDestroyMixerSoundSource_( MixerSoundSource * _source )
+    void AAudioSoundSystem::onDestroySoundSource_( AAudioSoundSource * _source )
     {
         _source->finalize();
     }

@@ -327,7 +327,7 @@ namespace Mengine
         m_kernel = kernel;
 
         m_pyOldExcepthook = m_kernel->get_sys_excepthook();
-        m_kernel->incref( m_pyOldExcepthook );
+        m_kernel->xincref( m_pyOldExcepthook );
 
         m_kernel->set_sys_excepthook_f( &Detail::py_excepthook, this );
 
@@ -400,10 +400,10 @@ namespace Mengine
             ;
 
         m_pyOldStdOutHandle = m_kernel->getStdOutHandle();
-        m_kernel->incref( m_pyOldStdOutHandle );
+        m_kernel->xincref( m_pyOldStdOutHandle );
 
         m_pyOldStdErrorHandle = m_kernel->getStdErrorHandle();
-        m_kernel->incref( m_pyOldStdErrorHandle );
+        m_kernel->xincref( m_pyOldStdErrorHandle );
 
         PythonScriptLoggerPtr loggerWarning = Helper::makeFactorableUnique<PythonScriptLogger>( MENGINE_DOCUMENT_FACTORABLE );
 
@@ -759,7 +759,7 @@ namespace Mengine
         m_factoryEntityEventable = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    bool PythonScriptService::_runService()
+    bool PythonScriptService::_activateService()
     {
 #if defined(MENGINE_DEBUG)
         NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_ASSERTION, &PythonScriptService::notifyAssertion_, MENGINE_DOCUMENT_FACTORABLE );
@@ -768,7 +768,7 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void PythonScriptService::_stopService()
+    void PythonScriptService::_deactivateService()
     {
 #if defined(MENGINE_DEBUG)
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_ASSERTION );

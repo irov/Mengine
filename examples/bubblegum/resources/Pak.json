@@ -1,0 +1,23 @@
+{
+    "Glyphs": {
+        "Glyph": [
+            {
+                "Path": "Glyphs.json"
+            }
+        ]
+    },
+    "Fonts": {
+        "Font": [
+            {
+                "Path": "Fonts.json"
+            }
+        ]
+    },
+    "Texts": {
+        "Text": [
+            {
+                "Path": "Texts.xml"
+            }
+        ]
+    }
+}

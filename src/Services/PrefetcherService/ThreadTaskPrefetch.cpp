@@ -1,5 +1,7 @@
 #include "ThreadTaskPrefetch.h"
 
+#include "Config/StdUtility.h"
+
 namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
@@ -28,6 +30,18 @@ namespace Mengine
         m_stream = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
+    PrefetcherObserverInterfacePtr ThreadTaskPrefetch::cancelAndTakeObserver()
+    {
+        PrefetcherObserverInterfacePtr observer = StdUtility::move( m_observer );
+
+        if( this->cancel() == true )
+        {
+            this->join();
+        }
+
+        return observer;
+    }
+    //////////////////////////////////////////////////////////////////////////
     void ThreadTaskPrefetch::_finalize()
     {
         //Empty
@@ -47,19 +61,24 @@ namespace Mengine
         return successful;
     }
     //////////////////////////////////////////////////////////////////////////
-    void ThreadTaskPrefetch::_onThreadTaskCancel()
-    {
-        PrefetcherObserverInterfacePtr observer = m_observer;
-        observer->onPrefetchCancel();
-    }
-    //////////////////////////////////////////////////////////////////////////
     void ThreadTaskPrefetch::_onThreadTaskComplete( bool _successful )
     {
         m_content = nullptr;
         m_stream = nullptr;
 
-        PrefetcherObserverInterfacePtr observer = m_observer;
-        m_observer = nullptr;
+        PrefetcherObserverInterfacePtr observer = StdUtility::move( m_observer );
+
+        if( observer == nullptr )
+        {
+            return;
+        }
+
+        if( this->isCancel() == true )
+        {
+            observer->onPrefetchCancel();
+
+            return;
+        }
 
         observer->onPrefetchComplete( _successful );
     }

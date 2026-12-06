@@ -8,8 +8,6 @@
 
 #include "Kernel/ServiceBase.h"
 
-#include "Config/UniqueId.h"
-
 namespace Mengine
 {
     class SilentSoundSystem
@@ -35,15 +33,6 @@ namespace Mengine
     public:
         SoundSourceInterfacePtr createSoundSource( bool _isHeadMode, const SoundBufferInterfacePtr & _sample, const DocumentInterfacePtr & _doc ) override;
         SoundBufferInterfacePtr createSoundBuffer( const SoundDecoderInterfacePtr & _soundDecoder, bool _streamable, const DocumentInterfacePtr & _doc ) override;
-
-    public:
-        UniqueId genSourceId();
-        void releaseSourceId( UniqueId _sourceId );
-        void clearSourceId( UniqueId _sourceId );
-
-    public:
-        UniqueId genBufferId();
-        void releaseBufferId( UniqueId _bufferId );
 
     protected:
         FactoryInterfacePtr m_factorySilentSoundBuffer;

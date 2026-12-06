@@ -960,6 +960,13 @@ public class MengineUtils {
         return new JSONObject(map);
     }
 
+    @NonNull
+    public static String jsonStringQuote(@Nullable String value) {
+        String jsonString = JSONObject.quote(value);
+
+        return jsonString;
+    }
+
     @Nullable
     public static String jsonStringFromMap(@NonNull Map<String, Object> map) {
         JSONObject jsonObject = MengineUtils.jsonObjectFromMap(map);

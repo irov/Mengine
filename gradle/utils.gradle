@@ -71,6 +71,16 @@ Utils.getIntegerProperty = { final String name, final Integer d ->
     }
 }
 
+Utils.getProjectBuildName = { final Project p ->
+    if (p.parent == null || p.parent == p.rootProject) {
+        return p.name
+    }
+
+    final String parentBuildName = Utils.getProjectBuildName(p.parent)
+
+    return parentBuildName + "." + p.name
+}
+
 Utils.isEnableAllLibrary = { -> Boolean
     return Utils.getBooleanProperty("MENGINE_APP_LIBRARY_ENABLE_ALL", false)
 }

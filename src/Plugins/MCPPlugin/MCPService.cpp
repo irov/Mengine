@@ -604,7 +604,7 @@ namespace Mengine
     }
 #endif
     //////////////////////////////////////////////////////////////////////////
-    bool MCPService::_runService()
+    bool MCPService::_activateService()
     {
 #if defined(MENGINE_PLATFORM_ANDROID)
         return true;
@@ -624,6 +624,11 @@ namespace Mengine
 
         return true;
 #endif
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void MCPService::_deactivateService()
+    {
+        //Empty
     }
     //////////////////////////////////////////////////////////////////////////
     bool MCPService::run( const String & _host, const String & _port, const String & _token, const String & _mode, bool _listen )

@@ -2,6 +2,10 @@ MENGINE_PROJECT(ALSASoundSystem)
 
 ADD_FILTER(
 src
+    ALSASoundBufferSilent.cpp
+    ALSASoundBufferSilent.h
+    ALSASoundSource.cpp
+    ALSASoundSource.h
     ALSASoundSystem.cpp
     ALSASoundSystem.h
 )

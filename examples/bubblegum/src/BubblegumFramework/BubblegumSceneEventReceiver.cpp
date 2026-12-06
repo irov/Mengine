@@ -99,8 +99,8 @@ namespace Mengine
 
             cache_score = m_score;
 
-            Char arg_buff[16];
-            Helper::stringalized( m_score, arg_buff, 16 );
+            Char arg_buff[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( m_score, arg_buff );
 
             _arg->assign( arg_buff );
 
@@ -135,8 +135,8 @@ namespace Mengine
 
             cache_score = m_score;
 
-            Char arg_buffer[16];
-            Helper::stringalized( m_score, arg_buffer, 16 );
+            Char arg_buffer[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
+            Helper::stringalized( m_score, arg_buffer );
 
             _arg->assign( arg_buffer );
 

@@ -51,6 +51,7 @@ namespace Mengine
         , m_frictionFactor( VIRTUAL_AREA_DEFAULT_FRICTION_FACTOR )
         , m_rigidity( 0.5f )
         , m_dragStartThreshold( 50.f )
+        , m_dragDirectionRatio( 0.f )
         , m_returnTime( 0.f )
         , m_returnDuration( 0.f )
         , m_snappingCoefficient( 0.0001f )
@@ -524,6 +525,20 @@ namespace Mengine
     float VirtualArea::getDragStartThreshold() const
     {
         return m_dragStartThreshold;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void VirtualArea::setDragDirectionRatio( float _ratio )
+    {
+        MENGINE_ASSERTION_FATAL( _ratio >= 0.f, "invalid drag direction ratio %f"
+            , _ratio
+        );
+
+        m_dragDirectionRatio = _ratio;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    float VirtualArea::getDragDirectionRatio() const
+    {
+        return m_dragDirectionRatio;
     }
     //////////////////////////////////////////////////////////////////////////
     void VirtualArea::setDragInvertedX( bool _inverted )
@@ -1440,7 +1455,17 @@ namespace Mengine
             mt::vec2f startContentDelta = this->getScreenContentDelta_( startScreenDelta, &touch->context );
             mt::vec2f testDelta = this->getDragModeDelta_( startContentDelta );
 
-            if( mt::length_v2( testDelta ) <= m_dragStartThreshold )
+            float distance = mt::length_v2( testDelta );
+
+            if( distance <= m_dragStartThreshold )
+            {
+                return false;
+            }
+
+            mt::vec2f perpendicularDelta = startContentDelta - testDelta;
+            float perpendicularDistance = mt::length_v2( perpendicularDelta );
+
+            if( distance <= perpendicularDistance * m_dragDirectionRatio )
             {
                 return false;
             }
@@ -1452,7 +1477,8 @@ namespace Mengine
                 ->onVirtualAreaDragStart( m_position );
         }
 
-        mt::vec2f worldDelta = this->getScreenWorldDelta_( _event.screenDelta, &touch->context );
+        mt::vec2f screenDelta = _event.isTouch == true ? touch->screen - touch->previousScreen : _event.screenDelta;
+        mt::vec2f worldDelta = this->getScreenWorldDelta_( screenDelta, &touch->context );
         mt::vec2f delta = this->getModeDelta_( worldDelta );
 
         if( this->isZero_( delta ) == true )

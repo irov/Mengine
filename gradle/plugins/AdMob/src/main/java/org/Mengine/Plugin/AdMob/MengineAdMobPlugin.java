@@ -4,8 +4,9 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.gms.ads.MobileAds;
-import com.google.android.gms.ads.VersionInfo;
+import com.google.android.libraries.ads.mobile.sdk.MobileAds;
+import com.google.android.libraries.ads.mobile.sdk.common.VersionInfo;
+import com.google.android.libraries.ads.mobile.sdk.initialization.InitializationConfig;
 
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineAdProviderInterface;
@@ -827,23 +828,34 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
 
         this.logInfo("[AdMob SDK] version: %s", admobSdkVersionString);
 
-        MobileAds.initialize(application, initializationStatus -> {
-            MengineUtils.performOnMainThread(() -> {
-                if (m_applicationReady == false) {
-                    return;
-                }
+        String admobAppId = MengineUtils.getMetaDataString(application, "com.google.android.gms.ads.APPLICATION_ID");
 
-                m_adMobSdkInitialized = true;
+        InitializationConfig initializationConfig = new InitializationConfig.Builder(admobAppId)
+            .build();
 
-                MengineActivity activity = this.getMengineActivity();
+        Thread thread = MengineUtils.performOnNewThread(() -> {
+            MobileAds.initialize(application, initializationConfig, initializationStatus -> {
+                MengineUtils.performOnMainThread(() -> {
+                    if (m_applicationReady == false) {
+                        return;
+                    }
 
-                if (activity != null) {
-                    this.initializeAds(activity);
-                }
+                    m_adMobSdkInitialized = true;
 
-                adService.readyAdProvider(true);
+                    MengineActivity activity = this.getMengineActivity();
+
+                    if (activity != null) {
+                        this.initializeAds(activity);
+                    }
+
+                    adService.readyAdProvider(true);
+                });
             });
-        });
+        }, "MNGAdMobInit");
+
+        if (thread == null) {
+            adService.readyAdProvider(false);
+        }
     }
 
     @Override

@@ -101,8 +101,10 @@ namespace Mengine
                 return false;
             }
 
-            Char buffer[1024 + 1] = {'\0'};
-            if( Helper::stringalized( _value, buffer, 1024 ) == false )
+            constexpr size_t valueCapacity = 1024;
+
+            Char buffer[valueCapacity + 1] = {'\0'};
+            if( Helper::stringalized( _value, buffer, valueCapacity ) == false )
             {
                 return false;
             }
@@ -275,6 +277,16 @@ namespace Mengine
         MENGINE_THREAD_MUTEX_SCOPE( m_mutex );
 
         return Detail::hasValueT( _section, _key, _default, _value, MENGINE_DOCUMENT_FACTORABLE );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool PersistentConfig::hasValue( const Char * _section, const Char * _key, const Params & _default, Params * const _value ) const
+    {
+        MENGINE_UNUSED( _section );
+        MENGINE_UNUSED( _key );
+
+        *_value = _default;
+
+        return false;
     }
     //////////////////////////////////////////////////////////////////////////
     bool PersistentConfig::setValue( const Char * _section, const Char * _key, bool _value )

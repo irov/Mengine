@@ -182,7 +182,14 @@ namespace Mengine
         m_factoryLayoutBox = nullptr;
     }
     //////////////////////////////////////////////////////////////////////////
-    void PlayerService::_stopService()
+    bool PlayerService::_activateService()
+    {
+        //Empty
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void PlayerService::_deactivateService()
     {
         const NodePtr & arrowNode = ARROW_SERVICE()
             ->getArrowNode();

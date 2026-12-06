@@ -41,6 +41,7 @@ namespace Mengine
 
     public:
         void getLocales( const Tags & _platformTags, VectorConstString * const _locales ) const override;
+        ConstString getCanonicalLocale( const ConstString & _locale, const Tags & _platformTags ) const override;
         const ConstString & getDefaultLocale() const override;
 
     public:

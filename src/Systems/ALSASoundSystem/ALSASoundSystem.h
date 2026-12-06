@@ -3,7 +3,8 @@
 #include "Interface/SoundSystemInterface.h"
 #include "Interface/FactoryInterface.h"
 
-#include "Kernel/MixerSoundSource.h"
+#include "ALSASoundSource.h"
+
 #include "Kernel/MixerSoundExtensionInterface.h"
 #include "Kernel/ServiceBase.h"
 #include "Kernel/SpinLock.h"
@@ -54,9 +55,10 @@ namespace Mengine
         bool createAudioMixer_();
         void destroyAudioMixer_();
         void renderThread_();
+        int resumePCM_();
         void mixOutputFrames_( float * _mixBuffer, uint32_t _frames, uint32_t _outputChannels );
 
-        void onDestroyMixerSoundSource_( MixerSoundSource * _soundSource );
+        void onDestroySoundSource_( ALSASoundSource * _soundSource );
 
     protected:
         snd_pcm_t * m_pcm;
@@ -74,18 +76,14 @@ namespace Mengine
         struct ALSASoundMixerBusDesc
         {
             ALSASoundMixerBusDesc()
-                : frequency( 0 )
-                , channels( 0 )
-                , gain( 1.f )
+                : gain( 1.f )
                 , enabled( false )
                 , busy( false )
             {
             }
 
             SpinLock lock;
-            SoundSourceInterfacePtr source;
-            uint32_t frequency;
-            uint32_t channels;
+            ALSASoundSourcePtr source;
             AtomicFloat gain;
             AtomicBool enabled;
             bool busy;

@@ -26,7 +26,8 @@ namespace Mengine
         void _finalizeService() override;
 
     protected:
-        void _stopService() override;
+        bool _activateService() override;
+        void _deactivateService() override;
 
     public:
         bool playMusic( const ConstString & _resourceMusic, float _pos, bool _looped, const AmplifierMusicCallbackInterfacePtr & _callback ) override;

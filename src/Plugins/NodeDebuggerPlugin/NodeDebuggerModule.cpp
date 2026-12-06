@@ -974,8 +974,8 @@ namespace Mengine
 
                         mt::vec2f value = _setting->getValueVec2f( _key, mt::vec2f::identity() );
 
-                        Char value_str[256 + 1] = {'\0'};
-                        Helper::stringalized( value, value_str, 256 );
+                        Char value_str[MENGINE_STRINGALIZED_VEC2F_MAX_LENGTH + 1] = {'\0'};
+                        Helper::stringalized( value, value_str );
 
                         xml_key.append_attribute( "value" ).set_value( value_str );
                     }break;
@@ -985,8 +985,8 @@ namespace Mengine
 
                         mt::vec3f value = _setting->getValueVec3f( _key, mt::vec3f::identity() );
 
-                        Char value_str[256 + 1] = {'\0'};
-                        Helper::stringalized( value, value_str, 256 );
+                        Char value_str[MENGINE_STRINGALIZED_VEC3F_MAX_LENGTH + 1] = {'\0'};
+                        Helper::stringalized( value, value_str );
 
                         xml_key.append_attribute( "value" ).set_value( value_str );
                     }break;
@@ -996,8 +996,8 @@ namespace Mengine
 
                         Color value = _setting->getValueColor( _key, Color::identity() );
 
-                        Char value_str[256 + 1] = {'\0'};
-                        Helper::stringalized( value, value_str, 256 );
+                        Char value_str[MENGINE_STRINGALIZED_COLOR_MAX_LENGTH + 1] = {'\0'};
+                        Helper::stringalized( value, value_str );
 
                         xml_key.append_attribute( "value" ).set_value( value_str );
                     }break;

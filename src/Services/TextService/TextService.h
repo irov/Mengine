@@ -50,6 +50,9 @@ namespace Mengine
         void foreachTextEntry( const LambdaTextEntry & _lambda ) const override;
 
     public:
+        bool foreachTextFontChunk( const U32String & _text, const FontInterfacePtr & _baseFont, const LambdaTextFontChunk & _lambda ) const override;
+
+    public:
         void setTextAlias( const ConstString & _environment, const ConstString & _textId, const ConstString & _key ) override;
         void removeTextAlias( const ConstString & _environment, const ConstString & _textId ) override;
         bool isTextAlias( const ConstString & _textId ) const override;

@@ -372,6 +372,11 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             ScriptableAffectorCallbackPtr createNodeAffectorCallback( Scriptable * _scriptable, const pybind::object & _cb, const pybind::args & _args )
             {
+                if( _cb.is_none() == true )
+                {
+                    return nullptr;
+                }
+
                 ScriptableAffectorCallbackPtr callback = m_factoryNodeAffectorCallback->createObject( MENGINE_DOCUMENT_PYTHON );
 
                 callback->initialize( ScriptablePtr::from( _scriptable ), _cb, _args );

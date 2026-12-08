@@ -73,6 +73,7 @@ namespace Mengine
         MENGINE_INLINE const Color & getColor() const;
 
     public:
+        mt::vec4f getCoverUV( float _aspect ) const;
         void correctUV( size_t _index, const mt::vec2f & _in, mt::vec2f * const _out ) const;
 
     protected:

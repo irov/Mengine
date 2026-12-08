@@ -1560,11 +1560,37 @@ namespace Mengine
             return py_list;
         }
         //////////////////////////////////////////////////////////////////////////
+        static mt::box2f s_getPolygonBounds( const Polygon & _polygon )
+        {
+            if( _polygon.empty() == true )
+            {
+                mt::box2f bounds;
+                mt::box2_insideout( &bounds );
+
+                return bounds;
+            }
+
+            mt::box2f bounds;
+            _polygon.to_box2f( &bounds );
+
+            return bounds;
+        }
+        //////////////////////////////////////////////////////////////////////////
         static bool s_intersectsPolygons( const Polygon & _p1, const Polygon & _p2 )
         {
             bool intersect = Helper::intersects( _p1, _p2 );
 
             return intersect;
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static pybind::list s_clipPolygonByConvex( pybind::kernel_interface * _kernel, const Polygon & _subject, const Polygon & _window )
+        {
+            VectorPoints points;
+            Helper::clip( _subject, _window, &points );
+
+            pybind::list result = pybind::make_list_container_t( _kernel, points );
+
+            return result;
         }
         //////////////////////////////////////////////////////////////////////////
         static bool s_intersectsPolygonsWM( const mt::mat4f & _wm1, const Polygon & _p1, const mt::mat4f & _wm2, Polygon _p2 )
@@ -2720,7 +2746,9 @@ namespace Mengine
         pybind::def_function( _kernel, "intersectsBoxes", &Detail::s_intersectsBoxes );
 
         pybind::def_function_kernel( _kernel, "getPolygonPoints", &Detail::s_getPolygonPoints );
+        pybind::def_function( _kernel, "getPolygonBounds", &Detail::s_getPolygonBounds );
         pybind::def_function( _kernel, "intersectsPolygons", &Detail::s_intersectsPolygons );
+        pybind::def_function_kernel( _kernel, "clipPolygonByConvex", &Detail::s_clipPolygonByConvex );
         pybind::def_function( _kernel, "intersectsPolygonsWM", &Detail::s_intersectsPolygonsWM );
         pybind::def_function( _kernel, "intersectsPolygonsWMP", &Detail::s_intersectsPolygonsWMP );
 

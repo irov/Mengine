@@ -6,6 +6,7 @@
 #include "Kernel/Assertion.h"
 
 #include "Config/StdAlgorithm.h"
+#include "Config/StdMath.h"
 
 namespace Mengine
 {
@@ -67,6 +68,38 @@ namespace Mengine
     void ResourceImage::_release()
     {
         //Empty
+    }
+    //////////////////////////////////////////////////////////////////////////
+    mt::vec4f ResourceImage::getCoverUV( float _aspect ) const
+    {
+        MENGINE_ASSERTION_FATAL( m_maxSize.x > 0.f && m_maxSize.y > 0.f, "resource image '%s' has invalid max size (%f, %f)"
+            , this->getName().c_str()
+            , m_maxSize.x
+            , m_maxSize.y
+        );
+
+        MENGINE_ASSERTION_FATAL( _aspect > 0.f && StdMath::isfinite( _aspect ) == true, "resource image '%s' has invalid cover aspect %f"
+            , this->getName().c_str()
+            , _aspect
+        );
+
+        float sourceAspect = m_maxSize.x / m_maxSize.y;
+
+        MENGINE_ASSERTION_FATAL( sourceAspect > 0.f && StdMath::isfinite( sourceAspect ) == true, "resource image '%s' has invalid source aspect %f"
+            , this->getName().c_str()
+            , sourceAspect
+        );
+
+        if( sourceAspect > _aspect )
+        {
+            float margin = (1.f - _aspect / sourceAspect) * 0.5f;
+
+            return mt::vec4f( margin, 0.f, 1.f - margin, 1.f );
+        }
+
+        float margin = (1.f - sourceAspect / _aspect) * 0.5f;
+
+        return mt::vec4f( 0.f, margin, 1.f, 1.f - margin );
     }
     //////////////////////////////////////////////////////////////////////////
     void ResourceImage::correctUV( size_t _index, const mt::vec2f & _in, mt::vec2f * const _out ) const

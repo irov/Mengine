@@ -428,5 +428,62 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
+        void clip( const Polygon & _subject, const Polygon & _window, VectorPoints * const _out )
+        {
+            size_t windowSize = _window.size();
+            float area = _window.area();
+
+            if( _subject.size() < 3 || windowSize < 3 || area == 0.f )
+            {
+                _out->clear();
+
+                return;
+            }
+
+            float winding = area > 0.f ? 1.f : -1.f;
+            VectorPoints points = _subject.getPoints();
+            VectorPoints clipped;
+
+            for( size_t index = 0, previousIndex = windowSize - 1; index != windowSize && points.empty() == false; previousIndex = index, ++index )
+            {
+                const mt::vec2f & origin = _window[previousIndex];
+                mt::vec2f edge = _window[index] - origin;
+
+                const mt::vec2f * previous = &points.back();
+                mt::vec2f previousOffset = *previous - origin;
+                float previousDistance = winding * mt::cross_v2( edge, previousOffset );
+
+                clipped.clear();
+
+                for( const mt::vec2f & point : points )
+                {
+                    mt::vec2f offset = point - origin;
+                    float distance = winding * mt::cross_v2( edge, offset );
+                    bool inside = distance >= 0.f;
+                    bool previousInside = previousDistance >= 0.f;
+
+                    if( previousInside != inside )
+                    {
+                        float t = previousDistance / (previousDistance - distance);
+                        mt::vec2f intersection = *previous + (point - *previous) * t;
+
+                        clipped.emplace_back( intersection );
+                    }
+
+                    if( inside == true )
+                    {
+                        clipped.emplace_back( point );
+                    }
+
+                    previous = &point;
+                    previousDistance = distance;
+                }
+
+                points.swap( clipped );
+            }
+
+            _out->swap( points );
+        }
+        //////////////////////////////////////////////////////////////////////////
     }
 }

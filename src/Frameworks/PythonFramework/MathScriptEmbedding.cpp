@@ -1016,6 +1016,7 @@ namespace Mengine
         pybind::def_function( _kernel, "pi", &Detail::pi );
         pybind::def_function( _kernel, "deg2rad", &Detail::deg2rad );
         pybind::def_function( _kernel, "rad2deg", &Detail::rad2deg );
+        pybind::def_function( _kernel, "smoothstep", &mt::smoothstep_f );
 
         pybind::def_function( _kernel, "ceilf", &Detail::ceilf );
         pybind::def_function( _kernel, "floorf", &Detail::floorf );

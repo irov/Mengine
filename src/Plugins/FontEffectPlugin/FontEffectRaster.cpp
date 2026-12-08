@@ -129,7 +129,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             static MENGINE_INLINE float clamp01( float _value )
             {
-                float value = mt::clampf( 0.f, _value, 1.f );
+                float value = mt::clamp_f( 0.f, _value, 1.f );
 
                 return value;
             }
@@ -1364,9 +1364,9 @@ namespace Mengine
                     uint8_t * dst = dst_row + x * 4;
 
                     float a = Detail::clamp01( src[3] );
-                    float r = mt::clampf( 0.f, src[0], a );
-                    float g = mt::clampf( 0.f, src[1], a );
-                    float b = mt::clampf( 0.f, src[2], a );
+                    float r = mt::clamp_f( 0.f, src[0], a );
+                    float g = mt::clamp_f( 0.f, src[1], a );
+                    float b = mt::clamp_f( 0.f, src[2], a );
 
                     uint8_t r8 = (uint8_t)(r * 255.f + 0.5f);
                     uint8_t g8 = (uint8_t)(g * 255.f + 0.5f);

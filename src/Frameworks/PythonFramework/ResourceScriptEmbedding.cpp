@@ -103,6 +103,7 @@ namespace Mengine
         pybind::interface_<ResourceImage, pybind::bases<Resource>>( _kernel, "ResourceImage", false )
             .def( "setMaxSize", &ResourceImage::setMaxSize )
             .def( "getMaxSize", &ResourceImage::getMaxSize )
+            .def( "getCoverUV", &ResourceImage::getCoverUV )
             .def( "setSize", &ResourceImage::setSize )
             .def( "getSize", &ResourceImage::getSize )
             .def( "setOffset", &ResourceImage::setOffset )

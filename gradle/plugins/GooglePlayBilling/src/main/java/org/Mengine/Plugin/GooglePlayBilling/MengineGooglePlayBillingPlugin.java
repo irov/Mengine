@@ -265,8 +265,10 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             public void onBillingServiceDisconnected() {
                 MengineGooglePlayBillingPlugin.this.runBillingCallback(billingClient, () -> {
                     m_billingConnecting = false;
+                    m_queryProducts = null;
 
                     MengineGooglePlayBillingPlugin.this.logInfo("Billing disconnected");
+                    MengineGooglePlayBillingPlugin.this.nativeCall("onGooglePlayBillingDisconnected");
                 });
             }
 

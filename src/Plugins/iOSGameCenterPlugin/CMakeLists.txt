@@ -6,6 +6,11 @@ src
 
     iOSGameCenterPlugin.h
     iOSGameCenterPlugin.mm
+
+    iOSGameCenterSavedGameOperation.h
+    iOSGameCenterSavedGameOperation.mm
+    iOSGameCenterSavedGameVersions.h
+    iOSGameCenterSavedGameVersions.mm
 )
 
 if(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)

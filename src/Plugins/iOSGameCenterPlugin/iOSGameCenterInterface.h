@@ -2,6 +2,8 @@
 
 #import "Environment/Apple/AppleIncluder.h"
 
+@class iOSGameCenterSavedGameOperation;
+
 @protocol iOSGameCenterConnectCallbackInterface <NSObject>
 - (void)oniOSGameCenterAuthenticate:(BOOL)successful;
 - (void)oniOSGameCenterSynchronize:(BOOL)successful;
@@ -14,6 +16,8 @@
 - (void)connect:(id<iOSGameCenterConnectCallbackInterface>)callback;
 - (BOOL)isConnect;
 - (BOOL)isSynchronized;
+
+- (void)requestSavedGame:(iOSGameCenterSavedGameOperation *)_request interactive:(BOOL)_interactive;
 
 - (BOOL)requestIdentityVerificationSignature:(void(^)(NSError *, NSString *, NSURL *, NSData *, NSData *, uint64_t))handler;
 

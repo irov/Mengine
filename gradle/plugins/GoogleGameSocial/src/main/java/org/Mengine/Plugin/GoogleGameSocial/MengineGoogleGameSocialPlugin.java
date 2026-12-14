@@ -24,21 +24,29 @@ import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.games.PlayGamesSdk;
 import com.google.android.gms.games.achievement.Achievement;
 import com.google.android.gms.games.achievement.AchievementBuffer;
+import com.google.android.gms.tasks.Task;
 
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineApplication;
 import org.Mengine.Base.MengineNetwork;
+import org.Mengine.Base.MengineOperation;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineListenerActivity;
 import org.Mengine.Base.MengineListenerApplication;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
+import org.Mengine.Base.MengineUtils;
 
+import org.Mengine.Plugin.GoogleGameSocial.MengineGoogleGameSocialSavedGameOperation.ESavedGameStatus;
+import org.Mengine.Plugin.GoogleGameSocial.MengineGoogleGameSocialSavedGameOperation.Result;
 import org.Mengine.Plugin.GoogleService.MengineGoogleServicePlugin;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public class MengineGoogleGameSocialPlugin extends MengineService implements MengineListenerApplication, MengineListenerActivity {
     public static final String SERVICE_NAME = "GGameSocial";
@@ -46,9 +54,15 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
     public static final @StringRes int METADATA_SERVER_CLIENT_ID = R.string.mengine_google_game_social_server_client_id;
 
+    private static final Consumer<Boolean> IGNORE_SIGN_IN_RESULT = authenticated -> {
+        //Empty
+    };
+
     private ActivityResultLauncher<Intent> m_achievementLauncher;
     private ActivityResultLauncher<Intent> m_leaderboardLauncher;
     private ActivityResultLauncher<IntentSenderRequest> m_gamesResolutionLauncher;
+    private Consumer<Boolean> m_signIn = MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT;
+    private final List<MengineGoogleGameSocialSavedGameOperation> m_savedGameOperations = new ArrayList<>();
 
     private GamesSignInClient m_gamesSignInClient;
     private AchievementsClient m_achievementsClient;
@@ -123,6 +137,8 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
                     result.getResultCode()
                 );
 
+                m_signIn.accept(false);
+
                 return;
             }
 
@@ -132,7 +148,7 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
                 data
             );
 
-            this.signInSilently();
+            this.signInSilently(m_signIn);
         });
 
         m_gamesResolutionLauncher = gamesResolutionLauncher;
@@ -145,6 +161,16 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
     @Override
     public void onDestroy(@NonNull MengineActivity activity) {
+        m_signIn.accept(false);
+
+        List<MengineGoogleGameSocialSavedGameOperation> requests = List.copyOf(m_savedGameOperations);
+
+        for (MengineGoogleGameSocialSavedGameOperation request : requests) {
+            if (request.isCompleted() == false) {
+                request.fail(ESavedGameStatus.ERROR);
+            }
+        }
+
         if (m_achievementLauncher != null) {
             m_achievementLauncher.unregister();
 
@@ -171,7 +197,7 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
     @Override
     public void onResume(@NonNull MengineActivity activity) {
-        this.signInSilently();
+        this.signInSilently(MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT);
     }
 
     public boolean isAuthenticated() {
@@ -268,22 +294,34 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
         this.logException(e, attributes);
     }
 
-    private void signInSilently() {
+    private void signInSilently(@NonNull Consumer<Boolean> completion) {
         if (m_isAuthenticated == true) {
             this.logInfo("signInSilently already authenticated");
+
+            completion.accept(true);
 
             return;
         }
 
-        if (m_gamesSignInClient == null) {
+        GamesSignInClient client = m_gamesSignInClient;
+
+        if (client == null) {
             this.logError("[ERROR] signInSilently gamesSignInClient not initialized");
+
+            completion.accept(false);
 
             return;
         }
 
         this.logInfo("signInSilently");
 
-        m_gamesSignInClient.isAuthenticated().addOnCompleteListener(isAuthenticatedTask -> {
+        Task<AuthenticationResult> checking = client.isAuthenticated();
+
+        checking.addOnCompleteListener(isAuthenticatedTask -> {
+            if (client != m_gamesSignInClient) {
+                return;
+            }
+
             boolean isSuccessful = isAuthenticatedTask.isSuccessful();
 
             if (isSuccessful == false) {
@@ -299,6 +337,8 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
                 m_isAuthenticated = false;
 
+                completion.accept(false);
+
                 return;
             }
 
@@ -309,6 +349,8 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
                 m_isAuthenticated = false;
 
+                completion.accept(false);
+
                 return;
             }
 
@@ -317,19 +359,54 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
             m_isAuthenticated = true;
 
             this.activateSemaphore("GoogleGameSocialAuthenticated");
+
+            completion.accept(true);
         });
     }
 
     public void signInIntent() {
+        MengineUtils.performOnMainThread(() -> {
+            this.signInIntent(MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT);
+        });
+    }
+
+    private void signInIntent(@NonNull Consumer<Boolean> completion) {
         if (m_gamesSignInClient == null) {
             this.logError("[ERROR] signInIntent gamesSignInClient not initialized");
+
+            completion.accept(false);
+
+            return;
+        }
+
+        if (m_signIn != MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT) {
+            this.logInfo("signInIntent already in progress");
+
+            completion.accept(false);
 
             return;
         }
 
         this.logInfo("signInIntent");
 
-        m_gamesSignInClient.signIn().addOnCompleteListener(task -> {
+        MengineOperation<Boolean> operation = new MengineOperation<>("Play Games sign in") {
+            @Override
+            protected void onComplete(Boolean authenticated) {
+                m_signIn = MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT;
+
+                completion.accept(authenticated);
+            }
+        };
+
+        m_signIn = operation::complete;
+
+        Task<AuthenticationResult> signingIn = m_gamesSignInClient.signIn();
+
+        signingIn.addOnCompleteListener(task -> {
+            if (operation.isCompleted() == true) {
+                return;
+            }
+
             if (task.isSuccessful() == false) {
                 Exception e = task.getException();
 
@@ -346,11 +423,15 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
                             m_gamesResolutionLauncher.launch(request);
                         } else {
                             this.logError("[ERROR] signInIntent gamesResolutionLauncher not available");
+
+                            operation.complete(false);
                         }
                     } catch (Exception ex) {
                         this.logException(ex, Map.of(
                             "method", "signInIntent"
                         ));
+
+                        operation.complete(false);
                     }
 
                     return;
@@ -364,6 +445,8 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
                     this.logError("[ERROR] signInIntent failed: null exception");
                 }
 
+                operation.complete(false);
+
                 return;
             }
 
@@ -374,6 +457,8 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
                 m_isAuthenticated = false;
 
+                operation.complete(false);
+
                 return;
             }
 
@@ -382,7 +467,126 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
             m_isAuthenticated = true;
 
             this.activateSemaphore("GoogleGameSocialAuthenticated");
+
+            operation.complete(true);
         });
+    }
+
+    public void readSavedGame(String slot, int requestId, String owner, boolean interactive) {
+        MengineGoogleGameSocialReadSavedGame request = new MengineGoogleGameSocialReadSavedGame(this, requestId, slot, owner);
+
+        this.startSavedGame(request, interactive);
+    }
+
+    public void writeSavedGame(String slot, int requestId, String owner, String expectedFingerprint, String payload) {
+        MengineGoogleGameSocialWriteSavedGame request = new MengineGoogleGameSocialWriteSavedGame(this, requestId, slot, owner, expectedFingerprint, payload);
+
+        this.startSavedGame(request, false);
+    }
+
+    public void deleteSavedGame(String slot, int requestId, String owner) {
+        MengineGoogleGameSocialDeleteSavedGame request = new MengineGoogleGameSocialDeleteSavedGame(this, requestId, slot, owner);
+
+        this.startSavedGame(request, true);
+    }
+
+    private void startSavedGame(MengineGoogleGameSocialSavedGameOperation request, boolean interactive) {
+        MengineUtils.performOnMainThread(() -> {
+            if (MengineNetwork.isNetworkAvailable() == false) {
+                request.fail(ESavedGameStatus.OFFLINE);
+
+                return;
+            }
+
+            MengineActivity activity = this.getMengineActivity();
+
+            if (activity == null) {
+                this.logError("[ERROR] startSavedGame Mengine activity not available");
+
+                request.fail(ESavedGameStatus.ERROR);
+
+                return;
+            }
+
+            m_savedGameOperations.add(request);
+
+            if (interactive == false) {
+                request.start(activity);
+
+                return;
+            }
+
+            this.signInSilently(authenticated -> {
+                if (authenticated == true) {
+                    request.start(activity);
+
+                    return;
+                }
+
+                this.signInIntent(signedIn -> {
+                    if (signedIn == false) {
+                        request.fail(ESavedGameStatus.SIGNED_OUT);
+
+                        return;
+                    }
+
+                    request.start(activity);
+                });
+            });
+        });
+    }
+
+    void onSavedGameComplete(MengineGoogleGameSocialSavedGameOperation request, int requestId, Result result) {
+        m_savedGameOperations.remove(request);
+
+        ESavedGameStatus status = result.status();
+
+        if (status == ESavedGameStatus.SIGNED_OUT) {
+            m_isAuthenticated = false;
+        }
+
+        String scriptStatus = status.getScriptStatus();
+        String player = result.player();
+        String fingerprint = result.fingerprint();
+        List<String> saves = result.saves();
+
+        this.nativeCall("onGoogleGameSocialSavedGame", requestId, scriptStatus, player, fingerprint, saves);
+    }
+
+    ESavedGameStatus savedGameError(Throwable error) {
+        if (error instanceof ApiException apiError) {
+            int code = apiError.getStatusCode();
+
+            if (code == CommonStatusCodes.SIGN_IN_REQUIRED) {
+                this.logInfo("savedGame Play Games sign-in required");
+
+                return ESavedGameStatus.SIGNED_OUT;
+            }
+
+            if (code == CommonStatusCodes.INVALID_ACCOUNT) {
+                this.logWarning("[WARNING] savedGame invalid Play Games account: %s", apiError.getMessage());
+
+                return ESavedGameStatus.SIGNED_OUT;
+            }
+
+            if (code == GamesClientStatusCodes.NETWORK_ERROR_OPERATION_FAILED) {
+                return ESavedGameStatus.OFFLINE;
+            }
+
+            if (MengineGoogleGameSocialPlugin.isConnectionStatusCode(code) == true) {
+                return ESavedGameStatus.OFFLINE;
+            }
+        }
+
+        if (MengineNetwork.isNetworkAvailable() == false) {
+            this.logWarning("[WARNING] savedGame failed offline: %s", error.getMessage());
+
+            return ESavedGameStatus.OFFLINE;
+        }
+
+        this.logException(error, Map.of("method", "savedGame"));
+
+        return ESavedGameStatus.ERROR;
     }
 
     public void requestAchievementsState() {

@@ -8,6 +8,7 @@
 #import "Environment/Python/ApplePythonProvider.h"
 
 #import "iOSGameCenterPlugin.h"
+#import "iOSGameCenterSavedGameOperation.h"
 
 #include "Kernel/FactorableUnique.h"
 #include "Kernel/ConstStringHelper.h"
@@ -59,6 +60,43 @@ namespace Mengine
             bool successful = [[iOSGameCenterPlugin sharedInstance] isConnect];
 
             return successful;
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static iOSGameCenterSavedGameResult iOSGameCenter_savedGameResult( uint32_t _requestId, const pybind::object & _cb )
+        {
+            pybind::object callback = _cb;
+
+            iOSGameCenterSavedGameResult result = ^(NSString * _status, NSString * _player, NSString * _fingerprint, NSArray<NSString *> * _saves) {
+                NSArray * saves = _saves;
+
+                callback.call( _requestId, _status, _player, _fingerprint, saves );
+            };
+
+            return result;
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static void iOSGameCenter_readSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, bool _interactive, const pybind::object & _cb )
+        {
+            iOSGameCenterSavedGameResult result = iOSGameCenter_savedGameResult( _requestId, _cb );
+            iOSGameCenterSavedGameOperation * request = [[iOSGameCenterSavedGameOperation alloc] initWithSlot:_slot owner:_owner action:EGCSGA_READ result:result];
+
+            [[iOSGameCenterPlugin sharedInstance] requestSavedGame:request interactive:_interactive];
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static void iOSGameCenter_writeSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, NSString * _expectedFingerprint, NSString * _payload, const pybind::object & _cb )
+        {
+            iOSGameCenterSavedGameResult result = iOSGameCenter_savedGameResult( _requestId, _cb );
+            iOSGameCenterSavedGameOperation * request = [[iOSGameCenterSavedGameOperation alloc] initWithSlot:_slot owner:_owner payload:_payload expectedFingerprint:_expectedFingerprint result:result];
+
+            [[iOSGameCenterPlugin sharedInstance] requestSavedGame:request interactive:NO];
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static void iOSGameCenter_deleteSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, const pybind::object & _cb )
+        {
+            iOSGameCenterSavedGameResult result = iOSGameCenter_savedGameResult( _requestId, _cb );
+            iOSGameCenterSavedGameOperation * request = [[iOSGameCenterSavedGameOperation alloc] initWithSlot:_slot owner:_owner action:EGCSGA_DELETE result:result];
+
+            [[iOSGameCenterPlugin sharedInstance] requestSavedGame:request interactive:YES];
         }
         //////////////////////////////////////////////////////////////////////////
         static bool iOSGameCenter_requestIdentityVerificationSignature( const pybind::object & _cb, const pybind::args & _args )
@@ -150,6 +188,9 @@ namespace Mengine
     {
         pybind::def_function_args( _kernel, "iOSGameCenterConnect", &Detail::iOSGameCenter_connect );
         pybind::def_function( _kernel, "iOSGameCenterIsConnect", &Detail::iOSGameCenter_isConnect );
+        pybind::def_function( _kernel, "iOSGameCenterReadSavedGame", &Detail::iOSGameCenter_readSavedGame );
+        pybind::def_function( _kernel, "iOSGameCenterWriteSavedGame", &Detail::iOSGameCenter_writeSavedGame );
+        pybind::def_function( _kernel, "iOSGameCenterDeleteSavedGame", &Detail::iOSGameCenter_deleteSavedGame );
         pybind::def_function_args( _kernel, "iOSGameCenterRequestIdentityVerificationSignature", &Detail::iOSGameCenter_requestIdentityVerificationSignature );
         pybind::def_function_args( _kernel, "iOSGameCenterReportAchievement", &Detail::iOSGameCenter_reportAchievement );
         pybind::def_function( _kernel, "iOSGameCenterCheckAchievement", &Detail::iOSGameCenter_checkAchievement );
@@ -163,6 +204,9 @@ namespace Mengine
     {
         _kernel->remove_from_module( "iOSGameCenterConnect", nullptr );
         _kernel->remove_from_module( "iOSGameCenterIsConnect", nullptr );
+        _kernel->remove_from_module( "iOSGameCenterReadSavedGame", nullptr );
+        _kernel->remove_from_module( "iOSGameCenterWriteSavedGame", nullptr );
+        _kernel->remove_from_module( "iOSGameCenterDeleteSavedGame", nullptr );
         _kernel->remove_from_module( "iOSGameCenterRequestIdentityVerificationSignature", nullptr );
         _kernel->remove_from_module( "iOSGameCenterReportAchievement", nullptr );
         _kernel->remove_from_module( "iOSGameCenterCheckAchievement", nullptr );

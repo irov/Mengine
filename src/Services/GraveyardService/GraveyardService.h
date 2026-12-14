@@ -38,6 +38,8 @@ namespace Mengine
         RenderTextureInterfacePtr resurrectTexture( const ContentInterfacePtr & _content, const DocumentInterfacePtr & _doc ) override;
 
     protected:
+        void notifyApplicationDidReceiveMemoryWarning_();
+        void notifyApplicationDidReceiveTrimMemory_( int32_t _level );
         void notifyRenderTextureDestroy_( RenderTextureInterface * _texture );
 
     protected:

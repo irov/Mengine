@@ -22,12 +22,15 @@
 #include "Kernel/ConstStringHelper.h"
 #include "Kernel/FileStreamHelper.h"
 #include "Kernel/PixelFormatHelper.h"
+#include "Kernel/RenderHelper.h"
 #include "Kernel/FileGroupHelper.h"
 #include "Kernel/ContentHelper.h"
 #include "Kernel/NotificationHelper.h"
 
 #include "Kernel/Logger.h"
 #include "Kernel/FactorableUnique.h"
+
+#include "Config/StdIntTypes.h"
 
 //////////////////////////////////////////////////////////////////////////
 SERVICE_FACTORY( RenderTextureService, Mengine::RenderTextureService );
@@ -419,9 +422,21 @@ namespace Mengine
 
         if( imageLoader->load( image ) == false )
         {
-            LOGGER_ERROR( "invalid decode image '%s' codec '%s'"
+            uint64_t cachedBytes = 0;
+
+            for( const MapRenderTextureEntry::value_type & entry : m_textures )
+            {
+                const RenderImageInterfacePtr & cachedImage = entry.element->getImage();
+
+                cachedBytes += Helper::getImageMemorySize( cachedImage );
+            }
+
+            LOGGER_ERROR( "failed to load texture '%s' codec '%s' requested %u bytes, %zu cached file textures (%" MENGINE_PRIu64 " bytes at base level)"
                 , Helper::getContentFullPath( _content ).c_str()
                 , _content->getCodecType().c_str()
+                , Helper::getImageMemorySize( image )
+                , m_textures.size()
+                , cachedBytes
             );
 
             return nullptr;

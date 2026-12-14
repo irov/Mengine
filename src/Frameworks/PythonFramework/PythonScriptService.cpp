@@ -13,7 +13,6 @@
 #include "Interface/StringizeServiceInterface.h"
 #include "Interface/LoggerServiceInterface.h"
 #include "Interface/DataServiceInterface.h"
-#include "Interface/ThreadSystemInterface.h"
 
 #include "Environment/Python/PythonIncluder.h"
 #include "Environment/Python/PythonTraceback.h"
@@ -761,6 +760,8 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool PythonScriptService::_activateService()
     {
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_ERROR, &PythonScriptService::notifyError_, MENGINE_DOCUMENT_FACTORABLE );
+
 #if defined(MENGINE_DEBUG)
         NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_ASSERTION, &PythonScriptService::notifyAssertion_, MENGINE_DOCUMENT_FACTORABLE );
 #endif
@@ -770,6 +771,8 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void PythonScriptService::_deactivateService()
     {
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_ERROR );
+
 #if defined(MENGINE_DEBUG)
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_ASSERTION );
 #endif
@@ -1244,37 +1247,52 @@ namespace Mengine
         return m_tracebackOffset;
     }
     //////////////////////////////////////////////////////////////////////////
-    void PythonScriptService::notifyAssertion_( const Char * _category, EAssertionLevel _level, const Char * _test, const Char * _file, int32_t _line, const Char * _message )
+    void PythonScriptService::notifyError_( const Char * _category, EErrorLevel _level, const Char * _file, int32_t _line, const Char * _function, const Char * _message )
+    {
+        MENGINE_UNUSED( _category );
+        MENGINE_UNUSED( _file );
+        MENGINE_UNUSED( _line );
+        MENGINE_UNUSED( _function );
+        MENGINE_UNUSED( _message );
+
+        if( _level != ERROR_LEVEL_FATAL )
+        {
+            return;
+        }
+
+        const Char * traceback = Helper::getPythonTraceback();
+
+        if( traceback[0] == '\0' )
+        {
+            return;
+        }
+
+        LOGGER_CATEGORY_VERBOSE_LEVEL( LM_ERROR, LFILTER_NONE, LCOLOR_RED, LFLAG_SHORT )( "traceback:\n%s", traceback );
+    }
+    //////////////////////////////////////////////////////////////////////////
+#if defined(MENGINE_DEBUG)
+    //////////////////////////////////////////////////////////////////////////
+    void PythonScriptService::notifyAssertion_( const Char * _category, EAssertionLevel _level, const Char * _test, const Char * _file, int32_t _line, const Char * _function, const Char * _message )
     {
         MENGINE_UNUSED( _category );
         MENGINE_UNUSED( _level );
         MENGINE_UNUSED( _test );
         MENGINE_UNUSED( _file );
         MENGINE_UNUSED( _line );
+        MENGINE_UNUSED( _function );
         MENGINE_UNUSED( _message );
 
-        ThreadId scriptThreadId = SCRIPTPROVIDER_SERVICE()
-            ->getScriptThreadId();
+        const Char * traceback = Helper::getPythonTraceback();
 
-        ThreadId currentThreadId = THREAD_SYSTEM()
-            ->getCurrentThreadId();
-
-        if( scriptThreadId != currentThreadId )
+        if( traceback[0] == '\0' )
         {
             return;
         }
 
-        static MENGINE_THREAD_LOCAL Char traceback[MENGINE_LOGGER_MAX_MESSAGE + 1] = {'\0'};
-
-        traceback[0] = '\0';
-
-        if( m_kernel->get_traceback( traceback, MENGINE_LOGGER_MAX_MESSAGE, false ) == false )
-        {
-            return;
-        }
-
-        LOGGER_CATEGORY_VERBOSE_LEVEL( Mengine::LM_MESSAGE_RELEASE, Mengine::LFILTER_NONE, Mengine::LCOLOR_RED, Mengine::LFLAG_SHORT )("traceback:\n%s", traceback);
+        LOGGER_CATEGORY_VERBOSE_LEVEL( LM_MESSAGE_RELEASE, LFILTER_NONE, LCOLOR_RED, LFLAG_SHORT )( "traceback:\n%s", traceback );
     }
+    //////////////////////////////////////////////////////////////////////////
+#endif
     //////////////////////////////////////////////////////////////////////////
     void PythonScriptService::handleException_( PyTypeObject * _exctype, PyObject * _value, PyObject * _traceback )
     {

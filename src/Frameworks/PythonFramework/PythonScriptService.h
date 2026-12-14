@@ -24,6 +24,7 @@
 #include "Kernel/Vector.h"
 #include "Kernel/IntrusiveList.h"
 #include "Kernel/AssertionLevel.h"
+#include "Kernel/ErrorLevel.h"
 
 namespace Mengine
 {
@@ -108,7 +109,10 @@ namespace Mengine
         }
 
     protected:
-        void notifyAssertion_( const Char * _category, EAssertionLevel _level, const Char * _test, const Char * _file, int32_t _line, const Char * _message );
+        void notifyError_( const Char * _category, EErrorLevel _level, const Char * _file, int32_t _line, const Char * _function, const Char * _message );
+#if defined(MENGINE_DEBUG)
+        void notifyAssertion_( const Char * _category, EAssertionLevel _level, const Char * _test, const Char * _file, int32_t _line, const Char * _function, const Char * _message );
+#endif
 
     public:
         void handleException_( PyTypeObject * _exctype, PyObject * _value, PyObject * _traceback );

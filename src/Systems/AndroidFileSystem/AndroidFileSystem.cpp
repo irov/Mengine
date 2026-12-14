@@ -14,8 +14,9 @@
 #include "Kernel/PathHelper.h"
 #include "Kernel/Logger.h"
 
-#include "Config/StdString.h"
 #include "Config/Path.h"
+#include "Config/StdErrno.h"
+#include "Config/StdString.h"
 
 #include <sys/stat.h>
 #include <dlfcn.h>
@@ -29,38 +30,10 @@ namespace Mengine
     namespace Detail
     {
         //////////////////////////////////////////////////////////////////////////
-        static bool createDirectoryFullpath( const Char * _fullpath )
-        {
-            int status = ::mkdir( _fullpath, S_IRWXU );
-
-            if( status == 0 )
-            {
-                return true;
-            }
-
-            if( errno == EEXIST )
-            {
-                LOGGER_WARNING( "'%s' already exists"
-                    , _fullpath
-                );
-
-                return true;
-            }
-
-            LOGGER_ERROR( "invalid create directory '%s' error: %d"
-                , _fullpath
-                , errno
-            );
-
-            return false;
-        }
-        //////////////////////////////////////////////////////////////////////////
         static bool isDirectoryFullpath( const Char * _fullpath )
         {
             struct stat sb;
-            int err = ::stat( _fullpath, &sb );
-
-            if( err != 0 )
+            if( ::stat( _fullpath, &sb ) != 0 )
             {
                 return false;
             }
@@ -71,6 +44,32 @@ namespace Mengine
             }
 
             return true;
+        }
+        //////////////////////////////////////////////////////////////////////////
+        static bool createDirectoryFullpath( const Char * _fullpath )
+        {
+            if( ::mkdir( _fullpath, S_IRWXU ) == 0 )
+            {
+                return true;
+            }
+
+            int error = errno;
+
+            if( error == EEXIST )
+            {
+                if( Detail::isDirectoryFullpath( _fullpath ) == true )
+                {
+                    return true;
+                }
+            }
+
+            LOGGER_ERROR( "failed to create directory '%s' error: %d (%s)"
+                , _fullpath
+                , error
+                , StdString::strerror( error )
+            );
+
+            return false;
         }
         //////////////////////////////////////////////////////////////////////////
         static bool isFileFullpath( const Char * _fullpath )

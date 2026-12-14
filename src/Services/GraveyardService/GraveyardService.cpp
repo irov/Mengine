@@ -1,5 +1,6 @@
 #include "GraveyardService.h"
 
+#include "Interface/ApplicationLifecycleInterface.h"
 #include "Interface/ConfigServiceInterface.h"
 #include "Interface/NotificationServiceInterface.h"
 #include "Interface/RenderImageInterface.h"
@@ -43,6 +44,8 @@ namespace Mengine
     {
         m_graveyardTime = CONFIG_VALUE_FLOAT( "Engine", "GraveyardTime", 1000.f );
 
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_MEMORY_WARNING, &GraveyardService::notifyApplicationDidReceiveMemoryWarning_, MENGINE_DOCUMENT_FACTORABLE );
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_TRIM_MEMORY, &GraveyardService::notifyApplicationDidReceiveTrimMemory_, MENGINE_DOCUMENT_FACTORABLE );
         NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_RENDER_TEXTURE_DESTROY, &GraveyardService::notifyRenderTextureDestroy_, MENGINE_DOCUMENT_FACTORABLE );
 
         TIMEPIPE_SERVICE()
@@ -53,6 +56,8 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void GraveyardService::_finalizeService()
     {
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_MEMORY_WARNING );
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_TRIM_MEMORY );
         NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_RENDER_TEXTURE_DESTROY );
 
         this->clearTextures();
@@ -175,6 +180,21 @@ namespace Mengine
         m_textures.pop_back();
 
         return texture;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void GraveyardService::notifyApplicationDidReceiveMemoryWarning_()
+    {
+        this->clearTextures();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void GraveyardService::notifyApplicationDidReceiveTrimMemory_( int32_t _level )
+    {
+        if( _level < TRIM_MEMORY_RUNNING_LOW )
+        {
+            return;
+        }
+
+        this->clearTextures();
     }
     //////////////////////////////////////////////////////////////////////////
     void GraveyardService::notifyRenderTextureDestroy_( RenderTextureInterface * _texture )

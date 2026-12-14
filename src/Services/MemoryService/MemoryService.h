@@ -54,6 +54,10 @@ namespace Mengine
         UniqueId lockBufferNoMutex_( size_t _size, void ** const _memory, const DocumentInterfacePtr & _doc );
 
     protected:
+        void notifyApplicationDidReceiveMemoryWarning_();
+        void notifyApplicationDidReceiveTrimMemory_( int32_t _level );
+
+    protected:
         struct CacheBufferMemory
         {
             UniqueId id;

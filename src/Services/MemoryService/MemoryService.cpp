@@ -1,5 +1,7 @@
 #include "MemoryService.h"
 
+#include "Interface/ApplicationLifecycleInterface.h"
+#include "Interface/NotificationServiceInterface.h"
 #include "Interface/ThreadSystemInterface.h"
 
 #include "Kernel/EnumeratorHelper.h"
@@ -8,6 +10,7 @@
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/AssertionAllocator.h"
 #include "Kernel/Logger.h"
+#include "Kernel/NotificationHelper.h"
 #include "Kernel/ThreadMutexScope.h"
 #include "Kernel/ThreadMutexHelper.h"
 
@@ -30,7 +33,8 @@ namespace Mengine
     const ServiceRequiredList & MemoryService::requiredServices() const
     {
         static const ServiceRequiredList required = {
-            SERVICE_ID( ThreadSystemInterface )
+            SERVICE_ID( ThreadSystemInterface ),
+            SERVICE_ID( NotificationServiceInterface )
         };
 
         return required;
@@ -38,6 +42,15 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool MemoryService::_initializeService()
     {
+        m_memoryCacheMutex = Helper::createThreadMutex( MENGINE_DOCUMENT_FACTORABLE );
+
+        if( m_memoryCacheMutex == nullptr )
+        {
+            LOGGER_ERROR( "failed to create memory cache mutex" );
+
+            return false;
+        }
+
         m_factoryMemoryCacheBuffer = Helper::makeFactoryPoolWithMutex<MemoryCacheBuffer, 16>( MENGINE_DOCUMENT_FACTORABLE );
         m_factoryMemoryCacheInput = Helper::makeFactoryPoolWithMutex<MemoryCacheInput, 16>( MENGINE_DOCUMENT_FACTORABLE );
         m_factoryMemoryProxyInput = Helper::makeFactoryPoolWithMutex<MemoryProxyInput, 16>( MENGINE_DOCUMENT_FACTORABLE );
@@ -45,13 +58,17 @@ namespace Mengine
         m_factoryMemoryBuffer = Helper::makeFactoryPoolWithMutex<MemoryBuffer, 16>( MENGINE_DOCUMENT_FACTORABLE );
         m_factoryMemoryProxy = Helper::makeFactoryPoolWithMutex<MemoryProxy, 16>( MENGINE_DOCUMENT_FACTORABLE );
 
-        m_memoryCacheMutex = Helper::createThreadMutex( MENGINE_DOCUMENT_FACTORABLE );
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_MEMORY_WARNING, &MemoryService::notifyApplicationDidReceiveMemoryWarning_, MENGINE_DOCUMENT_FACTORABLE );
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_TRIM_MEMORY, &MemoryService::notifyApplicationDidReceiveTrimMemory_, MENGINE_DOCUMENT_FACTORABLE );
 
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void MemoryService::_finalizeService()
     {
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_MEMORY_WARNING );
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_APPLICATION_DID_RECEIVE_TRIM_MEMORY );
+
         this->clearCacheBuffers();
 
         MENGINE_ASSERTION_FACTORY_EMPTY( m_factoryMemoryBuffer );
@@ -291,6 +308,26 @@ namespace Mengine
         MENGINE_ASSERTION_MEMORY_PANIC( memory, "invalid create memory proxy" );
 
         return memory;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void MemoryService::notifyApplicationDidReceiveMemoryWarning_()
+    {
+        this->clearCacheBuffers();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void MemoryService::notifyApplicationDidReceiveTrimMemory_( int32_t _level )
+    {
+        if( _level < TRIM_MEMORY_RUNNING_LOW )
+        {
+            return;
+        }
+
+        if( _level >= TRIM_MEMORY_UI_HIDDEN && _level < TRIM_MEMORY_BACKGROUND )
+        {
+            return;
+        }
+
+        this->clearCacheBuffers();
     }
     //////////////////////////////////////////////////////////////////////////
 }

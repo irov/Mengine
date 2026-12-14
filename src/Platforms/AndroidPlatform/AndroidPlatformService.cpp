@@ -1053,34 +1053,6 @@ namespace Mengine
             m_proxyLogger = proxyLogger;
         }
 
-        EGLDisplay eglDisplay = ::eglGetDisplay( EGL_DEFAULT_DISPLAY );
-
-        if( eglDisplay == EGL_NO_DISPLAY )
-        {
-            LOGGER_ERROR( "[egl] invalid get display [%d]"
-                , ::eglGetError()
-            );
-
-            this->unregisterProxyLogger_();
-
-            return false;
-        }
-
-        EGLint major;
-        EGLint minor;
-        if( ::eglInitialize( eglDisplay, &major, &minor ) == EGL_FALSE )
-        {
-            LOGGER_ERROR( "[egl] invalid initialize [%d]"
-                , ::eglGetError()
-            );
-
-            this->unregisterProxyLogger_();
-
-            return false;
-        }
-
-        m_eglDisplay = eglDisplay;
-
         m_analyticsEventProvider = Helper::makeFactorableUnique<AndroidAnalyticsEventProvider>( MENGINE_DOCUMENT_FACTORABLE );
 
         ANALYTICS_SERVICE()
@@ -1589,7 +1561,29 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool AndroidPlatformService::createWindow( const Resolution & _windowResolution, bool _fullscreen )
     {
-        // Bind the context on the render thread before processing Surface events.
+        // Driver initialization can block. Keep it off the UI thread and outside the activity lock.
+        EGLDisplay eglDisplay = ::eglGetDisplay( EGL_DEFAULT_DISPLAY );
+
+        if( eglDisplay == EGL_NO_DISPLAY )
+        {
+            LOGGER_ERROR( "[egl] invalid get display [%d]"
+                , ::eglGetError()
+            );
+
+            return false;
+        }
+
+        if( ::eglInitialize( eglDisplay, nullptr, nullptr ) == EGL_FALSE )
+        {
+            LOGGER_ERROR( "[egl] invalid initialize [%d]"
+                , ::eglGetError()
+            );
+
+            return false;
+        }
+
+        m_eglDisplay = eglDisplay;
+
         if( this->createContext_() == false )
         {
             return false;
@@ -2079,12 +2073,16 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AndroidPlatformService::destroyWindow_()
     {
+        if( m_eglDisplay == EGL_NO_DISPLAY )
+        {
+            return;
+        }
+
         LOGGER_INFO( "platform", "destroy window" );
 
         NOTIFICATION_NOTIFY( NOTIFICATOR_PLATFORM_DETACH_WINDOW );
 
         this->detachSurface_();
-
         this->destroyContext_();
 
         if( ::eglTerminate( m_eglDisplay ) == EGL_FALSE )

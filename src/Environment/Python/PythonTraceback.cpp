@@ -1,6 +1,7 @@
 #include "PythonTraceback.h"
 
 #include "Interface/ScriptProviderServiceInterface.h"
+#include "Interface/ThreadSystemInterface.h"
 
 #include "Kernel/Stringalized.h"
 
@@ -13,14 +14,25 @@ namespace Mengine
         //////////////////////////////////////////////////////////////////////////
         const Char * getPythonTraceback()
         {
-            static MENGINE_THREAD_LOCAL Char traceback[MENGINE_LOGGER_MAX_MESSAGE + 1] = {'\0'};
+            ThreadId scriptThreadId = SCRIPTPROVIDER_SERVICE()
+                ->getScriptThreadId();
 
-            traceback[0] = '\0';
+            ThreadId currentThreadId = THREAD_SYSTEM()
+                ->getCurrentThreadId();
+
+            if( scriptThreadId != currentThreadId )
+            {
+                return "";
+            }
 
             pybind::kernel_interface * kernel = SCRIPTPROVIDER_SERVICE()
                 ->getKernel();
 
-            kernel->get_traceback( traceback, MENGINE_LOGGER_MAX_MESSAGE, false );
+            static MENGINE_THREAD_LOCAL Char traceback[MENGINE_LOGGER_MAX_MESSAGE + 1] = {'\0'};
+            if( kernel->get_traceback( traceback, MENGINE_LOGGER_MAX_MESSAGE, false ) == false )
+            {
+                return "";
+            }
 
             return traceback;
         }

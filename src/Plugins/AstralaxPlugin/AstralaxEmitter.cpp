@@ -84,6 +84,8 @@ namespace Mengine
 
         m_emitter = emitter;
 
+        this->invalidateBoundingBox();
+
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
@@ -92,6 +94,8 @@ namespace Mengine
         m_emitter->setPositionProvider( nullptr );
         m_emitter->setCameraProvider( nullptr );
         m_emitter = nullptr;
+
+        this->invalidateBoundingBox();
 
         m_resourceAstralax->release();
 
@@ -727,6 +731,13 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AstralaxEmitter::_updateBoundingBox( mt::box2f * const _boundingBox, mt::box2f ** const _boundingBoxCurrent ) const
     {
+        if( m_emitter == nullptr )
+        {
+            *_boundingBoxCurrent = nullptr;
+
+            return;
+        }
+
         const mt::box2f & bb = m_emitter->getBoundingBox();
 
         *_boundingBox = bb;

@@ -9,6 +9,7 @@ import android.os.Bundle;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.google.android.gms.common.api.ApiException;
@@ -42,10 +43,10 @@ import org.Mengine.Plugin.GoogleService.MengineGoogleServicePlugin;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 public class MengineGoogleGameSocialPlugin extends MengineService implements MengineListenerApplication, MengineListenerActivity {
@@ -62,7 +63,7 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
     private ActivityResultLauncher<Intent> m_leaderboardLauncher;
     private ActivityResultLauncher<IntentSenderRequest> m_gamesResolutionLauncher;
     private Consumer<Boolean> m_signIn = MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT;
-    private final List<MengineGoogleGameSocialSavedGameOperation> m_savedGameOperations = new ArrayList<>();
+    private final List<MengineGoogleGameSocialSavedGameOperation> m_savedGameOperations = new CopyOnWriteArrayList<>();
 
     private GamesSignInClient m_gamesSignInClient;
     private AchievementsClient m_achievementsClient;
@@ -163,12 +164,8 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
     public void onDestroy(@NonNull MengineActivity activity) {
         m_signIn.accept(false);
 
-        List<MengineGoogleGameSocialSavedGameOperation> requests = List.copyOf(m_savedGameOperations);
-
-        for (MengineGoogleGameSocialSavedGameOperation request : requests) {
-            if (request.isCompleted() == false) {
-                request.fail(ESavedGameStatus.ERROR);
-            }
+        for (MengineGoogleGameSocialSavedGameOperation request : m_savedGameOperations) {
+            request.fail(ESavedGameStatus.ERROR);
         }
 
         if (m_achievementLauncher != null) {
@@ -366,11 +363,11 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
 
     public void signInIntent() {
         MengineUtils.performOnMainThread(() -> {
-            this.signInIntent(MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT);
+            this.signInIntent(null, MengineGoogleGameSocialPlugin.IGNORE_SIGN_IN_RESULT);
         });
     }
 
-    private void signInIntent(@NonNull Consumer<Boolean> completion) {
+    private void signInIntent(@Nullable MengineOperation<?> owner, @NonNull Consumer<Boolean> completion) {
         if (m_gamesSignInClient == null) {
             this.logError("[ERROR] signInIntent gamesSignInClient not initialized");
 
@@ -411,6 +408,14 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
                 Exception e = task.getException();
 
                 if (e instanceof ResolvableApiException resolvable) {
+                    if (owner != null) {
+                        if (owner.isCompleted() == true) {
+                            operation.complete(false);
+
+                            return;
+                        }
+                    }
+
                     PendingIntent pendingIntent = resolvable.getResolution();
 
                     try {
@@ -490,8 +495,27 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
         this.startSavedGame(request, true);
     }
 
+    public void cancelSavedGame(int requestId) {
+        for (MengineGoogleGameSocialSavedGameOperation request : m_savedGameOperations) {
+            if (request.getRequestId() != requestId) {
+                continue;
+            }
+
+            request.fail(ESavedGameStatus.ERROR);
+
+            return;
+        }
+    }
+
     private void startSavedGame(MengineGoogleGameSocialSavedGameOperation request, boolean interactive) {
+        // The script thread can cancel even before the main thread starts the request.
+        m_savedGameOperations.add(request);
+
         MengineUtils.performOnMainThread(() -> {
+            if (request.isCompleted() == true) {
+                return;
+            }
+
             if (MengineNetwork.isNetworkAvailable() == false) {
                 request.fail(ESavedGameStatus.OFFLINE);
 
@@ -508,8 +532,6 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
                 return;
             }
 
-            m_savedGameOperations.add(request);
-
             if (interactive == false) {
                 request.start(activity);
 
@@ -517,13 +539,21 @@ public class MengineGoogleGameSocialPlugin extends MengineService implements Men
             }
 
             this.signInSilently(authenticated -> {
+                if (request.isCompleted() == true) {
+                    return;
+                }
+
                 if (authenticated == true) {
                     request.start(activity);
 
                     return;
                 }
 
-                this.signInIntent(signedIn -> {
+                this.signInIntent(request, signedIn -> {
+                    if (request.isCompleted() == true) {
+                        return;
+                    }
+
                     if (signedIn == false) {
                         request.fail(ESavedGameStatus.SIGNED_OUT);
 

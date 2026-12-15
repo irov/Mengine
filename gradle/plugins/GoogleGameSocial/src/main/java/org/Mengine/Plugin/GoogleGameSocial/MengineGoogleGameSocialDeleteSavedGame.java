@@ -4,8 +4,8 @@ import com.google.android.gms.games.SnapshotsClient;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotMetadata;
 import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +17,7 @@ final class MengineGoogleGameSocialDeleteSavedGame extends MengineGoogleGameSoci
     }
 
     @Override
-    protected Result execute(String player) throws ExecutionException, InterruptedException {
+    protected Result execute(String player) throws ExecutionException, InterruptedException, IOException {
         Map<String, SnapshotMetadata> unique = new HashMap<>();
 
         try (OpenedSnapshots opened = this.openSnapshots(false)) {
@@ -48,9 +48,11 @@ final class MengineGoogleGameSocialDeleteSavedGame extends MengineGoogleGameSoci
             }
 
             try {
-                Task<String> deleting = client.delete(save);
+                this.awaitTask(() -> {
+                    Task<String> deleting = client.delete(save);
 
-                Tasks.await(deleting);
+                    return deleting;
+                });
             } catch (ExecutionException error) {
                 if (MengineGoogleGameSocialSavedGameOperation.isMissing(error) == false) {
                     throw error;

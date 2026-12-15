@@ -1,6 +1,7 @@
 package org.Mengine.Plugin.GoogleGameSocial;
 
 import android.app.Activity;
+import android.os.ParcelFileDescriptor;
 import android.text.TextUtils;
 import android.util.Base64;
 
@@ -15,6 +16,7 @@ import com.google.android.gms.games.SnapshotsClient.DataOrConflict;
 import com.google.android.gms.games.SnapshotsClient.SnapshotConflict;
 import com.google.android.gms.games.snapshot.Snapshot;
 import com.google.android.gms.games.snapshot.SnapshotContents;
+import com.google.android.gms.games.snapshot.SnapshotMetadata;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 
@@ -22,9 +24,11 @@ import org.Mengine.Base.MengineNetwork;
 import org.Mengine.Base.MengineOperation;
 import org.Mengine.Base.MengineUtils;
 
+import java.io.FileDescriptor;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -32,6 +36,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Supplier;
 
 abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperation<MengineGoogleGameSocialSavedGameOperation.Result> {
     enum ESavedGameStatus {
@@ -78,6 +83,10 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         m_ownerOptional = ownerOptional;
     }
 
+    final int getRequestId() {
+        return m_requestId;
+    }
+
     final void start(Activity activity) {
         m_players = PlayGames.getPlayersClient(activity);
         m_snapshots = PlayGames.getSnapshotsClient(activity);
@@ -89,10 +98,18 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         }
     }
 
+    private synchronized void finish(Result result) {
+        if (this.isCompleted() == true) {
+            return;
+        }
+
+        this.complete(result);
+    }
+
     final void fail(ESavedGameStatus status) {
         Result failure = new Result(status, "");
 
-        this.complete(failure);
+        this.finish(failure);
     }
 
     @Override
@@ -111,17 +128,22 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
 
             result = new Result(status, "");
         } catch (CancellationException | InterruptedException | IOException | NoSuchAlgorithmException error) {
+            if (error instanceof CancellationException) {
+                if (this.isCompleted() == true) {
+                    return;
+                }
+            }
+
             this.handleFailure("savedGame", error);
 
             result = new Result(ESavedGameStatus.ERROR, "");
         }
 
+        // Keep the result cancellable until the main thread handles it.
         Result completed = result;
 
         MengineUtils.performOnMainThread(() -> {
-            if (this.isCompleted() == false) {
-                this.complete(completed);
-            }
+            this.finish(completed);
         });
     }
 
@@ -138,9 +160,25 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         ));
     }
 
+    protected final <T> T awaitTask(Supplier<Task<T>> start) throws ExecutionException, InterruptedException {
+        Task<T> task;
+
+        // Serialize submission with cancellation, never wait for Play Games under the lock.
+        synchronized (this) {
+            if (this.isCompleted() == true) {
+                throw new CancellationException();
+            }
+
+            task = start.get();
+        }
+
+        T result = Tasks.await(task);
+
+        return result;
+    }
+
     private String getCurrentPlayerId() throws ExecutionException, InterruptedException {
-        Task<String> account = m_players.getCurrentPlayerId();
-        String player = Tasks.await(account);
+        String player = this.awaitTask(m_players::getCurrentPlayerId);
 
         return player;
     }
@@ -217,74 +255,148 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         return m_snapshots;
     }
 
-    @Nullable
-    protected final DataOrConflict<Snapshot> openSnapshot(boolean _create) throws ExecutionException, InterruptedException {
-        Task<DataOrConflict<Snapshot>> opening = m_snapshots.open(m_slot, _create, SnapshotsClient.RESOLUTION_POLICY_MANUAL);
+    protected static void checkMetadata(@Nullable SnapshotMetadata metadata) throws IOException {
+        if (metadata == null) {
+            throw new IOException("Play Games returned no snapshot metadata");
+        }
 
-        try {
-            DataOrConflict<Snapshot> opened = Tasks.await(opening);
+        String id = metadata.getSnapshotId();
 
-            return opened;
-        } catch (ExecutionException error) {
-            if (MengineGoogleGameSocialSavedGameOperation.isMissing(error) == false) {
-                throw error;
-            }
-
-            return null;
+        if (TextUtils.isEmpty(id) == true) {
+            throw new IOException("Play Games returned no snapshot ID");
         }
     }
 
-    protected final OpenedSnapshots openSnapshots(boolean _create) throws ExecutionException, InterruptedException {
-        DataOrConflict<Snapshot> opened = this.openSnapshot(_create);
+    @Nullable
+    private static ParcelFileDescriptor getOpenDescriptor(@Nullable SnapshotContents contents) {
+        // Play Games returns null after commitAndClose consumes the snapshot.
+        if (contents == null) {
+            return null;
+        }
 
-        OpenedSnapshots snapshots = new OpenedSnapshots(opened);
+        if (contents.isClosed() == true) {
+            return null;
+        }
 
-        return snapshots;
+        ParcelFileDescriptor descriptor = contents.getParcelFileDescriptor();
+
+        if (descriptor == null) {
+            return null;
+        }
+
+        FileDescriptor fileDescriptor = descriptor.getFileDescriptor();
+
+        if (fileDescriptor.valid() == false) {
+            return null;
+        }
+
+        return descriptor;
+    }
+
+    protected static void checkContents(@Nullable SnapshotContents contents) throws IOException {
+        if (MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(contents) == null) {
+            throw new IOException("Play Games returned unavailable snapshot contents");
+        }
     }
 
     protected final class OpenedSnapshots implements AutoCloseable {
         private final List<Snapshot> m_copies;
+        @Nullable
         private final SnapshotConflict m_conflict;
 
-        OpenedSnapshots(@Nullable DataOrConflict<Snapshot> opened) {
-            if (opened == null) {
-                m_copies = List.of();
-                m_conflict = null;
+        // Only SNAPSHOT_NOT_FOUND confirms that the slot is empty.
+        private OpenedSnapshots() {
+            m_copies = List.of();
+            m_conflict = null;
+        }
 
-                return;
+        OpenedSnapshots(@Nullable DataOrConflict<Snapshot> opened) throws IOException {
+            if (opened == null) {
+                throw new IOException("Play Games returned no snapshot result");
             }
 
-            if (opened.isConflict() == false) {
+            if (opened.isConflict() == true) {
+                m_conflict = opened.getConflict();
+
+                Snapshot current = m_conflict.getSnapshot();
+                Snapshot other = m_conflict.getConflictingSnapshot();
+
+                m_copies = Arrays.asList(current, other);
+            } else {
+                m_conflict = null;
+
                 Snapshot snapshot = opened.getData();
 
-                m_copies = List.of(snapshot);
-                m_conflict = null;
-
-                return;
+                m_copies = Arrays.asList(snapshot);
             }
 
-            m_conflict = opened.getConflict();
+            // Validate all copies before confirming a resolution or deleting any of them.
+            try {
+                if (MengineGoogleGameSocialSavedGameOperation.this.isCompleted() == true) {
+                    throw new CancellationException();
+                }
 
-            Snapshot current = m_conflict.getSnapshot();
-            Snapshot other = m_conflict.getConflictingSnapshot();
+                if (m_conflict != null) {
+                    String conflictId = m_conflict.getConflictId();
 
-            m_copies = List.of(current, other);
+                    if (TextUtils.isEmpty(conflictId) == true) {
+                        throw new IOException("Play Games returned no conflict ID");
+                    }
+                }
+
+                for (Snapshot snapshot : m_copies) {
+                    if (snapshot == null) {
+                        throw new IOException("Play Games returned no snapshot data");
+                    }
+
+                    SnapshotMetadata metadata = snapshot.getMetadata();
+
+                    MengineGoogleGameSocialSavedGameOperation.checkMetadata(metadata);
+
+                    SnapshotContents contents = snapshot.getSnapshotContents();
+
+                    MengineGoogleGameSocialSavedGameOperation.checkContents(contents);
+                }
+            } catch (IOException | CancellationException error) {
+                this.close();
+
+                throw error;
+            }
         }
 
         List<Snapshot> getCopies() {
             return m_copies;
         }
 
+        @Nullable
         SnapshotConflict getConflict() {
             return m_conflict;
+        }
+
+        private void closeDescriptor(@Nullable SnapshotContents contents) {
+            ParcelFileDescriptor descriptor = MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(contents);
+
+            if (descriptor == null) {
+                return;
+            }
+
+            try {
+                descriptor.close();
+            } catch (IOException error) {
+                MengineGoogleGameSocialSavedGameOperation.this.handleFailure("closeDescriptor", error);
+            }
         }
 
         @Override
         public void close() {
             for (Snapshot snapshot : m_copies) {
+                if (snapshot == null) {
+                    continue;
+                }
+
                 SnapshotContents contents = snapshot.getSnapshotContents();
 
-                if (contents.isClosed() == true) {
+                if (MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(contents) == null) {
                     continue;
                 }
 
@@ -292,12 +404,48 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
                     Task<Void> closing = m_snapshots.discardAndClose(snapshot);
 
                     Tasks.await(closing);
-                } catch (ExecutionException | CancellationException | InterruptedException error) {
-                    // Cleanup must not hide a read failure or skip the other conflict copy.
+                } catch (ExecutionException | CancellationException error) {
+                    // The SDK can reject a discard before taking ownership of the file.
+                    this.closeDescriptor(contents);
+
+                    MengineGoogleGameSocialSavedGameOperation.this.handleFailure("closeSnapshots", error);
+                } catch (InterruptedException error) {
                     MengineGoogleGameSocialSavedGameOperation.this.handleFailure("closeSnapshots", error);
                 }
             }
+
+            if (m_conflict == null) {
+                return;
+            }
+
+            // The resolution buffer is separate from both discarded snapshots.
+            SnapshotContents resolution = m_conflict.getResolutionSnapshotContents();
+
+            this.closeDescriptor(resolution);
         }
+    }
+
+    protected final OpenedSnapshots openSnapshots(boolean create) throws ExecutionException, InterruptedException, IOException {
+        DataOrConflict<Snapshot> opened;
+        try {
+            opened = this.awaitTask(() -> {
+                Task<DataOrConflict<Snapshot>> opening = m_snapshots.open(m_slot, create, SnapshotsClient.RESOLUTION_POLICY_MANUAL);
+
+                return opening;
+            });
+        } catch (ExecutionException error) {
+            if (MengineGoogleGameSocialSavedGameOperation.isMissing(error) == false) {
+                throw error;
+            }
+
+            OpenedSnapshots missing = new OpenedSnapshots();
+
+            return missing;
+        }
+
+        OpenedSnapshots snapshots = new OpenedSnapshots(opened);
+
+        return snapshots;
     }
 
     protected static SortedMap<String, byte[]> readContents(List<Snapshot> snapshots) throws IOException, NoSuchAlgorithmException {

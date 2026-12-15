@@ -1,5 +1,7 @@
 package org.Mengine.Plugin.GoogleGameSocial;
 
+import androidx.annotation.Nullable;
+
 import com.google.android.gms.games.SnapshotsClient;
 import com.google.android.gms.games.SnapshotsClient.DataOrConflict;
 import com.google.android.gms.games.SnapshotsClient.SnapshotConflict;
@@ -8,7 +10,6 @@ import com.google.android.gms.games.snapshot.SnapshotContents;
 import com.google.android.gms.games.snapshot.SnapshotMetadata;
 import com.google.android.gms.games.snapshot.SnapshotMetadataChange;
 import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -64,9 +65,12 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
         }
     }
 
-    private Result write(String player, Snapshot snapshot, SnapshotConflict conflict) throws ExecutionException, InterruptedException {
+    private Result write(String player, Snapshot snapshot, @Nullable SnapshotConflict conflict) throws ExecutionException, InterruptedException, IOException {
         SnapshotsClient client = this.getSnapshotsClient();
         SnapshotContents contents = conflict == null ? snapshot.getSnapshotContents() : conflict.getResolutionSnapshotContents();
+
+        MengineGoogleGameSocialSavedGameOperation.checkContents(contents);
+
         byte[] bytes = m_payload.getBytes(StandardCharsets.UTF_8);
 
         if (contents.writeBytes(bytes) == false) {
@@ -76,9 +80,13 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
         }
 
         if (conflict == null) {
-            Task<SnapshotMetadata> committing = client.commitAndClose(snapshot, SnapshotMetadataChange.EMPTY_CHANGE);
+            SnapshotMetadata committed = this.awaitTask(() -> {
+                Task<SnapshotMetadata> committing = client.commitAndClose(snapshot, SnapshotMetadataChange.EMPTY_CHANGE);
 
-            Tasks.await(committing);
+                return committing;
+            });
+
+            MengineGoogleGameSocialSavedGameOperation.checkMetadata(committed);
 
             Result saved = new Result(ESavedGameStatus.OK, player);
 
@@ -88,8 +96,12 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
         SnapshotMetadata metadata = snapshot.getMetadata();
         String snapshotId = metadata.getSnapshotId();
         String conflictId = conflict.getConflictId();
-        Task<DataOrConflict<Snapshot>> resolving = client.resolveConflict(conflictId, snapshotId, SnapshotMetadataChange.EMPTY_CHANGE, contents);
-        DataOrConflict<Snapshot> resolved = Tasks.await(resolving);
+
+        DataOrConflict<Snapshot> resolved = this.awaitTask(() -> {
+            Task<DataOrConflict<Snapshot>> resolving = client.resolveConflict(conflictId, snapshotId, SnapshotMetadataChange.EMPTY_CHANGE, contents);
+
+            return resolving;
+        });
 
         try (OpenedSnapshots opened = new OpenedSnapshots(resolved)) {
             ESavedGameStatus status = opened.getConflict() == null ? ESavedGameStatus.OK : ESavedGameStatus.CHANGED;

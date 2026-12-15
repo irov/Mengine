@@ -181,8 +181,14 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool MacOSApplication::initialize()
     {
+        bool OPTION_windowhidden = HAS_OPTION( "windowhidden" );
+        bool OPTION_norender = HAS_OPTION( "norender" );
+        bool showWindow = OPTION_windowhidden == false && OPTION_norender == false;
+
         [NSApplication sharedApplication];
-        [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+
+        NSApplicationActivationPolicy activationPolicy = showWindow == true ? NSApplicationActivationPolicyRegular : NSApplicationActivationPolicyAccessory;
+        [NSApp setActivationPolicy:activationPolicy];
 
         if( [NSApp delegate] == nil )
         {
@@ -289,7 +295,7 @@ namespace Mengine
 
         [NSApp finishLaunching];
 
-        if( HAS_OPTION( "windowhidden" ) == false && HAS_OPTION( "norender" ) == false )
+        if( showWindow == true )
         {
             [NSApp activateIgnoringOtherApps:YES];
         }

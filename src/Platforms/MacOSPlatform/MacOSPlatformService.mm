@@ -779,7 +779,9 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool MacOSPlatformService::getDesktopResolution( Resolution * const _resolution ) const
     {
-        if( m_metalView != nil )
+        bool OPTION_windowhidden = HAS_OPTION( "windowhidden" );
+
+        if( m_metalView != nil && OPTION_windowhidden == false )
         {
             NSInteger drawableWidth = [m_metalView drawableWidth];
             NSInteger drawableHeight = [m_metalView drawableHeight];
@@ -792,7 +794,12 @@ namespace Mengine
             }
         }
 
-        NSScreen * screen = m_window != nil ? [m_window screen] : [NSScreen mainScreen];
+        NSScreen * screen = [m_window screen];
+
+        if( screen == nil )
+        {
+            screen = [NSScreen mainScreen];
+        }
 
         if( screen == nil )
         {
@@ -913,17 +920,20 @@ namespace Mengine
             return true;
         }
 
+        bool OPTION_windowhidden = HAS_OPTION( "windowhidden" );
+        bool nativeFullscreen = _fullscreen == true && OPTION_windowhidden == false;
+
         NSWindowStyleMask styleMask = [m_window styleMask];
         bool alreadyFullscreen = (styleMask & NSWindowStyleMaskFullScreen) == NSWindowStyleMaskFullScreen;
 
-        if( alreadyFullscreen != _fullscreen )
+        if( alreadyFullscreen != nativeFullscreen )
         {
-            if( this->changeWindow_( _resolution, _fullscreen ) == false )
+            if( this->changeWindow_( _resolution, nativeFullscreen ) == false )
             {
                 return false;
             }
         }
-        else if( _fullscreen == false )
+        else if( nativeFullscreen == false )
         {
             if( m_metalView != nil )
             {
@@ -1373,7 +1383,9 @@ namespace Mengine
         m_window = window;
         m_windowDelegate = windowDelegate;
 
-        if( _fullscreen == true )
+        bool OPTION_windowhidden = HAS_OPTION( "windowhidden" );
+
+        if( _fullscreen == true && OPTION_windowhidden == false )
         {
             [window toggleFullScreen:nil];
         }
@@ -1415,13 +1427,7 @@ namespace Mengine
         [m_window setContentView:metalView];
         [m_window makeFirstResponder:metalView];
 
-        if( HAS_OPTION( "windowhidden" ) == true )
-        {
-            [m_window setAlphaValue:0.0];
-            [m_window setIgnoresMouseEvents:YES];
-            [m_window orderFront:nil];
-        }
-        else
+        if( HAS_OPTION( "windowhidden" ) == false )
         {
             [m_window makeKeyAndOrderFront:nil];
         }
@@ -1720,6 +1726,12 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void MacOSPlatformService::updateWindowResolution_()
     {
+        if( HAS_OPTION( "windowhidden" ) == true )
+        {
+            // The application sizes the hidden window. Keep its windowed resolution when the drawable is resized for fullscreen.
+            return;
+        }
+
         Resolution resolution;
         if( this->getDesktopResolution( &resolution ) == false )
         {

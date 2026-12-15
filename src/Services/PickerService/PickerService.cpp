@@ -15,6 +15,7 @@
 #include "Kernel/MixinDebug.h"
 #include "Kernel/ProfilerHelper.h"
 #include "Kernel/ResolutionHelper.h"
+#include "Kernel/ViewportHelper.h"
 
 #include "Config/StdAlgorithm.h"
 #include "Config/StdMath.h"
@@ -1191,59 +1192,76 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool PickerService::testPickerScissor_( const PickerStateDesc & _desc, const mt::vec2f & _screenPosition ) const
     {
-        const RenderScissorInterface * scissor = _desc.context.scissor;
+        const RenderContext & context = _desc.context;
+        const RenderScissorInterface * scissor = context.scissor;
 
         if( scissor == nullptr )
         {
             return true;
         }
 
-        const RenderResolutionInterface * resolution = _desc.context.resolution;
-
-        if( resolution == nullptr )
+        if( context.resolution == nullptr )
         {
             return false;
         }
 
-        const Viewport & scissorViewport = scissor->getScissorViewportWM();
-
-        if( scissorViewport.empty() == true )
+        if( context.camera == nullptr )
         {
             return false;
         }
 
-        mt::vec2f contentPosition;
-        resolution->fromScreenToContentPosition( _screenPosition, &contentPosition );
+        if( context.viewport == nullptr )
+        {
+            return false;
+        }
+
+        const Viewport & viewport = context.viewport->getViewportWM();
+        const Viewport & scissorWM = scissor->getScissorViewportWM();
+        const mt::mat4f & viewProjection = context.camera->getCameraViewProjectionMatrix();
+
+        Viewport contentScissor;
+        Helper::projectScissorViewport( scissorWM, viewProjection, viewport, &contentScissor );
+
+        if( contentScissor.empty() == true )
+        {
+            return false;
+        }
+
+        Viewport screenScissor;
+        context.resolution->fromContentToScreenPosition( contentScissor.begin, &screenScissor.begin );
+        context.resolution->fromContentToScreenPosition( contentScissor.end, &screenScissor.end );
 
         EArrowType arrowType = ARROW_SERVICE()
             ->getArrowType();
+
+        mt::box2f arrowBox;
 
         switch( arrowType )
         {
         case EAT_POINT:
             {
-                return scissorViewport.testPoint( contentPosition );
-            }break;
-        case EAT_RADIUS:
-            {
-                if( _desc.context.camera == nullptr || _desc.context.viewport == nullptr )
+                if( screenScissor.testPoint( _screenPosition ) == false )
                 {
                     return false;
                 }
 
+                return true;
+            }break;
+        case EAT_RADIUS:
+            {
                 float radius = ARROW_SERVICE()
                     ->getArrowTypeRadius();
 
+                mt::vec2f worldRadius( radius, radius );
+
                 mt::vec2f screenRadius;
-                Helper::worldToScreenDelta( &_desc.context, mt::vec2f( radius, radius ), &screenRadius );
+                Helper::worldToScreenDelta( &context, worldRadius, &screenRadius );
 
-                mt::vec2f contentRadius;
-                resolution->fromScreenToContentPosition( screenRadius, &contentRadius );
+                screenRadius.x = mt::abs_f( screenRadius.x );
+                screenRadius.y = mt::abs_f( screenRadius.y );
 
-                contentRadius.x = mt::abs_f( contentRadius.x );
-                contentRadius.y = mt::abs_f( contentRadius.y );
-
-                return scissorViewport.testRectangle( contentPosition - contentRadius, contentPosition + contentRadius );
+                arrowBox.minimum = -screenRadius;
+                arrowBox.maximum = screenRadius;
             }break;
         case EAT_POLYGON:
             {
@@ -1255,23 +1273,20 @@ namespace Mengine
                     return false;
                 }
 
-                mt::box2f polygonBox;
-                polygon.to_box2f( &polygonBox );
-
-                mt::vec2f screenMinimum = _screenPosition + polygonBox.minimum;
-                mt::vec2f screenMaximum = _screenPosition + polygonBox.maximum;
-
-                mt::vec2f contentMinimum;
-                resolution->fromScreenToContentPosition( screenMinimum, &contentMinimum );
-
-                mt::vec2f contentMaximum;
-                resolution->fromScreenToContentPosition( screenMaximum, &contentMaximum );
-
-                return scissorViewport.testRectangle( contentMinimum, contentMaximum );
+                polygon.to_box2f( &arrowBox );
             }break;
+        default:
+            return false;
         }
 
-        return false;
+        mt::box2_transpose( &arrowBox, _screenPosition );
+
+        if( screenScissor.testBBox( arrowBox ) == false )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
 }

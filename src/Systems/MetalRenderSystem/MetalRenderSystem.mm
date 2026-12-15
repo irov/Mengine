@@ -31,6 +31,7 @@
 #include "Kernel/StatisticHelper.h"
 #include "Kernel/NotificationHelper.h"
 #include "Kernel/TextureHelper.h"
+#include "Kernel/ViewportHelper.h"
 #include "Kernel/Error.h"
 
 #include "Kernel/Logger.h"
@@ -452,62 +453,41 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void MetalRenderSystem::setScissor( const Viewport & _viewport )
     {
-        mt::mat4f pm;
-        mt::mul_m4_m4( &pm, m_projectionMatrix, m_viewMatrix );
-
-        mt::vec2f b;
-        mt::mul_v2_v2_m4( &b, _viewport.begin, pm );
-
-        mt::vec2f e;
-        mt::mul_v2_v2_m4( &e, _viewport.end, pm );
-
-        mt::vec2f vs = m_viewport.size();
-
-        float bx = (b.x + 1.f) * 0.5f * vs.x;
-        float by = (1.f - (b.y + 1.f) * 0.5f) * vs.y;
-        float ex = (e.x + 1.f) * 0.5f * vs.x;
-        float ey = (1.f - (e.y + 1.f) * 0.5f) * vs.y;
-
-        float left = m_viewport.begin.x + bx;
-        float top = m_viewport.begin.y + by;
-        float right = m_viewport.begin.x + ex;
-        float bottom = m_viewport.begin.y + ey;
-
-        if( left < m_viewport.begin.x ) left = m_viewport.begin.x;
-        if( top < m_viewport.begin.y ) top = m_viewport.begin.y;
-        if( right < left ) right = left;
-        if( bottom < top ) bottom = top;
-
-        if( right > m_viewport.end.x ) right = m_viewport.end.x;
-        if( bottom > m_viewport.end.y ) bottom = m_viewport.end.y;
-
-        float width = right - left;
-        float height = bottom - top;
-
-        if( m_frameContext.renderEncoder != nil )
+        if( m_frameContext.renderEncoder == nil )
         {
-            MTLScissorRect scissorRect;
-            scissorRect.x = (NSUInteger)left;
-            scissorRect.y = (NSUInteger)top;
-            scissorRect.width = (NSUInteger)width;
-            scissorRect.height = (NSUInteger)height;
-
-            [m_frameContext.renderEncoder setScissorRect:scissorRect];
+            return;
         }
+
+        mt::mat4f viewProjection = m_viewMatrix * m_projectionMatrix;
+
+        Viewport scissor;
+        Helper::projectScissorViewport( _viewport, viewProjection, m_viewport, &scissor );
+
+        this->setScissorRect_( scissor );
     }
     //////////////////////////////////////////////////////////////////////////
     void MetalRenderSystem::removeScissor()
     {
-        if( m_frameContext.renderEncoder != nil )
+        if( m_frameContext.renderEncoder == nil )
         {
-            MTLScissorRect scissorRect;
-            scissorRect.x = (NSUInteger)m_viewport.begin.x;
-            scissorRect.y = (NSUInteger)m_viewport.begin.y;
-            scissorRect.width = (NSUInteger)m_viewport.getWidth();
-            scissorRect.height = (NSUInteger)m_viewport.getHeight();
-
-            [m_frameContext.renderEncoder setScissorRect:scissorRect];
+            return;
         }
+
+        this->setScissorRect_( m_viewport );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void MetalRenderSystem::setScissorRect_( const Viewport & _viewport )
+    {
+        Rect rect;
+        Helper::calcViewportRect( _viewport, &rect );
+
+        MTLScissorRect scissorRect;
+        scissorRect.x = rect.left;
+        scissorRect.y = rect.top;
+        scissorRect.width = rect.getWidth();
+        scissorRect.height = rect.getHeight();
+
+        [m_frameContext.renderEncoder setScissorRect:scissorRect];
     }
     //////////////////////////////////////////////////////////////////////////
     void MetalRenderSystem::setViewport( const Viewport & _viewport )

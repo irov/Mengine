@@ -985,7 +985,7 @@ namespace Mengine
         , const RenderContext * _context )
     {
         const RenderTargetInterface * target = _context->target;
-        const bool resetRenderPassStates = target != nullptr || m_currentRenderContext.target != nullptr;
+        bool resetRenderPassStates = target != nullptr || m_currentRenderContext.target != nullptr;
 
         m_currentRenderContext.target = target;
 
@@ -1014,45 +1014,39 @@ namespace Mengine
         const RenderResolutionInterface * resolution = _context->resolution;
         const RenderViewportInterface * viewport = _context->viewport;
 
-        if( viewport != nullptr )
+        bool updateViewport = resetRenderPassStates == true || m_currentRenderContext.viewport != viewport || m_currentRenderContext.resolution != resolution;
+
+        if( updateViewport == true )
         {
-            if( resetRenderPassStates == true || m_currentRenderContext.viewport != viewport )
+            Viewport renderViewport;
+
+            if( viewport != nullptr )
             {
-                const Viewport & v = viewport->getViewportWM();
+                const Viewport & viewportWM = viewport->getViewportWM();
 
-                Viewport rv;
-                this->calcRenderViewport_( resolution, v, target, &rv );
-
-                m_renderSystem->setViewport( rv );
-
-                m_currentRenderContext.viewport = viewport;
+                this->calcRenderViewport_( resolution, viewportWM, target, &renderViewport );
             }
-        }
-        else
-        {
-            if( resetRenderPassStates == true || m_currentRenderContext.viewport != nullptr )
+            else if( target != nullptr )
             {
-                if( target != nullptr )
-                {
-                    Viewport targetViewport;
-                    this->calcRenderTargetViewport_( target, &targetViewport );
-
-                    m_renderSystem->setViewport( targetViewport );
-                }
-                else
-                {
-                    m_renderSystem->setViewport( m_renderViewport );
-                }
-
-                m_currentRenderContext.viewport = nullptr;
+                this->calcRenderTargetViewport_( target, &renderViewport );
             }
+            else
+            {
+                renderViewport = m_renderViewport;
+            }
+
+            m_renderSystem->setViewport( renderViewport );
+
+            m_currentRenderContext.viewport = viewport;
+            m_currentRenderContext.resolution = resolution;
         }
 
         const RenderCameraInterface * camera = _context->camera;
+        bool updateCamera = m_currentRenderContext.camera != camera;
 
-        if( camera != nullptr )
+        if( updateCamera == true )
         {
-            if( m_currentRenderContext.camera != camera )
+            if( camera != nullptr )
             {
                 const mt::mat4f & viewMatrix = camera->getCameraViewMatrix();
 
@@ -1061,26 +1055,16 @@ namespace Mengine
                 const mt::mat4f & projectionMatrix = camera->getCameraProjectionMatrix();
 
                 m_renderSystem->setProjectionMatrix( projectionMatrix );
-
-                m_currentRenderContext.camera = camera;
             }
-        }
-        else
-        {
-            if( m_currentRenderContext.camera != nullptr )
+            else
             {
-                mt::mat4f viewMatrix;
-                mt::ident_m4( &viewMatrix );
+                const mt::mat4f & identity = mt::mat4f::identity();
 
-                m_renderSystem->setViewMatrix( viewMatrix );
-
-                mt::mat4f projectionMatrix;
-                mt::ident_m4( &projectionMatrix );
-
-                m_renderSystem->setProjectionMatrix( projectionMatrix );
-
-                m_currentRenderContext.camera = nullptr;
+                m_renderSystem->setViewMatrix( identity );
+                m_renderSystem->setProjectionMatrix( identity );
             }
+
+            m_currentRenderContext.camera = camera;
         }
 
         const RenderTransformationInterface * transformation = _context->transformation;
@@ -1110,25 +1094,20 @@ namespace Mengine
 
         const RenderScissorInterface * scissor = _context->scissor;
 
-        if( scissor != nullptr )
+        if( updateViewport == true || updateCamera == true || m_currentRenderContext.scissor != scissor )
         {
-            if( resetRenderPassStates == true || m_currentRenderContext.scissor != scissor )
+            if( scissor != nullptr )
             {
-                const Viewport & v = scissor->getScissorViewportWM();
+                const Viewport & scissorWM = scissor->getScissorViewportWM();
 
-                m_renderSystem->setScissor( v );
-
-                m_currentRenderContext.scissor = scissor;
+                m_renderSystem->setScissor( scissorWM );
             }
-        }
-        else
-        {
-            if( resetRenderPassStates == true || m_currentRenderContext.scissor != nullptr )
+            else
             {
                 m_renderSystem->removeScissor();
-
-                m_currentRenderContext.scissor = nullptr;
             }
+
+            m_currentRenderContext.scissor = scissor;
         }
 
         if( m_currentRenderProgramVariable != _programVariable )

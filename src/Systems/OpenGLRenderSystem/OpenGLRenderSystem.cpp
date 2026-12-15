@@ -21,6 +21,7 @@
 #include "Kernel/StatisticHelper.h"
 #include "Kernel/NotificationHelper.h"
 #include "Kernel/TextureHelper.h"
+#include "Kernel/ViewportHelper.h"
 #include "Kernel/Error.h"
 
 #include "Kernel/Logger.h"
@@ -363,36 +364,26 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void OpenGLRenderSystem::setScissor( const Viewport & _viewport )
     {
-        mt::mat4f pm;
-        mt::mul_m4_m4( &pm, m_projectionMatrix, m_viewMatrix );
+        mt::mat4f viewProjection = m_viewMatrix * m_projectionMatrix;
 
-        mt::vec2f b;
-        mt::mul_v2_v2_m4( &b, _viewport.begin, pm );
+        Viewport scissor;
+        Helper::projectScissorViewport( _viewport, viewProjection, m_viewport, &scissor );
 
-        mt::vec2f e;
-        mt::mul_v2_v2_m4( &e, _viewport.end, pm );
-
-        mt::vec2f vs = m_viewport.size();
-
-        float bx = (b.x + 1.f) * 0.5f * vs.x;
-        float by = (1.f - (1.f - (b.y + 1.f) * 0.5f)) * vs.y;
-        float ex = (e.x + 1.f) * 0.5f * vs.x;
-        float ey = (1.f - (1.f - (e.y + 1.f) * 0.5f)) * vs.y;
-
-        float local_left = bx < ex ? bx : ex;
-        float local_right = bx < ex ? ex : bx;
-        float local_top = by < ey ? ey : by;
-        float local_bottom = by < ey ? by : ey;
+        Rect rect;
+        Helper::calcViewportRect( scissor, &rect );
 
         const Resolution & renderTargetResolution = this->getRenderTargetResolution();
         uint32_t renderTargetHeight = renderTargetResolution.getHeight();
-        float windowHeight = renderTargetHeight == 0 ? m_windowResolution.getHeightF() : (float)renderTargetHeight;
-        float viewport_bottom = windowHeight - m_viewport.begin.y - m_viewport.getHeight();
 
-        uint32_t left = (uint32_t)(m_viewport.begin.x + local_left);
-        uint32_t bottom = (uint32_t)(viewport_bottom + local_bottom);
-        uint32_t width = (uint32_t)(local_right - local_left);
-        uint32_t height = (uint32_t)(local_top - local_bottom);
+        if( renderTargetHeight == 0 )
+        {
+            renderTargetHeight = m_windowResolution.getHeight();
+        }
+
+        GLint left = static_cast<GLint>(rect.left);
+        GLint bottom = static_cast<GLint>(renderTargetHeight) - static_cast<GLint>(rect.bottom);
+        GLsizei width = static_cast<GLsizei>(rect.getWidth());
+        GLsizei height = static_cast<GLsizei>(rect.getHeight());
 
         MENGINE_GLCALL( glEnable, (GL_SCISSOR_TEST) );
         MENGINE_GLCALL( glScissor, (left, bottom, width, height) );
@@ -405,30 +396,26 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void OpenGLRenderSystem::setViewport( const Viewport & _viewport )
     {
-        //ToDo [https://github.com/irov/Mengine/issues/99]
-
-        // if( m_viewport.equalViewport( _viewport ) == true )
-        // {
-        //     return;
-        // }
-
-        m_viewport = _viewport;
-
         const Resolution & renderTargetResolution = this->getRenderTargetResolution();
         uint32_t renderTargetHeight = renderTargetResolution.getHeight();
         float windowHeight = renderTargetHeight == 0 ? m_windowResolution.getHeightF() : (float)renderTargetHeight;
 
-        float viewportWidth = m_viewport.getWidth();
-        float viewportHeight = m_viewport.getHeight();
+        float bottom = windowHeight - _viewport.end.y;
+        float viewportWidth = _viewport.getWidth();
+        float viewportHeight = _viewport.getHeight();
 
-        float correct_y = windowHeight - m_viewport.begin.y - viewportHeight;
+        GLint x = static_cast<GLint>(_viewport.begin.x + 0.5f);
+        GLint y = static_cast<GLint>(bottom + 0.5f);
+        GLsizei width = static_cast<GLsizei>(viewportWidth + 0.5f);
+        GLsizei height = static_cast<GLsizei>(viewportHeight + 0.5f);
 
-        GLint x = static_cast<GLint>(m_viewport.begin.x + 0.5f);
-        GLint y = static_cast<GLint>(correct_y + 0.5f);
-        GLsizei w = static_cast<GLsizei>(viewportWidth + 0.5f);
-        GLsizei h = static_cast<GLsizei>(viewportHeight + 0.5f);
+        // Project scissors through the integer viewport used by OpenGL.
+        m_viewport.begin.x = static_cast<float>(x);
+        m_viewport.begin.y = windowHeight - static_cast<float>(y) - static_cast<float>(height);
+        m_viewport.end.x = m_viewport.begin.x + static_cast<float>(width);
+        m_viewport.end.y = m_viewport.begin.y + static_cast<float>(height);
 
-        MENGINE_GLCALL( glViewport, (x, y, w, h) );
+        MENGINE_GLCALL( glViewport, (x, y, width, height) );
     }
     //////////////////////////////////////////////////////////////////////////
     void OpenGLRenderSystem::setViewMatrix( const mt::mat4f & _viewMatrix )

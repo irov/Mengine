@@ -160,6 +160,7 @@ namespace Mengine
         void onRenderDeviceDestroy_( MetalRenderDevice * _device );
 
     protected:
+        void setScissorRect_( const Viewport & _viewport );
         void updatePMWMatrix_();
         void createDepthStencilStates_();
 

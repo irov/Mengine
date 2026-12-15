@@ -44,6 +44,7 @@
 #include "Kernel/Error.h"
 #include "Kernel/PixelFormatHelper.h"
 #include "Kernel/TextureHelper.h"
+#include "Kernel/ViewportHelper.h"
 #include "Kernel/FactorableUnique.h"
 #include "Kernel/ConfigHelper.h"
 #include "Kernel/OptionHelper.h"
@@ -689,32 +690,19 @@ namespace Mengine
     {
         MENGINE_ASSERTION_MEMORY_PANIC( m_pD3DDeviceContext, "device context not found" );
 
-        mt::mat4f pm;
-        mt::mul_m4_m4( &pm, m_projectionMatrix, m_modelViewMatrix );
+        mt::mat4f viewProjection = m_modelViewMatrix * m_projectionMatrix;
 
-        mt::vec2f b;
-        mt::mul_v2_v2_m4( &b, _viewport.begin, pm );
+        Viewport scissor;
+        Helper::projectScissorViewport( _viewport, viewProjection, m_viewport, &scissor );
 
-        mt::vec2f e;
-        mt::mul_v2_v2_m4( &e, _viewport.end, pm );
-
-        mt::vec2f vs = m_viewport.size();
-
-        float bx = (b.x + 1.f) * 0.5f * vs.x;
-        float by = (1.f - (b.y + 1.f) * 0.5f) * vs.y;
-        float ex = (e.x + 1.f) * 0.5f * vs.x;
-        float ey = (1.f - (e.y + 1.f) * 0.5f) * vs.y;
-
-        bx = MENGINE_MAX( bx, m_viewport.begin.x );
-        by = MENGINE_MAX( by, m_viewport.begin.y );
-        ex = MENGINE_MIN( ex, m_viewport.end.x );
-        ey = MENGINE_MIN( ey, m_viewport.end.y );
+        Rect rect;
+        Helper::calcViewportRect( scissor, &rect );
 
         RECT r;
-        r.left = (uint32_t)bx;
-        r.top = (uint32_t)by;
-        r.right = (uint32_t)ex;
-        r.bottom = (uint32_t)ey;
+        r.left = static_cast<LONG>(rect.left);
+        r.top = static_cast<LONG>(rect.top);
+        r.right = static_cast<LONG>(rect.right);
+        r.bottom = static_cast<LONG>(rect.bottom);
 
         m_D3DRasterizerStateDesc.ScissorEnable = TRUE;
 

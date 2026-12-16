@@ -15,6 +15,10 @@ namespace Mengine
         PickerInterface * picker;
 
         RenderContext context;
+
+        const RenderResolutionInterface * scissorResolution;
+        const RenderViewportInterface * scissorViewport;
+        const RenderCameraInterface * scissorCamera;
     };
     //////////////////////////////////////////////////////////////////////////
     typedef Vector<PickerStateDesc> VectorPickerStates;

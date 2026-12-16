@@ -136,6 +136,13 @@ namespace Mengine
 
                 if( _picker->isPickerDummy() == false )
                 {
+                    // A VirtualArea scrolls its children while its own input region stays in the parent view.
+                    const RenderContext & scissorContext = pickerScissor != nullptr ? desc.context : _context;
+
+                    desc.scissorResolution = scissorContext.resolution;
+                    desc.scissorViewport = scissorContext.viewport;
+                    desc.scissorCamera = scissorContext.camera;
+
                     m_states->emplace_back( desc );
                 }
 
@@ -1200,24 +1207,24 @@ namespace Mengine
             return true;
         }
 
-        if( context.resolution == nullptr )
+        if( _desc.scissorResolution == nullptr )
         {
             return false;
         }
 
-        if( context.camera == nullptr )
+        if( _desc.scissorCamera == nullptr )
         {
             return false;
         }
 
-        if( context.viewport == nullptr )
+        if( _desc.scissorViewport == nullptr )
         {
             return false;
         }
 
-        const Viewport & viewport = context.viewport->getViewportWM();
+        const Viewport & viewport = _desc.scissorViewport->getViewportWM();
         const Viewport & scissorWM = scissor->getScissorViewportWM();
-        const mt::mat4f & viewProjection = context.camera->getCameraViewProjectionMatrix();
+        const mt::mat4f & viewProjection = _desc.scissorCamera->getCameraViewProjectionMatrix();
 
         Viewport contentScissor;
         Helper::projectScissorViewport( scissorWM, viewProjection, viewport, &contentScissor );
@@ -1228,8 +1235,8 @@ namespace Mengine
         }
 
         Viewport screenScissor;
-        context.resolution->fromContentToScreenPosition( contentScissor.begin, &screenScissor.begin );
-        context.resolution->fromContentToScreenPosition( contentScissor.end, &screenScissor.end );
+        _desc.scissorResolution->fromContentToScreenPosition( contentScissor.begin, &screenScissor.begin );
+        _desc.scissorResolution->fromContentToScreenPosition( contentScissor.end, &screenScissor.end );
 
         EArrowType arrowType = ARROW_SERVICE()
             ->getArrowType();

@@ -2944,7 +2944,7 @@ namespace Mengine
         pybind::interface_<RenderCameraInterface, pybind::bases<Mixin>>( _kernel, "RenderCameraInterface" )
             ;
 
-        pybind::interface_<RenderScissorInterface, pybind::bases<Mixin>>( _kernel, "RenderScissorInterface", false )
+        pybind::interface_<RenderScissorInterface, pybind::bases<Mixin>>( _kernel, "RenderScissorInterface" )
             .def( "getScissorViewportWM", &RenderScissorInterface::getScissorViewportWM )
             ;
 

@@ -376,23 +376,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
                 this.handlePurchases(purchases);
 
-                Set<String> owned = new HashSet<>();
-
-                for (Purchase purchase : purchases) {
-                    if (purchase.isAcknowledged() == false) {
-                        continue;
-                    }
-
-                    int state = purchase.getPurchaseState();
-
-                    if (state != Purchase.PurchaseState.PURCHASED) {
-                        continue;
-                    }
-
-                    List<String> products = purchase.getProducts();
-
-                    owned.addAll(products);
-                }
+                Set<String> owned = MengineGooglePlayBillingPlugin.collectOwnedProductIds(purchases);
 
                 this.logInfo("owned products: %s"
                     , owned
@@ -401,6 +385,31 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                 MengineFragmentInAppPurchase.INSTANCE.ownedInAppProducts(owned);
             });
         });
+    }
+
+    private static Set<String> collectOwnedProductIds(@NonNull List<Purchase> purchases) {
+        Set<String> owned = new HashSet<>();
+
+        for (Purchase purchase : purchases) {
+            if (purchase.isAcknowledged() == false) {
+                continue;
+            }
+
+            int state = purchase.getPurchaseState();
+
+            if (state != Purchase.PurchaseState.PURCHASED) {
+                continue;
+            }
+
+            List<Purchase.Product> products = purchase.getProductsList();
+
+            for (Purchase.Product product : products) {
+                String productId = product.getProductId();
+                owned.add(productId);
+            }
+        }
+
+        return owned;
     }
 
     public boolean isOwnedInAppProduct(@NonNull String product) {
@@ -800,19 +809,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             return;
         }
 
-        Set<String> owned = new HashSet<>();
-
-        for (Purchase purchase : purchases) {
-            if (purchase.isAcknowledged() == false) {
-                continue;
-            }
-
-            if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
-                continue;
-            }
-
-            owned.addAll(purchase.getProducts());
-        }
+        Set<String> owned = MengineGooglePlayBillingPlugin.collectOwnedProductIds(purchases);
 
         this.completeRestorePurchases(operation);
 
@@ -877,15 +874,19 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         }
 
         for (Purchase purchase : purchases) {
-            List<String> products = purchase.getProducts();
+            List<Purchase.Product> products = purchase.getProductsList();
 
-            if (products.contains(productId) == false) {
-                continue;
+            for (Purchase.Product product : products) {
+                String purchasedProductId = product.getProductId();
+
+                if (productId.equals(purchasedProductId) == false) {
+                    continue;
+                }
+
+                this.completeBuyInApp(operation);
+
+                return productId;
             }
-
-            this.completeBuyInApp(operation);
-
-            return productId;
         }
 
         return null;
@@ -1094,10 +1095,30 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         this.completeBuyInApp(operation);
     }
 
+    private static List<String> getPurchaseProductIds(@NonNull Purchase purchase) {
+        List<Purchase.Product> products = purchase.getProductsList();
+        List<String> productIds = new ArrayList<>(products.size());
+
+        for (Purchase.Product product : products) {
+            String productId = product.getProductId();
+            productIds.add(productId);
+        }
+
+        return productIds;
+    }
+
     protected void purchaseInAppProduct(@NonNull Purchase purchase, boolean isConsumable) {
         String orderId = purchase.getOrderId();
-        List<String> products = purchase.getProducts();
-        int quantity = purchase.getQuantity();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
+        List<Purchase.Product> purchaseProducts = purchase.getProductsList();
+        int quantity = 1;
+
+        // The purchase event carries a single quantity, which comes from the first product.
+        if (purchaseProducts.isEmpty() == false) {
+            Purchase.Product product = purchaseProducts.get(0);
+            quantity = product.getQuantity();
+        }
+
         boolean isAcknowledged = purchase.isAcknowledged();
         String token = purchase.getPurchaseToken();
         String originalJson = purchase.getOriginalJson();
@@ -1136,7 +1157,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
     @MainThread
     private void deliverPurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing processing, @NonNull Purchase purchase, boolean isConsumable) {
-        List<String> products = purchase.getProducts();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
         String token = purchase.getPurchaseToken();
 
         if (this.isPurchaseDelivered(token) == true) {
@@ -1221,7 +1242,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             , purchase
         );
 
-        List<String> products = purchase.getProducts();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
         String token = purchase.getPurchaseToken();
 
         AcknowledgePurchaseParams.Builder acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
@@ -1277,7 +1298,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             , purchase
         );
 
-        List<String> products = purchase.getProducts();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
         String token = purchase.getPurchaseToken();
 
         ConsumeParams consumeParams = ConsumeParams.newBuilder()
@@ -1335,7 +1356,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             , purchase
         );
 
-        List<String> products = purchase.getProducts();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
         String token = purchase.getPurchaseToken();
 
         MengineGooglePlayBillingPurchaseProcessing activeProcessing = m_purchaseProcessings.get(token);

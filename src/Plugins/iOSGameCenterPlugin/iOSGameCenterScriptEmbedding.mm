@@ -62,6 +62,25 @@ namespace Mengine
             return successful;
         }
         //////////////////////////////////////////////////////////////////////////
+        static NSString * iOSGameCenter_getPlayerId()
+        {
+            GKLocalPlayer * player = [GKLocalPlayer localPlayer];
+
+            if( player.isAuthenticated == NO )
+            {
+                return @"";
+            }
+
+            if( [player scopedIDsArePersistent] == NO )
+            {
+                return @"";
+            }
+
+            NSString * playerId = player.gamePlayerID;
+
+            return playerId;
+        }
+        //////////////////////////////////////////////////////////////////////////
         static iOSGameCenterSavedGameResult iOSGameCenter_savedGameResult( uint32_t _requestId, const pybind::object & _cb )
         {
             pybind::object callback = _cb;
@@ -188,6 +207,7 @@ namespace Mengine
     {
         pybind::def_function_args( _kernel, "iOSGameCenterConnect", &Detail::iOSGameCenter_connect );
         pybind::def_function( _kernel, "iOSGameCenterIsConnect", &Detail::iOSGameCenter_isConnect );
+        pybind::def_function( _kernel, "iOSGameCenterGetPlayerId", &Detail::iOSGameCenter_getPlayerId );
         pybind::def_function( _kernel, "iOSGameCenterReadSavedGame", &Detail::iOSGameCenter_readSavedGame );
         pybind::def_function( _kernel, "iOSGameCenterWriteSavedGame", &Detail::iOSGameCenter_writeSavedGame );
         pybind::def_function( _kernel, "iOSGameCenterDeleteSavedGame", &Detail::iOSGameCenter_deleteSavedGame );
@@ -204,6 +224,7 @@ namespace Mengine
     {
         _kernel->remove_from_module( "iOSGameCenterConnect", nullptr );
         _kernel->remove_from_module( "iOSGameCenterIsConnect", nullptr );
+        _kernel->remove_from_module( "iOSGameCenterGetPlayerId", nullptr );
         _kernel->remove_from_module( "iOSGameCenterReadSavedGame", nullptr );
         _kernel->remove_from_module( "iOSGameCenterWriteSavedGame", nullptr );
         _kernel->remove_from_module( "iOSGameCenterDeleteSavedGame", nullptr );

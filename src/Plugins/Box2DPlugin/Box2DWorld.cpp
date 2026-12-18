@@ -257,6 +257,19 @@ namespace Mengine
             return;
         }
 
+        auto notifyContact = [this]( EBox2DContactEventType _type, b2ShapeId _shapeA, b2ShapeId _shapeB, const mt::vec2f & _point, const mt::vec2f & _normal, float _value )
+        {
+            // A callback can remove or replace its own listener.
+            Box2DContactListenerInterfacePtr listener = m_contactListener;
+
+            if( listener == nullptr )
+            {
+                return;
+            }
+
+            listener->onBox2DContactEvent( _type, Detail::getEventBody( _shapeA ), Detail::getEventBody( _shapeB ), _point, _normal, _value );
+        };
+
         b2ContactEvents contactEvents = ::b2World_GetContactEvents( m_worldId );
 
         for( int index = 0; index != contactEvents.beginCount; ++index )
@@ -268,19 +281,19 @@ namespace Mengine
             {
                 point = m_scaler.toEngineWorld( event.manifold.points[0].point );
             }
-            m_contactListener->onBox2DContactEvent( EBOX2D_CONTACT_BEGIN, Detail::getEventBody( event.shapeIdA ), Detail::getEventBody( event.shapeIdB ), point, normal, 0.f );
+            notifyContact( EBOX2D_CONTACT_BEGIN, event.shapeIdA, event.shapeIdB, point, normal, 0.f );
         }
 
         for( int index = 0; index != contactEvents.endCount; ++index )
         {
             const b2ContactEndTouchEvent & event = contactEvents.endEvents[index];
-            m_contactListener->onBox2DContactEvent( EBOX2D_CONTACT_END, Detail::getEventBody( event.shapeIdA ), Detail::getEventBody( event.shapeIdB ), mt::vec2f::identity(), mt::vec2f::identity(), 0.f );
+            notifyContact( EBOX2D_CONTACT_END, event.shapeIdA, event.shapeIdB, mt::vec2f::identity(), mt::vec2f::identity(), 0.f );
         }
 
         for( int index = 0; index != contactEvents.hitCount; ++index )
         {
             const b2ContactHitEvent & event = contactEvents.hitEvents[index];
-            m_contactListener->onBox2DContactEvent( EBOX2D_CONTACT_HIT, Detail::getEventBody( event.shapeIdA ), Detail::getEventBody( event.shapeIdB ), m_scaler.toEngineWorld( event.point ), m_scaler.toEngineWorldNormal( event.normal ), event.approachSpeed );
+            notifyContact( EBOX2D_CONTACT_HIT, event.shapeIdA, event.shapeIdB, m_scaler.toEngineWorld( event.point ), m_scaler.toEngineWorldNormal( event.normal ), event.approachSpeed );
         }
 
         b2SensorEvents sensorEvents = ::b2World_GetSensorEvents( m_worldId );
@@ -288,13 +301,13 @@ namespace Mengine
         for( int index = 0; index != sensorEvents.beginCount; ++index )
         {
             const b2SensorBeginTouchEvent & event = sensorEvents.beginEvents[index];
-            m_contactListener->onBox2DContactEvent( EBOX2D_SENSOR_BEGIN, Detail::getEventBody( event.sensorShapeId ), Detail::getEventBody( event.visitorShapeId ), mt::vec2f::identity(), mt::vec2f::identity(), 0.f );
+            notifyContact( EBOX2D_SENSOR_BEGIN, event.sensorShapeId, event.visitorShapeId, mt::vec2f::identity(), mt::vec2f::identity(), 0.f );
         }
 
         for( int index = 0; index != sensorEvents.endCount; ++index )
         {
             const b2SensorEndTouchEvent & event = sensorEvents.endEvents[index];
-            m_contactListener->onBox2DContactEvent( EBOX2D_SENSOR_END, Detail::getEventBody( event.sensorShapeId ), Detail::getEventBody( event.visitorShapeId ), mt::vec2f::identity(), mt::vec2f::identity(), 0.f );
+            notifyContact( EBOX2D_SENSOR_END, event.sensorShapeId, event.visitorShapeId, mt::vec2f::identity(), mt::vec2f::identity(), 0.f );
         }
     }
     //////////////////////////////////////////////////////////////////////////

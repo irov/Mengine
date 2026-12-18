@@ -11,7 +11,7 @@ namespace Mengine
         , public PythonCallbackProvider
     {
     public:
-        PythonAndroidSemaphoreListener( const pybind::object & _cb, const pybind::args & _args );
+        PythonAndroidSemaphoreListener( const pybind::callable & _cb, const pybind::args & _args );
         ~PythonAndroidSemaphoreListener() override;
 
     protected:

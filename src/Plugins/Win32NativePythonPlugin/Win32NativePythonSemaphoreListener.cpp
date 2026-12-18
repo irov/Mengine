@@ -5,7 +5,7 @@
 namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
-    Win32NativePythonSemaphoreListener::Win32NativePythonSemaphoreListener( const pybind::object & _cb, const pybind::args & _args )
+    Win32NativePythonSemaphoreListener::Win32NativePythonSemaphoreListener( const pybind::callable & _cb, const pybind::args & _args )
         : PythonCallbackProvider( _cb, _args )
     {
     }

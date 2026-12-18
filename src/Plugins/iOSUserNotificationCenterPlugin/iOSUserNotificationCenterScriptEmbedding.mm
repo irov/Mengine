@@ -10,9 +10,9 @@ namespace Mengine
     namespace Detail
     {
         //////////////////////////////////////////////////////////////////////////
-        static void iOSUserNotificationCenter_requestAuthorization( const pybind::object & _cb, const pybind::args & _args )
+        static void iOSUserNotificationCenter_requestAuthorization( const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object copy_cb = _cb;
+            pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
             [[iOSUserNotificationCenterPlugin sharedInstance] requestAuthorization:^(BOOL granted) {

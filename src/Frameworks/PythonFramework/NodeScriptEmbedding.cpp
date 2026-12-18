@@ -121,6 +121,9 @@
 #include "Kernel/Identity.h"
 #include "Kernel/Affector.h"
 #include "Kernel/AffectorHelper.h"
+#include "Kernel/FactorableUnique.h"
+#include "Kernel/FactoryPool.h"
+#include "Kernel/VocabularyHelper.h"
 #include "Kernel/ThreadTask.h"
 #include "Kernel/Polygon.h"
 #include "Kernel/MemoryStreamHelper.h"
@@ -160,11 +163,20 @@ namespace Mengine
         public:
             bool initialize()
             {
-                return true;
+                m_factoryNodeAffectorCallback = Helper::makeFactoryPool<ScriptableAffectorCallback, 4>( MENGINE_DOCUMENT_FACTORABLE );
+
+                m_visibilityAffectorCreator = Helper::makeFactorableUnique<VisibilityAffectorCreator>( MENGINE_DOCUMENT_FACTORABLE );
+
+                return m_visibilityAffectorCreator->initialize();
             }
 
             void finalize()
             {
+                m_visibilityAffectorCreator->finalize();
+                m_visibilityAffectorCreator = nullptr;
+
+                MENGINE_ASSERTION_FACTORY_EMPTY( m_factoryNodeAffectorCallback );
+                m_factoryNodeAffectorCallback = nullptr;
             }
 
         public:
@@ -530,20 +542,7 @@ namespace Mengine
                 return imageCenter_wm;
             }
             //////////////////////////////////////////////////////////////////////////
-            IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<mt::vec4f>> m_nodeAffectorCreatorInterpolateLinearVec4;
-            //////////////////////////////////////////////////////////////////////////
-            FactoryInterfacePtr m_factoryNodeAffectorCallback;
-            //////////////////////////////////////////////////////////////////////////
-            ScriptableAffectorCallbackPtr createNodeAffectorCallback( Scriptable * _scriptable, const pybind::object & _cb, const pybind::args & _args )
-            {
-                ScriptableAffectorCallbackPtr callback = m_factoryNodeAffectorCallback->createObject( MENGINE_DOCUMENT_PYTHON );
-
-                callback->initialize( ScriptablePtr( _scriptable ), _cb, _args );
-
-                return callback;
-            }
-            //////////////////////////////////////////////////////////////////////////
-            AffectorPtr ShapeQuadFlex_setPercentVisibilityTo( ShapeQuadFlex * _shape, float _time, const mt::vec4f & _percent, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr ShapeQuadFlex_setPercentVisibilityTo( ShapeQuadFlex * _shape, float _time, const mt::vec4f & _percent, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _shape->isActivate() == false )
                 {
@@ -552,16 +551,27 @@ namespace Mengine
 
                 EasingInterfacePtr easing = VOCABULARY_GET( STRINGIZE_STRING_LOCAL( "Easing" ), _easingType );
 
-                ScriptableAffectorCallbackPtr callback = createNodeAffectorCallback( _shape, _cb, _args );
+                ScriptableAffectorCallbackPtr callback;
 
-                AffectorPtr affector = m_nodeAffectorCreatorInterpolateLinearVec4->create( EAFFECTORTYPE_VISIBILITY
+                if( _cb.is_none() == false )
+                {
+                    callback = m_factoryNodeAffectorCallback->createObject( MENGINE_DOCUMENT_PYTHON );
+
+                    ScriptablePtr scriptable = ScriptablePtr::from( _shape );
+
+                    callback->initialize( scriptable, _cb, _args );
+                }
+
+                const mt::vec4f & from = _shape->getPercentVisibility();
+
+                AffectorPtr affector = m_visibilityAffectorCreator->create( EAFFECTORTYPE_VISIBILITY
                     , easing
                     , callback
                     , [_shape]( const mt::vec4f & _v )
                 {
                     _shape->setPercentVisibility( _v );
                 }
-                    , _shape->getPercentVisibility(), _percent, _time
+                    , from, _percent, _time
                     , MENGINE_DOCUMENT_PYTHON
                 );
 
@@ -706,7 +716,13 @@ namespace Mengine
 
                 return _kernel->ret_none();
             }
-            //////////////////////////////////////////////////////////////////////////
+
+        protected:
+            typedef NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<mt::vec4f> VisibilityAffectorCreator;
+            typedef IntrusivePtr<VisibilityAffectorCreator> VisibilityAffectorCreatorPtr;
+
+            VisibilityAffectorCreatorPtr m_visibilityAffectorCreator;
+            FactoryInterfacePtr m_factoryNodeAffectorCallback;
         };
         //////////////////////////////////////////////////////////////////////////
         typedef IntrusivePtr<NodeScriptMethod> NodeScriptMethodPtr;

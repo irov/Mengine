@@ -21,8 +21,13 @@ namespace Mengine
                 ->activateSemaphore( _name, _value );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void win32NativePythonWaitSemaphore( const ConstString & _name, const pybind::object & _cb, const pybind::args & _args )
+        static void win32NativePythonWaitSemaphore( const ConstString & _name, const pybind::callable & _cb, const pybind::args & _args )
         {
+            if( _cb.is_none() == true )
+            {
+                return;
+            }
+
             SemaphoreListenerInterfacePtr listener = Helper::makeFactorableUnique<Win32NativePythonSemaphoreListener>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
 
             WIN32_KERNEL_SERVICE()

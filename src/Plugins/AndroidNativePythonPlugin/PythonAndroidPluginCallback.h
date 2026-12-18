@@ -10,7 +10,7 @@ namespace Mengine
         : public AndroidPluginCallbackInterface
     {
     public:
-        PythonAndroidPluginCallback( pybind::kernel_interface * _kernel, const pybind::object & _cb, const pybind::args & _args );
+        PythonAndroidPluginCallback( pybind::kernel_interface * _kernel, const pybind::callable & _cb, const pybind::args & _args );
         ~PythonAndroidPluginCallback() override;
 
     protected:
@@ -19,7 +19,7 @@ namespace Mengine
     protected:
         pybind::kernel_interface * m_kernel;
 
-        pybind::object m_cb;
+        pybind::callable m_cb;
         pybind::args m_args;
     };
     //////////////////////////////////////////////////////////////////////////

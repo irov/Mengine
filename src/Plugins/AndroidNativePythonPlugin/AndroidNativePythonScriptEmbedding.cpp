@@ -23,8 +23,13 @@ namespace Mengine
     namespace Detail
     {
         ///////////////////////////////////////////////////////////////////////
-        static AndroidPluginCallbackInterfacePtr AndroidNativePythonService_addAndroidCallback( pybind::kernel_interface * _kernel, const ConstString & _plugin, const ConstString & _method, const pybind::object & _cb, const pybind::args & _args )
+        static AndroidPluginCallbackInterfacePtr AndroidNativePythonService_addAndroidCallback( pybind::kernel_interface * _kernel, const ConstString & _plugin, const ConstString & _method, const pybind::callable & _cb, const pybind::args & _args )
         {
+            if( _cb.is_none() == true )
+            {
+                return nullptr;
+            }
+
             AndroidPluginCallbackInterfacePtr callback = Helper::makeFactorableUnique<PythonAndroidPluginCallback>( MENGINE_DOCUMENT_PYTHON, _kernel, _cb, _args );
 
             ANDROID_KERNEL_SERVICE()
@@ -35,6 +40,11 @@ namespace Mengine
         ///////////////////////////////////////////////////////////////////////
         static void AndroidNativePythonService_removeAndroidCallback( const ConstString & _plugin, const ConstString & _method, const AndroidPluginCallbackInterfacePtr & _callback )
         {
+            if( _callback == nullptr )
+            {
+                return;
+            }
+
             ANDROID_KERNEL_SERVICE()
                 ->removePluginCallback( _plugin, _method, _callback );
         }
@@ -93,8 +103,13 @@ namespace Mengine
                 ->androidJSONObjectMethod( _plugin, _method, _args );
         }
         //////////////////////////////////////////////////////////////////////////
-        static AndroidSemaphoreListenerInterfacePtr AndroidNativePythonService_waitSemaphore( const ConstString & _semaphore, const pybind::object & _cb, const pybind::args & _args )
+        static AndroidSemaphoreListenerInterfacePtr AndroidNativePythonService_waitSemaphore( const ConstString & _semaphore, const pybind::callable & _cb, const pybind::args & _args )
         {
+            if( _cb.is_none() == true )
+            {
+                return nullptr;
+            }
+
             AndroidSemaphoreListenerInterfacePtr listener = Helper::makeFactorableUnique<PythonAndroidSemaphoreListener>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
 
             ANDROID_KERNEL_SERVICE()

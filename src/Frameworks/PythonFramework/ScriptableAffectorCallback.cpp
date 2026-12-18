@@ -11,7 +11,7 @@ namespace Mengine
     {
     }
     //////////////////////////////////////////////////////////////////////////
-    void ScriptableAffectorCallback::initialize( const ScriptablePtr & _scriptable, const pybind::object & _cb, const pybind::args & _args )
+    void ScriptableAffectorCallback::initialize( const ScriptablePtr & _scriptable, const pybind::callable & _cb, const pybind::args & _args )
     {
         m_scriptable = _scriptable;
 

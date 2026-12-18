@@ -10,7 +10,7 @@
 namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
-    PythonAndroidSemaphoreListener::PythonAndroidSemaphoreListener( const pybind::object & _cb, const pybind::args & _args )
+    PythonAndroidSemaphoreListener::PythonAndroidSemaphoreListener( const pybind::callable & _cb, const pybind::args & _args )
         : PythonCallbackProvider( _cb, _args )
     {
     }

@@ -24,9 +24,9 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool opButtonAddButton( NSString * _tab, NSString * _identifier, NSString * _title, const pybind::object & _cb, const pybind::args & _args )
+        static bool opButtonAddButton( NSString * _tab, NSString * _identifier, NSString * _title, const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object callback = _cb;
+            pybind::callable callback = _cb;
             pybind::args args = _args;
             void (^handler)(void) = ^{
                 callback.call_args( args );
@@ -45,9 +45,9 @@ namespace Mengine
             [[iOSOpButtonPlugin sharedInstance] removeCommandTab:_tab];
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool opButtonSetTab( NSString * _tab, NSString * _layout, const pybind::object & _cb, const pybind::args & _args )
+        static bool opButtonSetTab( NSString * _tab, NSString * _layout, const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object callback = _cb;
+            pybind::callable callback = _cb;
             pybind::args args = _args;
 
             if( [iOSOpButtonPlugin.sharedInstance setCommandTab:_tab layout:_layout handler:^(NSString * identifier, id value) {

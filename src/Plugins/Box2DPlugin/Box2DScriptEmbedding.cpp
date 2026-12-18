@@ -1,11 +1,12 @@
 #include "Box2DScriptEmbedding.h"
 
 #include "Box2DInterface.h"
+#include "PythonBox2DContactListener.h"
+#include "PythonBox2DRayCast.h"
 
-#include "Environment/Python/PythonCallbackProvider.h"
+#include "Environment/Python/PythonIncluder.h"
 #include "Environment/Python/PythonDocument.h"
 
-#include "Kernel/Factorable.h"
 #include "Kernel/FactorableUnique.h"
 
 #include "pybind/list.hpp"
@@ -15,66 +16,6 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     namespace Detail
     {
-        //////////////////////////////////////////////////////////////////////////
-        class PythonBox2DContactListener
-            : public Box2DContactListenerInterface
-            , public PythonCallbackProvider
-        {
-        public:
-            PythonBox2DContactListener( const pybind::object & _callback, const pybind::args & _args )
-                : PythonCallbackProvider( _callback, _args )
-            {
-            }
-
-            ~PythonBox2DContactListener() override
-            {
-            }
-
-        protected:
-            void onBox2DContactEvent( EBox2DContactEventType _type
-                , const Box2DBodyInterfacePtr & _bodyA
-                , const Box2DBodyInterfacePtr & _bodyB
-                , const mt::vec2f & _point
-                , const mt::vec2f & _normal
-                , float _value ) override
-            {
-                this->call_cb( _type, _bodyA, _bodyB, _point, _normal, _value );
-            }
-        };
-        //////////////////////////////////////////////////////////////////////////
-        typedef IntrusivePtr<PythonBox2DContactListener, Box2DContactListenerInterface> PythonBox2DContactListenerPtr;
-        //////////////////////////////////////////////////////////////////////////
-        class PythonBox2DRayCast
-            : public Box2DRayCastInterface
-            , public PythonCallbackProvider
-            , public Factorable
-        {
-        public:
-            PythonBox2DRayCast( const pybind::object & _callback, const pybind::args & _args )
-                : PythonCallbackProvider( _callback, _args )
-            {
-            }
-
-            ~PythonBox2DRayCast() override
-            {
-            }
-
-        protected:
-            float onBox2DRayCast( uint32_t _index, const Box2DBodyInterface * _body, const mt::vec2f & _point, const mt::vec2f & _normal, float _fraction ) override
-            {
-                Box2DBodyInterfacePtr body = Box2DBodyInterfacePtr::from( const_cast<Box2DBodyInterface *>(_body) );
-                pybind::object result = this->call_cb( _index, body, _point, _normal, _fraction );
-
-                if( result.is_none() == true )
-                {
-                    return _fraction;
-                }
-
-                return result.extract();
-            }
-        };
-        //////////////////////////////////////////////////////////////////////////
-        typedef IntrusivePtr<PythonBox2DRayCast, Box2DRayCastInterface> PythonBox2DRayCastPtr;
         //////////////////////////////////////////////////////////////////////////
         static Box2DWorldInterfacePtr createBox2DWorld( const mt::vec2f & _gravity, float _scaler )
         {
@@ -176,10 +117,17 @@ namespace Mengine
             return result;
         }
         //////////////////////////////////////////////////////////////////////////
-        static Box2DContactListenerInterfacePtr setBox2DContactCallback( const Box2DWorldInterfacePtr & _world, const pybind::object & _callback, const pybind::args & _args )
+        static Box2DContactListenerInterfacePtr setBox2DContactCallback( const Box2DWorldInterfacePtr & _world, const pybind::callable & _callback, const pybind::args & _args )
         {
-            PythonBox2DContactListenerPtr listener = Helper::makeFactorableUnique<PythonBox2DContactListener>( MENGINE_DOCUMENT_PYTHON, _callback, _args );
+            Box2DContactListenerInterfacePtr listener;
+
+            if( _callback.is_none() == false )
+            {
+                listener = Helper::makeFactorableUnique<PythonBox2DContactListener>( MENGINE_DOCUMENT_PYTHON, _callback, _args );
+            }
+
             _world->setContactListener( listener );
+
             return listener;
         }
         //////////////////////////////////////////////////////////////////////////
@@ -188,9 +136,15 @@ namespace Mengine
             _world->setContactListener( nullptr );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void rayCastBox2D( const Box2DWorldInterfacePtr & _world, const mt::vec2f & _pointA, const mt::vec2f & _pointB, const pybind::object & _callback, const pybind::args & _args )
+        static void rayCastBox2D( const Box2DWorldInterfacePtr & _world, const mt::vec2f & _pointA, const mt::vec2f & _pointB, const pybind::callable & _callback, const pybind::args & _args )
         {
-            PythonBox2DRayCastPtr response = Helper::makeFactorableUnique<PythonBox2DRayCast>( MENGINE_DOCUMENT_PYTHON, _callback, _args );
+            if( _callback.is_none() == true )
+            {
+                return;
+            }
+
+            Box2DRayCastInterfacePtr response = Helper::makeFactorableUnique<PythonBox2DRayCast>( MENGINE_DOCUMENT_PYTHON, _callback, _args );
+
             _world->rayCast( _pointA, _pointB, response );
         }
         //////////////////////////////////////////////////////////////////////////

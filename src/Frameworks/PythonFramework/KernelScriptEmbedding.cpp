@@ -21,6 +21,7 @@
 
 #include "Environment/Python/PythonAnimatableEventReceiver.h"
 #include "Environment/Python/PythonEventReceiver.h"
+#include "Environment/Python/PythonCallbackProviderHelper.h"
 #include "Environment/Python/PythonDocument.h"
 #include "Environment/Python/PythonScriptWrapper.h"
 #include "Environment/Python/PythonTraceback.h"
@@ -231,9 +232,6 @@ namespace Mengine
                 m_nodeAffectorCreatorInterpolateLinear = Helper::makeFactorableUnique<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<mt::vec3f>>( MENGINE_DOCUMENT_FACTORABLE );
                 m_nodeAffectorCreatorInterpolateLinear->initialize();
 
-                m_nodeAffectorCreatorInterpolateLinearVec4 = Helper::makeFactorableUnique<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<mt::vec4f>>( MENGINE_DOCUMENT_FACTORABLE );
-                m_nodeAffectorCreatorInterpolateLinearVec4->initialize();
-
                 m_nodeAffectorCreatorAccumulateLinear = Helper::makeFactorableUnique<NodeAffectorCreator::NodeAffectorCreatorAccumulateLinear<mt::vec3f>>( MENGINE_DOCUMENT_FACTORABLE );
                 m_nodeAffectorCreatorAccumulateLinear->initialize();
 
@@ -280,9 +278,6 @@ namespace Mengine
 
                 m_nodeAffectorCreatorInterpolateLinear->finalize();
                 m_nodeAffectorCreatorInterpolateLinear = nullptr;
-
-                m_nodeAffectorCreatorInterpolateLinearVec4->finalize();
-                m_nodeAffectorCreatorInterpolateLinearVec4 = nullptr;
 
                 m_nodeAffectorCreatorAccumulateLinear->finalize();
                 m_nodeAffectorCreatorAccumulateLinear = nullptr;
@@ -366,11 +361,9 @@ namespace Mengine
                 return fullpath;
             }
             //////////////////////////////////////////////////////////////////////////
-            IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<mt::vec4f>> m_nodeAffectorCreatorInterpolateLinearVec4;
-            //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factoryNodeAffectorCallback;
             //////////////////////////////////////////////////////////////////////////
-            ScriptableAffectorCallbackPtr createNodeAffectorCallback( Scriptable * _scriptable, const pybind::object & _cb, const pybind::args & _args )
+            ScriptableAffectorCallbackPtr createNodeAffectorCallback( Scriptable * _scriptable, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _cb.is_none() == true )
                 {
@@ -399,7 +392,7 @@ namespace Mengine
             FactoryInterfacePtr m_factoryDelaySchedulePipe;
             FactoryInterfacePtr m_factoryPythonScheduleTiming;
             //////////////////////////////////////////////////////////////////////////
-            UniqueId ScheduleInterface_timing( SchedulerInterface * _scheduleManager, float _delay, const pybind::object & _timing, const pybind::object & _event, const pybind::args & _args )
+            UniqueId ScheduleInterface_timing( SchedulerInterface * _scheduleManager, float _delay, const pybind::object & _timing, const pybind::callable & _event, const pybind::args & _args )
             {
                 DelaySchedulePipePtr pipe = m_factoryDelaySchedulePipe->createObject( MENGINE_DOCUMENT_PYTHON );
                 pipe->initialize( _delay );
@@ -407,8 +400,7 @@ namespace Mengine
                 PythonScheduleTimingPtr py_timing = m_factoryPythonScheduleTiming->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_timing->initialize( _timing, _args );
 
-                PythonScheduleEventPtr py_event = m_factoryPythonScheduleEvent->createObject( MENGINE_DOCUMENT_PYTHON );
-                py_event->initialize( _event, _args );
+                PythonScheduleEventPtr py_event = Helper::makePythonCallbackProvider( m_factoryPythonScheduleEvent, _event, _args, MENGINE_DOCUMENT_PYTHON );
 
                 UniqueId id = _scheduleManager->timing( pipe, py_timing, py_event, MENGINE_DOCUMENT_PYTHON );
 
@@ -417,7 +409,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factoryPythonSchedulePipe;
             //////////////////////////////////////////////////////////////////////////
-            UniqueId ScheduleInterface_pipe( SchedulerInterface * _scheduleManager, const pybind::object & _pipe, const pybind::object & _timing, const pybind::object & _event, const pybind::args & _args )
+            UniqueId ScheduleInterface_pipe( SchedulerInterface * _scheduleManager, const pybind::object & _pipe, const pybind::object & _timing, const pybind::callable & _event, const pybind::args & _args )
             {
                 PythonSchedulePipePtr py_pipe = m_factoryPythonSchedulePipe->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_pipe->initialize( _pipe, _args );
@@ -425,13 +417,7 @@ namespace Mengine
                 PythonScheduleTimingPtr py_timing = m_factoryPythonScheduleTiming->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_timing->initialize( _timing, _args );
 
-                PythonScheduleEventPtr py_event;
-
-                if( _event.is_none() == false )
-                {
-                    py_event = m_factoryPythonScheduleEvent->createObject( MENGINE_DOCUMENT_PYTHON );
-                    py_event->initialize( _event, _args );
-                }
+                PythonScheduleEventPtr py_event = Helper::makePythonCallbackProvider( m_factoryPythonScheduleEvent, _event, _args, MENGINE_DOCUMENT_PYTHON );
 
                 UniqueId id = _scheduleManager->timing( py_pipe, py_timing, py_event, MENGINE_DOCUMENT_PYTHON );
 
@@ -441,7 +427,7 @@ namespace Mengine
             FactoryInterfacePtr m_factoryPythonLayoutElementGetter;
             FactoryInterfacePtr m_factoryPythonLayoutElementSetter;
             //////////////////////////////////////////////////////////////////////////
-            void LayoutInterface_addElement( LayoutInterface * _layout, ELayoutElementType _type, const pybind::object & _getter, const pybind::object & _setter, const pybind::args & _args )
+            void LayoutInterface_addElement( LayoutInterface * _layout, ELayoutElementType _type, const pybind::object & _getter, const pybind::callable & _setter, const pybind::args & _args )
             {
                 PythonLayoutElementGetterPtr py_getter = m_factoryPythonLayoutElementGetter->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_getter->initialize( _getter, _args );
@@ -457,7 +443,7 @@ namespace Mengine
                 _layout->addElement( _type, py_getter, py_setter, MENGINE_DOCUMENT_PYTHON );
             }
             //////////////////////////////////////////////////////////////////////////
-            void LayoutInterface_addSubLayout( LayoutInterface * _layout, ELayoutElementType _type, const LayoutInterfacePtr & _subLayout, const pybind::object & _getter, const pybind::object & _setter, const pybind::args & _args )
+            void LayoutInterface_addSubLayout( LayoutInterface * _layout, ELayoutElementType _type, const LayoutInterfacePtr & _subLayout, const pybind::object & _getter, const pybind::callable & _setter, const pybind::args & _args )
             {
                 PythonLayoutElementGetterPtr py_getter = m_factoryPythonLayoutElementGetter->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_getter->initialize( _getter, _args );
@@ -476,7 +462,7 @@ namespace Mengine
             FactoryInterfacePtr m_factoryPythonLayoutBoxElementGetter;
             FactoryInterfacePtr m_factoryPythonLayoutBoxElementSetter;
             //////////////////////////////////////////////////////////////////////////
-            void LayoutBoxContainerInterface_addFixed( LayoutBoxContainerInterface * _container, const pybind::object & _getter, const pybind::object & _setter, const pybind::args & _args )
+            void LayoutBoxContainerInterface_addFixed( LayoutBoxContainerInterface * _container, const pybind::object & _getter, const pybind::callable & _setter, const pybind::args & _args )
             {
                 PythonLayoutBoxElementGetterPtr py_getter = m_factoryPythonLayoutBoxElementGetter->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_getter->initialize( _getter, _args );
@@ -702,7 +688,7 @@ namespace Mengine
                 _node->stopAffectors( EAFFECTORTYPE_POSITION );
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_originTo( Node * _node, float _time, const mt::vec3f & _origin, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_originTo( Node * _node, float _time, const mt::vec3f & _origin, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -752,7 +738,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorAccumulateLinear<mt::vec3f>> m_nodeAffectorCreatorAccumulateLinear;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_velocityTo( Node * _node, float _speed, const mt::vec3f & _dir, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_velocityTo( Node * _node, float _speed, const mt::vec3f & _dir, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -918,7 +904,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryAffectorVelocity2Ptr m_factoryAffectorVelocity2;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_velocityTo2( Node * _node, const mt::vec3f & _velocity, float _time, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_velocityTo2( Node * _node, const mt::vec3f & _velocity, float _time, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -958,7 +944,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<mt::vec3f>> m_nodeAffectorCreatorInterpolateLinear;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_moveTo( Node * _node, float _time, const mt::vec3f & _point, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_moveTo( Node * _node, float _time, const mt::vec3f & _point, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -1009,7 +995,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateQuadratic<mt::vec3f>> m_nodeAffectorCreatorInterpolateQuadratic;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_accMoveTo( Node * _node, float _time, const mt::vec3f & _point, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_accMoveTo( Node * _node, float _time, const mt::vec3f & _point, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -1057,13 +1043,7 @@ namespace Mengine
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateBezier<mt::vec2f, 1>> m_nodeAffectorCreatorInterpolateQuadraticBezier2f;
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateBezier<mt::vec3f, 1>> m_nodeAffectorCreatorInterpolateQuadraticBezier3f;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_bezier2To( Node * _node
-                , float _time
-                , const mt::vec3f & _to
-                , const mt::vec3f & _v0
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_bezier2To( Node * _node, float _time, const mt::vec3f & _to, const mt::vec3f & _v0, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -1120,13 +1100,7 @@ namespace Mengine
                 return affector;
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_bezier2LocalFollower( Node * _node
-                , float _time
-                , const NodePtr & _follow
-                , const mt::vec3f & _offset
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_bezier2LocalFollower( Node * _node, float _time, const NodePtr & _follow, const mt::vec3f & _offset, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 MENGINE_ASSERTION_MEMORY_PANIC( _follow, "invalid create follower" );
 
@@ -1197,13 +1171,7 @@ namespace Mengine
                 return affector;
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_bezier2WorldFollower( Node * _node
-                , float _time
-                , const NodePtr & _follow
-                , const mt::vec3f & _offset
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_bezier2WorldFollower( Node * _node, float _time, const NodePtr & _follow, const mt::vec3f & _offset, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 MENGINE_ASSERTION_MEMORY_PANIC( _follow, "invalid create follower" );
 
@@ -1274,13 +1242,7 @@ namespace Mengine
                 return affector;
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_bezier2ScreenFollower( Node * _node
-                , float _time
-                , const NodePtr & _follow
-                , float _deep
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_bezier2ScreenFollower( Node * _node, float _time, const NodePtr & _follow, float _deep, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 MENGINE_ASSERTION_MEMORY_PANIC( _follow, "invalid create follower" );
 
@@ -1346,14 +1308,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateBezier<mt::vec3f, 2>> m_nodeAffectorCreatorInterpolateCubicBezier;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_bezier3To( Node * _node
-                , float _time
-                , const mt::vec3f & _to
-                , const mt::vec3f & _v0
-                , const mt::vec3f & _v1
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_bezier3To( Node * _node, float _time, const mt::vec3f & _to, const mt::vec3f & _v0, const mt::vec3f & _v1, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -1410,15 +1365,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateBezier<mt::vec3f, 3>> m_nodeAffectorCreatorInterpolateQuarticBezier;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_bezier4To( Node * _node
-                , float _time
-                , const mt::vec3f & _to
-                , const mt::vec3f & _v0
-                , const mt::vec3f & _v1
-                , const mt::vec3f & _v2
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_bezier4To( Node * _node, float _time, const mt::vec3f & _to, const mt::vec3f & _v0, const mt::vec3f & _v1, const mt::vec3f & _v2, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -1655,13 +1602,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryAffectorInterpolateParabolicPtr m_nodeAffectorCreatorInterpolateParabolic;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_parabolaTo( Node * _node
-                , float _time
-                , const mt::vec3f & _end
-                , const mt::vec3f & _v0
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_parabolaTo( Node * _node, float _time, const mt::vec3f & _end, const mt::vec3f & _v0, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -1910,20 +1851,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryAffectorFollowToPtr m_nodeAffectorCreatorFollowTo;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_followTo( Node * _node
-                , const NodePtr & _target
-                , const mt::vec3f & _offset
-                , float _distance
-                , float _moveSpeed
-                , float _moveAcceleration
-                , float _moveLimit
-                , bool _rotate
-                , float _rotationSpeed
-                , float _rotationAcceleration
-                , float _rotationLimit
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_followTo( Node * _node, const NodePtr & _target, const mt::vec3f & _offset, float _distance, float _moveSpeed, float _moveAcceleration, float _moveLimit, bool _rotate, float _rotationSpeed, float _rotationAcceleration, float _rotationLimit, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -2123,16 +2051,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryAffectorFollowToWPtr m_nodeAffectorCreatorFollowToW;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_followToW( Node * _node
-                , const NodePtr & _target
-                , const mt::vec3f & _offset
-                , float _distance
-                , float _moveSpeed
-                , float _moveAcceleration
-                , float _moveLimit
-                , const ConstString & _easingType
-                , const pybind::object & _cb
-                , const pybind::args & _args )
+            AffectorPtr s_Node_followToW( Node * _node, const NodePtr & _target, const mt::vec3f & _offset, float _distance, float _moveSpeed, float _moveAcceleration, float _moveLimit, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -2177,7 +2096,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<float>> m_nodeAffectorCreatorInterpolateLinearFloat;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_angleTo( Node * _node, float _time, float _angle, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_angleTo( Node * _node, float _time, float _angle, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -2232,7 +2151,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateQuadratic<float>> m_nodeAffectorCreatorInterpolateQuadraticFloat;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_accAngleTo( Node * _node, float _time, float _angle, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_accAngleTo( Node * _node, float _time, float _angle, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -2301,7 +2220,7 @@ namespace Mengine
                 _node->stopAffectors( EAFFECTORTYPE_SCALE );
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_scaleTo( Node * _node, float _time, const mt::vec3f & _scale, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_scaleTo( Node * _node, float _time, const mt::vec3f & _scale, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _node->isActivate() == false )
                 {
@@ -2364,7 +2283,7 @@ namespace Mengine
                 Helper::setNodeScreenPosition( _node, _screenPosition, _deep );
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_colorTo( Node * _node, float _time, const Color & _color, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_colorTo( Node * _node, float _time, const Color & _color, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 MENGINE_ASSERTION_MEMORY_PANIC( _node, "_node is None" );
 
@@ -2433,7 +2352,7 @@ namespace Mengine
                 return affector;
             }
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_Node_alphaTo( Node * _node, float _time, float _alpha, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            AffectorPtr s_Node_alphaTo( Node * _node, float _time, float _alpha, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 MENGINE_ASSERTION_MEMORY_PANIC( _node, "_node is None" );
 

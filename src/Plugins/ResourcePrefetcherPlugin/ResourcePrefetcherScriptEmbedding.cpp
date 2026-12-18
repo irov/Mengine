@@ -7,11 +7,11 @@
 #include "Interface/FontServiceInterface.h"
 #include "Interface/PluginServiceInterface.h"
 
+#include "PythonPrefetcherObserver.h"
+#include "ResourcePrefetcherServiceInterface.h"
+
 #include "Environment/Python/PythonIncluder.h"
 #include "Environment/Python/PythonDocument.h"
-#include "Environment/Python/PythonCallbackProvider.h"
-
-#include "ResourcePrefetcherServiceInterface.h"
 
 #include "Kernel/Logger.h"
 #include "Kernel/FactorableUnique.h"
@@ -22,93 +22,13 @@ namespace Mengine
     namespace Detail
     {
         //////////////////////////////////////////////////////////////////////////
-        class PyPrefetcherObserver
-            : public PrefetcherObserverInterface
-            , public PythonCallbackProvider
-            , public Factorable
-        {
-        public:
-            PyPrefetcherObserver( const ConstString & _groupName, const pybind::object & _cb, const pybind::args & _args )
-                : PythonCallbackProvider( _cb, _args )
-                , m_groupName( _groupName )
-                , m_count( 0 )
-                , m_successful( true )
-            {
-            }
-
-            ~PyPrefetcherObserver() override
-            {
-            }
-
-        public:
-            uint32_t getCount() const
-            {
-                return m_count;
-            }
-
-        protected:
-            void onPrefetchIgnored() override
-            {
-                // Empty
-            }
-
-            void onPrefetchAlreadyExist() override
-            {
-                // Empty
-            }
-
-            void onPrefetchPreparation() override
-            {
-                ++m_count;
-            }
-
-            bool onPrefetchRun() override
-            {
-                // Empty
-
-                return true;
-            }
-
-            void onPrefetchCancel() override
-            {
-                m_successful = false;
-
-                if( --m_count == 0 )
-                {
-                    bool successful = m_successful;
-                    
-                    this->call_cb( successful );
-                }
-            }
-
-            void onPrefetchComplete( bool _successful ) override
-            {
-                m_successful = m_successful && _successful;
-
-                if( --m_count == 0 )
-                {
-                    bool successful = m_successful;
-                    
-                    this->call_cb( successful );
-                }
-            }
-
-        protected:
-            ConstString m_groupName;
-
-            AtomicUInt32 m_count;
-            AtomicBool m_successful;
-        };
-        //////////////////////////////////////////////////////////////////////////
-        typedef IntrusivePtr<PyPrefetcherObserver, PrefetcherObserverInterface> PyPrefetcherObserverPtr;
-        //////////////////////////////////////////////////////////////////////////
-        static bool prefetchResources( const ConstString & _groupName, const pybind::object & _cb, const pybind::args & _args )
+        static bool prefetchResources( const ConstString & _groupName, const pybind::callable & _cb, const pybind::args & _args )
         {
             LOGGER_INFO( "prefetch", "prefetch resources group '%s'"
                 , _groupName.c_str()
             );
 
-            PyPrefetcherObserverPtr observer = Helper::makeFactorableUnique<PyPrefetcherObserver>( MENGINE_DOCUMENT_PYTHON, _groupName, _cb, _args );
+            PythonPrefetcherObserverPtr observer = Helper::makeFactorableUnique<PythonPrefetcherObserver>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
 
             RESOURCE_SERVICE()
                 ->foreachGroupResources( _groupName, [&observer]( const ResourcePtr & _resource )
@@ -136,9 +56,9 @@ namespace Mengine
             } );
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool prefetchFonts( const pybind::object & _cb, const pybind::args & _args )
+        static bool prefetchFonts( const pybind::callable & _cb, const pybind::args & _args )
         {
-            PyPrefetcherObserverPtr observer = Helper::makeFactorableUnique<PyPrefetcherObserver>( MENGINE_DOCUMENT_PYTHON, ConstString::none(), _cb, _args );
+            PythonPrefetcherObserverPtr observer = Helper::makeFactorableUnique<PythonPrefetcherObserver>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
 
             FONT_SERVICE()
                 ->foreachFonts( [&observer]( const FontInterfacePtr & _font )
@@ -151,9 +71,9 @@ namespace Mengine
             return count != 0;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool prefetchScripts( const pybind::object & _cb, const pybind::args & _args )
+        static bool prefetchScripts( const pybind::callable & _cb, const pybind::args & _args )
         {
-            PyPrefetcherObserverPtr observer = Helper::makeFactorableUnique<PyPrefetcherObserver>( MENGINE_DOCUMENT_PYTHON, ConstString::none(), _cb, _args );
+            PythonPrefetcherObserverPtr observer = Helper::makeFactorableUnique<PythonPrefetcherObserver>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
 
             SCRIPT_SERVICE()
                 ->prefetchModules( observer, MENGINE_DOCUMENT_PYTHON );

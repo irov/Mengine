@@ -26,6 +26,11 @@ if(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
     embedding
         Box2DScriptEmbedding.h
         Box2DScriptEmbedding.cpp
+
+        PythonBox2DContactListener.h
+        PythonBox2DContactListener.cpp
+        PythonBox2DRayCast.h
+        PythonBox2DRayCast.cpp
     )
 
     INCLUDE_DIRECTORIES(${THIRDPARTY_DIR}/pybind/include)

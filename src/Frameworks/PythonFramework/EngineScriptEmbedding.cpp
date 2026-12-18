@@ -358,7 +358,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factoryPythonScheduleEvent;
             //////////////////////////////////////////////////////////////////////////
-            UniqueId s_addTimebeginCallback( const pybind::object & _callback, const pybind::args & _args )
+            UniqueId s_addTimebeginCallback( const pybind::callable & _callback, const pybind::args & _args )
             {
                 return TIMEPIPE_SERVICE()
                     ->addTimebeginCallback( [_callback, _args]( const UpdateContext * )
@@ -373,7 +373,7 @@ namespace Mengine
                     ->removeTimebeginCallback( _id );
             }
             //////////////////////////////////////////////////////////////////////////
-            UniqueId s_addTimeendCallback( const pybind::object & _callback, const pybind::args & _args )
+            UniqueId s_addTimeendCallback( const pybind::callable & _callback, const pybind::args & _args )
             {
                 return TIMEPIPE_SERVICE()
                     ->addTimeendCallback( [_callback, _args]( const UpdateContext * )
@@ -388,7 +388,7 @@ namespace Mengine
                     ->removeTimeendCallback( _id );
             }
             //////////////////////////////////////////////////////////////////////////
-            UniqueId s_timing( float _delay, const pybind::object & _timing, const pybind::object & _event, const pybind::args & _args )
+            UniqueId s_timing( float _delay, const pybind::object & _timing, const pybind::callable & _event, const pybind::args & _args )
             {
                 const SchedulerInterfacePtr & tm = PLAYER_SERVICE()
                     ->getLocalScheduler();
@@ -399,8 +399,7 @@ namespace Mengine
                 PythonScheduleTimingPtr py_timing = m_factoryPythonScheduleTiming->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_timing->initialize( _timing, _args );
 
-                PythonScheduleEventPtr py_event = m_factoryPythonScheduleEvent->createObject( MENGINE_DOCUMENT_PYTHON );
-                py_event->initialize( _event, _args );
+                PythonScheduleEventPtr py_event = Helper::makePythonCallbackProvider( m_factoryPythonScheduleEvent, _event, _args, MENGINE_DOCUMENT_PYTHON );
 
                 UniqueId id = tm->timing( py_pipe, py_timing, py_event, MENGINE_DOCUMENT_PYTHON );
 
@@ -479,7 +478,7 @@ namespace Mengine
                     ->destroyLayoutBox( _layoutBox );
             }
             //////////////////////////////////////////////////////////////////////////
-            UniqueId s_pipe( const pybind::object & _pipe, const pybind::object & _timing, const pybind::object & _event, const pybind::args & _args )
+            UniqueId s_pipe( const pybind::object & _pipe, const pybind::object & _timing, const pybind::callable & _event, const pybind::args & _args )
             {
                 PythonSchedulePipePtr py_pipe = m_factoryPythonSchedulePipe->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_pipe->initialize( _pipe, _args );
@@ -487,13 +486,7 @@ namespace Mengine
                 PythonScheduleTimingPtr py_timing = m_factoryPythonScheduleTiming->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_timing->initialize( _timing, _args );
 
-                PythonScheduleEventPtr py_event;
-
-                if( _event.is_none() == false )
-                {
-                    py_event = m_factoryPythonScheduleEvent->createObject( MENGINE_DOCUMENT_PYTHON );
-                    py_event->initialize( _event, _args );
-                }
+                PythonScheduleEventPtr py_event = Helper::makePythonCallbackProvider( m_factoryPythonScheduleEvent, _event, _args, MENGINE_DOCUMENT_PYTHON );
 
                 const SchedulerInterfacePtr & sm = PLAYER_SERVICE()
                     ->getLocalScheduler();
@@ -630,7 +623,7 @@ namespace Mengine
             }
 
             //////////////////////////////////////////////////////////////////////////
-            UniqueId s_pipeGlobal( const pybind::object & _pipe, const pybind::object & _timing, const pybind::object & _event, const pybind::args & _args )
+            UniqueId s_pipeGlobal( const pybind::object & _pipe, const pybind::object & _timing, const pybind::callable & _event, const pybind::args & _args )
             {
                 PythonSchedulePipePtr py_pipe = m_factoryPythonSchedulePipe->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_pipe->initialize( _pipe, _args );
@@ -638,13 +631,7 @@ namespace Mengine
                 PythonScheduleTimingPtr py_timing = m_factoryPythonScheduleTiming->createObject( MENGINE_DOCUMENT_PYTHON );
                 py_timing->initialize( _timing, _args );
 
-                PythonScheduleEventPtr py_event;
-
-                if( _event.is_none() == false )
-                {
-                    py_event = m_factoryPythonScheduleEvent->createObject( MENGINE_DOCUMENT_PYTHON );
-                    py_event->initialize( _event, _args );
-                }
+                PythonScheduleEventPtr py_event = Helper::makePythonCallbackProvider( m_factoryPythonScheduleEvent, _event, _args, MENGINE_DOCUMENT_PYTHON );
 
                 const SchedulerInterfacePtr & sm = PLAYER_SERVICE()
                     ->getGlobalScheduler();
@@ -829,7 +816,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factoryPythonSceneChangeCallback;
             //////////////////////////////////////////////////////////////////////////
-            bool createCurrentScene( const ConstString & _prototype, const ConstString & _name, bool _immediately, bool _destroyOld, const pybind::object & _cb, const pybind::args & _args )
+            bool createCurrentScene( const ConstString & _prototype, const ConstString & _name, bool _immediately, bool _destroyOld, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( SERVICE_IS_INITIALIZE( SceneServiceInterface ) == false )
                 {
@@ -872,7 +859,7 @@ namespace Mengine
                 return true;
             }
             //////////////////////////////////////////////////////////////////////////
-            bool setCurrentScene( const ScenePtr & _scene, bool _immediately, bool _destroyOld, const pybind::object & _cb, const pybind::args & _args )
+            bool setCurrentScene( const ScenePtr & _scene, bool _immediately, bool _destroyOld, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( SERVICE_IS_INITIALIZE( SceneServiceInterface ) == false )
                 {
@@ -904,7 +891,7 @@ namespace Mengine
                 return true;
             }
             //////////////////////////////////////////////////////////////////////////
-            bool restartCurrentScene( bool _immediately, const pybind::object & _cb, const pybind::args & _args )
+            bool restartCurrentScene( bool _immediately, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( SERVICE_IS_INITIALIZE( SceneServiceInterface ) == false )
                 {
@@ -1157,7 +1144,7 @@ namespace Mengine
                 return surface;
             }
             //////////////////////////////////////////////////////////////////////////
-            UniqueId s_addTimer( Timestamp _delay, const pybind::object & _timer, const pybind::args & _args )
+            UniqueId s_addTimer( Timestamp _delay, const pybind::callable & _timer, const pybind::args & _args )
             {
                 UniqueId id = TIMER_SERVICE()
                     ->addTimer( _delay, [_timer, _args]( UniqueId _id )
@@ -1473,7 +1460,7 @@ namespace Mengine
                     ->getFixedViewportResolution();
             }
             //////////////////////////////////////////////////////////////////////////
-            void s_foreachSceneHotspot( const ScenePtr & _scene, const pybind::object & _cb, const pybind::args & _args )
+            void s_foreachSceneHotspot( const ScenePtr & _scene, const pybind::callable & _cb, const pybind::args & _args )
             {
                 class HotSpotVisitor
                     : public Visitor
@@ -1482,7 +1469,7 @@ namespace Mengine
                     , public Localable
                 {
                 public:
-                    HotSpotVisitor( const pybind::object & _cb, const pybind::args & _args )
+                    HotSpotVisitor( const pybind::callable & _cb, const pybind::args & _args )
                         : PythonCallbackProvider( _cb, _args )
                     {
                     }
@@ -2292,7 +2279,7 @@ namespace Mengine
                 return true;
             }
             //////////////////////////////////////////////////////////////////////////
-            void s_visitFonts( const pybind::object & _cb )
+            void s_visitFonts( const pybind::callable & _cb )
             {
                 FONT_SERVICE()
                     ->foreachFonts( [_cb]( const FontInterfacePtr & _font )
@@ -2810,7 +2797,7 @@ namespace Mengine
                 }
 
             public:
-                void initialize( const Grid2DPtr & _grid, const mt::vec2f & _position, float _duration, float _radius, float _ellipse, float _penumbra, const pybind::object & _cb )
+                void initialize( const Grid2DPtr & _grid, const mt::vec2f & _position, float _duration, float _radius, float _ellipse, float _penumbra, const pybind::callable & _cb )
                 {
                     m_grid = _grid;
                     m_position = _position;
@@ -2891,10 +2878,7 @@ namespace Mengine
 
                 void _complete( bool _isEnd ) override
                 {
-                    if( m_cb.is_callable() == true )
-                    {
-                        m_cb.call( _isEnd );
-                    }
+                    m_cb.call( _isEnd );
                 }
 
             protected:
@@ -2906,7 +2890,7 @@ namespace Mengine
                 float m_ellipse;
                 float m_penumbra;
 
-                pybind::object m_cb;
+                pybind::callable m_cb;
 
                 float m_time;
             };
@@ -2915,7 +2899,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factoryAffectorGridBurnTransparency;
             //////////////////////////////////////////////////////////////////////////
-            AffectorPtr s_gridBurnTransparency( const Grid2DPtr & _grid, const mt::vec2f & _pos, float _time, float _radius, float _ellipse, float _penumbra, const pybind::object & _cb )
+            AffectorPtr s_gridBurnTransparency( const Grid2DPtr & _grid, const mt::vec2f & _pos, float _time, float _radius, float _ellipse, float _penumbra, const pybind::callable & _cb )
             {
                 AffectorGridBurnTransparencyPtr affector = m_factoryAffectorGridBurnTransparency->createObject( MENGINE_DOCUMENT_PYTHON );
 
@@ -3630,7 +3614,7 @@ namespace Mengine
                 return touchpad;
             }
             //////////////////////////////////////////////////////////////////////////
-            bool s_showSystemDialog( const String & _title, const String & _message, const pybind::object & _cb, const pybind::args & _args )
+            bool s_showSystemDialog( const String & _title, const String & _message, const pybind::callable & _cb, const pybind::args & _args )
             {
                 return PLATFORM_SERVICE()
                     ->showSystemDialog( _title.c_str(), _message.c_str(), [_cb, _args]()
@@ -3675,7 +3659,7 @@ namespace Mengine
                 return result;
             }
             //////////////////////////////////////////////////////////////////////////
-            bool s_removeCurrentScene( bool _immediately, const pybind::object & _cb, const pybind::args & _args )
+            bool s_removeCurrentScene( bool _immediately, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( SERVICE_IS_INITIALIZE( SceneServiceInterface ) == false )
                 {
@@ -4464,7 +4448,7 @@ namespace Mengine
                 return val;
             }
             //////////////////////////////////////////////////////////////////////////
-            bool s_openDeleteAccount( const pybind::object & _accepted, const pybind::object & _canceled )
+            bool s_openDeleteAccount( const pybind::callable & _accepted, const pybind::callable & _canceled )
             {
                 bool val = PLATFORM_SERVICE()
                     ->openDeleteAccount( [_accepted]()
@@ -4521,7 +4505,7 @@ namespace Mengine
                 return defaultResourceFontName;
             }
             //////////////////////////////////////////////////////////////////////////
-            void s_visitChild( Node * _node, const pybind::object & _cb )
+            void s_visitChild( Node * _node, const pybind::callable & _cb )
             {
                 MENGINE_ASSERTION_MEMORY_PANIC( _node, "Menge.visitChild send None object" );
 
@@ -4531,7 +4515,7 @@ namespace Mengine
                 } );
             }
             //////////////////////////////////////////////////////////////////////////
-            void s_visitCompiledResources( const ConstString & _groupName, const pybind::object & _cb )
+            void s_visitCompiledResources( const ConstString & _groupName, const pybind::callable & _cb )
             {
                 RESOURCE_SERVICE()
                     ->foreachGroupResources( _groupName, [_cb]( const ResourcePtr & _resource )
@@ -4545,7 +4529,7 @@ namespace Mengine
                 } );
             }
             //////////////////////////////////////////////////////////////////////////
-            void s_visitResources( const ConstString & _groupName, const pybind::object & _cb )
+            void s_visitResources( const ConstString & _groupName, const pybind::callable & _cb )
             {
                 RESOURCE_SERVICE()
                     ->foreachGroupResources( _groupName, [_cb]( const ResourcePtr & _resource )

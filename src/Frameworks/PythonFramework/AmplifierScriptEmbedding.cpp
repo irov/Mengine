@@ -229,7 +229,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factoryMusicAffectorCallback;
             //////////////////////////////////////////////////////////////////////////
-            MusicAffectorCallbackPtr createMusicAffectorCallback( const pybind::object & _cb, const pybind::args & _args )
+            MusicAffectorCallbackPtr createMusicAffectorCallback( const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _cb.is_none() == true )
                 {
@@ -243,7 +243,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<float>> m_affectorCreatorMusic;
             //////////////////////////////////////////////////////////////////////////
-            bool musicFadeIn( float _time, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            bool musicFadeIn( float _time, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 LOGGER_INFO( "amplifier", "[script] music fade in time '%.2f' easing '%s'"
                     , _time

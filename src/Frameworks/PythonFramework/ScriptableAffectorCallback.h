@@ -22,7 +22,7 @@ namespace Mengine
         ~ScriptableAffectorCallback() override;
 
     public:
-        void initialize( const ScriptablePtr & _scriptable, const pybind::object & _cb, const pybind::args & _args );
+        void initialize( const ScriptablePtr & _scriptable, const pybind::callable & _cb, const pybind::args & _args );
 
     protected:
         void onAffectorEnd( bool _isEnd ) override;

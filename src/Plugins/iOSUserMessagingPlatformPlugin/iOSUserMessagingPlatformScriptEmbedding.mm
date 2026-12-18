@@ -34,9 +34,9 @@ namespace Mengine
             return gdpr;
         }
         //////////////////////////////////////////////////////////////////////////
-        static void iOSUserMessagingPlatform_waitForCompletion( const pybind::object & _cb, const pybind::args & _args )
+        static void iOSUserMessagingPlatform_waitForCompletion( const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object copy_cb = _cb;
+            pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
             [[iOSUserMessagingPlatformPlugin sharedInstance] waitForConsentCompletion:^{

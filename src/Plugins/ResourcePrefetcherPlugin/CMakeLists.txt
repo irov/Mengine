@@ -32,7 +32,10 @@ if(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
     embedding
         ResourcePrefetcherScriptEmbedding.cpp
         ResourcePrefetcherScriptEmbedding.h
-        )
+
+        PythonPrefetcherObserver.h
+        PythonPrefetcherObserver.cpp
+    )
         
     INCLUDE_DIRECTORIES(${THIRDPARTY_DIR}/pybind/include)
 endif()

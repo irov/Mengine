@@ -81,9 +81,9 @@ namespace Mengine
             return playerId;
         }
         //////////////////////////////////////////////////////////////////////////
-        static iOSGameCenterSavedGameResult iOSGameCenter_savedGameResult( uint32_t _requestId, const pybind::object & _cb )
+        static iOSGameCenterSavedGameResult iOSGameCenter_savedGameResult( uint32_t _requestId, const pybind::callable & _cb )
         {
-            pybind::object callback = _cb;
+            pybind::callable callback = _cb;
 
             iOSGameCenterSavedGameResult result = ^(NSString * _status, NSString * _player, NSString * _fingerprint, NSArray<NSString *> * _saves) {
                 NSArray * saves = _saves;
@@ -94,7 +94,7 @@ namespace Mengine
             return result;
         }
         //////////////////////////////////////////////////////////////////////////
-        static void iOSGameCenter_readSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, bool _interactive, const pybind::object & _cb )
+        static void iOSGameCenter_readSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, bool _interactive, const pybind::callable & _cb )
         {
             iOSGameCenterSavedGameResult result = iOSGameCenter_savedGameResult( _requestId, _cb );
             iOSGameCenterSavedGameOperation * request = [[iOSGameCenterSavedGameOperation alloc] initWithSlot:_slot owner:_owner action:EGCSGA_READ result:result];
@@ -102,7 +102,7 @@ namespace Mengine
             [[iOSGameCenterPlugin sharedInstance] requestSavedGame:request interactive:_interactive];
         }
         //////////////////////////////////////////////////////////////////////////
-        static void iOSGameCenter_writeSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, NSString * _expectedFingerprint, NSString * _payload, const pybind::object & _cb )
+        static void iOSGameCenter_writeSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, NSString * _expectedFingerprint, NSString * _payload, const pybind::callable & _cb )
         {
             iOSGameCenterSavedGameResult result = iOSGameCenter_savedGameResult( _requestId, _cb );
             iOSGameCenterSavedGameOperation * request = [[iOSGameCenterSavedGameOperation alloc] initWithSlot:_slot owner:_owner payload:_payload expectedFingerprint:_expectedFingerprint result:result];
@@ -110,7 +110,7 @@ namespace Mengine
             [[iOSGameCenterPlugin sharedInstance] requestSavedGame:request interactive:NO];
         }
         //////////////////////////////////////////////////////////////////////////
-        static void iOSGameCenter_deleteSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, const pybind::object & _cb )
+        static void iOSGameCenter_deleteSavedGame( NSString * _slot, uint32_t _requestId, NSString * _owner, const pybind::callable & _cb )
         {
             iOSGameCenterSavedGameResult result = iOSGameCenter_savedGameResult( _requestId, _cb );
             iOSGameCenterSavedGameOperation * request = [[iOSGameCenterSavedGameOperation alloc] initWithSlot:_slot owner:_owner action:EGCSGA_DELETE result:result];
@@ -118,9 +118,9 @@ namespace Mengine
             [[iOSGameCenterPlugin sharedInstance] requestSavedGame:request interactive:YES];
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool iOSGameCenter_requestIdentityVerificationSignature( const pybind::object & _cb, const pybind::args & _args )
+        static bool iOSGameCenter_requestIdentityVerificationSignature( const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object copy_cb = _cb;
+            pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
             bool result = [[iOSGameCenterPlugin sharedInstance] requestIdentityVerificationSignature:^(NSError * error, NSString * playerId, NSURL * publicKeyURL, NSData * signature, NSData * salt, uint64_t timestamp) {
@@ -140,9 +140,9 @@ namespace Mengine
             return result;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool iOSGameCenter_reportAchievement( NSString * _identifier, double _percent, const pybind::object & _cb, const pybind::args & _args )
+        static bool iOSGameCenter_reportAchievement( NSString * _identifier, double _percent, const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object copy_cb = _cb;
+            pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
             bool result = [[iOSGameCenterPlugin sharedInstance] reportAchievement:_identifier
@@ -161,9 +161,9 @@ namespace Mengine
             return successful;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool iOSGameCenter_resetAchievements( const pybind::object & _cb, const pybind::args & _args )
+        static bool iOSGameCenter_resetAchievements( const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object copy_cb = _cb;
+            pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
             bool result = [[iOSGameCenterPlugin sharedInstance] resetAchievements:^(NSError * error) {
@@ -177,9 +177,9 @@ namespace Mengine
             return result;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool iOSGameCenter_reportScore( NSString * _identifier, int64_t _score, const pybind::object & _cb, const pybind::args & _args )
+        static bool iOSGameCenter_reportScore( NSString * _identifier, int64_t _score, const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object copy_cb = _cb;
+            pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
             bool result = [[iOSGameCenterPlugin sharedInstance] reportScore:_identifier score:_score response:^(NSError * error) {

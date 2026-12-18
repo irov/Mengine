@@ -24,9 +24,9 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool opButtonAddButton( const ConstString & _tab, const ConstString & _identifier, const ConstString & _title, const pybind::object & _cb, const pybind::args & _args )
+        static bool opButtonAddButton( const ConstString & _tab, const ConstString & _identifier, const ConstString & _title, const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object callback = _cb;
+            pybind::callable callback = _cb;
             pybind::args args = _args;
             Lambda<void()> handler = [callback, args]() {
                 callback.call_args( args );
@@ -47,9 +47,9 @@ namespace Mengine
                 ->removeCommandTab( _tab );
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool opButtonSetTab( const ConstString & _tab, const String & _layout, const pybind::object & _cb, const pybind::args & _args )
+        static bool opButtonSetTab( const ConstString & _tab, const String & _layout, const pybind::callable & _cb, const pybind::args & _args )
         {
-            pybind::object callback = _cb;
+            pybind::callable callback = _cb;
             pybind::args args = _args;
             Lambda<void( const String &, const ParamVariant & )> handler = [callback, args]( const String & _identifier, const ParamVariant & _value ) {
                 callback.call_args( _identifier, _value, args );

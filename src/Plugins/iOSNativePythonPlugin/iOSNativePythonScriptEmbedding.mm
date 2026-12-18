@@ -1,18 +1,18 @@
 #include "iOSNativePythonScriptEmbedding.h"
 
-#import "Environment/Apple/AppleIncluder.h"
-#import "Environment/Apple/AppleSemaphoreListenerInterface.h"
-#import "Environment/iOS/iOSApplication.h"
-#import "Environment/iOS/iOSDetail.h"
-#import "Environment/Python/PythonScriptWrapper.h"
-#import "Environment/Python/PythonCallbackProvider.h"
-
 #import "iOSNativePythonPlugin.h"
 
+#include "iOSNativePythonSemaphoreListener.h"
 #include "iOSNativePythonTypeCast.h"
 
-#include "Kernel/ThreadHelper.h"
+#import "Environment/Apple/AppleIncluder.h"
+#import "Environment/iOS/iOSApplication.h"
+#import "Environment/iOS/iOSDetail.h"
+
+#include "Environment/Python/PythonDocument.h"
+
 #include "Kernel/Assertion.h"
+#include "Kernel/FactorableUnique.h"
 
 #include "Config/Char.h"
 
@@ -175,31 +175,6 @@ namespace Mengine
             }
         };
         //////////////////////////////////////////////////////////////////////////
-        typedef IntrusivePtr<class PythonAppleSemaphoreListener, AppleSemaphoreListenerInterface> PythonAppleSemaphoreListenerPtr;
-        //////////////////////////////////////////////////////////////////////////
-        class PythonAppleSemaphoreListener
-            : public AppleSemaphoreListenerInterface
-            , public PythonCallbackProvider
-        {
-            DECLARE_FACTORABLE("PythonAppleSemaphoreListener")
-
-        public:
-            PythonAppleSemaphoreListener( const pybind::object & _cb, const pybind::args & _args )
-                : PythonCallbackProvider( _cb, _args )
-            {
-            }
-
-        protected:
-            void invoke( id _value ) override
-            {
-                PythonAppleSemaphoreListenerPtr keep = PythonAppleSemaphoreListenerPtr::from( this );
-
-                Helper::dispatchMainThreadEvent( [keep, _value]() {
-                    keep->call_cb( _value );
-                } );
-            }
-        };
-        //////////////////////////////////////////////////////////////////////////
         static void iOSNativePython_showToast( NSString * _message )
         {
             [iOSDetail showToast:_message];
@@ -214,17 +189,22 @@ namespace Mengine
             [[iOSNativePythonPlugin sharedInstance] activateSemaphore:_name withValue:_value];
         }
         //////////////////////////////////////////////////////////////////////////
-        static void iOSNativePython_waitSemaphore( NSString * _name, const pybind::object & _cb, const pybind::args & _args )
+        static void iOSNativePython_waitSemaphore( NSString * _name, const pybind::callable & _cb, const pybind::args & _args )
         {
-            AppleSemaphoreListenerInterfacePtr listener = Helper::makeFactorableUnique<PythonAppleSemaphoreListener>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
+            if( _cb.is_none() == true )
+            {
+                return;
+            }
+
+            AppleSemaphoreListenerInterfacePtr listener = Helper::makeFactorableUnique<iOSNativePythonSemaphoreListener>( MENGINE_DOCUMENT_PYTHON, _cb, _args );
 
             [[iOSNativePythonPlugin sharedInstance] waitSemaphore:_name listener:listener];
         }
         ///////////////////////////////////////////////////////////////////////
-        static void iOSNativePython_showAreYouSureAlertDialog( NSString * _title, NSString * _message, double _delay, const pybind::object & _yesCb, const pybind::object & _cancelCb, const pybind::args & _args )
+        static void iOSNativePython_showAreYouSureAlertDialog( NSString * _title, NSString * _message, double _delay, const pybind::callable & _yesCb, const pybind::callable & _cancelCb, const pybind::args & _args )
         {
-            pybind::object yesCb = _yesCb;
-            pybind::object cancelCb = _cancelCb;
+            pybind::callable yesCb = _yesCb;
+            pybind::callable cancelCb = _cancelCb;
             pybind::args args = _args;
 
             [iOSDetail showAreYouSureAlertDialogWithTitle:_title
@@ -238,9 +218,9 @@ namespace Mengine
             }];
         }
         ///////////////////////////////////////////////////////////////////////
-        static void iOSNativePython_showOkAlert( NSString * _title, NSString * _message, const pybind::object & _okCb, const pybind::args & _args )
+        static void iOSNativePython_showOkAlert( NSString * _title, NSString * _message, const pybind::callable & _okCb, const pybind::args & _args )
         {
-            pybind::object okCb = _okCb;
+            pybind::callable okCb = _okCb;
             pybind::args args = _args;
 
             [iOSDetail showOkAlertWithTitle:_title

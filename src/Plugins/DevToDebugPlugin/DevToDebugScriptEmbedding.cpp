@@ -292,7 +292,7 @@ namespace Mengine
             _widget->setDataProperty( STRINGIZE_STRING_LOCAL( "title" ), property );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void DevToDebugWidgetButton_setClickEvent( DevToDebugWidgetButton * _widget, const pybind::object & _cb, const pybind::args & _args )
+        static void DevToDebugWidgetButton_setClickEvent( DevToDebugWidgetButton * _widget, const pybind::callable & _cb, const pybind::args & _args )
         {
             _widget->setClickEvent( [_cb, _args]()
             {
@@ -314,7 +314,7 @@ namespace Mengine
             _widget->setDataProperty( STRINGIZE_STRING_LOCAL( "value" ), property );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void DevToDebugWidgetCheckbox_setChangeEvent( DevToDebugWidgetCheckbox * _widget, const pybind::object & _cb, const pybind::args & _args )
+        static void DevToDebugWidgetCheckbox_setChangeEvent( DevToDebugWidgetCheckbox * _widget, const pybind::callable & _cb, const pybind::args & _args )
         {
             _widget->setChangeEvent( [_cb, _args]( bool _value )
             {
@@ -336,7 +336,7 @@ namespace Mengine
             _widget->setDataProperty( STRINGIZE_STRING_LOCAL( "placeholder" ), property );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void DevToDebugWidgetCommandLine_setCommandEvent( DevToDebugWidgetCommandLine * _widget, const pybind::object & _cb, const pybind::args & _args )
+        static void DevToDebugWidgetCommandLine_setCommandEvent( DevToDebugWidgetCommandLine * _widget, const pybind::callable & _cb, const pybind::args & _args )
         {
             _widget->setCommandEvent( [_cb, _args]( const String & _value )
             {
@@ -360,7 +360,7 @@ namespace Mengine
             content->addState( _id, _value );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void DevToDebugWidgetRadioButton_setChangeEvent( DevToDebugWidgetRadioButton * _widget, const pybind::object & _cb, const pybind::args & _args )
+        static void DevToDebugWidgetRadioButton_setChangeEvent( DevToDebugWidgetRadioButton * _widget, const pybind::callable & _cb, const pybind::args & _args )
         {
             _widget->setChangeEvent( [_cb, _args]( const ConstString & _value )
             {
@@ -384,7 +384,7 @@ namespace Mengine
             content->addState( _id, _value );
         }
         //////////////////////////////////////////////////////////////////////////
-        static void DevToDebugWidgetSelector_setChangeEvent( DevToDebugWidgetSelector * _widget, const pybind::object & _cb, const pybind::args & _args )
+        static void DevToDebugWidgetSelector_setChangeEvent( DevToDebugWidgetSelector * _widget, const pybind::callable & _cb, const pybind::args & _args )
         {
             _widget->setChangeEvent( [_cb, _args]( const ConstString & _value )
             {

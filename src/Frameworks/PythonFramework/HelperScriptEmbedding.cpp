@@ -927,7 +927,7 @@ namespace Mengine
                 ->removeTextAliasArguments( _aliasEnvironment, _aliasId );
         }
         //////////////////////////////////////////////////////////////////////////
-        static ChronometerInterfacePtr s_addChronometer( const pybind::object & _cb, const pybind::args & _args )
+        static ChronometerInterfacePtr s_addChronometer( const pybind::callable & _cb, const pybind::args & _args )
         {
             ChronometerInterfacePtr chronometer = CHRONOMETER_SERVICE()
                 ->addChronometer( [_cb, _args]( Timestamp _time )

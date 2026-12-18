@@ -14,7 +14,7 @@ namespace Mengine
         DECLARE_FACTORABLE( Win32NativePythonSemaphoreListener );
 
     public:
-        Win32NativePythonSemaphoreListener( const pybind::object & _cb, const pybind::args & _args );
+        Win32NativePythonSemaphoreListener( const pybind::callable & _cb, const pybind::args & _args );
         ~Win32NativePythonSemaphoreListener() override;
 
     protected:

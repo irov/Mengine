@@ -415,7 +415,7 @@ namespace Mengine
                 }
 
             public:
-                void initialize( const SoundIdentityInterfacePtr & _identity, const pybind::object & _cb, const pybind::args & _args )
+                void initialize( const SoundIdentityInterfacePtr & _identity, const pybind::callable & _cb, const pybind::args & _args )
                 {
                     m_soundIdentity = _identity;
 
@@ -425,7 +425,7 @@ namespace Mengine
             protected:
                 void onAffectorEnd( bool _isEnd ) override
                 {
-                    if( _isEnd == true )
+                    if( _isEnd == true && m_soundIdentity->getState() != ESS_END )
                     {
                         SOUND_SERVICE()
                             ->stopEmitter( m_soundIdentity );
@@ -442,7 +442,7 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             FactoryInterfacePtr m_factorySoundAffectorCallback;
             //////////////////////////////////////////////////////////////////////////
-            PythonSoundAffectorCallbackPtr createSoundAffectorCallback( const SoundIdentityInterfacePtr & _identity, const pybind::object & _cb, const pybind::args & _args )
+            PythonSoundAffectorCallbackPtr createSoundAffectorCallback( const SoundIdentityInterfacePtr & _identity, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _cb.is_none() == true )
                 {
@@ -460,18 +460,28 @@ namespace Mengine
             //////////////////////////////////////////////////////////////////////////
             void ___soundFade( const SoundIdentityInterfacePtr & _identity, float _volume )
             {
+                if( _identity->getState() == ESS_END )
+                {
+                    return;
+                }
+
                 SOUND_SERVICE()
                     ->setSourceMixerVolume( _identity, STRINGIZE_STRING_LOCAL( "Fade" ), _volume, _volume );
             }
             //////////////////////////////////////////////////////////////////////////
             IntrusivePtr<NodeAffectorCreator::NodeAffectorCreatorInterpolateLinear<float>> m_affectorCreatorSound;
             //////////////////////////////////////////////////////////////////////////
-            bool soundFadeOut( const SoundIdentityInterfacePtr & _identity, float _time, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            bool soundFadeOut( const SoundIdentityInterfacePtr & _identity, float _time, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _identity == nullptr )
                 {
                     LOGGER_ERROR( "soundFadeOut invalid emitter" );
 
+                    return false;
+                }
+
+                if( _identity->getState() == ESS_END )
+                {
                     return false;
                 }
 
@@ -554,12 +564,17 @@ namespace Mengine
                 return soundIdentity;
             }
             //////////////////////////////////////////////////////////////////////////
-            bool soundFadeOutTo( const SoundIdentityInterfacePtr & _identity, float _to, float _time, const ConstString & _easingType, const pybind::object & _cb, const pybind::args & _args )
+            bool soundFadeOutTo( const SoundIdentityInterfacePtr & _identity, float _to, float _time, const ConstString & _easingType, const pybind::callable & _cb, const pybind::args & _args )
             {
                 if( _identity == nullptr )
                 {
                     LOGGER_ERROR( "soundFadeOutTo invalid emitter" );
 
+                    return false;
+                }
+
+                if( _identity->getState() == ESS_END )
+                {
                     return false;
                 }
 

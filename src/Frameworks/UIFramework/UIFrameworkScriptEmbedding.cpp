@@ -204,7 +204,7 @@ namespace Mengine
                 Helper::destroyUILayout2D( _layout );
             }
 
-            UILayout2DElementPtr addItem( UILayout2DContainer * _container, const pybind::object & _getter, const pybind::object & _setter, const pybind::args & _args )
+            UILayout2DElementPtr addItem( UILayout2DContainer * _container, const pybind::callable & _getter, const pybind::callable & _setter, const pybind::args & _args )
             {
                 PythonUILayout2DItemGetterPtr getter;
 
@@ -245,7 +245,7 @@ namespace Mengine
                 _collection->setProvider( provider );
             }
 
-            void setUISliderChangeCallback( UISlider * _slider, const pybind::object & _callback, const pybind::args & _args )
+            void setUISliderChangeCallback( UISlider * _slider, const pybind::callable & _callback, const pybind::args & _args )
             {
                 if( _callback.is_none() == true )
                 {
@@ -260,7 +260,7 @@ namespace Mengine
                 _slider->setChangeCallback( callback );
             }
 
-            void setUIRadioGroupChangeCallback( UIRadioGroup * _radioGroup, const pybind::object & _callback, const pybind::args & _args )
+            void setUIRadioGroupChangeCallback( UIRadioGroup * _radioGroup, const pybind::callable & _callback, const pybind::args & _args )
             {
                 if( _callback.is_none() == true )
                 {
@@ -275,7 +275,7 @@ namespace Mengine
                 _radioGroup->setChangeCallback( callback );
             }
 
-            void setUIPageViewChangeCallback( UIPageView * _pageView, const pybind::object & _callback, const pybind::args & _args )
+            void setUIPageViewChangeCallback( UIPageView * _pageView, const pybind::callable & _callback, const pybind::args & _args )
             {
                 if( _callback.is_none() == true )
                 {
@@ -290,7 +290,7 @@ namespace Mengine
                 _pageView->setChangeCallback( callback );
             }
 
-            void setFocusableFocusCallback( UIFocusable * _focusable, const pybind::object & _callback, const pybind::args & _args )
+            void setFocusableFocusCallback( UIFocusable * _focusable, const pybind::callable & _callback, const pybind::args & _args )
             {
                 if( _callback.is_none() == true )
                 {
@@ -305,7 +305,7 @@ namespace Mengine
                 _focusable->setFocusCallback( callback );
             }
 
-            void setFocusableActivateCallback( UIFocusable * _focusable, const pybind::object & _callback, const pybind::args & _args )
+            void setFocusableActivateCallback( UIFocusable * _focusable, const pybind::callable & _callback, const pybind::args & _args )
             {
                 if( _callback.is_none() == true )
                 {
@@ -320,7 +320,7 @@ namespace Mengine
                 _focusable->setActivateCallback( callback );
             }
 
-            void setFocusScopeBackCallback( UIFocusScope * _focusScope, const pybind::object & _callback, const pybind::args & _args )
+            void setFocusScopeBackCallback( UIFocusScope * _focusScope, const pybind::callable & _callback, const pybind::args & _args )
             {
                 if( _callback.is_none() == true )
                 {

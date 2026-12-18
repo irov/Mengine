@@ -69,7 +69,7 @@ namespace Mengine
             DECLARE_FACTORABLE( PythonAccountSettingProvider );
 
         public:
-            PythonAccountSettingProvider( pybind::kernel_interface * _kernel, const ConstString & _accountId, const pybind::object & _cb, const pybind::args & _args, AccountSettingValueConverter _convertValue )
+            PythonAccountSettingProvider( pybind::kernel_interface * _kernel, const ConstString & _accountId, const pybind::callable & _cb, const pybind::args & _args, AccountSettingValueConverter _convertValue )
                 : PythonCallbackProvider( _cb, _args )
                 , m_kernel( _kernel )
                 , m_accountId( _accountId )
@@ -116,7 +116,7 @@ namespace Mengine
             return value;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool addAccountSettingText( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, const Char * _defaultValue, const pybind::object & _cb, const pybind::args & _args, AccountSettingValueConverter _convertValue )
+        static bool addAccountSettingText( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, const Char * _defaultValue, const pybind::callable & _cb, const pybind::args & _args, AccountSettingValueConverter _convertValue )
         {
             const AccountInterfacePtr & account = ACCOUNT_SERVICE()
                 ->getAccount( _accountId );
@@ -144,7 +144,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingString( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, PyObject * _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingString( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, PyObject * _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             const Char * defaultValue = Detail::getAccountSettingStringValue( _kernel, _defaultValue );
 
@@ -156,7 +156,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingUnicode( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, PyObject * _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingUnicode( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, PyObject * _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             MENGINE_ASSERTION_FATAL( _kernel->unicode_check( _defaultValue ) == true, "account '%s' setting '%s' default value is not UNICODE '%s'"
                 , _accountId.c_str()
@@ -185,7 +185,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingBool( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, bool _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingBool( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, bool _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             const Char * defaultValue = _defaultValue == true ? "True" : "False";
 
@@ -197,7 +197,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingInt( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, int32_t _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingInt( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, int32_t _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             Char defaultValue[MENGINE_STRINGALIZED_INT32_MAX_LENGTH + 1] = {'\0'};
             if( Helper::stringalized( _defaultValue, defaultValue ) == false )
@@ -213,7 +213,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingUInt( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, uint32_t _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingUInt( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, uint32_t _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             Char defaultValue[MENGINE_STRINGALIZED_UINT32_MAX_LENGTH + 1] = {'\0'};
             if( Helper::stringalized( _defaultValue, defaultValue ) == false )
@@ -229,7 +229,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingUInt64( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, uint64_t _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingUInt64( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, uint64_t _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             Char defaultValue[MENGINE_STRINGALIZED_UINT64_MAX_LENGTH + 1] = {'\0'};
             if( Helper::stringalized( _defaultValue, defaultValue ) == false )
@@ -245,7 +245,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingFloat( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, float _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingFloat( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, float _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             Char defaultValue[MENGINE_STRINGALIZED_FLOAT_MAX_LENGTH + 1] = {'\0'};
             if( Helper::stringalized( _defaultValue, defaultValue ) == false )
@@ -261,7 +261,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addAccountSettingStrings( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, const VectorWString & _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addAccountSettingStrings( pybind::kernel_interface * _kernel, const ConstString & _accountId, const ConstString & _setting, const VectorWString & _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             String defaultValue;
 
@@ -800,7 +800,7 @@ namespace Mengine
             return accounts;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingString( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingString( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -817,7 +817,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingUnicode( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingUnicode( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -834,7 +834,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingBool( pybind::kernel_interface * _kernel, const ConstString & _setting, bool _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingBool( pybind::kernel_interface * _kernel, const ConstString & _setting, bool _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -851,7 +851,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingInt( pybind::kernel_interface * _kernel, const ConstString & _setting, int32_t _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingInt( pybind::kernel_interface * _kernel, const ConstString & _setting, int32_t _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -868,7 +868,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingUInt( pybind::kernel_interface * _kernel, const ConstString & _setting, uint32_t _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingUInt( pybind::kernel_interface * _kernel, const ConstString & _setting, uint32_t _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -885,7 +885,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingUInt64( pybind::kernel_interface * _kernel, const ConstString & _setting, uint64_t _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingUInt64( pybind::kernel_interface * _kernel, const ConstString & _setting, uint64_t _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -902,7 +902,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingFloat( pybind::kernel_interface * _kernel, const ConstString & _setting, float _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingFloat( pybind::kernel_interface * _kernel, const ConstString & _setting, float _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -919,7 +919,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addCurrentAccountSettingStrings( pybind::kernel_interface * _kernel, const ConstString & _setting, const VectorWString & _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addCurrentAccountSettingStrings( pybind::kernel_interface * _kernel, const ConstString & _setting, const VectorWString & _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = getCurrentAccountIdForSetting( _setting );
 
@@ -1233,7 +1233,7 @@ namespace Mengine
             return value;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addGlobalSettingString( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addGlobalSettingString( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = Detail::getGlobalAccountIdForSetting();
 
@@ -1250,7 +1250,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addGlobalSettingUnicode( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addGlobalSettingUnicode( pybind::kernel_interface * _kernel, const ConstString & _setting, PyObject * _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = Detail::getGlobalAccountIdForSetting();
 
@@ -1267,7 +1267,7 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
-        static bool s_addGlobalSettingStrings( pybind::kernel_interface * _kernel, const ConstString & _setting, const VectorWString & _defaultValue, const pybind::object & _cb, const pybind::args & _args )
+        static bool s_addGlobalSettingStrings( pybind::kernel_interface * _kernel, const ConstString & _setting, const VectorWString & _defaultValue, const pybind::callable & _cb, const pybind::args & _args )
         {
             ConstString accountId = Detail::getGlobalAccountIdForSetting();
 

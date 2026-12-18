@@ -13,6 +13,9 @@ src
     iOSNativePythonScriptEmbedding.h
     iOSNativePythonScriptEmbedding.mm
 
+    iOSNativePythonSemaphoreListener.h
+    iOSNativePythonSemaphoreListener.mm
+
     iOSNativePythonTypeCast.h
     iOSNativePythonTypeCast.mm
 )

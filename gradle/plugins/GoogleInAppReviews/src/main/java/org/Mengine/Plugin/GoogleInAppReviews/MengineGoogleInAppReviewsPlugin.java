@@ -3,21 +3,32 @@ package org.Mengine.Plugin.GoogleInAppReviews;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.google.android.play.core.review.ReviewInfo;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 
 import org.Mengine.Base.MengineActivity;
-import org.Mengine.Base.MengineNetwork;
-import org.Mengine.Base.MengineService;
+import org.Mengine.Base.MengineApplication;
+import org.Mengine.Base.MengineFragmentRemoteConfig;
 import org.Mengine.Base.MengineListenerActivity;
+import org.Mengine.Base.MengineNetwork;
+import org.Mengine.Base.MenginePreferences;
+import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineUtils;
+import org.json.JSONObject;
+
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
 
 public class MengineGoogleInAppReviewsPlugin extends MengineService implements MengineListenerActivity {
     public static final String SERVICE_NAME = "GInAppReviews";
     public static final boolean SERVICE_EMBEDDING = true;
+
+    private static final String LAST_REQUEST = "in_app_review.last_request";
+    private static final long DEFAULT_COOLDOWN_SECONDS = 10368000L;
 
     private ReviewManager m_manager;
     private boolean m_reviewInProgress;
@@ -35,10 +46,112 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
     }
 
     public void launchTheInAppReview() {
-        MengineUtils.performOnMainThread(this::requestReviewFlow);
+        MengineUtils.performOnMainThread(() -> {
+            this.requestReviewFlow(null, this::notifyReviewSuccess);
+        });
     }
 
-    private void requestReviewFlow() {
+    public void requestReviewIfEligible() {
+        MengineUtils.performOnMainThread(() -> {
+            if (this.isEligibleForReview() == false) {
+                return;
+            }
+
+            this.requestReviewFlow(this::isEligibleForReview, this::saveReviewTimestamp);
+        });
+    }
+
+    private static long getReviewThreshold(@NonNull JSONObject config, @NonNull String key, long defaultValue) {
+        Object value = config.opt(key);
+
+        if (value == null) {
+            return defaultValue;
+        }
+
+        if (value instanceof Integer integerValue) {
+            return integerValue;
+        }
+
+        if (value instanceof Long longValue) {
+            return longValue;
+        }
+
+        return -1L;
+    }
+
+    private boolean isEligibleForReview() {
+        MengineActivity activity = this.getMengineActivity();
+
+        if (MengineUtils.isActivityAvailable(activity) == false) {
+            return false;
+        }
+
+        if (activity.hasWindowFocus() == false) {
+            return false;
+        }
+
+        JSONObject config = MengineFragmentRemoteConfig.INSTANCE.getRemoteConfig("in_app_review");
+
+        if (config == null) {
+            return false;
+        }
+
+        Object enable = config.opt("enable");
+
+        if (Boolean.TRUE.equals(enable) == false) {
+            return false;
+        }
+
+        long minSession = MengineGoogleInAppReviewsPlugin.getReviewThreshold(config, "offset_session", -1L);
+
+        if (minSession < 1) {
+            return false;
+        }
+
+        long minSeconds = MengineGoogleInAppReviewsPlugin.getReviewThreshold(config, "offset_time", -1L);
+
+        if (minSeconds < 0) {
+            return false;
+        }
+
+        long cooldownSeconds = MengineGoogleInAppReviewsPlugin.getReviewThreshold(config, "cooldown", MengineGoogleInAppReviewsPlugin.DEFAULT_COOLDOWN_SECONDS);
+
+        if (cooldownSeconds < 1) {
+            return false;
+        }
+
+        MengineApplication application = this.getMengineApplication();
+
+        long launchCount = application.getSessionIndex() + 1;
+
+        if (launchCount < minSession) {
+            return false;
+        }
+
+        long playTime = application.getPlayTime();
+
+        long playedSeconds = TimeUnit.MILLISECONDS.toSeconds(playTime);
+
+        if (playedSeconds < minSeconds) {
+            return false;
+        }
+
+        long lastRequest = MenginePreferences.getPreferenceLong(MengineGoogleInAppReviewsPlugin.LAST_REQUEST, 0L);
+
+        if (lastRequest > 0L) {
+            long elapsedMillis = MengineUtils.getDurationTimestamp(lastRequest);
+
+            long elapsedSeconds = TimeUnit.MILLISECONDS.toSeconds(elapsedMillis);
+
+            if (elapsedSeconds < cooldownSeconds) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void requestReviewFlow(@Nullable BooleanSupplier canLaunch, @NonNull Runnable onSuccess) {
         if (m_reviewInProgress == true) {
             return;
         }
@@ -87,18 +200,29 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
                 return;
             }
 
-            if (MengineUtils.isCurrentActivity(activity, this.getMengineActivity()) == false) {
+            MengineActivity currentActivity = this.getMengineActivity();
+
+            if (MengineUtils.isCurrentActivity(activity, currentActivity) == false) {
                 m_reviewInProgress = false;
 
                 return;
             }
 
+            if (canLaunch != null) {
+                if (canLaunch.getAsBoolean() == false) {
+                    m_reviewInProgress = false;
+
+                    return;
+                }
+            }
+
             ReviewInfo reviewInfo = task.getResult();
-            this.launchReviewFlow(activity, manager, reviewInfo);
+
+            this.launchReviewFlow(activity, manager, reviewInfo, onSuccess);
         });
     }
 
-    private void launchReviewFlow(@NonNull MengineActivity activity, @NonNull ReviewManager manager, @NonNull ReviewInfo reviewInfo) {
+    private void launchReviewFlow(@NonNull MengineActivity activity, @NonNull ReviewManager manager, @NonNull ReviewInfo reviewInfo, @NonNull Runnable onSuccess) {
         this.logInfo("launchTheInAppReview");
 
         this.buildEvent("mng_inapp_review")
@@ -137,7 +261,18 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
             this.buildEvent("mng_inapp_review_success")
                 .log();
 
-            this.nativeCall("onGoogleInAppReviewsLaunchingTheReviewSuccess");
+            onSuccess.run();
         });
+    }
+
+    private void notifyReviewSuccess() {
+        this.nativeCall("onGoogleInAppReviewsLaunchingTheReviewSuccess");
+    }
+
+    private void saveReviewTimestamp() {
+        // Play reports completion even when the dialog was suppressed or dismissed.
+        long now = MengineUtils.getTimestamp();
+
+        MenginePreferences.setPreferenceLong(MengineGoogleInAppReviewsPlugin.LAST_REQUEST, now);
     }
 }

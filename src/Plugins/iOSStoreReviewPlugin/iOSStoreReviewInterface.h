@@ -7,5 +7,6 @@
 + (instancetype)sharedInstance;
 
 - (void)launchTheInAppReview;
+- (void)requestReviewIfEligible;
 
 @end

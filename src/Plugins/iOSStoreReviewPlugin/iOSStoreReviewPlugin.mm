@@ -33,22 +33,6 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
     return sharedInstance;
 }
 
-- (void)launchTheInAppReview {
-    IOS_LOGGER_MESSAGE( @"launch the InAppReview" );
-
-    UIWindowScene * foregroundScene = nil;
-
-    for (UIWindowScene * scene in UIApplication.sharedApplication.connectedScenes) {
-        if (scene.activationState == UISceneActivationStateForegroundActive) {
-            foregroundScene = scene;
-        }
-    }
-
-    if (foregroundScene != nil) {
-        [SKStoreReviewController requestReviewInScene:foregroundScene];
-    }
-}
-
 #pragma mark - iOSPluginConfigDelegateInterface
 
 - (void)onConfig:(NSDictionary *)config ids:(NSDictionary *)ids {
@@ -151,16 +135,10 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
     return YES;
 }
 
-- (void)requestReviewIfEligible {
+#pragma mark - iOSStoreReviewInterface
+
+- (void)launchTheInAppReview:(BOOL)eligibility {
     [AppleDetail addMainQueueOperation:^{
-        if ([self isEligibleForReview_] == NO) {
-            return;
-        }
-
-        if ([[iOSNetwork sharedInstance] isNetworkAvailable] == NO) {
-            return;
-        }
-
         UIWindow * window = [iOSDetail getRootWindow];
 
         UIWindowScene * scene = window.windowScene;
@@ -173,21 +151,31 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
             return;
         }
 
-        UIViewController * rootViewController = window.rootViewController;
+        if (eligibility == YES) {
+            if ([self isEligibleForReview_] == NO) {
+                return;
+            }
 
-        if (rootViewController == nil) {
-            return;
+            if ([[iOSNetwork sharedInstance] isNetworkAvailable] == NO) {
+                return;
+            }
+
+            UIViewController * rootViewController = window.rootViewController;
+
+            if (rootViewController == nil) {
+                return;
+            }
+
+            if (rootViewController.presentedViewController != nil) {
+                return;
+            }
+
+            NSInteger now = [AppleDetail getTimestamp];
+
+            [AppleUserDefaults setIntegerForKey:MENGINE_REVIEW_LAST_REQUEST value:now];
         }
 
-        if (rootViewController.presentedViewController != nil) {
-            return;
-        }
-
-        NSInteger now = [AppleDetail getTimestamp];
-
-        [AppleUserDefaults setIntegerForKey:MENGINE_REVIEW_LAST_REQUEST value:now];
-
-        IOS_LOGGER_MESSAGE( @"request automatic StoreKit review" );
+        IOS_LOGGER_MESSAGE( @"launch the InAppReview" );
 
         [SKStoreReviewController requestReviewInScene:scene];
     }];

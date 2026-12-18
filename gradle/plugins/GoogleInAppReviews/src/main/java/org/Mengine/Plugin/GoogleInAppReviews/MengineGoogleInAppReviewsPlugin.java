@@ -45,14 +45,14 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
         m_reviewInProgress = false;
     }
 
-    public void launchTheInAppReview() {
+    public void launchTheInAppReview(boolean eligibility) {
         MengineUtils.performOnMainThread(() -> {
-            this.requestReviewFlow(null, this::notifyReviewSuccess);
-        });
-    }
+            if (eligibility == false) {
+                this.requestReviewFlow(null, this::notifyReviewSuccess);
 
-    public void requestReviewIfEligible() {
-        MengineUtils.performOnMainThread(() -> {
+                return;
+            }
+
             if (this.isEligibleForReview() == false) {
                 return;
             }

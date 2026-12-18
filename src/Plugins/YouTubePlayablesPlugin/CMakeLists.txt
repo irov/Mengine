@@ -1,0 +1,33 @@
+MENGINE_PROJECT(YouTubePlayablesPlugin)
+
+ADD_FILTER(
+src
+    YouTubePlayablesPlugin.cpp
+    YouTubePlayablesPlugin.h
+)
+
+IF(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
+    ADD_FILTER(
+    embedding
+        YouTubePlayablesScriptEmbedding.cpp
+        YouTubePlayablesScriptEmbedding.h
+    )
+
+    INCLUDE_DIRECTORIES(${THIRDPARTY_DIR}/pybind/include)
+ENDIF()
+
+ADD_MENGINE_PLUGIN(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+
+TARGET_LINK_LIBRARIES(${PROJECT_NAME} Kernel)
+
+IF(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
+    TARGET_LINK_LIBRARIES(${PROJECT_NAME} PythonEnvironment)
+ENDIF()
+
+TARGET_LINK_OPTIONS(${PROJECT_NAME} INTERFACE
+    "SHELL:--js-library '${CMAKE_CURRENT_SOURCE_DIR}/YouTubePlayablesBridge.js'"
+)
+
+SET_PROPERTY(TARGET ${PROJECT_NAME} APPEND PROPERTY INTERFACE_LINK_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/YouTubePlayablesBridge.js
+)

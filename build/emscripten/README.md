@@ -41,13 +41,16 @@ Set these CMake cache options with `-DNAME=value`; their defaults preserve the c
 
 For example, `-DMENGINE_EMSCRIPTEN_STACK_SIZE=4194304` selects a 4 MiB stack. A WebGL range of `1`–`2` tries WebGL 2 first and falls back to WebGL 1 if context creation fails; `2`–`2` requires WebGL 2. WebGL 2 uses Emscripten compatibility emulation for the existing GLES 2 renderer. This application target requires the browser environment, a live runtime, and filesystem support.
 
-These options map to the corresponding [Emscripten compiler settings](https://emscripten.org/docs/tools_reference/settings_reference.html). `EmscriptenPersistentUserStorage.js` mounts `/user`, restores its IndexedDB contents before the engine starts, and enables automatic persistence.
+These options map to the corresponding [Emscripten compiler settings](https://emscripten.org/docs/tools_reference/settings_reference.html).
 
 ## Run
 
 For a project build, serve the generated `Mengine.html` and its data over HTTP with `emrun` or another local HTTP server.
 
-The engine renders into the page element with the id `canvas`. The user folder `/user` is stored in IndexedDB.
+The engine renders into the page element with the id `canvas`.
+
+- `EmscriptenWebPersistentUserStorage.js` restores `/user` from IndexedDB before the engine starts and persists changes automatically.
+- `EmscriptenYouTubePersistentUserStorage.js` creates `/user` in memory. Playables projects persist saves through the YouTube SDK. `EmscriptenYouTubeStartup.js` sets the language supplied by the SDK before the engine starts.
 
 ## Sound
 

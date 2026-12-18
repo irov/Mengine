@@ -18,6 +18,10 @@ if(MENGINE_PLUGIN_ZIP)
     ADD_SUBDIRECTORY(ZipPlugin)
 endif()
 
+if(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+    ADD_SUBDIRECTORY(YouTubePlayablesPlugin)
+endif()
+
 if(MENGINE_PLUGIN_LZ4)
     ADD_SUBDIRECTORY(LZ4Plugin)
 endif()

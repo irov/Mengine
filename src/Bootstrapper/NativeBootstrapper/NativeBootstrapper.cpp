@@ -342,6 +342,10 @@ PLUGIN_EXPORT( NodeDebugger );
 PLUGIN_EXPORT( MCP );
 #endif
 //////////////////////////////////////////////////////////////////////////
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES_STATIC)
+PLUGIN_EXPORT( YouTubePlayables );
+#endif
+//////////////////////////////////////////////////////////////////////////
 #if defined(MENGINE_PLUGIN_OZZ_ANIMATION_STATIC)
 PLUGIN_EXPORT( OzzAnimation );
 #endif
@@ -1856,6 +1860,10 @@ namespace Mengine
 
 #if defined(MENGINE_PLUGIN_MCP_STATIC)
         MENGINE_ADD_PLUGIN( MCP, "plugin MCP...", MENGINE_DOCUMENT_FACTORABLE );
+#endif
+
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES_STATIC)
+        MENGINE_ADD_PLUGIN( YouTubePlayables, "plugin YouTubePlayables...", MENGINE_DOCUMENT_FACTORABLE );
 #endif
 
 #if defined(MENGINE_PLUGIN_OZZ_ANIMATION_STATIC)

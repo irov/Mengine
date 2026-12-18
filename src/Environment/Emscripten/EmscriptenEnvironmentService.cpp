@@ -1,5 +1,7 @@
 #include "EmscriptenEnvironmentService.h"
 
+#include "Configuration/Configurations.h"
+
 #include "Interface/DateTimeSystemInterface.h"
 
 #include "EmscriptenLocalStorage.h"
@@ -14,6 +16,7 @@ SERVICE_FACTORY( EnvironmentService, Mengine::EmscriptenEnvironmentService );
 //////////////////////////////////////////////////////////////////////////
 namespace Mengine
 {
+#if !defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
     //////////////////////////////////////////////////////////////////////////
     namespace Detail
     {
@@ -45,6 +48,7 @@ namespace Mengine
         //////////////////////////////////////////////////////////////////////////
     }
     //////////////////////////////////////////////////////////////////////////
+#endif
     EmscriptenEnvironmentService::EmscriptenEnvironmentService()
         : m_installTimestamp( 0 )
         , m_installRND( 0 )
@@ -94,6 +98,12 @@ namespace Mengine
             return false;
         }
 
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        // A Playable has no persistent local installation.
+        m_installId.assign( m_sessionId );
+        m_installTimestamp = m_sessionTimestamp;
+        m_installRND = m_sessionRND;
+#else
         Char * installIdData = m_installId.data();
         size_t installIdCapacity = m_installId.capacity();
 
@@ -119,6 +129,7 @@ namespace Mengine
 
         int64_t nextSessionIndex = m_sessionIndex + 1;
         Detail::setLocalStorageValue( "mengine.session_index", nextSessionIndex );
+#endif
 
         return true;
     }

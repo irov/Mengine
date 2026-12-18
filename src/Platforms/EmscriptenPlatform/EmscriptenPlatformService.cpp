@@ -1,11 +1,16 @@
 #include "EmscriptenPlatformService.h"
 
+#include "Configuration/Configurations.h"
+
 #include "Interface/DateTimeSystemInterface.h"
 #include "Interface/ApplicationInterface.h"
 #include "Interface/FileServiceInterface.h"
 #include "Interface/InputServiceInterface.h"
 #include "Interface/OptionsServiceInterface.h"
 #include "Interface/RenderServiceInterface.h"
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+#   include "Interface/SoundServiceInterface.h"
+#endif
 
 #include "EmscriptenPlatformBridge.h"
 
@@ -20,6 +25,14 @@
 
 #include "Config/StdIO.h"
 #include "Config/StdString.h"
+
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+extern "C"
+{
+    void mengineYouTubeSubscribe( void * _user, void (* _pause)( void *, bool ), void (* _audio)( bool ) );
+    void mengineYouTubeUnsubscribe();
+}
+#endif
 
 //////////////////////////////////////////////////////////////////////////
 SERVICE_FACTORY( PlatformService, Mengine::EmscriptenPlatformService );
@@ -392,12 +405,18 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool EmscriptenPlatformService::setClipboardText( const Char * _value ) const
     {
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        MENGINE_UNUSED( _value );
+
+        return false;
+#else
         if( mengineWriteClipboard( _value ) == false )
         {
             return false;
         }
 
         return true;
+#endif
     }
     //////////////////////////////////////////////////////////////////////////
     bool EmscriptenPlatformService::getClipboardText( Char * const _value, size_t _capacity ) const
@@ -508,6 +527,18 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool EmscriptenPlatformService::runPlatform()
     {
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        mengineYouTubeSubscribe( this, []( void * _user, bool _paused )
+        {
+            EmscriptenPlatformService * platform = static_cast<EmscriptenPlatformService *>(_user);
+            platform->m_hidden = _paused;
+            platform->setActive_();
+        }, []( bool _enabled )
+        {
+            SOUND_SERVICE()
+                ->setMute( STRINGIZE_STRING_LOCAL( "YouTube" ), _enabled == false );
+        } );
+#else
         EmscriptenVisibilityChangeEvent visibility;
         if( emscripten_get_visibility_status( &visibility ) == EMSCRIPTEN_RESULT_SUCCESS )
         {
@@ -515,6 +546,7 @@ namespace Mengine
         }
 
         m_focused = mengineDocumentHasFocus();
+#endif
 
         this->setActive_();
 
@@ -592,6 +624,10 @@ namespace Mengine
         }
 
         m_started = false;
+
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        mengineYouTubeUnsubscribe();
+#endif
 
         NOTIFICATION_NOTIFY( NOTIFICATOR_PLATFORM_STOP );
     }
@@ -676,11 +712,12 @@ namespace Mengine
         emscripten_set_touchmove_callback( "#canvas", this, false, &EmscriptenPlatformService::onTouch_ );
         emscripten_set_touchcancel_callback( "#canvas", this, false, &EmscriptenPlatformService::onTouch_ );
 
+#if !defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
         emscripten_set_focus_callback( EMSCRIPTEN_EVENT_TARGET_WINDOW, this, false, &EmscriptenPlatformService::onFocus_ );
         emscripten_set_blur_callback( EMSCRIPTEN_EVENT_TARGET_WINDOW, this, false, &EmscriptenPlatformService::onFocus_ );
-        emscripten_set_blur_callback( "#canvas", this, false, &EmscriptenPlatformService::onCanvasBlur_ );
-
         emscripten_set_visibilitychange_callback( this, false, &EmscriptenPlatformService::onVisibility_ );
+#endif
+        emscripten_set_blur_callback( "#canvas", this, false, &EmscriptenPlatformService::onCanvasBlur_ );
 
         emscripten_set_resize_callback( EMSCRIPTEN_EVENT_TARGET_WINDOW, this, false, &EmscriptenPlatformService::onResize_ );
 
@@ -793,6 +830,11 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     bool EmscriptenPlatformService::openUrlInDefaultBrowser( const Char * _url )
     {
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        MENGINE_UNUSED( _url );
+
+        return false;
+#else
         if( mengineOpenUrl( _url ) == false )
         {
             LOGGER_ERROR( "failed to open URL '%s'"
@@ -803,6 +845,7 @@ namespace Mengine
         }
 
         return true;
+#endif
     }
     //////////////////////////////////////////////////////////////////////////
     bool EmscriptenPlatformService::openMail( const Char * _email, const Char * _subject, const Char * _body, const Char * _technically )
@@ -1021,6 +1064,14 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void EmscriptenPlatformService::resize_()
     {
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        // Resizing clears the WebGL buffer. Keep the last frame until rendering resumes.
+        if( m_active == false )
+        {
+            return;
+        }
+#endif
+
         if( m_context == 0 )
         {
             return;
@@ -1176,6 +1227,13 @@ namespace Mengine
         bool down = _type == EMSCRIPTEN_EVENT_KEYDOWN;
 
         EKeyCode key = Detail::getKeyCode( _event->code );
+
+#if defined(MENGINE_PLUGIN_YOUTUBE_PLAYABLES)
+        if( key == KC_ESCAPE )
+        {
+            return false;
+        }
+#endif
 
         if( key != KC_UNASSIGNED )
         {

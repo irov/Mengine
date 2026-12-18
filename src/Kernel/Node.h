@@ -33,6 +33,7 @@ namespace Mengine
         EN_STATE_ENABLE = 1 << 3,
         EN_STATE_DISPOSE = 1 << 4,
         EN_STATE_FREEZE = 1 << 5,
+        EN_STATE_DISPOSE_PENDING = 1 << 6,
     };
     //////////////////////////////////////////////////////////////////////////
     class Node

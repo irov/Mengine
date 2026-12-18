@@ -29,6 +29,18 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void Node::dispose()
     {
+        if( this->isDispose() == true )
+        {
+            return;
+        }
+
+        if( this->isDeactivating() == true )
+        {
+            m_state |= EN_STATE_DISPOSE_PENDING;
+
+            return;
+        }
+
         m_state |= EN_STATE_DISPOSE;
 
         this->removeFromParent();
@@ -181,9 +193,18 @@ namespace Mengine
             _child->deactivate();
         } );
 
-        m_state &= ~(EN_STATE_ACTIVE | EN_STATE_DEACTIVATING);
+        m_state &= ~EN_STATE_ACTIVE;
 
         this->_deactivate();
+
+        m_state &= ~EN_STATE_DEACTIVATING;
+
+        if( (m_state & EN_STATE_DISPOSE_PENDING) != 0 )
+        {
+            m_state &= ~EN_STATE_DISPOSE_PENDING;
+
+            this->dispose();
+        }
     }
     //////////////////////////////////////////////////////////////////////////
     bool Node::enable()

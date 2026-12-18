@@ -252,6 +252,7 @@ namespace Mengine
         bool m_fixedContentResolution;
         bool m_fixedDisplayResolution;
         bool m_fixedViewportResolution;
+        bool m_coverViewport;
         bool m_createRenderWindow;
 
         float m_maxFrameTime;

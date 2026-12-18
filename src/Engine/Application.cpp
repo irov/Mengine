@@ -171,6 +171,7 @@ namespace Mengine
         , m_fixedContentResolution( false )
         , m_fixedDisplayResolution( false )
         , m_fixedViewportResolution( false )
+        , m_coverViewport( false )
         , m_createRenderWindow( false )
         , m_maxFrameTime( 100.f )
         , m_projectVersion( 0 )
@@ -262,6 +263,7 @@ namespace Mengine
         m_fixedContentResolution = CONFIG_VALUE_BOOLEAN( "Game", "FixedContentResolution", true );
         m_fixedDisplayResolution = CONFIG_VALUE_BOOLEAN( "Game", "FixedDisplayResolution", true );
         m_fixedViewportResolution = CONFIG_VALUE_BOOLEAN( "Game", "FixedViewportResolution", true );
+        m_coverViewport = CONFIG_VALUE_BOOLEAN( "Game", "CoverViewport", false );
 
         CONFIG_VALUES( "Game", "AspectRatioViewport", &m_aspectRatioViewports );
 
@@ -2092,6 +2094,29 @@ namespace Mengine
             return;
         }
 
+        if( m_coverViewport == true )
+        {
+            float width = contentWidth;
+            float height = contentHeight;
+
+            if( windowAspect < contentAspect )
+            {
+                width = contentHeight * windowAspect;
+            }
+            else
+            {
+                height = contentWidth / windowAspect;
+            }
+
+            *_aspect = windowAspect;
+            _viewport->begin.x = (contentWidth - width) * 0.5f;
+            _viewport->begin.y = (contentHeight - height) * 0.5f;
+            _viewport->end.x = _viewport->begin.x + width;
+            _viewport->end.y = _viewport->begin.y + height;
+
+            return;
+        }
+
         float dw = 1.f;
         float dh = contentAspect / windowAspect;
 
@@ -2130,6 +2155,11 @@ namespace Mengine
         }
 
         if( m_fixedViewportResolution == true )
+        {
+            return ECEM_NONE;
+        }
+
+        if( m_coverViewport == true )
         {
             return ECEM_NONE;
         }

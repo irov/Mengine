@@ -1,5 +1,7 @@
 #import "MacOSWebViewApplicationDelegate.h"
 
+#import "Environment/Apple/AppleLog.h"
+
 #include "Config/Config.h"
 
 //////////////////////////////////////////////////////////////////////////
@@ -18,7 +20,11 @@ int main(int _argc, char ** _argv) {
         Class delegateClass = NSClassFromString( delegateName );
         MacOSWebViewApplicationDelegate * delegate = [[delegateClass alloc] init];
 
-        if (delegate == nil) {
+        if ([delegate conformsToProtocol:@protocol(MacOSMainApplicationDelegateInterface)] == NO) {
+            [AppleLog withFormat:@"Invalid WebView application delegate '%@', expected MacOSMainApplicationDelegateInterface"
+                , delegateName
+            ];
+
             return EXIT_FAILURE;
         }
 

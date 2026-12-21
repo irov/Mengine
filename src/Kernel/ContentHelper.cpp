@@ -1,11 +1,13 @@
 #include "ContentHelper.h"
 
 #include "Interface/CodecServiceInterface.h"
+#include "Interface/SecureServiceInterface.h"
 
 #include "FileGroupHelper.h"
 
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/PrototypeHelper.h"
+#include "Kernel/Ravingcode.h"
 
 #include "Config/Path.h"
 
@@ -59,6 +61,26 @@ namespace Mengine
             fileGroup->getFullPath( filePath, fullPath );
 
             return PathString( fullPath );
+        }
+        //////////////////////////////////////////////////////////////////////////
+        bool unprotectContent( void * const _buffer, size_t * const _size )
+        {
+            if( SECURE_SERVICE()
+                ->hasProtectionHeader( _buffer, *_size ) == false )
+            {
+                return false;
+            }
+
+            const uint8_t * payload = static_cast<const uint8_t *>(_buffer) + MAGIC_NUMBER_SIZE;
+            size_t payloadSize = *_size - MAGIC_NUMBER_SIZE;
+
+            // Forward decoding keeps the output behind the unread input.
+            SECURE_SERVICE()
+                ->unprotectData( RGCD_COMPLEXITY, payload, payloadSize, _buffer );
+
+            *_size = payloadSize;
+
+            return true;
         }
         //////////////////////////////////////////////////////////////////////////
     }

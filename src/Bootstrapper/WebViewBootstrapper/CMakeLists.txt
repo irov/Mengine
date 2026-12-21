@@ -19,6 +19,7 @@ TARGET_LINK_LIBRARIES(${PROJECT_NAME}
     MemoryService
     StatisticService
     LoggerService
+    SecureService
     ConfigService
     ThreadService
     FileService

@@ -7,7 +7,6 @@
 #include "Environment/Android/AndroidJSONHelper.h"
 #include "Environment/Android/AndroidAssetServiceInterface.h"
 
-#include "Kernel/Base64.h"
 #include "Kernel/JSONHelper.h"
 #include "Kernel/Logger.h"
 #include "Kernel/StringHelper.h"
@@ -20,11 +19,8 @@ SERVICE_FACTORY( WebViewPlatformService, Mengine::AndroidWebViewPlatformService 
 namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
-    const size_t WEBVIEW_MAX_PENDING_SNAPSHOTS = 128;
-    //////////////////////////////////////////////////////////////////////////
     AndroidWebViewPlatformService::AndroidWebViewPlatformService()
-        : m_snapshotSequence( 0 )
-        , m_attached( false )
+        : m_attached( false )
         , m_canGoBack( false )
         , m_canGoForward( false )
     {
@@ -103,17 +99,6 @@ namespace Mengine
         m_document.clear();
         m_canGoBack = false;
         m_canGoForward = false;
-
-        MapSnapshots snapshots;
-        snapshots.swap( m_snapshots );
-
-        for( const auto & [id, callback] : snapshots )
-        {
-            MENGINE_UNUSED( id );
-
-            Data data;
-            callback( data, 0, 0 );
-        }
     }
     //////////////////////////////////////////////////////////////////////////
     void AndroidWebViewPlatformService::processEvent( JNIEnv * _jenv, jclass _jclass, EAndroidWebViewEvent _id, jobject _event )
@@ -258,53 +243,6 @@ namespace Mengine
                 m_canGoForward = Helper::AndroidGetJavaJSONObjectBoolean( _jenv, _jclass, history, "forward", false );
 
                 Mengine_JNI_DeleteLocalRef( _jenv, history );
-            }break;
-        case EAndroidWebViewEvent::SNAPSHOT:
-            {
-                String document = Helper::AndroidGetJavaJSONObjectString( _jenv, _jclass, _event, "document", "" );
-
-                if( document != m_document )
-                {
-                    return;
-                }
-
-                jobject snapshot = Helper::AndroidGetJavaJSONObjectObject( _jenv, _jclass, _event, "snapshot" );
-
-                if( snapshot == nullptr )
-                {
-                    return;
-                }
-
-                String id = Helper::AndroidGetJavaJSONObjectString( _jenv, _jclass, snapshot, "id", "" );
-
-                MapSnapshots::iterator it = m_snapshots.find( id );
-
-                if( it == m_snapshots.end() )
-                {
-                    Mengine_JNI_DeleteLocalRef( _jenv, snapshot );
-
-                    return;
-                }
-
-                String encoded = Helper::AndroidGetJavaJSONObjectString( _jenv, _jclass, snapshot, "data", "" );
-                jint javaWidth = Helper::AndroidGetJavaJSONObjectInt( _jenv, _jclass, snapshot, "width", 0 );
-                jint javaHeight = Helper::AndroidGetJavaJSONObjectInt( _jenv, _jclass, snapshot, "height", 0 );
-
-                Mengine_JNI_DeleteLocalRef( _jenv, snapshot );
-
-                uint32_t width = static_cast<uint32_t>(javaWidth);
-                uint32_t height = static_cast<uint32_t>(javaHeight);
-
-                LambdaSnapshot callback = it->second;
-                m_snapshots.erase( it );
-
-                Data data;
-                if( Helper::decodeBase64( encoded, &data ) == false )
-                {
-                    data.clear();
-                }
-
-                callback( data, width, height );
             }break;
         case EAndroidWebViewEvent::EXTERNAL:
             {
@@ -479,7 +417,7 @@ namespace Mengine
     jpp::object AndroidWebViewPlatformService::getCapabilities() const
     {
         jpp::object capabilities = jpp::make_object();
-        capabilities.set( "snapshot", true );
+        capabilities.set( "snapshot", false );
         capabilities.set( "persistentStorage", true );
         capabilities.set( "localOrigin", "https://mengine.localhost" );
 
@@ -488,40 +426,9 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AndroidWebViewPlatformService::takeSnapshot( const LambdaSnapshot & _callback )
     {
-        if( m_attached == false )
-        {
-            Data data;
-            _callback( data, 0, 0 );
-
-            return;
-        }
-
-        if( m_document.empty() == true )
-        {
-            Data data;
-            _callback( data, 0, 0 );
-
-            return;
-        }
-
-        if( m_snapshots.size() >= WEBVIEW_MAX_PENDING_SNAPSHOTS )
-        {
-            Data data;
-            _callback( data, 0, 0 );
-
-            return;
-        }
-
-        ++m_snapshotSequence;
-        String id = Helper::stringUInt64( m_snapshotSequence );
-        m_snapshots.emplace( id, _callback );
-
-        jpp::object command = jpp::make_object();
-        command.set( "kind", "snapshot" );
-        command.set( "document", m_document );
-        command.set( "id", id );
-
-        this->postCommand( command );
+        // Only the Java MCP adapter can capture the Android window.
+        Data data;
+        _callback( data, 0, 0 );
     }
     //////////////////////////////////////////////////////////////////////////
     void AndroidWebViewPlatformService::setExternalNavigationCallback( const LambdaExternalNavigation & _callback )

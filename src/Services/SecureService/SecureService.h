@@ -2,6 +2,7 @@
 
 #include "Interface/SecureServiceInterface.h"
 
+#include "Kernel/Ravingcode.h"
 #include "Kernel/ServiceBase.h"
 
 namespace Mengine
@@ -24,7 +25,10 @@ namespace Mengine
         void protectData( uint32_t _complexity, const void * _in, size_t _size, void * const _out ) const override;
         void unprotectData( uint32_t _complexity, const void * _in, size_t _size, void * const _out ) const override;
 
+    public:
+        bool hasProtectionHeader( const void * _buffer, size_t _size ) const override;
+
     protected:
-        uint64_t m_secureHash[1] = {MENGINE_UINT64_C( 0 )};
+        uint8_t m_secureHash[RGCD_SECURE_HASH_SIZE] = {};
     };
 };

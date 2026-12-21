@@ -11,6 +11,218 @@
     let safeArea = null;
     let applicationReady = false;
 
+    // The Apple user script also runs on external pages opened by the application.
+    const installGameInput = () => {
+        if (location.origin !== 'https://mengine.localhost') {
+            if (location.protocol !== 'mengine:') {
+                return;
+            }
+
+            if (location.host !== 'localhost') {
+                return;
+            }
+        }
+
+        const applyStyles = () => {
+            if (document.head === null) {
+                return;
+            }
+
+            const style = document.createElement('style');
+            style.textContent = `
+                html:not([data-mengine-focus-ring="true"]) :focus { outline: none !important; }
+                html:not([data-mengine-tap-highlight="true"]) * { -webkit-tap-highlight-color: transparent !important; }
+                html:not([data-mengine-touch-callout="true"]),
+                html:not([data-mengine-touch-callout="true"]) * { -webkit-touch-callout: none !important; }
+                html:not([data-mengine-text-selection="true"]),
+                html:not([data-mengine-text-selection="true"]) * { -webkit-user-select: none !important; user-select: none !important; }
+                html:not([data-mengine-drag-drop="true"]) * { -webkit-user-drag: none !important; }
+                html:not([data-mengine-zoom="true"]) { touch-action: pan-x pan-y; }
+            `;
+            document.head.appendChild(style);
+        };
+        document.addEventListener('DOMContentLoaded', applyStyles, {once: true});
+
+        const isEnabled = feature => {
+            const attribute = 'data-mengine-' + feature;
+            const value = document.documentElement?.getAttribute(attribute);
+
+            if (value !== 'true') {
+                return false;
+            }
+
+            return true;
+        };
+
+        // Cancel only the browser action. Games still receive key and pointer events.
+        const prevent = (event, feature) => {
+            if (isEnabled(feature) === true) {
+                return;
+            }
+
+            event.preventDefault();
+        };
+
+        const actions = {
+            selectstart: 'text-selection',
+            contextmenu: 'context-menu',
+            dragstart: 'drag-drop',
+            dragover: 'drag-drop',
+            drop: 'drag-drop',
+            copy: 'clipboard',
+            cut: 'clipboard',
+            paste: 'clipboard',
+            gesturestart: 'zoom'
+        };
+
+        const entries = Object.entries(actions);
+
+        for (const [type, feature] of entries) {
+            window.addEventListener(type, event => {
+                prevent(event, feature);
+            }, true);
+        }
+
+        // Text controls can have a range even when Selection.isCollapsed is true.
+        const collapseSelection = () => {
+            const selection = document.getSelection();
+            if (selection?.type !== 'Range') {
+                return;
+            }
+
+            if (isEnabled('text-selection') === true) {
+                return;
+            }
+
+            selection.modify('move', 'forward', 'character');
+        };
+        document.addEventListener('selectionchange', collapseSelection, true);
+        // WebKit can select the field value after focusin without a selectionchange.
+        document.addEventListener('focusin', () => {
+            queueMicrotask(collapseSelection);
+        }, true);
+
+        window.addEventListener('wheel', event => {
+            if (event.ctrlKey === false) {
+                return;
+            }
+
+            prevent(event, 'zoom');
+        }, {capture: true, passive: false});
+
+        const navigation = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'];
+        const commands = {
+            KeyA: 'text-selection', KeyC: 'clipboard', KeyX: 'clipboard', KeyV: 'clipboard',
+            Equal: 'zoom', Minus: 'zoom', Digit0: 'zoom', NumpadAdd: 'zoom', NumpadSubtract: 'zoom'
+        };
+
+        window.addEventListener('keydown', event => {
+            if (event.isComposing === true) {
+                return;
+            }
+
+            const command = commands[event.code] ?? 'shortcuts';
+
+            if (event.ctrlKey === true) {
+                prevent(event, command);
+
+                return;
+            }
+
+            if (event.metaKey === true) {
+                prevent(event, command);
+
+                return;
+            }
+
+            if (event.key === 'ContextMenu') {
+                prevent(event, 'context-menu');
+
+                return;
+            }
+
+            if (event.key === 'F10') {
+                const feature = event.shiftKey === true ? 'context-menu' : 'shortcuts';
+                prevent(event, feature);
+
+                return;
+            }
+
+            if (event.altKey === true) {
+                prevent(event, 'shortcuts');
+
+                return;
+            }
+
+            if (/^(Shift|Escape|F\d+|Browser\w+)$/.test(event.key) === true) {
+                prevent(event, 'shortcuts');
+
+                return;
+            }
+
+            if (navigation.includes(event.key) === true) {
+                prevent(event, 'keyboard-navigation');
+
+                return;
+            }
+
+            if (event.target.matches?.(':read-write') === true) {
+                if (event.key !== 'Enter') {
+                    return;
+                }
+
+                if (event.target.tagName !== 'INPUT') {
+                    return;
+                }
+            }
+
+            if (event.key === 'Backspace') {
+                prevent(event, 'keyboard-navigation');
+
+                return;
+            }
+
+            switch (event.key) {
+                case 'Enter':
+                case ' ':
+                    prevent(event, 'keyboard-activation');
+                    break;
+            }
+        }, true);
+
+        if (!window.mengine && !window.webkit?.messageHandlers?.mengine) {
+            return;
+        }
+
+        // The native text loupe can appear before the page receives a selection event.
+        const updateNativeInput = () => {
+            if (connection.closed === true) {
+                return;
+            }
+
+            if (connection.generation === null) {
+                return;
+            }
+
+            const json = serialize({
+                kind: 'gameInput',
+                generation: connection.generation,
+                textSelection: isEnabled('text-selection'),
+                contextMenu: isEnabled('context-menu')
+            });
+            post(json);
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new MutationObserver(updateNativeInput);
+            observer.observe(document.documentElement, {
+                attributeFilter: ['data-mengine-text-selection', 'data-mengine-context-menu']
+            });
+            updateNativeInput();
+        }, {once: true});
+
+        return updateNativeInput;
+    };
+
     const createConnection = () => {
         const state = {generation: null, closed: false, persisted: false};
         state.ready = new Promise((resolve, reject) => {
@@ -183,6 +395,7 @@
             }
 
             state.generation = value;
+            updateNativeInput?.();
             state.resolve();
 
             if (applicationReady === false) {
@@ -354,6 +567,7 @@
     };
     const api = Object.freeze(bridge);
     Object.defineProperty(window, 'Mengine', {value: api});
+    const updateNativeInput = installGameInput();
     applySafeArea();
     document.addEventListener('DOMContentLoaded', applySafeArea, {once: true});
     window.addEventListener('resize', applySafeArea);

@@ -4,7 +4,7 @@
 
 @implementation AppleFile
 
-+ (NSData *)getNSDataFromFileGroup:(const Mengine::FileGroupInterfacePtr &)_fileGroup filePath:(const Mengine::FilePath &)_filePath error:(NSError **)_error {
++ (NSMutableData *)getNSDataFromFileGroup:(const Mengine::FileGroupInterfacePtr &)_fileGroup filePath:(const Mengine::FilePath &)_filePath error:(NSError **)_error {
     Mengine::InputStreamInterfacePtr stream = Mengine::Helper::openInputStreamFile( _fileGroup, _filePath, false, false, nullptr );
 
     if (stream == nullptr) {

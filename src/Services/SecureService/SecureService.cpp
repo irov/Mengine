@@ -10,6 +10,7 @@
 #include "Kernel/DefaultPrototypeGenerator.h"
 #include "Kernel/OptionHelper.h"
 #include "Kernel/Ravingcode.h"
+#include "Kernel/ReadHelper.h"
 #include "Kernel/PrototypeHelper.h"
 
 #include "Config/StdString.h"
@@ -43,9 +44,9 @@ namespace Mengine
     {
         const Char * secure = GET_OPTION_VALUE( "secure", MENGINE_SECURE_VALUE );
 
-        size_t secure_len = StdString::strlen( secure );
+        size_t secureLength = StdString::strlen( secure );
 
-        Helper::makeSHA1( secure, secure_len, reinterpret_cast<uint8_t *>(m_secureHash), sizeof( m_secureHash ) );
+        Helper::makeSHA1( secure, secureLength, m_secureHash, RGCD_SECURE_HASH_SIZE );
 
         if( PROTOTYPE_SERVICE()
             ->addPrototype( ConstString::none(), SecureUnsignedValue::getFactorableType(), Helper::makeDefaultPrototypeGenerator<SecureUnsignedValue, 64>( MENGINE_DOCUMENT_FACTORABLE ) ) == false )
@@ -70,7 +71,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void SecureService::protectData( uint32_t _complexity, const void * _in, size_t _size, void * const _out ) const
     {
-        MENGINE_ASSERTION_FATAL( _complexity <= 1, "complexity %u"
+        MENGINE_ASSERTION_FATAL( _complexity == RGCD_COMPLEXITY, "complexity %u"
             , _complexity
         );
 
@@ -79,11 +80,29 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void SecureService::unprotectData( uint32_t _complexity, const void * _in, size_t _size, void * const _out ) const
     {
-        MENGINE_ASSERTION_FATAL( _complexity <= 1, "complexity %u"
+        MENGINE_ASSERTION_FATAL( _complexity == RGCD_COMPLEXITY, "complexity %u"
             , _complexity
         );
 
         Helper::ravingcode( m_secureHash, _complexity, _in, _size, _out );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool SecureService::hasProtectionHeader( const void * _buffer, size_t _size ) const
+    {
+        if( _size < MAGIC_NUMBER_SIZE )
+        {
+            return false;
+        }
+
+        magic_number_type magic;
+        Helper::readUint32( _buffer, &magic );
+
+        if( magic != MAGIC_RGCD )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
 }

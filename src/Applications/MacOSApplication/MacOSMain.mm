@@ -37,7 +37,7 @@ int main(int argc, char * argv[]) {
         configuration.muteSound = CLI;
 
         [NSApplication sharedApplication];
-        MacOSApplicationDelegate * applicationDelegate = [[MacOSApplicationDelegate alloc] init];
+        MacOSApplicationDelegate * applicationDelegate NS_VALID_UNTIL_END_OF_SCOPE = [[MacOSApplicationDelegate alloc] init];
         [NSApp setDelegate:applicationDelegate];
 
         [MacOSApplication.sharedInstance initialize];

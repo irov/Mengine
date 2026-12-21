@@ -6,7 +6,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.net.Uri;
 import android.view.Surface;
 import android.view.View;
@@ -37,9 +36,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -352,19 +352,99 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         }
     }
 
+    private static WebResourceResponse loadAsset_(MengineWebViewService _service, WebViewAssetLoader.AssetsPathHandler _assets, String _path) {
+        WebResourceResponse response = _assets.handle(_path);
+
+        if (response == null) {
+            return null;
+        }
+
+        if (_path.startsWith("WebView/") == false) {
+            return response;
+        }
+
+        int dot = _path.lastIndexOf('.');
+
+        if (dot == -1) {
+            return response;
+        }
+
+        int extensionStart = dot + 1;
+        String suffix = _path.substring(extensionStart);
+        String extension = suffix.toLowerCase(Locale.ROOT);
+
+        String mime = switch (extension) {
+            case "html" -> "text/html";
+            case "js", "mjs" -> "text/javascript";
+            case "css" -> "text/css";
+            case "json" -> "application/json";
+            case "svg" -> "image/svg+xml";
+            default -> null;
+        };
+
+        if (mime == null) {
+            return response;
+        }
+
+        InputStream input = response.getData();
+
+        if (input == null) {
+            return response;
+        }
+
+        byte[] data;
+        try (input) {
+            data = MengineUtils.inputStreamToByteArray(input);
+        } catch (IOException error) {
+            MengineLog.logError(TAG, "Cannot read WebView asset '%s': %s"
+                , _path
+                , error.getMessage()
+            );
+
+            return null;
+        }
+
+        int length = _service.unprotectWebViewAsset(_path, data);
+
+        if (length < 0) {
+            return null;
+        }
+
+        ByteArrayInputStream body = new ByteArrayInputStream(data, 0, length);
+
+        response.setMimeType(mime);
+        response.setEncoding("UTF-8");
+        response.setData(body);
+
+        if (length != data.length) {
+            Map<String, String> headers = Collections.singletonMap("Cache-Control", "no-store");
+
+            response.setResponseHeaders(headers);
+        }
+
+        return response;
+    }
+
     private void initializeBrowser(ViewGroup contentView) {
         boolean webMessageSupported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
+
+        if (webMessageSupported == false) {
+            m_activity.finishWithAlertDialog("Android System WebView must support origin-aware messages. Update WebView and restart the application.");
+
+            return;
+        }
+
         boolean documentStartSupported = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
 
-        if (webMessageSupported == false || documentStartSupported == false) {
-            m_activity.finishWithAlertDialog("Android System WebView must support origin-aware messages and document-start scripts. Update WebView and restart the application.");
+        if (documentStartSupported == false) {
+            m_activity.finishWithAlertDialog("Android System WebView must support document-start scripts. Update WebView and restart the application.");
 
             return;
         }
 
         AssetManager assets = m_activity.getAssets();
         String bridge;
-        try (java.io.InputStream stream = assets.open("MengineWebViewBridge.js")) {
+        try (InputStream stream = assets.open("MengineWebViewBridge.js")) {
             bridge = MengineUtils.inputStreamToString(stream);
         } catch (IOException error) {
             String message = error.getMessage();
@@ -390,11 +470,20 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        MengineWebViewService webViewService = this.getWebViewService();
         WebViewAssetLoader.AssetsPathHandler pathHandler = new WebViewAssetLoader.AssetsPathHandler(m_activity);
         WebViewAssetLoader.Builder loaderBuilder = new WebViewAssetLoader.Builder();
         loaderBuilder.setDomain("mengine.localhost");
-        loaderBuilder.addPathHandler("/", pathHandler);
+        loaderBuilder.addPathHandler("/", _path -> {
+            WebResourceResponse response = MengineWebViewActivityContent.loadAsset_(webViewService, pathHandler, _path);
+
+            return response;
+        });
         WebViewAssetLoader loader = loaderBuilder.build();
+        View.OnLongClickListener blockLongClick = _view -> {
+            return true;
+        };
+
         WebViewClient client = new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -459,9 +548,12 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 Uri uri = Uri.parse(url);
 
                 if (MengineWebViewActivityContent.trusted(uri) == false) {
+                    view.setOnLongClickListener(null);
+
                     return;
                 }
 
+                view.setOnLongClickListener(blockLongClick);
                 m_documentCommitted = true;
                 MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.LOADED, "url", url);
             }
@@ -597,6 +689,42 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             }
 
             String envelopeKind = envelope.optString("kind");
+
+            if ("gameInput".equals(envelopeKind) == true) {
+                MengineWebViewService service = this.getWebViewService();
+                String generation = service.getWebViewDocumentGeneration();
+
+                if (generation.isEmpty() == true) {
+                    return;
+                }
+
+                Object messageGeneration = envelope.opt("generation");
+
+                if (generation.equals(messageGeneration) == false) {
+                    return;
+                }
+
+                Object textSelection = envelope.opt("textSelection");
+
+                if (Boolean.TRUE.equals(textSelection) == true) {
+                    view.setOnLongClickListener(null);
+
+                    return;
+                }
+
+                Object contextMenu = envelope.opt("contextMenu");
+
+                if (Boolean.TRUE.equals(contextMenu) == true) {
+                    view.setOnLongClickListener(null);
+
+                    return;
+                }
+
+                view.setOnLongClickListener(blockLongClick);
+
+                return;
+            }
+
             int id = "connect".equals(envelopeKind) == true ? MengineWebViewEvent.LOADED : MengineWebViewEvent.MESSAGE;
             this.queueEvent(id, "message", envelope);
         });
@@ -610,8 +738,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         m_overlay.setBackgroundColor(0xFFFAFAFA);
         ViewGroup.LayoutParams overlayLayoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         contentView.addView(m_overlay, overlayLayoutParams);
-        MengineWebViewService service = this.getWebViewService();
-        service.attachWebView(this);
+        webViewService.attachWebView(this);
     }
 
     protected void queueEvent(int id, String key, Object value) {
@@ -698,11 +825,6 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 m_overlay.setVisibility(View.GONE);
                 break;
             }
-            case "snapshot": {
-                String id = command.optString("id");
-                this.captureSnapshot(id);
-                break;
-            }
             case "close": {
                 this.destroyBrowser();
                 break;
@@ -711,49 +833,6 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 break;
             }
         }
-    }
-
-    private void captureSnapshot(String id) {
-        byte[] bytes = new byte[0];
-        int width = m_webView.getWidth();
-        int height = m_webView.getHeight();
-
-        if (width > 0 && height > 0 && (long)width * height <= 8 * 1024 * 1024) {
-            Bitmap image = null;
-            try {
-                image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-                Canvas canvas = new Canvas(image);
-                m_webView.draw(canvas);
-                ByteArrayOutputStream stream = new ByteArrayOutputStream();
-
-                if (image.compress(Bitmap.CompressFormat.PNG, 100, stream) == true) {
-                    if (stream.size() <= 8 * 1024 * 1024) {
-                        bytes = stream.toByteArray();
-                    }
-                }
-            } catch (OutOfMemoryError error) {
-                MengineLog.logError(TAG, "Cannot capture WebView snapshot: %s"
-                    , error.getMessage()
-                );
-            } finally {
-                if (image != null) {
-                    image.recycle();
-                }
-            }
-        }
-
-        JSONObject snapshot = new JSONObject();
-        try {
-            snapshot.put("id", id);
-            snapshot.put("width", width);
-            snapshot.put("height", height);
-            String data = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
-            snapshot.put("data", data);
-        } catch (JSONException error) {
-            throw new IllegalStateException(error);
-        }
-
-        this.queueEvent(MengineWebViewEvent.SNAPSHOT, "snapshot", snapshot);
     }
 
     private void destroyBrowser() {

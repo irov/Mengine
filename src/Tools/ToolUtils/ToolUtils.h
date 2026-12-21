@@ -31,10 +31,13 @@ void PathUnquoteSpaces( wchar_t * _path );
 #include <stdint.h>
 
 //////////////////////////////////////////////////////////////////////////
+typedef std::string ToolString;
+typedef std::wstring ToolWString;
+//////////////////////////////////////////////////////////////////////////
 void message_error( const char * _format, ... );
 //////////////////////////////////////////////////////////////////////////
 size_t unicode_to_utf8( char * _utf8, size_t _capacity, const wchar_t * _unicode, size_t _size );
-std::string unicode_to_utf8( const std::wstring & _unicode );
+ToolString unicode_to_utf8( const ToolWString & _unicode );
 std::wstring utf8_to_unicode( const std::string & _utf8 );
 std::wstring path_join( const std::wstring & _left, const std::wstring & _right );
 std::wstring path_parent( const std::wstring & _path );
@@ -173,6 +176,6 @@ bool read_file_to_memory( const wchar_t * _path, uint8_t * _buffer, size_t _capa
 bool read_file_memory( const wchar_t * _path, uint8_t ** _buffer, size_t * const _size, uint32_t * const _timestamp = nullptr );
 bool write_file_memory( const wchar_t * _path, const uint8_t * _buffer, size_t _size );
 bool move_file_memory( const wchar_t * _path, const uint8_t * _buffer, size_t _size );
-bool write_file_magic_memory( const wchar_t * _path, const char * _magic, const uint8_t * _buffer, size_t _size, size_t * const _write );
-bool move_file_magic_memory( const wchar_t * _path, const char * _magic, const uint8_t * _buffer, size_t _size, size_t * const _write );
+bool write_file_magic_memory( const wchar_t * _path, const void * _magic, size_t _magicSize, const uint8_t * _buffer, size_t _size, size_t * const _write );
+bool move_file_magic_memory( const wchar_t * _path, const void * _magic, size_t _magicSize, uint8_t * _buffer, size_t _size, size_t * const _write );
 //////////////////////////////////////////////////////////////////////////

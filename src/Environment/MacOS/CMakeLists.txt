@@ -2,6 +2,12 @@ MENGINE_PROJECT(MacOSEnvironment)
 
 ADD_FILTER(
 src
+    MacOSDetail.h
+    MacOSDetail.mm
+
+    MacOSLog.h
+    MacOSLog.mm
+
     MacOSUtils.h
     MacOSUtils.mm
 
@@ -14,6 +20,7 @@ src
     MacOSEnvironmentService.h
     MacOSEnvironmentService.mm
 
+    MacOSMainApplicationDelegateInterface.h
     MacOSProxyApplicationDelegateInterface.h
     MacOSPlatformServiceExtensionInterface.h
     MacOSRenderPlatformServiceExtensionInterface.h

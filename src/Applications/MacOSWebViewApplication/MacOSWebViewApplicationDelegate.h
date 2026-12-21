@@ -2,6 +2,8 @@
 
 #include "Interface/LoggerInterface.h"
 
+#import "Environment/MacOS/MacOSMainApplicationDelegateInterface.h"
+
 #import "Platforms/AppleWebViewPlatform/AppleWebViewMCPApplicationInterface.h"
 
 #import <AppKit/AppKit.h>
@@ -10,9 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class AppleWebViewMCP;
 @class WKWebView;
-@class AppleLogRecordParam;
 
-@interface MacOSWebViewApplicationDelegate : NSObject<NSApplicationDelegate, NSWindowDelegate, AppleWebViewMCPApplicationInterface> {
+@interface MacOSWebViewApplicationDelegate : NSObject<NSApplicationDelegate, NSWindowDelegate, MacOSMainApplicationDelegateInterface, AppleWebViewMCPApplicationInterface> {
 @private
     Mengine::LoggerInterfacePtr m_logger;
     Mengine::LoggerInterfacePtr m_logCollector;
@@ -41,7 +42,6 @@ NS_ASSUME_NONNULL_BEGIN
 #pragma mark - Logging
 
 - (NSArray *)readLogs;
-- (void)eventLog:(AppleLogRecordParam *)_record;
 
 @end
 

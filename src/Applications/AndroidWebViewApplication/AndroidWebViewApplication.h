@@ -24,6 +24,7 @@ namespace Mengine
         void finalize();
 
     protected:
+        bool loop_( JNIEnv * _env );
         bool processEvent_( JNIEnv * _env, EAndroidWebViewEvent _id, jobject _event );
         bool registerApplicationHandlers_();
         void publishStatus_();

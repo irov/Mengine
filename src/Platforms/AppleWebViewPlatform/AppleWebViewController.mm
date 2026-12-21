@@ -4,14 +4,16 @@
 #import "Environment/Apple/AppleString.h"
 
 #if defined(MENGINE_PLATFORM_MACOS)
-#   import "Environment/Apple/AppleLog.h"
+#   import "Environment/MacOS/MacOSLog.h"
 #else
 #   import "Environment/iOS/iOSLog.h"
 #endif
 
 #include "Interface/WebViewBridgeServiceInterface.h"
 
+#include "Kernel/ContentHelper.h"
 #include "Kernel/FilePath.h"
+#include "Kernel/HttpCode.h"
 #include "Kernel/JSONHelper.h"
 
 #include "Config/StdIntTypes.h"
@@ -52,7 +54,7 @@ typedef UIImage AppleWebViewSnapshotImage;
 
     if (script == nil) {
 #if defined(MENGINE_PLATFORM_MACOS)
-        [AppleLog withFormat:@"WebView bridge script is unavailable"];
+        MACOS_LOGGER_ERROR( @"WebView bridge script is unavailable" );
 #else
         IOS_LOGGER_ERROR( @"WebView bridge script is unavailable" );
 #endif
@@ -521,7 +523,7 @@ typedef UIImage AppleWebViewSnapshotImage;
     }
 
     NSError * error = nil;
-    NSData * data = [AppleFile getNSDataFromFileGroup:m_fileGroup filePath:filePath error:&error];
+    NSMutableData * data = [AppleFile getNSDataFromFileGroup:m_fileGroup filePath:filePath error:&error];
 
     if (data == nil) {
         [_task didFailWithError:error];
@@ -529,29 +531,36 @@ typedef UIImage AppleWebViewSnapshotImage;
         return;
     }
 
-    NSDictionary<NSString *, NSString *> * mimeTypes = @{
-        @"html": @"text/html",
-        @"js": @"text/javascript",
-        @"mjs": @"text/javascript",
-        @"css": @"text/css",
+    static NSDictionary<NSString *, NSString *> * const textMimeTypes = @{
+        @"html": @"text/html; charset=utf-8",
+        @"js": @"text/javascript; charset=utf-8",
+        @"mjs": @"text/javascript; charset=utf-8",
+        @"css": @"text/css; charset=utf-8",
         @"json": @"application/json",
-        @"svg": @"image/svg+xml",
+        @"svg": @"image/svg+xml"
+    };
+    static NSDictionary<NSString *, NSString *> * const binaryMimeTypes = @{
         @"png": @"image/png",
         @"jpg": @"image/jpeg",
         @"jpeg": @"image/jpeg",
         @"webp": @"image/webp",
         @"avif": @"image/avif",
+        @"gif": @"image/gif",
+        @"woff": @"font/woff",
         @"woff2": @"font/woff2",
         @"wasm": @"application/wasm",
         @"mp3": @"audio/mpeg",
         @"ogg": @"audio/ogg",
         @"wav": @"audio/wav",
         @"mp4": @"video/mp4",
+        @"webm": @"video/webm",
         @"ico": @"image/x-icon"
     };
 
-    NSString * extension = path.pathExtension.lowercaseString;
-    NSString * mime = mimeTypes[extension] ?: @"application/octet-stream";
+    NSString * pathExtension = path.pathExtension;
+    NSString * extension = pathExtension.lowercaseString;
+    NSString * textMime = textMimeTypes[extension];
+    NSString * mime = textMime ?: binaryMimeTypes[extension] ?: @"application/octet-stream";
 
     NSDictionary * headers = @{
         @"Content-Type": mime,
@@ -559,7 +568,21 @@ typedef UIImage AppleWebViewSnapshotImage;
         @"X-Content-Type-Options": @"nosniff"
     };
 
-    NSHTTPURLResponse * response = [[NSHTTPURLResponse alloc] initWithURL:url statusCode:200 HTTPVersion:@"HTTP/1.1" headerFields:headers];
+    if (textMime != nil) {
+        void * bytes = data.mutableBytes;
+        size_t size = data.length;
+        bool protectedContent = Mengine::Helper::unprotectContent( bytes, &size );
+
+        if (protectedContent == true) {
+            data.length = size;
+
+            NSMutableDictionary * decodedHeaders = [headers mutableCopy];
+            decodedHeaders[@"Cache-Control"] = @"no-store";
+            headers = decodedHeaders;
+        }
+    }
+
+    NSHTTPURLResponse * response = [[NSHTTPURLResponse alloc] initWithURL:url statusCode:Mengine::HTTP_OK HTTPVersion:@"HTTP/1.1" headerFields:headers];
 
     [_task didReceiveResponse:response];
     [_task didReceiveData:data];
@@ -646,6 +669,13 @@ typedef UIImage AppleWebViewSnapshotImage;
         return;
     }
 
+    if ([kind isEqualToString:@"gameInput"] == YES) {
+        WKPreferences * preferences = self.m_webView.configuration.preferences;
+        preferences.textInteractionEnabled = [body[@"textSelection"] isEqual:@YES];
+
+        return;
+    }
+
     const void * buffer = data.bytes;
     jpp::object message = Mengine::Helper::loadJSONBuffer( buffer, size, nullptr );
 
@@ -681,8 +711,11 @@ typedef UIImage AppleWebViewSnapshotImage;
     }
 
     NSURL * url = _webView.URL;
+    BOOL local = [self isTrustedURL:url];
+    WKPreferences * preferences = _webView.configuration.preferences;
+    preferences.textInteractionEnabled = local == NO;
 
-    if ([self isTrustedURL:url] == NO) {
+    if (local == NO) {
         WEBVIEW_BRIDGE_SERVICE()
             ->closeDocument();
 
@@ -753,9 +786,9 @@ typedef UIImage AppleWebViewSnapshotImage;
         ->closeDocument();
 
 #if defined(MENGINE_PLATFORM_MACOS)
-    [AppleLog withFormat:@"WebView navigation failed: %@"
+    MACOS_LOGGER_ERROR( @"WebView navigation failed: %@"
         , _error.localizedDescription
-    ];
+    );
 #else
     IOS_LOGGER_ERROR( @"WebView navigation failed: %@"
         , _error.localizedDescription

@@ -6,7 +6,6 @@
 #include "Environment/Android/AndroidWebViewPlatformServiceExtensionInterface.h"
 
 #include "Kernel/ServiceBase.h"
-#include "Kernel/Map.h"
 
 namespace Mengine
 {
@@ -47,20 +46,15 @@ namespace Mengine
         bool onWebViewBridgeSenderSendJSON( const jpp::object & _message ) override;
 
     protected:
-        typedef Map<String, LambdaSnapshot> MapSnapshots;
-
-    protected:
         void cancelDocument_();
 
     protected:
         String m_document;
         String m_binding;
-        uint64_t m_snapshotSequence;
         bool m_attached;
         bool m_canGoBack;
         bool m_canGoForward;
         LambdaExternalNavigation m_externalNavigation;
-        MapSnapshots m_snapshots;
     };
     //////////////////////////////////////////////////////////////////////////
 }

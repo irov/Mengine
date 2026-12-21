@@ -1,5 +1,8 @@
 #include "ToolUtils.h"
 
+#include "Config/StdIO.h"
+#include "Config/StdLib.h"
+
 #include "utf8/utf8.hpp"
 
 #include <algorithm>
@@ -211,9 +214,14 @@ size_t unicode_to_utf8( char * _utf8, size_t _capacity, const wchar_t * _unicode
 #endif
 }
 //////////////////////////////////////////////////////////////////////////
-std::string unicode_to_utf8( const std::wstring & _unicode )
+ToolString unicode_to_utf8( const ToolWString & _unicode )
 {
-    return wide_to_utf8( _unicode.c_str(), _unicode.size() );
+    const wchar_t * value = _unicode.c_str();
+    size_t size = _unicode.size();
+
+    ToolString utf8 = wide_to_utf8( value, size );
+
+    return utf8;
 }
 //////////////////////////////////////////////////////////////////////////
 std::wstring utf8_to_unicode( const std::string & _utf8 )
@@ -805,7 +813,7 @@ bool move_file_memory( const wchar_t * _path, const uint8_t * _buffer, size_t _s
     return result;
 }
 //////////////////////////////////////////////////////////////////////////
-bool write_file_magic_memory( const wchar_t * _path, const char * _magic, const uint8_t * _buffer, size_t _size, size_t * const _write )
+bool write_file_magic_memory( const wchar_t * _path, const void * _magic, size_t _magicSize, const uint8_t * _buffer, size_t _size, size_t * const _write )
 {
     FILE * file = open_wide_file( _path, L"wb" );
 
@@ -814,18 +822,46 @@ bool write_file_magic_memory( const wchar_t * _path, const char * _magic, const 
         return false;
     }
 
-    const size_t magic_size = ::strlen( _magic );
-    const size_t magic_write = ::fwrite( _magic, 1, magic_size, file );
-    const size_t buffer_write = ::fwrite( _buffer, 1, _size, file );
-    ::fclose( file );
+    size_t magicWrite = Mengine::StdIO::fwrite( _magic, 1, _magicSize, file );
+    size_t bufferWrite = Mengine::StdIO::fwrite( _buffer, 1, _size, file );
+    int closed = Mengine::StdIO::fclose( file );
 
-    *_write = magic_write + buffer_write;
-    return *_write == magic_size + _size;
+    *_write = magicWrite + bufferWrite;
+
+    if( magicWrite != _magicSize )
+    {
+        ::_wremove( _path );
+
+        return false;
+    }
+
+    if( bufferWrite != _size )
+    {
+        ::_wremove( _path );
+
+        return false;
+    }
+
+    if( closed != 0 )
+    {
+        ::_wremove( _path );
+
+        return false;
+    }
+
+    return true;
 }
 //////////////////////////////////////////////////////////////////////////
-bool move_file_magic_memory( const wchar_t * _path, const char * _magic, const uint8_t * _buffer, size_t _size, size_t * const _write )
+bool move_file_magic_memory( const wchar_t * _path, const void * _magic, size_t _magicSize, uint8_t * _buffer, size_t _size, size_t * const _write )
 {
-    const bool result = write_file_magic_memory( _path, _magic, _buffer, _size, _write );
-    ::free( const_cast<uint8_t *>( _buffer ) );
-    return result;
+    bool result = write_file_magic_memory( _path, _magic, _magicSize, _buffer, _size, _write );
+
+    Mengine::StdLib::free( _buffer );
+
+    if( result == false )
+    {
+        return false;
+    }
+
+    return true;
 }

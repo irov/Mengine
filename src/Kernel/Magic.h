@@ -9,6 +9,8 @@ namespace Mengine
     typedef uint32_t magic_number_type;
     typedef uint32_t magic_version_type;
     //////////////////////////////////////////////////////////////////////////
+    MENGINE_CONSTEXPR size_t MAGIC_NUMBER_SIZE = sizeof( magic_number_type );
+    //////////////////////////////////////////////////////////////////////////
     template<Char c0, Char c1, Char c2, Char c3, uint32_t version>
     struct Magic
     {

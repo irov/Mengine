@@ -22,7 +22,6 @@
 #include "Kernel/FactorableUnique.h"
 #include "Kernel/JSONHelper.h"
 #include "Kernel/Logger.h"
-#include "Kernel/Base64.h"
 #include "Kernel/TimestampHelper.h"
 #include "Kernel/StringHelper.h"
 
@@ -192,10 +191,26 @@ namespace Mengine
             return false;
         }
 
-        jclass eventClass = Helper::AndroidEnvFindClass( env, "org/Mengine/Base/MengineWebViewEvent" );
-        jfieldID eventIdField = Mengine_JNI_GetFieldID( env, eventClass, "id", "I" );
-        jfieldID eventDataField = Mengine_JNI_GetFieldID( env, eventClass, "data", "Lorg/json/JSONObject;" );
-        Mengine_JNI_DeleteLocalRef( env, eventClass );
+        Helper::AndroidCallVoidPluginMethod( env, "AndroidWebViewPlugin", "setWebViewAssetsEnabled", "(Z)V", JNI_TRUE );
+
+        bool successful = this->loop_( env );
+
+        Helper::AndroidCallVoidPluginMethod( env, "AndroidWebViewPlugin", "setWebViewAssetsEnabled", "(Z)V", JNI_FALSE );
+
+        if( successful == false )
+        {
+            return false;
+        }
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool AndroidWebViewApplication::loop_( JNIEnv * _env )
+    {
+        jclass eventClass = Helper::AndroidEnvFindClass( _env, "org/Mengine/Base/MengineWebViewEvent" );
+        jfieldID eventIdField = Mengine_JNI_GetFieldID( _env, eventClass, "id", "I" );
+        jfieldID eventDataField = Mengine_JNI_GetFieldID( _env, eventClass, "data", "Lorg/json/JSONObject;" );
+        Mengine_JNI_DeleteLocalRef( _env, eventClass );
 
         Timestamp previous = Helper::getPlatformTimestamp();
         bool quit = false;
@@ -207,35 +222,35 @@ namespace Mengine
             for( uint32_t i = 0; i != ANDROID_WEBVIEW_MAX_EVENTS_PER_TICK; ++i )
             {
                 jint localReferenceCapacity = 16;
-                if( Mengine_JNI_PushLocalFrame( env, localReferenceCapacity ) != JNI_OK )
+                if( Mengine_JNI_PushLocalFrame( _env, localReferenceCapacity ) != JNI_OK )
                 {
-                    Helper::AndroidEnvExceptionCheck( env );
+                    Helper::AndroidEnvExceptionCheck( _env );
 
                     return false;
                 }
 
-                jobject javaEvent = Helper::AndroidCallObjectPluginMethod( env, "AndroidWebViewPlugin", "pollWebViewEvent", "()Lorg/Mengine/Base/MengineWebViewEvent;" );
+                jobject javaEvent = Helper::AndroidCallObjectPluginMethod( _env, "AndroidWebViewPlugin", "pollWebViewEvent", "()Lorg/Mengine/Base/MengineWebViewEvent;" );
 
                 if( javaEvent == nullptr )
                 {
-                    Mengine_JNI_PopLocalFrame( env, nullptr );
+                    Mengine_JNI_PopLocalFrame( _env, nullptr );
 
                     break;
                 }
 
-                EAndroidWebViewEvent eventId = Mengine_JNI_GetEnumField<EAndroidWebViewEvent>( env, javaEvent, eventIdField );
+                EAndroidWebViewEvent eventId = Mengine_JNI_GetEnumField<EAndroidWebViewEvent>( _env, javaEvent, eventIdField );
 
                 if( eventId == EAndroidWebViewEvent::QUIT )
                 {
-                    Mengine_JNI_PopLocalFrame( env, nullptr );
+                    Mengine_JNI_PopLocalFrame( _env, nullptr );
                     quit = true;
 
                     break;
                 }
 
-                jobject data = Mengine_JNI_GetObjectField( env, javaEvent, eventDataField );
-                bool successful = this->processEvent_( env, eventId, data );
-                Mengine_JNI_PopLocalFrame( env, nullptr );
+                jobject data = Mengine_JNI_GetObjectField( _env, javaEvent, eventDataField );
+                bool successful = this->processEvent_( _env, eventId, data );
+                Mengine_JNI_PopLocalFrame( _env, nullptr );
 
                 if( successful == false )
                 {
@@ -332,22 +347,6 @@ namespace Mengine
                 command.set( "id", id );
                 command.set( "result", result );
                 platform->postCommand( command );
-            }break;
-        case EAndroidWebViewEvent::CAPTURE:
-            {
-                String requestId = Helper::AndroidGetJavaJSONObjectString( _env, jsonClass, _event, "id", "" );
-                platform->takeSnapshot( [platform, requestId]( const Data & _data, uint32_t _width, uint32_t _height )
-                {
-                    String encoded;
-                    Helper::encodeBase64( _data, &encoded );
-                    jpp::object result = jpp::make_object();
-                    result.set( "kind", "captureResult" );
-                    result.set( "id", requestId );
-                    result.set( "width", _width );
-                    result.set( "height", _height );
-                    result.set( "data", encoded );
-                    platform->postCommand( result );
-                } );
             }break;
 #endif
         case EAndroidWebViewEvent::COMPLETE_REQUEST:

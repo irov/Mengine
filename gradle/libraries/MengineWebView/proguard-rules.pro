@@ -1,4 +1,10 @@
+-keep,allowoptimization class org.Mengine.Base.MengineWebViewActivityContent {
+    public <init>(org.Mengine.Base.MengineActivity);
+}
+
 -keep public class org.Mengine.Base.MengineWebViewService {
+    private static native int unprotectAsset_(byte[]);
+    public void setWebViewAssetsEnabled(boolean);
     public boolean isWebViewQuitRequested();
     public org.Mengine.Base.MengineWebViewEvent pollWebViewEvent();
     public byte[] getWebViewHandlerNames();

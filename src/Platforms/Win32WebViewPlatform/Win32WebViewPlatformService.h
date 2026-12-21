@@ -61,6 +61,7 @@ namespace Mengine
         typedef Microsoft::WRL::ComPtr<ICoreWebView2Controller> ICoreWebView2ControllerPtr;
         typedef Microsoft::WRL::ComPtr<ICoreWebView2> ICoreWebView2Ptr;
         typedef Microsoft::WRL::ComPtr<ICoreWebView2_3> ICoreWebView2_3Ptr;
+        typedef Microsoft::WRL::ComPtr<ICoreWebView2_22> ICoreWebView2_22Ptr;
         typedef Microsoft::WRL::ComPtr<IStream> IStreamPtr;
 
         typedef Map<uint64_t, LambdaSnapshot> MapSnapshots;
@@ -69,6 +70,8 @@ namespace Mengine
         void createBrowser_();
         void closeBrowser_();
         HRESULT configureBrowser_();
+        HRESULT configureContentRequests_( ICoreWebView2_3 * _mapping );
+        void removeContentRequests_();
         void failBrowser_( HRESULT _error, const WChar * _reason = L"WebView2 initialization failed" );
         void cancelDocument_();
         void connectDocument_();
@@ -97,10 +100,12 @@ namespace Mengine
         WString m_allowedURL;
 
         bool m_browserReady;
+        bool m_protectedContent;
         bool m_localDocument;
         bool m_documentCommitted;
         uint64_t m_navigation;
         uint64_t m_snapshotSequence;
+        EventRegistrationToken m_contentRequestToken;
 
         LambdaExternalNavigation m_externalNavigation;
         MapSnapshots m_snapshots;
@@ -109,6 +114,7 @@ namespace Mengine
         ICoreWebView2EnvironmentPtr m_environment;
         ICoreWebView2ControllerPtr m_controller;
         ICoreWebView2Ptr m_browser;
+        ICoreWebView2_22Ptr m_contentFilter;
     };
     //////////////////////////////////////////////////////////////////////////
 }

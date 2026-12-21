@@ -11,6 +11,8 @@ FetchContent_MakeAvailable(MengineWebView2SDK)
 
 ADD_FILTER(
 src
+    Win32WebViewContent.h
+    Win32WebViewContent.cpp
     Win32WebViewIncluder.h
     Win32WebViewPlatformService.h
     Win32WebViewPlatformService.cpp

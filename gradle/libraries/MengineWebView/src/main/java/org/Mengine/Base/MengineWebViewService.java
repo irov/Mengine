@@ -21,6 +21,7 @@ public class MengineWebViewService extends MengineService implements MengineList
     private final ArrayBlockingQueue<MengineWebViewEvent> m_events = new ArrayBlockingQueue<>(256);
     private final Handler m_ui;
     private MengineWebViewActivityContent m_content;
+    private boolean m_assetsEnabled;
     private long m_documentSequence;
     private String m_documentGeneration = "";
     private long m_binding;
@@ -52,6 +53,29 @@ public class MengineWebViewService extends MengineService implements MengineList
         m_status = new JSONObject();
 
         super.onAppFinalize(application);
+    }
+
+    private static native int unprotectAsset_(byte[] _data);
+
+    // The engine must wait for an in-flight JNI call before it finalizes SecureService.
+    public final synchronized void setWebViewAssetsEnabled(boolean _enabled) {
+        m_assetsEnabled = _enabled;
+    }
+
+    final synchronized int unprotectWebViewAsset(String _path, byte[] _data) {
+        if (m_assetsEnabled == false) {
+            return -1;
+        }
+
+        int length = MengineWebViewService.unprotectAsset_(_data);
+
+        if (length < 0) {
+            this.logError("Cannot decode WebView asset '%s'", _path);
+
+            return -1;
+        }
+
+        return length;
     }
 
     public void attachWebView(MengineWebViewActivityContent content) {
@@ -222,12 +246,6 @@ public class MengineWebViewService extends MengineService implements MengineList
 
         m_ui.post(() -> {
             String kind = command.optString("kind");
-
-            if ("captureResult".equals(kind) == true) {
-                this.onWebViewResult(command);
-
-                return;
-            }
 
             if ("logsResult".equals(kind) == true) {
                 this.onWebViewResult(command);

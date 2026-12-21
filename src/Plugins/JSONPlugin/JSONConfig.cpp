@@ -1,14 +1,13 @@
 #include "JSONConfig.h"
 
 #include "Interface/MemoryServiceInterface.h"
-#include "Interface/SecureServiceInterface.h"
 
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/AssertionJSONInvalid.h"
 #include "Kernel/AssertionNotImplemented.h"
 #include "Kernel/Logger.h"
-#include "Kernel/Ravingcode.h"
 #include "Kernel/ArrayString.h"
+#include "Kernel/ContentHelper.h"
 #include "Kernel/FileStreamHelper.h"
 #include "Kernel/JSONHelper.h"
 #include "Kernel/DebugFileHelper.h"
@@ -225,29 +224,29 @@ namespace Mengine
         MemoryBufferInterfacePtr memory = MEMORY_SERVICE()
             ->createMemoryBuffer( _doc );
 
-        Char * memory_buffer = memory->newBuffer( size + 1 );
+        size_t capacity = size + 1;
+        Char * memoryBuffer = memory->newBuffer( capacity );
 
-        _stream->read( memory_buffer, size );
-        memory_buffer[size] = '\0';
+        size_t read = _stream->read( memoryBuffer, size );
 
-        bool protectedData = false;
-
-        if( size >= 4 && memory_buffer[0] == 'R' && memory_buffer[1] == 'G' && memory_buffer[2] == 'C' && memory_buffer[3] == 'D' )
+        if( read != size )
         {
-            protectedData = true;
+            LOGGER_ERROR( "cannot read json config '%s'"
+                , Helper::getDebugFullPath( _stream ).c_str()
+            );
 
-            memory_buffer += 4;
-            size -= 4;
-
-            SECURE_SERVICE()
-                ->unprotectData( 1, memory_buffer, size, memory_buffer );
+            return false;
         }
 
-        jpp::object j = Helper::loadJSONBuffer( memory_buffer, size, _doc );
+        bool protectedContent = Helper::unprotectContent( memoryBuffer, &size );
+
+        memoryBuffer[size] = '\0';
+
+        jpp::object j = Helper::loadJSONBuffer( memoryBuffer, size, _doc );
 
         if( j.invalid() == true )
         {
-            if( protectedData == true )
+            if( protectedContent == true )
             {
                 LOGGER_ERROR( "invalid encrypted json config '%s': incorrect secure value"
                     , Helper::getDebugFullPath( _stream ).c_str()
@@ -257,7 +256,7 @@ namespace Mengine
             {
                 LOGGER_ERROR( "invalid json config: %s data: %s"
                     , Helper::getDebugFullPath( _stream ).c_str()
-                    , memory_buffer
+                    , memoryBuffer
                 );
             }
             

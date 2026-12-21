@@ -4,6 +4,8 @@
 #include "Environment/Android/AndroidEnv.h"
 #include "Environment/Android/AndroidPluginHelper.h"
 
+#include "Kernel/ContentHelper.h"
+
 #include <unistd.h>
 
 extern "C"
@@ -35,6 +37,7 @@ extern "C"
     JNIEXPORT jboolean JNICALL MENGINE_JAVA_INTERFACE( AndroidMain_1main )( JNIEnv * _env, jclass, jobject _buffer )
     {
         Mengine::AndroidWebViewApplication * application = Mengine::Mengine_JNI_GetDirectBufferAddress<Mengine::AndroidWebViewApplication *>( _env, _buffer );
+
         bool result = application->run();
 
         if( result == false )
@@ -64,6 +67,33 @@ extern "C"
     {
         Mengine::AndroidWebViewApplication * application = Mengine::Mengine_JNI_GetDirectBufferAddress<Mengine::AndroidWebViewApplication *>( _env, _buffer );
         delete application;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    JNIEXPORT jint JNICALL MENGINE_JAVA_FUNCTION_INTERFACE( MENGINE_JAVA_PREFIX, MengineWebViewService, unprotectAsset_1 )( JNIEnv * _env, jclass, jbyteArray _data )
+    {
+        jsize length = _env->GetArrayLength( _data );
+
+        if( length == 0 )
+        {
+            return 0;
+        }
+
+        jbyte * bytes = Mengine::Mengine_JNI_GetByteArrayElements( _env, _data, nullptr );
+
+        if( bytes == nullptr )
+        {
+            return -1;
+        }
+
+        size_t size = static_cast<size_t>(length);
+        bool protectedContent = Mengine::Helper::unprotectContent( bytes, &size );
+
+        jint mode = protectedContent == true ? 0 : JNI_ABORT;
+        Mengine::Mengine_JNI_ReleaseByteArrayElements( _env, _data, bytes, mode );
+
+        jint contentSize = static_cast<jint>(size);
+
+        return contentSize;
     }
     //////////////////////////////////////////////////////////////////////////
 }

@@ -1,11 +1,20 @@
 #pragma once
 
-#include "Config/Typedef.h"
+#include "Kernel/Magic.h"
 
 namespace Mengine
 {
+    //////////////////////////////////////////////////////////////////////////
+    MENGINE_CONSTEXPR magic_number_type MAGIC_RGCD = MENGINE_FOURCC( 'R', 'G', 'C', 'D' );
+    //////////////////////////////////////////////////////////////////////////
+    MENGINE_CONSTEXPR uint32_t RGCD_COMPLEXITY = 1;
+    MENGINE_CONSTEXPR size_t RGCD_SECURE_HASH_SIZE = sizeof( uint64_t ) * RGCD_COMPLEXITY;
+    //////////////////////////////////////////////////////////////////////////
     namespace Helper
     {
-        void ravingcode( const uint64_t * _parrot, uint32_t _complexity, const void * _in, size_t _size, void * const _out );
+        //////////////////////////////////////////////////////////////////////////
+        void ravingcode( const uint8_t * _secureHash, uint32_t _complexity, const void * _in, size_t _size, void * const _out );
+        //////////////////////////////////////////////////////////////////////////
     }
+    //////////////////////////////////////////////////////////////////////////
 }

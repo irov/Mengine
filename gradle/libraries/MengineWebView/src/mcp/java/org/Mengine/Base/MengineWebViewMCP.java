@@ -1,10 +1,13 @@
 package org.Mengine.Base;
 
 import android.content.Intent;
-import android.os.Bundle;
-
-import android.util.Base64;
+import android.graphics.Bitmap;
+import android.graphics.Rect;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.view.PixelCopy;
+import android.view.Window;
 import android.webkit.WebView;
 import android.webkit.WebViewRenderProcess;
 
@@ -14,6 +17,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -21,6 +25,9 @@ import java.io.InputStreamReader;
 public final class MengineWebViewMCP extends MengineService implements MengineListenerApplication, MengineListenerActivity, MengineWebViewMCPTransport.HandlerInterface {
     public static final String SERVICE_NAME = "WebViewMCP";
     public static final boolean SERVICE_EMBEDDING = false;
+
+    private static final int MAX_SNAPSHOT_PIXELS = 8 * 1024 * 1024;
+    private static final int MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024;
 
     private MengineWebViewService m_webView;
     private MengineWebViewMCPTransport m_mcp;
@@ -260,10 +267,10 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
                 break;
             }
             case "frame_capture": {
-                JSONObject event = new JSONObject();
-                String requestId = Integer.toString(id);
-                event.put("id", requestId);
-                m_webView.queueWebViewEvent(MengineWebViewEvent.CAPTURE, event);
+                if (this.captureFrame_(id, activity, browser) == false) {
+                    m_mcp.error(id, "WebView frame unavailable");
+                }
+
                 break;
             }
             case "app_stop": {
@@ -294,29 +301,136 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
 
         String requestId = result.optString("id");
         int id = Integer.parseInt(requestId);
-        String kind = result.optString("kind");
+        JSONObject response = result.optJSONObject("result");
+        m_mcp.reply(id, response);
+    }
 
-        if ("logsResult".equals(kind) == true) {
-            JSONObject response = result.optJSONObject("result");
-            m_mcp.reply(id, response);
-
-            return;
+    private boolean captureFrame_(int _id, MengineActivity _activity, WebView _browser) {
+        if (_activity == null) {
+            return false;
         }
 
-        String data = result.optString("data");
-        byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+        if (_browser == null) {
+            return false;
+        }
 
-        if (bytes.length == 0) {
-            m_mcp.error(id, "snapshot cancelled or unavailable");
+        String generation = m_webView.getWebViewDocumentGeneration();
+
+        if (generation.isEmpty() == true) {
+            return false;
+        }
+
+        int width = _browser.getWidth();
+
+        if (width <= 0) {
+            return false;
+        }
+
+        int height = _browser.getHeight();
+
+        if (height <= 0) {
+            return false;
+        }
+
+        long pixels = (long)width * height;
+
+        if (pixels > MAX_SNAPSHOT_PIXELS) {
+            return false;
+        }
+
+        Handler handler = _browser.getHandler();
+
+        if (handler == null) {
+            return false;
+        }
+
+        int[] location = new int[2];
+        _browser.getLocationInWindow(location);
+
+        int left = location[0];
+        int top = location[1];
+        int right = left + width;
+        int bottom = top + height;
+        Rect bounds = new Rect(left, top, right, bottom);
+        Window window = _activity.getWindow();
+
+        Bitmap image;
+        try {
+            image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError error) {
+            this.logError("Cannot allocate WebView snapshot: %s", error.getMessage());
+
+            return false;
+        }
+
+        // WebView.draw on a software canvas omits hardware-accelerated game content.
+        MengineWebViewMCPTransport transport = m_mcp;
+        try {
+            PixelCopy.request(window, bounds, image, _result -> {
+                try {
+                    if (transport != m_mcp) {
+                        return;
+                    }
+
+                    String currentGeneration = m_webView.getWebViewDocumentGeneration();
+
+                    if (generation.equals(currentGeneration) == false) {
+                        transport.error(_id, "WebView document changed during capture");
+
+                        return;
+                    }
+
+                    if (_result != PixelCopy.SUCCESS) {
+                        String message = "Cannot capture WebView frame, PixelCopy returned " + _result;
+                        transport.error(_id, message);
+
+                        return;
+                    }
+
+                    this.replyFrame_(_id, image);
+                } finally {
+                    image.recycle();
+                }
+            }, handler);
+        } catch (IllegalArgumentException | OutOfMemoryError error) {
+            image.recycle();
+            this.logError("Cannot request WebView snapshot: %s", error.getMessage());
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private void replyFrame_(int _id, Bitmap _image) {
+        byte[] bytes;
+        try {
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            int quality = 100;
+            if (_image.compress(Bitmap.CompressFormat.PNG, quality, stream) == false) {
+                m_mcp.error(_id, "Cannot encode WebView frame");
+
+                return;
+            }
+
+            if (stream.size() > MAX_SNAPSHOT_BYTES) {
+                m_mcp.error(_id, "WebView frame exceeds attachment limit");
+
+                return;
+            }
+
+            bytes = stream.toByteArray();
+        } catch (OutOfMemoryError error) {
+            m_mcp.error(_id, "Insufficient memory for WebView frame");
 
             return;
         }
 
         JSONObject response = new JSONObject();
         try {
-            int width = result.optInt("width");
+            int width = _image.getWidth();
             response.put("width", width);
-            int height = result.optInt("height");
+            int height = _image.getHeight();
             response.put("height", height);
             JSONObject attachment = new JSONObject();
             attachment.put("size", bytes.length);
@@ -324,13 +438,13 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
             response.put("attachment", attachment);
         } catch (JSONException error) {
             String message = error.toString();
-            m_mcp.error(id, message);
+            m_mcp.error(_id, message);
 
             return;
         }
 
-        m_mcp.reply(id, response);
-        m_mcp.binary(id, bytes);
+        m_mcp.reply(_id, response);
+        m_mcp.binary(_id, bytes);
     }
 
     @Override

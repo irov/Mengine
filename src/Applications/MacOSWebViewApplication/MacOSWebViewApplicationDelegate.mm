@@ -11,8 +11,8 @@
 #import "Platforms/AppleWebViewPlatform/AppleWebViewMCP.h"
 
 #import "Environment/Apple/AppleDetail.h"
-#import "Environment/Apple/AppleLogRecordParam.h"
 #import "Environment/Apple/AppleString.h"
+#import "Environment/MacOS/MacOSDetail.h"
 #include "Environment/MacOS/MacOSWebViewPlatformServiceExtensionInterface.h"
 
 #include "Runtime/MengineRuntime.h"
@@ -342,33 +342,7 @@ SERVICE_EXTERN( WebViewPlatformService );
 }
 
 - (void)eventLog:(AppleLogRecordParam *)_record {
-    if (SERVICE_PROVIDER_EXIST() == false) {
-        return;
-    }
-
-    if (SERVICE_IS_INITIALIZE( Mengine::LoggerServiceInterface ) == false) {
-        return;
-    }
-
-    NSString * threadName = _record.LOG_THREAD ?: @"Unknown";
-    Mengine::ConstString thread = [AppleString NSStringToConstString:threadName];
-
-    Mengine::LoggerMessage message;
-    message.timestamp = _record.LOG_TIMESTAMP;
-    message.category = _record.LOG_CATEGORY.UTF8String;
-    message.thread = thread;
-    message.level = _record.LOG_LEVEL;
-    message.flag = _record.LOG_FLAG;
-    message.filter = _record.LOG_FILTER;
-    message.color = _record.LOG_COLOR;
-    message.file = _record.LOG_FILE.UTF8String;
-    message.line = _record.LOG_LINE;
-    message.function = _record.LOG_FUNCTION.UTF8String;
-    message.data = _record.LOG_DATA.UTF8String;
-    message.size = Mengine::StdString::strlen( message.data );
-
-    LOGGER_SERVICE()
-        ->logMessage( message );
+    [MacOSDetail forwardLogToEngine:_record];
 }
 
 #pragma mark - NSApplicationDelegate

@@ -3,6 +3,7 @@
 #import "Interface/PlatformServiceInterface.h"
 #import "Interface/ApplicationInterface.h"
 
+#import "Environment/MacOS/MacOSDetail.h"
 #import "Environment/MacOS/MacOSPlatformServiceExtensionInterface.h"
 
 #import "Kernel/Logger.h"
@@ -16,6 +17,10 @@
 @end
 
 @implementation MacOSApplicationDelegate
+
+- (void)eventLog:(AppleLogRecordParam *)_record {
+    [MacOSDetail forwardLogToEngine:_record];
+}
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
     MENGINE_UNUSED( notification );

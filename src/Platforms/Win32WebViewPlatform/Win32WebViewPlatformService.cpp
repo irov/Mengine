@@ -1,14 +1,20 @@
 #include "Win32WebViewPlatformService.h"
 
+#include "Interface/SecureServiceInterface.h"
 #include "Interface/WebViewBridgeServiceInterface.h"
+
+#include "Win32WebViewContent.h"
 
 #include "Environment/Windows/Win32UnicodeHelper.h"
 
+#include "Kernel/FileStreamHelper.h"
 #include "Kernel/JSONHelper.h"
-#include "Kernel/StringHelper.h"
 #include "Kernel/Logger.h"
+#include "Kernel/Magic.h"
+#include "Kernel/StringHelper.h"
 #include "Kernel/UnicodeHelper.h"
 
+#include "Config/StdAlgorithm.h"
 #include "Config/StdInt.h"
 #include "Config/StdString.h"
 
@@ -21,6 +27,9 @@ namespace Mengine
     namespace Detail
     {
         //////////////////////////////////////////////////////////////////////////
+        typedef Microsoft::WRL::ComPtr<ICoreWebView2Settings> ICoreWebView2SettingsPtr;
+        typedef Microsoft::WRL::ComPtr<ICoreWebView2Settings3> ICoreWebView2Settings3Ptr;
+        //////////////////////////////////////////////////////////////////////////
         static const size_t MAX_MESSAGE_SIZE = 1024 * 1024;
         static const size_t MAX_SNAPSHOTS = 128;
         static const uint64_t MAX_SNAPSHOT_SIZE = 8 * 1024 * 1024;
@@ -30,6 +39,31 @@ namespace Mengine
         static const int RETRY_WIDTH = 120;
         static const int RETRY_HEIGHT = 36;
         static const int RETRY_VERTICAL_GAP = 10;
+        static const WChar LOCAL_CONTENT_HOST[] = L"mengine.localhost";
+        static const WChar LOCAL_CONTENT_FILTER[] = L"https://mengine.localhost/*";
+        //////////////////////////////////////////////////////////////////////////
+        static HRESULT setBrowserAcceleratorKeysEnabled( ICoreWebView2 * _browser, BOOL _enabled )
+        {
+            ICoreWebView2SettingsPtr settings;
+            HRESULT result = _browser->get_Settings( &settings );
+
+            if( FAILED( result ) == true )
+            {
+                return result;
+            }
+
+            ICoreWebView2Settings3Ptr settings3;
+            result = settings.As( &settings3 );
+
+            if( FAILED( result ) == true )
+            {
+                return result;
+            }
+
+            result = settings3->put_AreBrowserAcceleratorKeysEnabled( _enabled );
+
+            return result;
+        }
         //////////////////////////////////////////////////////////////////////////
         static bool readSnapshot( IStream * _stream, Data * const _data )
         {
@@ -82,9 +116,9 @@ namespace Mengine
         {
             URL_COMPONENTSW components{};
             components.dwStructSize = sizeof( components );
-            components.dwHostNameLength = static_cast<DWORD>(-1);
-            components.dwUserNameLength = static_cast<DWORD>(-1);
-            components.dwPasswordLength = static_cast<DWORD>(-1);
+            components.dwHostNameLength = MAXDWORD;
+            components.dwUserNameLength = MAXDWORD;
+            components.dwPasswordLength = MAXDWORD;
 
             if( ::InternetCrackUrlW( _url, 0, 0, &components ) == FALSE )
             {
@@ -117,7 +151,9 @@ namespace Mengine
             }
 
             int length = static_cast<int>(components.dwHostNameLength);
-            int comparison = ::CompareStringOrdinal( components.lpszHostName, length, L"mengine.localhost", -1, TRUE );
+            int nullTerminated = -1;
+
+            int comparison = ::CompareStringOrdinal( components.lpszHostName, length, LOCAL_CONTENT_HOST, nullTerminated, TRUE );
 
             if( comparison != CSTR_EQUAL )
             {
@@ -136,10 +172,12 @@ namespace Mengine
         , m_profile{L'\0'}
         , m_folder{L'\0'}
         , m_browserReady( false )
+        , m_protectedContent( false )
         , m_localDocument( false )
         , m_documentCommitted( false )
         , m_navigation( 0 )
         , m_snapshotSequence( 0 )
+        , m_contentRequestToken{}
     {
     }
     //////////////////////////////////////////////////////////////////////////
@@ -703,6 +741,17 @@ namespace Mengine
             }
         }
 
+        BOOL enableAccelerators = local == true ? FALSE : TRUE;
+
+        result = Detail::setBrowserAcceleratorKeysEnabled( m_browser.Get(), enableAccelerators );
+
+        if( FAILED( result ) == true )
+        {
+            LOGGER_WARNING( "cannot configure WebView2 browser shortcuts (0x%08lX)"
+                , static_cast<ULONG>(result)
+            );
+        }
+
         m_allowedURL.clear();
 
         _arguments->get_NavigationId( &m_navigation );
@@ -950,7 +999,23 @@ namespace Mengine
             return false;
         }
 
-        if( _fileGroup->existFile( _entry, false ) == false )
+        InputStreamInterfacePtr stream = Helper::openInputStreamFile( _fileGroup, _entry, false, false, nullptr );
+
+        if( stream == nullptr )
+        {
+            return false;
+        }
+
+        size_t fileSize = stream->size();
+
+        size_t expected = StdAlgorithm::min( fileSize, MAGIC_NUMBER_SIZE );
+
+        uint8_t header[MAGIC_NUMBER_SIZE];
+        size_t size = stream->read( header, expected );
+
+        Helper::closeInputStreamFile( _fileGroup, stream );
+
+        if( size != expected )
         {
             return false;
         }
@@ -999,12 +1064,93 @@ namespace Mengine
             return false;
         }
 
+        m_protectedContent = SECURE_SERVICE()
+            ->hasProtectionHeader( header, size );
+
         if( this->navigate_( url ) == false )
         {
             return false;
         }
 
         return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    HRESULT Win32WebViewPlatformService::configureContentRequests_( ICoreWebView2_3 * _mapping )
+    {
+        if( m_contentFilter != nullptr )
+        {
+            return S_OK;
+        }
+
+        // WebView2 serves folder mappings before WebResourceRequested can run.
+        HRESULT result = _mapping->ClearVirtualHostNameToFolderMapping( Detail::LOCAL_CONTENT_HOST );
+
+        if( FAILED( result ) == true )
+        {
+            return result;
+        }
+
+        ICoreWebView2_22Ptr filters;
+        result = m_browser.As( &filters );
+
+        if( FAILED( result ) == true )
+        {
+            return result;
+        }
+
+        result = filters->AddWebResourceRequestedFilterWithRequestSourceKinds( Detail::LOCAL_CONTENT_FILTER, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL );
+
+        if( FAILED( result ) == true )
+        {
+            return result;
+        }
+
+        WeakPlatformServicePtr weak = m_weak;
+
+        result = filters->add_WebResourceRequested( Microsoft::WRL::Callback<ICoreWebView2WebResourceRequestedEventHandler>(
+            [weak]( ICoreWebView2 * _sender, ICoreWebView2WebResourceRequestedEventArgs * _arguments ) -> HRESULT
+            {
+                MENGINE_UNUSED( _sender );
+
+                Win32WebViewPlatformService * platform = weak->get();
+
+                if( platform == nullptr )
+                {
+                    return S_OK;
+                }
+
+                if( platform->m_protectedContent == false )
+                {
+                    return S_OK;
+                }
+
+                HRESULT response = Helper::serveWin32WebViewContent( platform->m_environment.Get(), _arguments, platform->m_folder );
+
+                return response;
+            } ).Get(), &m_contentRequestToken );
+
+        if( FAILED( result ) == true )
+        {
+            filters->RemoveWebResourceRequestedFilterWithRequestSourceKinds( Detail::LOCAL_CONTENT_FILTER, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL );
+
+            return result;
+        }
+
+        m_contentFilter = filters;
+
+        return S_OK;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::removeContentRequests_()
+    {
+        if( m_contentFilter == nullptr )
+        {
+            return;
+        }
+
+        m_contentFilter->remove_WebResourceRequested( m_contentRequestToken );
+        m_contentFilter->RemoveWebResourceRequestedFilterWithRequestSourceKinds( Detail::LOCAL_CONTENT_FILTER, COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, COREWEBVIEW2_WEB_RESOURCE_REQUEST_SOURCE_KINDS_ALL );
+        m_contentFilter.Reset();
     }
     //////////////////////////////////////////////////////////////////////////
     bool Win32WebViewPlatformService::navigate_( const WString & _url )
@@ -1031,10 +1177,24 @@ namespace Mengine
                 return false;
             }
 
-            HRESULT mapped = mapping->SetVirtualHostNameToFolderMapping( L"mengine.localhost", m_folder, COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY );
+            HRESULT mapped;
+            if( m_protectedContent == true )
+            {
+                mapped = this->configureContentRequests_( mapping.Get() );
+            }
+            else
+            {
+                this->removeContentRequests_();
+
+                mapped = mapping->SetVirtualHostNameToFolderMapping( Detail::LOCAL_CONTENT_HOST, m_folder, COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY );
+            }
 
             if( FAILED( mapped ) == true )
             {
+                LOGGER_ERROR( "cannot configure WebView2 content (0x%08lX)"
+                    , static_cast<ULONG>(mapped)
+                );
+
                 return false;
             }
         }
@@ -1311,6 +1471,8 @@ namespace Mengine
         }
 
         this->cancelDocument_();
+
+        this->removeContentRequests_();
 
         if( m_controller != nullptr )
         {

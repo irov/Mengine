@@ -13,7 +13,6 @@ public final class MengineWebViewEvent {
     public static final int LOADED = 6;
     public static final int MESSAGE = 7;
     public static final int HISTORY = 8;
-    public static final int SNAPSHOT = 9;
     public static final int EXTERNAL = 10;
     public static final int RELOAD = 11;
     public static final int COMPLETE_REQUEST = 12;
@@ -21,7 +20,6 @@ public final class MengineWebViewEvent {
     public static final int FOCUS = 15;
     public static final int INTENT = 16;
     public static final int LOCALE = 17;
-    public static final int CAPTURE = 18;
     public static final int ACTIVITY_START = 19;
     public static final int ACTIVITY_STOP = 20;
     public static final int ACTIVITY_RESUME = 21;

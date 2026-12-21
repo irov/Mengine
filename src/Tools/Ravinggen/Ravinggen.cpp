@@ -2,34 +2,35 @@
 
 #include "Kernel/Ravingcode.h"
 #include "Kernel/SHA1.h"
+#include "Kernel/WriteHelper.h"
 
-#include <string>
-#include <vector>
-#include <stdio.h>
+#include "Config/StdLib.h"
 
 //////////////////////////////////////////////////////////////////////////
-int main( int argc, char * argv[] )
+int main( int _argc, char * _argv[] )
 {
-    MENGINE_UNUSED( argc );
-    MENGINE_UNUSED( argv );
+    MENGINE_UNUSED( _argc );
+    MENGINE_UNUSED( _argv );
 
-    std::wstring in = parse_kwds( L"--in", std::wstring() );
-    std::wstring out = parse_kwds( L"--out", std::wstring() );
-    std::wstring secure = parse_kwds( L"--secure", std::wstring() );
+    ToolWString input = parse_kwds( L"--in", ToolWString() );
 
-    if( in.empty() == true )
+    if( input.empty() == true )
     {
         message_error( "not found 'in' param" );
 
         return EXIT_FAILURE;
     }
 
-    if( out.empty() == true )
+    ToolWString output = parse_kwds( L"--out", ToolWString() );
+
+    if( output.empty() == true )
     {
         message_error( "not found 'out' param" );
 
         return EXIT_FAILURE;
     }
+
+    ToolWString secure = parse_kwds( L"--secure", ToolWString() );
 
     if( secure.empty() == true )
     {
@@ -38,32 +39,38 @@ int main( int argc, char * argv[] )
         return EXIT_FAILURE;
     }
 
-    size_t memory_size;
-    uint8_t * memory_buffer;
-    if( read_file_memory( in.c_str(), &memory_buffer, &memory_size ) == false )
+    ToolString secureUtf8 = unicode_to_utf8( secure );
+    const char * secureValue = secureUtf8.data();
+    size_t secureSize = secureUtf8.size();
+
+    uint8_t secureHash[Mengine::RGCD_SECURE_HASH_SIZE];
+    Mengine::Helper::makeSHA1( secureValue, secureSize, secureHash, Mengine::RGCD_SECURE_HASH_SIZE );
+
+    const wchar_t * inputPath = input.c_str();
+
+    uint8_t * buffer;
+    size_t size;
+    if( read_file_memory( inputPath, &buffer, &size ) == false )
     {
         message_error( "invalid read %ls"
-            , in.c_str()
+            , inputPath
         );
 
         return EXIT_FAILURE;
     }
 
-    char ansi_secure_str[2048 + 1];
-    size_t ansi_secure_size = unicode_to_utf8( ansi_secure_str, 2048, secure.c_str(), secure.size() );
+    Mengine::Helper::ravingcode( secureHash, Mengine::RGCD_COMPLEXITY, buffer, size, buffer );
 
-    uint64_t sequreHash;
-    Mengine::Helper::makeSHA1( ansi_secure_str, ansi_secure_size, reinterpret_cast<uint8_t *>(&sequreHash), sizeof( sequreHash ) );
+    uint8_t header[Mengine::MAGIC_NUMBER_SIZE];
+    Mengine::Helper::writeUint32( header, Mengine::MAGIC_RGCD );
 
-    Mengine::Helper::ravingcode( &sequreHash, 1, memory_buffer, memory_size, memory_buffer );
+    const wchar_t * outputPath = output.c_str();
 
-    size_t write_size;
-    bool result = move_file_magic_memory( out.c_str(), "RGCD", memory_buffer, memory_size, &write_size );
-
-    if( result == false )
+    size_t writeSize;
+    if( move_file_magic_memory( outputPath, header, Mengine::MAGIC_NUMBER_SIZE, buffer, size, &writeSize ) == false )
     {
         message_error( "invalid write %ls"
-            , out.c_str()
+            , outputPath
         );
 
         return EXIT_FAILURE;
@@ -73,3 +80,4 @@ int main( int argc, char * argv[] )
 
     return EXIT_SUCCESS;
 }
+//////////////////////////////////////////////////////////////////////////

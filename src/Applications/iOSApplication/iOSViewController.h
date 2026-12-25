@@ -7,6 +7,6 @@
 @interface iOSViewController : UIViewController<iOSSafeAreaProviderInterface>
 
 - (void)showLaunchScreen;
-- (BOOL)dismissLaunchScreen;
+- (void)dismissLaunchScreen;
 
 @end

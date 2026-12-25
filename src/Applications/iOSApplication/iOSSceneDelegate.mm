@@ -1,31 +1,43 @@
 #import "iOSSceneDelegate.h"
 #import "iOSUIApplicationDelegate.h"
-#import "iOSViewController.h"
 
 #import "Environment/Apple/AppleLog.h"
 
 @implementation iOSSceneDelegate
 
-- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session options:(UISceneConnectionOptions *)connectionOptions API_AVAILABLE(ios(13.0)) {
+- (void)scene:(UIScene *)_scene willConnectToSession:(UISceneSession *)_session options:(UISceneConnectionOptions *)_connectionOptions API_AVAILABLE(ios(13.0)) {
+    MENGINE_UNUSED( _session );
+    MENGINE_UNUSED( _connectionOptions );
+
     [AppleLog withFormat:@"Mengine scene willConnectToSession"];
 
-    UIWindowScene * windowScene = (UIWindowScene *)scene;
+    UIWindowScene * windowScene = (UIWindowScene *)_scene;
+    iOSUIApplicationDelegate * appDelegate = (iOSUIApplicationDelegate *)UIApplication.sharedApplication.delegate;
 
-    UIWindow * window = [[UIWindow alloc] initWithWindowScene:windowScene];
-    iOSViewController * viewController = [[iOSViewController alloc] init];
-    [viewController showLaunchScreen];
-    window.rootViewController = viewController;
+    UIWindow * window = appDelegate.window;
 
-    [window makeKeyAndVisible];
+    if (window == nil) {
+        window = [[UIWindow alloc] initWithWindowScene:windowScene];
+
+        [appDelegate connectWindow:window];
+    } else if (window.windowScene != windowScene) {
+        // Keep the existing root controller and its Metal view across scene connections.
+        window.windowScene = windowScene;
+    }
 
     self.window = window;
 
-    iOSUIApplicationDelegate * appDelegate = (iOSUIApplicationDelegate *)[UIApplication sharedApplication].delegate;
-    [appDelegate setWindow:window];
+    [window makeKeyAndVisible];
 }
 
-- (void)sceneDidDisconnect:(UIScene *)scene API_AVAILABLE(ios(13.0)) {
+- (void)sceneDidDisconnect:(UIScene *)_scene API_AVAILABLE(ios(13.0)) {
     [AppleLog withFormat:@"Mengine scene sceneDidDisconnect"];
+
+    if (self.window.windowScene == _scene) {
+        self.window.windowScene = nil;
+    }
+
+    self.window = nil;
 }
 
 - (void)sceneDidBecomeActive:(UIScene *)scene API_AVAILABLE(ios(13.0)) {

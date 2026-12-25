@@ -118,11 +118,11 @@
     self.m_launchScreenViewController = launchViewController;
 }
 
-- (BOOL)dismissLaunchScreen {
+- (void)dismissLaunchScreen {
     UIViewController * launchViewController = self.m_launchScreenViewController;
 
     if (launchViewController == nil) {
-        return NO;
+        return;
     }
 
     [launchViewController willMoveToParentViewController:nil];
@@ -130,8 +130,6 @@
     [launchViewController removeFromParentViewController];
 
     self.m_launchScreenViewController = nil;
-
-    return YES;
 }
 
 - (BOOL)prefersStatusBarHidden {

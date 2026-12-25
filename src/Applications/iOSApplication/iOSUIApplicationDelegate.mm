@@ -26,13 +26,17 @@
 @property (nonatomic, assign) CFTimeInterval m_prevTimestamp;
 @property (nonatomic, assign) BOOL m_hasRenderedFirstFrame;
 @property (nonatomic, assign) BOOL m_hasDismissedLaunchScreen;
+@property (nonatomic, assign) BOOL m_launchPending;
+@property (nonatomic, assign) BOOL m_activationPending;
 @property (nonatomic, assign) void * m_application;
 @property (nonatomic, strong) AppleGameControllerInput * m_gameControllerInput;
+
+- (void)scheduleLaunchIfReady_;
+- (void)postFinishLaunch_;
 
 - (void)startEngineLoop;
 - (void)stopEngineLoop;
 - (void)engineFrame:(CADisplayLink *)displayLink;
-- (BOOL)dismissLaunchScreen;
 - (void)finishApplication;
 
 @end
@@ -53,6 +57,8 @@
     self.m_prevTimestamp = 0.0;
     self.m_hasRenderedFirstFrame = NO;
     self.m_hasDismissedLaunchScreen = NO;
+    self.m_launchPending = NO;
+    self.m_activationPending = NO;
 
     return self;
 }
@@ -60,7 +66,33 @@
 #pragma mark - iOSUIBaseApplicationDelegate
 
 - (void)onApplicationDidFinishLaunching {
-    [self performSelector:@selector(postFinishLaunch) withObject:nil afterDelay:0.0];
+    self.m_launchPending = YES;
+
+    [self scheduleLaunchIfReady_];
+}
+
+- (void)connectWindow:(UIWindow *)_window {
+    iOSViewController * viewController = [[iOSViewController alloc] init];
+    [viewController showLaunchScreen];
+
+    _window.rootViewController = viewController;
+    self.window = _window;
+
+    [self scheduleLaunchIfReady_];
+}
+
+- (void)scheduleLaunchIfReady_ {
+    if (self.m_launchPending == NO) {
+        return;
+    }
+
+    if (self.window == nil) {
+        return;
+    }
+
+    self.m_launchPending = NO;
+
+    [self performSelector:@selector(postFinishLaunch_) withObject:nil afterDelay:0.0];
 }
 
 - (Mengine::iOSPlatformServiceExtensionInterface *)getPlatformExtension {
@@ -79,6 +111,12 @@
 }
 
 - (void)onApplicationDidBecomeActive {
+    if (self.m_displayLink == nil) {
+        self.m_activationPending = YES;
+
+        return;
+    }
+
     Mengine::iOSPlatformServiceExtensionInterface * extension = [self getPlatformExtension];
 
     if (extension == nullptr) {
@@ -99,6 +137,8 @@
 }
 
 - (void)onApplicationDidEnterBackground {
+    self.m_activationPending = NO;
+
     Mengine::iOSPlatformServiceExtensionInterface * extension = [self getPlatformExtension];
 
     if (extension == nullptr) {
@@ -109,6 +149,8 @@
 }
 
 - (void)onApplicationWillResignActive {
+    self.m_activationPending = NO;
+
     Mengine::iOSPlatformServiceExtensionInterface * extension = [self getPlatformExtension];
 
     if (extension == nullptr) {
@@ -130,15 +172,21 @@
 
 #pragma mark - UISceneSession lifecycle
 
-- (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options API_AVAILABLE(ios(13.0)) {
-    UISceneConfiguration * configuration = [[UISceneConfiguration alloc] initWithName:nil sessionRole:connectingSceneSession.role];
-    configuration.delegateClass = [iOSSceneDelegate class];
+- (UISceneConfiguration *)application:(UIApplication *)_application configurationForConnectingSceneSession:(UISceneSession *)_connectingSceneSession options:(UISceneConnectionOptions *)_options API_AVAILABLE(ios(13.0)) {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _options );
+
+    UISceneSessionRole role = _connectingSceneSession.role;
+
+    UISceneConfiguration * configuration = [[UISceneConfiguration alloc] initWithName:nil sessionRole:role];
+
+    if ([role isEqualToString:UIWindowSceneSessionRoleApplication] == NO) {
+        return configuration;
+    }
+
+    configuration.delegateClass = iOSSceneDelegate.class;
 
     return configuration;
-}
-
-- (void)application:(UIApplication *)application didDiscardSceneSessions:(NSSet<UISceneSession *> *)sceneSessions API_AVAILABLE(ios(13.0)) {
-    // Called when the user discards a scene session
 }
 
 - (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken API_AVAILABLE(ios(3.0)) {
@@ -214,20 +262,6 @@
     self.m_prevTimestamp = 0.0;
 }
 
-- (BOOL)dismissLaunchScreen {
-    UIViewController * rootViewController = [iOSDetail getRootViewController];
-
-    if ([rootViewController isKindOfClass:[iOSViewController class]] == NO) {
-        rootViewController = self.window.rootViewController;
-    }
-
-    if ([rootViewController isKindOfClass:[iOSViewController class]] == NO) {
-        return NO;
-    }
-
-    return [(iOSViewController *)rootViewController dismissLaunchScreen];
-}
-
 - (void)engineFrame:(CADisplayLink *)displayLink {
     if (self.m_application == nullptr) {
         [self stopEngineLoop];
@@ -236,7 +270,13 @@
     }
 
     if (self.m_hasRenderedFirstFrame == YES && self.m_hasDismissedLaunchScreen == NO) {
-        self.m_hasDismissedLaunchScreen = [self dismissLaunchScreen];
+        UIViewController * rootViewController = self.window.rootViewController;
+
+        if ([rootViewController isKindOfClass:iOSViewController.class] == YES) {
+            [(iOSViewController *)rootViewController dismissLaunchScreen];
+        }
+
+        self.m_hasDismissedLaunchScreen = YES;
     }
 
     NOTIFICATION_NOTIFY( Mengine::NOTIFICATOR_PLATFORM_UPDATE );
@@ -312,8 +352,7 @@
     ::exit( EXIT_SUCCESS );
 }
 
-
-- (void)postFinishLaunch {
+- (void)postFinishLaunch_ {
     Mengine::iOSApplication * application = new Mengine::iOSApplication();
     self.m_application = application;
 
@@ -394,6 +433,14 @@
     }];
 
     [self startEngineLoop];
+
+    if (self.m_activationPending == NO) {
+        return;
+    }
+
+    self.m_activationPending = NO;
+
+    [self onApplicationDidBecomeActive];
 }
 
 @end

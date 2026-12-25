@@ -1663,51 +1663,12 @@ namespace Mengine
         MENGINE_UNUSED( _windowResolution );
         MENGINE_UNUSED( _fullscreen );
 
-        UIWindow * existingWindow = nil;
-
-        for( UIWindowScene * scene in [UIApplication sharedApplication].connectedScenes )
-        {
-            if( scene.activationState != UISceneActivationStateForegroundActive &&
-                scene.activationState != UISceneActivationStateForegroundInactive )
-            {
-                continue;
-            }
-
-            for( UIWindow * window in scene.windows )
-            {
-                if( window.isKeyWindow == YES )
-                {
-                    existingWindow = window;
-                    break;
-                }
-            }
-
-            if( existingWindow == nil && [scene.windows count] > 0 )
-            {
-                existingWindow = [scene.windows firstObject];
-            }
-
-            if( existingWindow != nil )
-            {
-                break;
-            }
-        }
-
-        if( existingWindow != nil )
-        {
-            m_uiWindow = existingWindow;
-        }
-        else
-        {
-            UIScreen * mainScreen = [UIScreen mainScreen];
-            CGRect screenBounds = mainScreen.bounds;
-
-            m_uiWindow = [[UIWindow alloc] initWithFrame:screenBounds];
-        }
+        // A system or SDK window may be key while the game is starting.
+        m_uiWindow = UIApplication.sharedApplication.delegate.window;
 
         if( m_uiWindow == nil )
         {
-            IOS_LOGGER_ERROR( @"create UIWindow failed" );
+            IOS_LOGGER_ERROR( @"game window is unavailable" );
 
             return false;
         }

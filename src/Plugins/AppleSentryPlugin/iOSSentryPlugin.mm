@@ -30,30 +30,30 @@ static constexpr NSTimeInterval SESSION_TIMEOUT = 30.0;
     return self;
 }
 
-- (void)cancelSessionEnd_ {
+- (void)cancelSessionEnd {
     [m_sessionEndTimer invalidate];
     m_sessionEndTimer = nil;
 }
 
-- (void)endSession_ {
+- (void)endSession {
     if (m_sessionActive == NO) {
         return;
     }
 
-    [self cancelSessionEnd_];
+    [self cancelSessionEnd];
     m_sessionActive = NO;
     [SentrySDK endSession];
 }
 
-- (void)resumeSession_ {
+- (void)resumeSession {
     if (m_sessionEndTimer != nil) {
         if (m_sessionEndTimer.fireDate.timeIntervalSinceNow > 0.0) {
-            [self cancelSessionEnd_];
+            [self cancelSessionEnd];
 
             return;
         }
 
-        [self endSession_];
+        [self endSession];
     }
 
     if (m_sessionActive == YES) {
@@ -80,17 +80,17 @@ static constexpr NSTimeInterval SESSION_TIMEOUT = 30.0;
         return YES;
     }
 
-    [SentrySDK startWithConfigureOptions:^(SentryOptions * options) {
-        [AppleSentry configureOptions:options dsn:dsn];
-        options.sendDefaultPii = NO;
-        options.enableAutoSessionTracking = NO;
+    [SentrySDK startWithConfigureOptions:^(SentryOptions * _options) {
+        [AppleSentry configureOptions:_options dsn:dsn];
+        _options.sendDefaultPii = NO;
+        _options.enableAutoSessionTracking = NO;
     }];
 
     return YES;
 }
 
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    (void)application;
+- (void)applicationDidBecomeActive:(UIApplication *)_application {
+    (void)_application;
 
     if ([SentrySDK isEnabled] == NO) {
         return;
@@ -98,16 +98,16 @@ static constexpr NSTimeInterval SESSION_TIMEOUT = 30.0;
 
     iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
     if ([consent getConsentDiagnostics] == NO) {
-        [self endSession_];
+        [self endSession];
 
         return;
     }
 
-    [self resumeSession_];
+    [self resumeSession];
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    (void)application;
+- (void)applicationDidEnterBackground:(UIApplication *)_application {
+    (void)_application;
 
     if (m_sessionActive == NO) {
         return;
@@ -118,9 +118,9 @@ static constexpr NSTimeInterval SESSION_TIMEOUT = 30.0;
     }
 
     __weak iOSSentryPlugin * weakSelf = self;
-    m_sessionEndTimer = [NSTimer scheduledTimerWithTimeInterval:SESSION_TIMEOUT repeats:NO block:^(NSTimer * timer) {
-        (void)timer;
-        [weakSelf endSession_];
+    m_sessionEndTimer = [NSTimer scheduledTimerWithTimeInterval:SESSION_TIMEOUT repeats:NO block:^(NSTimer * _timer) {
+        (void)_timer;
+        [weakSelf endSession];
     }];
 }
 
@@ -134,7 +134,7 @@ static constexpr NSTimeInterval SESSION_TIMEOUT = 30.0;
 }
 
 - (void)onFinalize {
-    [self endSession_];
+    [self endSession];
 
     if (m_notificationObserver != nullptr) {
         m_notificationObserver->finalize();
@@ -146,19 +146,19 @@ static constexpr NSTimeInterval SESSION_TIMEOUT = 30.0;
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
     if ([SentrySDK isEnabled] == NO) {
         return;
     }
 
-    if ([consent getConsentDiagnostics] == NO) {
-        [self endSession_];
+    if ([_consent getConsentDiagnostics] == NO) {
+        [self endSession];
 
         return;
     }
 
     if (UIApplication.sharedApplication.applicationState == UIApplicationStateActive) {
-        [self resumeSession_];
+        [self resumeSession];
     }
 }
 

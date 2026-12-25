@@ -5,11 +5,11 @@ import androidx.annotation.NonNull;
 import java.util.Map;
 
 public class MengineParamLoggerException {
-    public MengineParamLoggerException(@NonNull MengineTag category, @NonNull Throwable exception, @NonNull String thread, @NonNull Map<String, Object> attributes) {
-        this.EXCEPTION_CATEGORY = category;
-        this.EXCEPTION_THROWABLE = exception;
-        this.EXCEPTION_THREAD = thread;
-        this.EXCEPTION_ATTRIBUTES = attributes;
+    public MengineParamLoggerException(@NonNull MengineTag _category, @NonNull Throwable _exception, @NonNull String _thread, @NonNull Map<String, Object> _attributes) {
+        this.EXCEPTION_CATEGORY = _category;
+        this.EXCEPTION_THROWABLE = _exception;
+        this.EXCEPTION_THREAD = _thread;
+        this.EXCEPTION_ATTRIBUTES = _attributes;
     }
 
     @NonNull public final MengineTag EXCEPTION_CATEGORY;

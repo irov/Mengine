@@ -27,10 +27,10 @@ static bool hasCLILaunchArgument( int _argc, char * _argv[] )
     return false;
 }
 //////////////////////////////////////////////////////////////////////////
-int main(int argc, char * argv[]) {
+int main(int _argc, char * _argv[]) {
     @autoreleasepool {
         Mengine::Configuration configuration;
-        bool CLI = hasCLILaunchArgument( argc, argv );
+        bool CLI = hasCLILaunchArgument( _argc, _argv );
         configuration.silentDialog = CLI;
         configuration.nopause = CLI;
         configuration.noAlreadyRunning = CLI;
@@ -44,7 +44,7 @@ int main(int argc, char * argv[]) {
 
         Mengine::MacOSApplication application;
 
-        if (application.bootstrap( argc, argv, configuration ) == false) {
+        if (application.bootstrap( _argc, _argv, configuration ) == false) {
             if (configuration.silentDialog == false) {
                 Mengine::Helper::MacOSShowFatalAlert( "Mengine initialize", "Mengine invalid bootstrap" );
             }

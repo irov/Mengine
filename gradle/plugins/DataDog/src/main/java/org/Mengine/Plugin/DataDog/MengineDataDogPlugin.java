@@ -57,12 +57,12 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
         return m_enableInfoMessage;
     }
 
-    protected TrackingConsent getTrackingConsent(@NonNull MengineParamTransparencyConsent consentParam) {
-        if (consentParam.isPending() == true) {
+    protected TrackingConsent getTrackingConsent(@NonNull MengineParamTransparencyConsent _consentParam) {
+        if (_consentParam.isPending() == true) {
             return TrackingConsent.PENDING;
         }
 
-        if (consentParam.getConsentDiagnostics() == true) {
+        if (_consentParam.getConsentDiagnostics() == true) {
             return TrackingConsent.GRANTED;
         }
 
@@ -70,7 +70,7 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
     }
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         String MengineDataDogPlugin_Site = this.getResourceString(METADATA_SITE);
 
         this.logInfo("%s: %s"
@@ -107,7 +107,7 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
 
         boolean crashReportsEnabled = false;
 
-        boolean is_publish = application.isBuildPublish();
+        boolean is_publish = _application.isBuildPublish();
 
         String clientToken = MengineDataDogPlugin_ClientToken;
         String envName = (is_publish == true) ? "prod" : "dev";
@@ -118,9 +118,9 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
             .setCrashReportsEnabled(crashReportsEnabled)
             .build();
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
-        MengineParamTransparencyConsent consentParam = application.getTransparencyConsent();
+        MengineParamTransparencyConsent consentParam = _application.getTransparencyConsent();
 
         TrackingConsent consent = this.getTrackingConsent(consentParam);
 
@@ -136,8 +136,8 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
             Datadog.setVerbosity(Log.INFO);
         }
 
-        String userId = application.getUserId();
-        this.updateUser_(application, consent, userId);
+        String userId = _application.getUserId();
+        this.updateUser(_application, consent, userId);
 
         LogsConfiguration logsConfig = new LogsConfiguration.Builder()
             .build();
@@ -154,46 +154,46 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
         try {
             JSONObject attributes = new JSONObject();
 
-            int versionCode = application.getVersionCode();
+            int versionCode = _application.getVersionCode();
             attributes.put("version.code", versionCode);
 
-            String versionName = application.getVersionName();
+            String versionName = _application.getVersionName();
             attributes.put("version.name", versionName);
 
-            long installTimestamp = application.getInstallTimestamp();
+            long installTimestamp = _application.getInstallTimestamp();
             attributes.put("install.timestamp", installTimestamp);
 
-            String installVersion = application.getInstallVersion();
+            String installVersion = _application.getInstallVersion();
             attributes.put("install.version", installVersion);
 
-            long installRND = application.getInstallRND();
+            long installRND = _application.getInstallRND();
             attributes.put("install.rnd", installRND);
 
-            String sessionId = application.getSessionId();
+            String sessionId = _application.getSessionId();
             attributes.put("session.id", sessionId);
 
-            long sessionIndex = application.getSessionIndex();
+            long sessionIndex = _application.getSessionIndex();
             attributes.put("session.index", sessionIndex);
 
-            long sessionTimestamp = application.getSessionTimestamp();
+            long sessionTimestamp = _application.getSessionTimestamp();
             attributes.put("session.timestamp", sessionTimestamp);
 
-            long sessionRND = application.getSessionRND();
+            long sessionRND = _application.getSessionRND();
             attributes.put("session.rnd", sessionRND);
 
-            String osVersion = application.getOSVersion();
+            String osVersion = _application.getOSVersion();
             attributes.put("os.version", osVersion);
 
-            int sdkVersion = application.getSDKVersion();
+            int sdkVersion = _application.getSDKVersion();
             attributes.put("os.sdk", sdkVersion);
 
-            String deviceManufacturer = application.getDeviceManufacturer();
+            String deviceManufacturer = _application.getDeviceManufacturer();
             attributes.put("device.manufacturer", deviceManufacturer);
 
-            String deviceBrand = application.getDeviceBrand();
+            String deviceBrand = _application.getDeviceBrand();
             attributes.put("device.brand", deviceBrand);
 
-            String deviceModel = application.getDeviceModel();
+            String deviceModel = _application.getDeviceModel();
             attributes.put("device.model", deviceModel);
 
             logger.addAttribute("mng_base", attributes);
@@ -211,70 +211,70 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         m_loggerDataDog = null;
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
-        MengineParamTransparencyConsent consentParam = application.getTransparencyConsent();
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
+        MengineParamTransparencyConsent consentParam = _application.getTransparencyConsent();
 
         TrackingConsent consent = this.getTrackingConsent(consentParam);
 
-        this.updateUser_(application, consent, newUserId);
+        this.updateUser(_application, consent, _newUserId);
     }
 
-    private void updateUser_(@NonNull MengineApplication application, TrackingConsent consent, String userId) {
-        if (consent != TrackingConsent.GRANTED || userId == null) {
+    private void updateUser(@NonNull MengineApplication _application, TrackingConsent _consent, String _userId) {
+        if (_consent != TrackingConsent.GRANTED || _userId == null) {
             Datadog.clearUserInfo();
 
             return;
         }
 
-        String installId = application.getInstallId();
+        String installId = _application.getInstallId();
 
-        Datadog.setUserInfo(userId, null, null, Map.of("install_id", installId));
+        Datadog.setUserInfo(_userId, null, null, Map.of("install_id", installId));
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         Datadog.clearUserInfo();
         Datadog.clearAllData();
     }
 
     @Override
-    public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
+    public void onMengineLog(@NonNull MengineApplication _application, @NonNull MengineParamLoggerMessage _message) {
         if (m_loggerDataDog == null) {
             return;
         }
 
-        if (MengineLog.isFilter(message.MESSAGE_FILTER, MengineLog.LFILTER_PROTECTED) == true) {
+        if (MengineLog.isFilter(_message.MESSAGE_FILTER, MengineLog.LFILTER_PROTECTED) == true) {
             return;
         }
 
-        if (message.MESSAGE_LEVEL == MengineLog.LM_VERBOSE || message.MESSAGE_LEVEL == MengineLog.LM_DEBUG) {
+        if (_message.MESSAGE_LEVEL == MengineLog.LM_VERBOSE || _message.MESSAGE_LEVEL == MengineLog.LM_DEBUG) {
             return;
         }
 
         Map<String, Object> attributes = BuildConfig.DEBUG == true ? Map.of("mng_record", Map.of(
-            "code.category", message.MESSAGE_CATEGORY,
-            "code.thread", message.MESSAGE_THREAD,
-            "code.file", message.MESSAGE_FILE != null ? message.MESSAGE_FILE : "empty",
-            "code.line", message.MESSAGE_LINE,
-            "code.function", message.MESSAGE_FUNCTION != null ? message.MESSAGE_FUNCTION : "empty"
+            "code.category", _message.MESSAGE_CATEGORY,
+            "code.thread", _message.MESSAGE_THREAD,
+            "code.file", _message.MESSAGE_FILE != null ? _message.MESSAGE_FILE : "empty",
+            "code.line", _message.MESSAGE_LINE,
+            "code.function", _message.MESSAGE_FUNCTION != null ? _message.MESSAGE_FUNCTION : "empty"
             )
         ) : Map.of("mng_record", Map.of(
-            "code.category", message.MESSAGE_CATEGORY,
-            "code.thread", message.MESSAGE_THREAD
+            "code.category", _message.MESSAGE_CATEGORY,
+            "code.thread", _message.MESSAGE_THREAD
             )
         );
 
-        switch (message.MESSAGE_LEVEL) {
+        switch (_message.MESSAGE_LEVEL) {
             case MengineLog.LM_INFO:
                 boolean enableInfoMessage = this.getEnableInfoMessage();
 
                 if (enableInfoMessage == true) {
-                    m_loggerDataDog.i(message.MESSAGE_DATA, null, attributes);
+                    m_loggerDataDog.i(_message.MESSAGE_DATA, null, attributes);
                 }
                 return;
             case MengineLog.LM_MESSAGE:
@@ -282,56 +282,56 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
                 boolean enableDebugMessage = this.getEnableDebugMessage();
 
                 if (enableDebugMessage == true || BuildConfig.DEBUG == true) {
-                    m_loggerDataDog.i(message.MESSAGE_DATA, null, attributes);
+                    m_loggerDataDog.i(_message.MESSAGE_DATA, null, attributes);
                 }
                 break;
             case MengineLog.LM_WARNING:
-                m_loggerDataDog.w(message.MESSAGE_DATA, null, attributes);
+                m_loggerDataDog.w(_message.MESSAGE_DATA, null, attributes);
                 break;
             case MengineLog.LM_ERROR:
-                m_loggerDataDog.e(message.MESSAGE_DATA, null, attributes);
+                m_loggerDataDog.e(_message.MESSAGE_DATA, null, attributes);
                 break;
             case MengineLog.LM_FATAL:
-                m_loggerDataDog.wtf(message.MESSAGE_DATA, null, attributes);
+                m_loggerDataDog.wtf(_message.MESSAGE_DATA, null, attributes);
                 break;
         }
     }
 
     @Override
-    public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
+    public void onMengineException(@NonNull MengineApplication _application, @NonNull MengineParamLoggerException _exception) {
         if (m_loggerDataDog == null) {
             return;
         }
 
-        m_loggerDataDog.wtf("MengineException", exception.EXCEPTION_THROWABLE, exception.EXCEPTION_ATTRIBUTES);
+        m_loggerDataDog.wtf("MengineException", _exception.EXCEPTION_THROWABLE, _exception.EXCEPTION_ATTRIBUTES);
     }
 
     @Override
-    public void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids) {
-        JSONObject datadog_debug_message = configs.getOrDefault("datadog_debug_message", null);
+    public void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids) {
+        JSONObject datadog_debug_message = _configs.getOrDefault("datadog_debug_message", null);
 
         if (datadog_debug_message != null) {
             m_enableDebugMessage = datadog_debug_message.optBoolean("enable", false);
         }
 
-        JSONObject datadog_info_message = configs.getOrDefault("datadog_info_message", null);
+        JSONObject datadog_info_message = _configs.getOrDefault("datadog_info_message", null);
 
         if (datadog_info_message != null) {
             m_enableInfoMessage = datadog_info_message.optBoolean("enable", false);
         }
 
         if (m_loggerDataDog != null) {
-            m_loggerDataDog.addAttribute("mng_ids", ids);
+            m_loggerDataDog.addAttribute("mng_ids", _ids);
         }
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        TrackingConsent consent = this.getTrackingConsent(tcParam);
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        TrackingConsent consent = this.getTrackingConsent(_tcParam);
 
         Datadog.setTrackingConsent(consent);
 
-        String userId = application.getUserId();
-        this.updateUser_(application, consent, userId);
+        String userId = _application.getUserId();
+        this.updateUser(_application, consent, userId);
     }
 }

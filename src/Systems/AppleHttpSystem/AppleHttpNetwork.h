@@ -24,14 +24,14 @@
 
 @interface AppleHttpNetwork : NSObject
 
-+ (void)httpRequestSetCacheWithMemoryCapacity:(NSUInteger)memoryCapacity diskCapacity:(NSUInteger)diskCapacity directoryURL:(NSURL * _Nonnull)directoryURL;
++ (void)httpRequestSetCacheWithMemoryCapacity:(NSUInteger)_memoryCapacity diskCapacity:(NSUInteger)_diskCapacity directoryURL:(NSURL * _Nonnull)_directoryURL;
 + (void)httpRequestClearCache;
 
-+ (nullable AppleHttpResponseParam *)httpRequestPing:(AppleHttpRequestParam * _Nonnull)request;
-+ (nullable AppleHttpResponseParam *)httpRequestPostMessage:(AppleHttpRequestParam * _Nonnull)request properties:(NSDictionary<NSString *, NSString *> * _Nonnull)properties;
-+ (nullable AppleHttpResponseParam *)httpRequestHeaderData:(AppleHttpRequestParam * _Nonnull)request data:(NSData * _Nonnull)data;
-+ (nullable AppleHttpResponseParam *)httpRequestGetMessage:(AppleHttpRequestParam * _Nonnull)request;
-+ (nullable AppleHttpResponseParam *)httpRequestDeleteMessage:(AppleHttpRequestParam * _Nonnull)request;
-+ (nullable AppleHttpResponseParam *)httpRequestGetAsset:(AppleHttpRequestParam * _Nonnull)request login:(NSString * _Nullable)login password:(NSString * _Nullable)password;
++ (nullable AppleHttpResponseParam *)httpRequestPing:(AppleHttpRequestParam * _Nonnull)_request;
++ (nullable AppleHttpResponseParam *)httpRequestPostMessage:(AppleHttpRequestParam * _Nonnull)_request properties:(NSDictionary<NSString *, NSString *> * _Nonnull)_properties;
++ (nullable AppleHttpResponseParam *)httpRequestHeaderData:(AppleHttpRequestParam * _Nonnull)_request data:(NSData * _Nonnull)_data;
++ (nullable AppleHttpResponseParam *)httpRequestGetMessage:(AppleHttpRequestParam * _Nonnull)_request;
++ (nullable AppleHttpResponseParam *)httpRequestDeleteMessage:(AppleHttpRequestParam * _Nonnull)_request;
++ (nullable AppleHttpResponseParam *)httpRequestGetAsset:(AppleHttpRequestParam * _Nonnull)_request login:(NSString * _Nullable)_login password:(NSString * _Nullable)_password;
 
 @end

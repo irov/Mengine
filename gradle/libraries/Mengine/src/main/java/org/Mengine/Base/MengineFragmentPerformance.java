@@ -11,10 +11,10 @@ public class MengineFragmentPerformance extends MengineFragment<MengineListenerP
         INSTANCE = this;
     }
 
-    public MenginePerformanceTrace startPerformanceTrace(String name, Map<String, String> attributes) {
+    public MenginePerformanceTrace startPerformanceTrace(String _name, Map<String, String> _attributes) {
         MenginePerformanceTrace trace = new MenginePerformanceTrace();
 
-        this.propagate(MengineListenerPerformance::onMenginePerformanceTraceStart, trace, name, attributes);
+        this.propagate(MengineListenerPerformance::onMenginePerformanceTraceStart, trace, _name, _attributes);
 
         return trace;
     }

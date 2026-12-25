@@ -37,14 +37,14 @@
     return self;
 }
 
-- (DDTrackingConsent *)getTrackingConsent:(iOSTransparencyConsentParam *)consent {
+- (DDTrackingConsent *)getTrackingConsent:(iOSTransparencyConsentParam *)_consent {
     DDTrackingConsent * trackingConsent;
 
-    if (consent == nil) {
+    if (_consent == nil) {
         trackingConsent = [DDTrackingConsent pending];
-    } else if ([consent isPending] == YES) {
+    } else if ([_consent isPending] == YES) {
         trackingConsent = [DDTrackingConsent pending];
-    } else if ([consent getConsentDiagnostics] == YES) {
+    } else if ([_consent getConsentDiagnostics] == YES) {
         trackingConsent = [DDTrackingConsent granted];
     } else {
         trackingConsent = [DDTrackingConsent notGranted];
@@ -55,7 +55,7 @@
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     NSString * iOSDatadogPlugin_ClientToken = [AppleBundle getPluginConfigString:@PLUGIN_BUNDLE_NAME withKey:@"ClientToken" withDefault:nil];
 
     if (iOSDatadogPlugin_ClientToken == nil) {
@@ -140,20 +140,20 @@
 
 #pragma mark - iOSPluginUserIdDelegateInterface
 
-- (void)onUserId:(iOSUserParam *)user {
+- (void)onUserId:(iOSUserParam *)_user {
     iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
-    [self updateUser:user.USER_ID consent:consent];
+    [self updateUser:_user.USER_ID consent:consent];
 }
 
-- (void)updateUser:(NSString *)userId consent:(iOSTransparencyConsentParam *)consent {
-    if ([consent getConsentDiagnostics] == NO || userId == nil) {
+- (void)updateUser:(NSString *)_userId consent:(iOSTransparencyConsentParam *)_consent {
+    if ([_consent getConsentDiagnostics] == NO || _userId == nil) {
         [DDDatadog setUserInfoWithUserId:@"" name:nil email:nil extraInfo:@{}];
 
         return;
     }
 
     NSString * installId = [iOSApplication.sharedInstance getInstallId];
-    [DDDatadog setUserInfoWithUserId:userId name:nil email:nil extraInfo:@{@"install_id": installId}];
+    [DDDatadog setUserInfoWithUserId:_userId name:nil email:nil extraInfo:@{@"install_id": installId}];
 }
 
 - (void)onRemoveUserData {
@@ -164,41 +164,41 @@
 
 #pragma mark - iOSPluginLoggerDelegateInterface
 
-- (void)onLogger:(AppleLogRecordParam * _Nonnull)record {
+- (void)onLogger:(AppleLogRecordParam * _Nonnull)_record {
     if (self.m_logger == nil) {
         return;
     }
 
-    if ((record.LOG_FILTER & Mengine::LFILTER_PROTECTED) != 0) {
+    if ((_record.LOG_FILTER & Mengine::LFILTER_PROTECTED) != 0) {
         return;
     }
 
     NSMutableDictionary * recordAttributes = [NSMutableDictionary dictionary];
 
-    NSString * category = record.LOG_CATEGORY;
+    NSString * category = _record.LOG_CATEGORY;
 
     if (category != nil) {
         [recordAttributes setObject:category forKey:@"code.category"];
     }
 
-    NSString * thread = record.LOG_THREAD;
+    NSString * thread = _record.LOG_THREAD;
 
     if (thread != nil) {
         [recordAttributes setObject:thread forKey:@"code.thread"];
     }
 
 #ifdef MENGINE_DEBUG
-    NSString * file = record.LOG_FILE;
+    NSString * file = _record.LOG_FILE;
 
     if (file != nil) {
         [recordAttributes setObject:file forKey:@"code.file"];
     }
 
-    NSNumber * line = @(record.LOG_LINE);
+    NSNumber * line = @(_record.LOG_LINE);
 
     [recordAttributes setObject:line forKey:@"code.line"];
 
-    NSString * function = record.LOG_FUNCTION;
+    NSString * function = _record.LOG_FUNCTION;
 
     if (function != nil) {
         [recordAttributes setObject:function forKey:@"code.function"];
@@ -207,7 +207,7 @@
 
     NSDictionary * attributes = @{ @"mng_record": recordAttributes };
 
-    switch (record.LOG_LEVEL) {
+    switch (_record.LOG_LEVEL) {
         case Mengine::LM_SILENT:
         case Mengine::LM_VERBOSE:
         case Mengine::LM_DEBUG: {
@@ -218,7 +218,7 @@
                 return;
             }
 
-            [self.m_logger info:record.LOG_DATA attributes:attributes];
+            [self.m_logger info:_record.LOG_DATA attributes:attributes];
         }break;
         case Mengine::LM_MESSAGE:
         case Mengine::LM_MESSAGE_RELEASE: {
@@ -226,24 +226,24 @@
                 return;
             }
 
-            [self.m_logger info:record.LOG_DATA attributes:attributes];
+            [self.m_logger info:_record.LOG_DATA attributes:attributes];
         }break;
         case Mengine::LM_WARNING: {
-            [self.m_logger warn:record.LOG_DATA attributes:attributes];
+            [self.m_logger warn:_record.LOG_DATA attributes:attributes];
         }break;
         case Mengine::LM_ERROR: {
-            [self.m_logger error:record.LOG_DATA attributes:attributes];
+            [self.m_logger error:_record.LOG_DATA attributes:attributes];
         }break;
         case Mengine::LM_FATAL: {
-            [self.m_logger critical:record.LOG_DATA attributes:attributes];
+            [self.m_logger critical:_record.LOG_DATA attributes:attributes];
         }break;
     }
 }
 
 #pragma mark - iOSPluginConfigDelegateInterface
 
-- (void)onConfig:(NSDictionary * _Nonnull)config ids:(NSDictionary * _Nonnull)ids {
-    NSDictionary * datadog_debug_message = [config objectForKey:@"datadog_debug_message"];
+- (void)onConfig:(NSDictionary * _Nonnull)_config ids:(NSDictionary * _Nonnull)_ids {
+    NSDictionary * datadog_debug_message = [_config objectForKey:@"datadog_debug_message"];
 
     if (datadog_debug_message != nil) {
         BOOL enable = [[datadog_debug_message objectForKey:@"enable"] boolValue];
@@ -251,7 +251,7 @@
         self.m_enableDebugMessage = enable;
     }
 
-    NSDictionary * datadog_info_message = [config objectForKey:@"datadog_info_message"];
+    NSDictionary * datadog_info_message = [_config objectForKey:@"datadog_info_message"];
 
     if (datadog_info_message != nil) {
         BOOL enable = [[datadog_info_message objectForKey:@"enable"] boolValue];
@@ -260,19 +260,19 @@
     }
 
     if (self.m_logger != nil) {
-        [self.m_logger addAttributeForKey:@"mng_ids" value:ids];
+        [self.m_logger addAttributeForKey:@"mng_ids" value:_ids];
     }
 }
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    DDTrackingConsent * trackingConsent = [self getTrackingConsent:consent];
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
+    DDTrackingConsent * trackingConsent = [self getTrackingConsent:_consent];
 
     [DDDatadog setTrackingConsentWithConsent:trackingConsent];
 
     NSString * userId = [iOSApplication.sharedInstance getUserId];
-    [self updateUser:userId consent:consent];
+    [self updateUser:userId consent:_consent];
 }
 
 @end

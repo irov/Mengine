@@ -15,21 +15,21 @@ public class MengineNativeCallQueue {
     private static final List<NativeCall> m_calls = new ArrayList<>();
     private static final List<NativeCall> m_callsAux = new ArrayList<>();
 
-    public static void pushCall(@NonNull String plugin, String method, Object ... args) {
+    public static void pushCall(@NonNull String _plugin, String _method, Object ... _args) {
         if (BuildConfig.DEBUG == true) {
             MengineLog.logInfo(TAG, "native call pushed: plugin [%s] method [%s] args [%s]"
-                , plugin
-                , method
-                , java.util.Arrays.toString(args)
+                , _plugin
+                , _method
+                , java.util.Arrays.toString(_args)
             );
         }
 
         synchronized (m_syncCalls) {
-            m_calls.add(new NativeCall(plugin, method, args));
+            m_calls.add(new NativeCall(_plugin, _method, _args));
         }
     }
 
-    public static void processCalls(@NonNull MengineApplication application) {
+    public static void processCalls(@NonNull MengineApplication _application) {
         synchronized (m_syncCalls) {
             if (m_calls.isEmpty() == true) {
                 return;
@@ -44,7 +44,7 @@ public class MengineNativeCallQueue {
             final String method = call.method;
             final Object[] args = call.args;
 
-            application.setState("native.call", plugin + "." + method);
+            _application.setState("native.call", plugin + "." + method);
 
             MengineNative.AndroidKernelService_call(plugin, method, args);
         }

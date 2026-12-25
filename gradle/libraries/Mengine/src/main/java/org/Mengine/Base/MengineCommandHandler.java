@@ -11,14 +11,14 @@ public class MengineCommandHandler extends Handler {
 
     protected final MengineActivity m_activity;
 
-    public MengineCommandHandler(@NonNull Looper looper, @NonNull MengineActivity activity) {
-        super(looper);
+    public MengineCommandHandler(@NonNull Looper _looper, @NonNull MengineActivity _activity) {
+        super(_looper);
 
-        m_activity = activity;
+        m_activity = _activity;
     }
 
     @Override
-    public void handleMessage(@NonNull Message msg) {
+    public void handleMessage(@NonNull Message _msg) {
         // ToDo
     }
 }

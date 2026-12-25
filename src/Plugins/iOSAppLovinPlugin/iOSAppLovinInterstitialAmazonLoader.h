@@ -6,7 +6,7 @@
 
 @interface iOSAppLovinInterstitialAmazonLoader : NSObject<DTBAdCallback>
 
-- (instancetype _Nonnull) initWithSlotId:(NSString* _Nullable)amazonAdSlotId interstitialAd:(MAInterstitialAd* _Nonnull) interstitialAd;
+- (instancetype _Nonnull) initWithSlotId:(NSString* _Nullable)_amazonAdSlotId interstitialAd:(MAInterstitialAd* _Nonnull) _interstitialAd;
 
 @property (nonatomic, strong) MAInterstitialAd * _Nonnull m_interstitialAd;
 

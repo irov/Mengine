@@ -75,7 +75,7 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
     private volatile boolean m_playerAllowed = false;
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         String apiUrl = this.getResourceString(METADATA_API_URL);
         String apiToken = this.getResourceString(METADATA_API_TOKEN);
 
@@ -103,26 +103,26 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
 
         this.logInfo("Initializing OpButton SDK v%s", OpButton.VERSION);
 
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
-        this.onMengineTransparencyConsent(application, tcParam);
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
+        this.onMengineTransparencyConsent(_application, tcParam);
 
         OpButtonSessionAttributeBuilder sessionAttrs = new OpButtonSessionAttributeBuilder();
-        boolean publish = application.isBuildPublish();
+        boolean publish = _application.isBuildPublish();
         sessionAttrs.put("is_publish", publish);
         sessionAttrs.put("is_debug", BuildConfig.DEBUG);
-        long installTimestamp = application.getInstallTimestamp();
+        long installTimestamp = _application.getInstallTimestamp();
         sessionAttrs.put("install_timestamp", installTimestamp);
-        String installVersion = application.getInstallVersion();
+        String installVersion = _application.getInstallVersion();
         sessionAttrs.put("install_version", installVersion);
-        long sessionIndex = application.getSessionIndex();
+        long sessionIndex = _application.getSessionIndex();
         sessionAttrs.put("session_index", sessionIndex);
-        long sessionTimestamp = application.getSessionTimestamp();
+        long sessionTimestamp = _application.getSessionTimestamp();
         sessionAttrs.put("session_timestamp", sessionTimestamp);
-        this.putPlayerProvider(sessionAttrs, "install_id", application::getInstallId);
-        this.putPlayerProvider(sessionAttrs, "install_rnd", application::getInstallRND);
-        this.putPlayerProvider(sessionAttrs, "user_id", application::getUserId);
-        this.putPlayerProvider(sessionAttrs, "acquisition_network", application::getAcquisitionNetwork);
-        this.putPlayerProvider(sessionAttrs, "acquisition_campaign", application::getAcquisitionCampaign);
+        this.putPlayerProvider(sessionAttrs, "install_id", _application::getInstallId);
+        this.putPlayerProvider(sessionAttrs, "install_rnd", _application::getInstallRND);
+        this.putPlayerProvider(sessionAttrs, "user_id", _application::getUserId);
+        this.putPlayerProvider(sessionAttrs, "acquisition_network", _application::getAcquisitionNetwork);
+        this.putPlayerProvider(sessionAttrs, "acquisition_campaign", _application::getAcquisitionCampaign);
 
         OpButtonLogConfigBuilder logConfig = new OpButtonLogConfigBuilder()
             .setEnabled(true)
@@ -141,26 +141,26 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
             .setMetricConfig(metricConfig)
             .build();
 
-        Context applicationContext = application.getApplicationContext();
+        Context applicationContext = _application.getApplicationContext();
         OpButton.initialize(config, applicationContext);
     }
 
     // The attribute is empty until the player agrees, and becomes empty again after the refusal.
-    private void putPlayerProvider(@NonNull OpButtonSessionAttributeBuilder sessionAttrs, @NonNull String key, @NonNull OpButtonValueProvider provider) {
-        sessionAttrs.putProvider(key, () -> {
+    private void putPlayerProvider(@NonNull OpButtonSessionAttributeBuilder _sessionAttrs, @NonNull String _key, @NonNull OpButtonValueProvider _provider) {
+        _sessionAttrs.putProvider(_key, () -> {
             if (m_playerAllowed == false) {
                 return null;
             }
 
-            Object value = provider.getValue();
+            Object value = _provider.getValue();
 
             return value;
         });
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean ANALYTICS_STORAGE = tcParam.getConsentAnalyticsWithTCF();
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean ANALYTICS_STORAGE = _tcParam.getConsentAnalyticsWithTCF();
 
         this.logInfo("consent ANALYTICS_STORAGE: %s"
             , ANALYTICS_STORAGE
@@ -170,8 +170,8 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onAppFinalize(@NonNull MengineApplication application) {
-        MenginePluginExtensionManager.finalizeExtensions("OpButton", application);
+    public void onAppFinalize(@NonNull MengineApplication _application) {
+        MenginePluginExtensionManager.finalizeExtensions("OpButton", _application);
 
         List<String> tabs = new ArrayList<>(m_commandTabs);
 
@@ -181,26 +181,26 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
 
         this.deactivateSemaphore("OpButtonReady");
         OpButton.shutdown();
-        super.onAppFinalize(application);
+        super.onAppFinalize(_application);
     }
 
     @Override
-    public void onMenginePlatformRun(@NonNull MengineApplication application) {
+    public void onMenginePlatformRun(@NonNull MengineApplication _application) {
         if (OpButton.isInitialized() == false) {
             this.activateSemaphore("OpButtonReady", false);
 
             return;
         }
 
-        MengineUtils.performOnMainThread(() -> this.setupTabsOnMainThread(application));
+        MengineUtils.performOnMainThread(() -> this.setupTabsOnMainThread(_application));
     }
 
     @Override
-    public void onMenginePlatformStop(@NonNull MengineApplication application) {
+    public void onMenginePlatformStop(@NonNull MengineApplication _application) {
         MengineUtils.performOnMainThread(() -> this.deactivateSemaphore("OpButtonReady"));
     }
 
-    private void setupTabsOnMainThread(@NonNull MengineApplication application) {
+    private void setupTabsOnMainThread(@NonNull MengineApplication _application) {
         if (MengineFragmentEngine.INSTANCE.isMenginePlatformRun() == false) {
             return;
         }
@@ -211,7 +211,7 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
             return;
         }
 
-        MenginePluginExtensionManager.createExtensions("OpButton", application);
+        MenginePluginExtensionManager.createExtensions("OpButton", _application);
 
         this.activateSemaphore("OpButtonReady", true);
     }
@@ -224,17 +224,17 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
         return true;
     }
 
-    public void addCommandButton(@NonNull String tabName, @NonNull String identifier, @NonNull String title) {
-        MengineUtils.performOnMainThread(() -> this.addCommandButtonOnMainThread(tabName, identifier, title));
+    public void addCommandButton(@NonNull String _tabName, @NonNull String _identifier, @NonNull String _title) {
+        MengineUtils.performOnMainThread(() -> this.addCommandButtonOnMainThread(_tabName, _identifier, _title));
     }
 
-    private void addCommandButtonOnMainThread(@NonNull String tabName, @NonNull String identifier, @NonNull String title) {
+    private void addCommandButtonOnMainThread(@NonNull String _tabName, @NonNull String _identifier, @NonNull String _title) {
         if (OpButton.isInitialized() == false) {
             return;
         }
 
         OpButtonUI ui = OpButton.getUI();
-        OpButtonTab tab = ui.getOrCreateTab(tabName);
+        OpButtonTab tab = ui.getOrCreateTab(_tabName);
 
         OpButtonLayout layout = tab.getLayout();
 
@@ -242,61 +242,61 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
             layout = tab.horizontal();
         }
 
-        OpButtonButton button = layout.addButton(title);
-        button.setId(identifier);
-        button.onClick(action -> this.nativeCall("onOpButtonCommand", tabName, identifier));
-        m_commandTabs.add(tabName);
+        OpButtonButton button = layout.addButton(_title);
+        button.setId(_identifier);
+        button.onClick(_action -> this.nativeCall("onOpButtonCommand", _tabName, _identifier));
+        m_commandTabs.add(_tabName);
     }
 
-    public void setCommandTab(@NonNull String tabName, @NonNull String description) {
+    public void setCommandTab(@NonNull String _tabName, @NonNull String _description) {
         JSONObject layout;
 
         try {
-            layout = new JSONObject(description);
+            layout = new JSONObject(_description);
         } catch (JSONException exception) {
             throw new IllegalArgumentException("Invalid OpButton layout", exception);
         }
 
-        MengineUtils.performOnMainThread(() -> this.setCommandTabOnMainThread(tabName, layout));
+        MengineUtils.performOnMainThread(() -> this.setCommandTabOnMainThread(_tabName, layout));
     }
 
-    private void setCommandTabOnMainThread(@NonNull String tabName, @NonNull JSONObject description) {
+    private void setCommandTabOnMainThread(@NonNull String _tabName, @NonNull JSONObject _description) {
         if (OpButton.isInitialized() == false) {
             return;
         }
 
         OpButtonUI ui = OpButton.getUI();
-        boolean created = ui.getTab(tabName) == null;
-        OpButtonTab tab = ui.getOrCreateTab(tabName);
+        boolean created = ui.getTab(_tabName) == null;
+        OpButtonTab tab = ui.getOrCreateTab(_tabName);
 
         try {
-            tab.setJson(description, (identifier, action) -> {
-                JSONObject payload = action.getPayload();
+            tab.setJson(_description, (_identifier, _action) -> {
+                JSONObject payload = _action.getPayload();
                 Object value = payload == null ? null : payload.opt("value");
 
                 if (value == JSONObject.NULL) {
                     value = null;
                 }
 
-                this.nativeCall("onOpButtonPanelCommand", tabName, identifier, value);
+                this.nativeCall("onOpButtonPanelCommand", _tabName, _identifier, value);
             });
         } catch (IllegalArgumentException exception) {
             if (created == true) {
-                ui.removeTab(tabName);
+                ui.removeTab(_tabName);
             }
 
             throw exception;
         }
 
-        m_commandTabs.add(tabName);
+        m_commandTabs.add(_tabName);
     }
 
-    public void removeCommandTab(@NonNull String tabName) {
-        MengineUtils.performOnMainThread(() -> this.removeCommandTabOnMainThread(tabName));
+    public void removeCommandTab(@NonNull String _tabName) {
+        MengineUtils.performOnMainThread(() -> this.removeCommandTabOnMainThread(_tabName));
     }
 
-    private void removeCommandTabOnMainThread(@NonNull String tabName) {
-        if (m_commandTabs.remove(tabName) == false) {
+    private void removeCommandTabOnMainThread(@NonNull String _tabName) {
+        if (m_commandTabs.remove(_tabName) == false) {
             return;
         }
 
@@ -305,31 +305,31 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
         }
 
         OpButtonUI ui = OpButton.getUI();
-        ui.removeTab(tabName);
+        ui.removeTab(_tabName);
     }
 
-    public void sendLog(@NonNull OpButtonLogLevel level, @NonNull String message) {
-        OpButton.log(level, message);
+    public void sendLog(@NonNull OpButtonLogLevel _level, @NonNull String _message) {
+        OpButton.log(_level, _message);
     }
 
-    private static void putIfNotNull(@NonNull Map<String, Object> map, @NonNull String key, @Nullable Object value) {
-        if (value == null) {
+    private static void putIfNotNull(@NonNull Map<String, Object> _map, @NonNull String _key, @Nullable Object _value) {
+        if (_value == null) {
             return;
         }
 
-        map.put(key, value);
+        _map.put(_key, _value);
     }
 
-    private static void putAllIfNotNull(@NonNull Map<String, Object> target, @Nullable Map<String, Object> values) {
-        if (values == null) {
+    private static void putAllIfNotNull(@NonNull Map<String, Object> _target, @Nullable Map<String, Object> _values) {
+        if (_values == null) {
             return;
         }
 
-        if (values.isEmpty() == true) {
+        if (_values.isEmpty() == true) {
             return;
         }
 
-        for (Map.Entry<String, Object> entry : values.entrySet()) {
+        for (Map.Entry<String, Object> entry : _values.entrySet()) {
             Object value = entry.getValue();
 
             if (value == null) {
@@ -337,62 +337,62 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
             }
 
             String key = entry.getKey();
-            target.put(key, value);
+            _target.put(key, value);
         }
     }
 
-    private static String getOpButtonAdFormat(@Nullable MengineAdFormat adFormat) {
-        if (adFormat == MengineAdFormat.ADFORMAT_BANNER) {
+    private static String getOpButtonAdFormat(@Nullable MengineAdFormat _adFormat) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_BANNER) {
             return "BANNER";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_MREC) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_MREC) {
             return "MREC";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_LEADER) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_LEADER) {
             return "LEADER";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
             return "INTERSTITIAL";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_APPOPEN) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_APPOPEN) {
             return "APPOPEN";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_REWARDED) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_REWARDED) {
             return "REWARDED";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
             return "REWARDED_INTERSTITIAL";
         }
 
-        if (adFormat == MengineAdFormat.ADFORMAT_NATIVE) {
+        if (_adFormat == MengineAdFormat.ADFORMAT_NATIVE) {
             return "NATIVE";
         }
 
         return "UNKNOWN";
     }
 
-    private static String getOpButtonAdMediation(@Nullable MengineAdMediation adMediation) {
-        if (adMediation == MengineAdMediation.ADMEDIATION_APPLOVINMAX) {
+    private static String getOpButtonAdMediation(@Nullable MengineAdMediation _adMediation) {
+        if (_adMediation == MengineAdMediation.ADMEDIATION_APPLOVINMAX) {
             return "appLovin";
         }
 
-        if (adMediation == MengineAdMediation.ADMEDIATION_ADMOB) {
+        if (_adMediation == MengineAdMediation.ADMEDIATION_ADMOB) {
             return "adMob";
         }
 
         return "unknown";
     }
 
-    public void sendAnalyticsEvent(@NonNull MengineParamAnalyticsEvent param) {
+    public void sendAnalyticsEvent(@NonNull MengineParamAnalyticsEvent _param) {
         Map<String, Object> metadata = new LinkedHashMap<>();
-        MengineOpButtonPlugin.putAllIfNotNull(metadata, param.ANALYTICS_BASES);
-        MengineOpButtonPlugin.putAllIfNotNull(metadata, param.ANALYTICS_PARAMETERS);
+        MengineOpButtonPlugin.putAllIfNotNull(metadata, _param.ANALYTICS_BASES);
+        MengineOpButtonPlugin.putAllIfNotNull(metadata, _param.ANALYTICS_PARAMETERS);
 
         if (m_playerAllowed == false) {
             metadata.remove("install_id");
@@ -402,30 +402,30 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
             metadata.remove("acquisition_campaign");
         }
 
-        OpButton.event(param.ANALYTICS_NAME, metadata);
+        OpButton.event(_param.ANALYTICS_NAME, metadata);
     }
 
-    public void sendAdRevenue(@NonNull MengineParamAdRevenue revenue) {
+    public void sendAdRevenue(@NonNull MengineParamAdRevenue _revenue) {
         Map<String, Object> metadata = new LinkedHashMap<>();
-        String adPlatform = MengineOpButtonPlugin.getOpButtonAdMediation(revenue.ADREVENUE_MEDIATION);
+        String adPlatform = MengineOpButtonPlugin.getOpButtonAdMediation(_revenue.ADREVENUE_MEDIATION);
         MengineOpButtonPlugin.putIfNotNull(metadata, "ad_platform", adPlatform);
-        MengineOpButtonPlugin.putIfNotNull(metadata, "ad_unit_name", revenue.ADREVENUE_ADUNITID);
-        MengineOpButtonPlugin.putIfNotNull(metadata, "ad_source", revenue.ADREVENUE_NETWORK);
-        String adFormat = MengineOpButtonPlugin.getOpButtonAdFormat(revenue.ADREVENUE_FORMAT);
+        MengineOpButtonPlugin.putIfNotNull(metadata, "ad_unit_name", _revenue.ADREVENUE_ADUNITID);
+        MengineOpButtonPlugin.putIfNotNull(metadata, "ad_source", _revenue.ADREVENUE_NETWORK);
+        String adFormat = MengineOpButtonPlugin.getOpButtonAdFormat(_revenue.ADREVENUE_FORMAT);
         MengineOpButtonPlugin.putIfNotNull(metadata, "ad_format", adFormat);
-        MengineOpButtonPlugin.putIfNotNull(metadata, "placement", revenue.ADREVENUE_PLACEMENT);
-        MengineOpButtonPlugin.putIfNotNull(metadata, "precision", revenue.ADREVENUE_REVENUE_PRECISION);
-        metadata.put("value", revenue.ADREVENUE_REVENUE_VALUE);
-        MengineOpButtonPlugin.putIfNotNull(metadata, "currency", revenue.ADREVENUE_REVENUE_CURRENCY);
+        MengineOpButtonPlugin.putIfNotNull(metadata, "placement", _revenue.ADREVENUE_PLACEMENT);
+        MengineOpButtonPlugin.putIfNotNull(metadata, "precision", _revenue.ADREVENUE_REVENUE_PRECISION);
+        metadata.put("value", _revenue.ADREVENUE_REVENUE_VALUE);
+        MengineOpButtonPlugin.putIfNotNull(metadata, "currency", _revenue.ADREVENUE_REVENUE_CURRENCY);
 
         OpButton.revenue("ad_impression", metadata);
     }
 
-    public void sendInAppProducts(@NonNull List<MengineParamInAppProduct> products) {
-        int productCount = products.size();
+    public void sendInAppProducts(@NonNull List<MengineParamInAppProduct> _products) {
+        int productCount = _products.size();
         List<Map<String, Object>> catalog = new ArrayList<>(productCount);
 
-        for (MengineParamInAppProduct product : products) {
+        for (MengineParamInAppProduct product : _products) {
             Map<String, Object> entry = new LinkedHashMap<>();
             MengineOpButtonPlugin.putIfNotNull(entry, "product_id", product.INAPPPRODUCT_ID);
             MengineOpButtonPlugin.putIfNotNull(entry, "product_type", product.INAPPPRODUCT_TYPE);
@@ -441,69 +441,69 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
         OpButton.setInAppProducts(catalog);
     }
 
-    public void sendOwnedInAppProducts(@NonNull Set<String> products) {
-        List<String> ownedProducts = new ArrayList<>(products);
+    public void sendOwnedInAppProducts(@NonNull Set<String> _products) {
+        List<String> ownedProducts = new ArrayList<>(_products);
         Collections.sort(ownedProducts);
 
         OpButton.setOwnedInAppProducts(ownedProducts);
     }
 
-    public void sendInAppPurchase(@NonNull MengineParamInAppPurchase purchase) {
+    public void sendInAppPurchase(@NonNull MengineParamInAppPurchase _purchase) {
         List<String> productIds = new ArrayList<>();
 
-        if (purchase.INAPPPURCHASE_PRODUCTS != null) {
-            productIds.addAll(purchase.INAPPPURCHASE_PRODUCTS);
+        if (_purchase.INAPPPURCHASE_PRODUCTS != null) {
+            productIds.addAll(_purchase.INAPPPURCHASE_PRODUCTS);
         }
 
         Map<String, Object> metadata = new LinkedHashMap<>();
-        metadata.put("quantity", purchase.INAPPPURCHASE_QUANTITY);
-        metadata.put("acknowledged", purchase.INAPPPURCHASE_ACKNOWLEDGED);
-        metadata.put("consumable", purchase.INAPPPURCHASE_CONSUMABLE);
+        metadata.put("quantity", _purchase.INAPPPURCHASE_QUANTITY);
+        metadata.put("acknowledged", _purchase.INAPPPURCHASE_ACKNOWLEDGED);
+        metadata.put("consumable", _purchase.INAPPPURCHASE_CONSUMABLE);
 
-        OpButton.purchaseInApp(purchase.INAPPPURCHASE_TRANSACTION, productIds, metadata);
+        OpButton.purchaseInApp(_purchase.INAPPPURCHASE_TRANSACTION, productIds, metadata);
     }
 
-    public void acknowledgeAction(@NonNull String actionId, @Nullable JSONObject payload) {
-        OpButton.acknowledgeAction(actionId, payload);
-    }
-
-    @Override
-    public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
-        this.sendAnalyticsEvent(param);
+    public void acknowledgeAction(@NonNull String _actionId, @Nullable JSONObject _payload) {
+        OpButton.acknowledgeAction(_actionId, _payload);
     }
 
     @Override
-    public void onMengineAnalyticsScreenView(@NonNull MengineApplication application, @NonNull String screenType, @NonNull String screenName) {
-        OpButton.changeScreen(screenType, screenName);
+    public void onMengineAnalyticsEvent(@NonNull MengineApplication _application, @NonNull MengineParamAnalyticsEvent _param) {
+        this.sendAnalyticsEvent(_param);
     }
 
     @Override
-    public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
-        this.sendAdRevenue(revenue);
+    public void onMengineAnalyticsScreenView(@NonNull MengineApplication _application, @NonNull String _screenType, @NonNull String _screenName) {
+        OpButton.changeScreen(_screenType, _screenName);
     }
 
     @Override
-    public void onMengineSetInAppProducts(@NonNull MengineApplication application, @NonNull List<MengineParamInAppProduct> products) {
-        this.sendInAppProducts(products);
+    public void onMengineAdRevenue(@NonNull MengineApplication _application, @NonNull MengineParamAdRevenue _revenue) {
+        this.sendAdRevenue(_revenue);
     }
 
     @Override
-    public void onMenginePurchaseInAppProduct(@NonNull MengineApplication application, @NonNull MengineParamInAppPurchase purchase) {
-        this.sendInAppPurchase(purchase);
+    public void onMengineSetInAppProducts(@NonNull MengineApplication _application, @NonNull List<MengineParamInAppProduct> _products) {
+        this.sendInAppProducts(_products);
     }
 
     @Override
-    public void onMengineOwnedInAppProducts(@NonNull MengineApplication application, @NonNull Set<String> products) {
-        this.sendOwnedInAppProducts(products);
+    public void onMenginePurchaseInAppProduct(@NonNull MengineApplication _application, @NonNull MengineParamInAppPurchase _purchase) {
+        this.sendInAppPurchase(_purchase);
     }
 
     @Override
-    public void onOpButtonActionReceived(@NonNull OpButtonAction action) {
-        this.logInfo("Action received: widget=%s type=%s", action.getWidgetId(), action.getActionType());
+    public void onMengineOwnedInAppProducts(@NonNull MengineApplication _application, @NonNull Set<String> _products) {
+        this.sendOwnedInAppProducts(_products);
+    }
 
-        String actionId = action.getId();
-        int widgetId = action.getWidgetId();
-        OpButtonActionType actionType = action.getActionType();
+    @Override
+    public void onOpButtonActionReceived(@NonNull OpButtonAction _action) {
+        this.logInfo("Action received: widget=%s type=%s", _action.getWidgetId(), _action.getActionType());
+
+        String actionId = _action.getId();
+        int widgetId = _action.getWidgetId();
+        OpButtonActionType actionType = _action.getActionType();
         String actionTypeValue = actionType.getValue();
         this.nativeCall("onOpButtonActionReceived", actionId, widgetId, actionTypeValue);
     }
@@ -515,13 +515,13 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onOpButtonSessionWaitingApproval(@NonNull String requestId) {
-        this.logInfo("Waiting for approval: %s", requestId);
-        this.nativeCall("onOpButtonSessionWaitingApproval", requestId);
+    public void onOpButtonSessionWaitingApproval(@NonNull String _requestId) {
+        this.logInfo("Waiting for approval: %s", _requestId);
+        this.nativeCall("onOpButtonSessionWaitingApproval", _requestId);
     }
 
     @Override
-    public void onOpButtonSessionStarted(@NonNull String sessionToken) {
+    public void onOpButtonSessionStarted(@NonNull String _sessionToken) {
         this.logInfo("Session started");
         this.nativeCall("onOpButtonSessionStarted");
     }
@@ -545,29 +545,29 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onOpButtonSessionError(@NonNull OpButtonException exception) {
-        this.logException(exception, Map.of());
+    public void onOpButtonSessionError(@NonNull OpButtonException _exception) {
+        this.logException(_exception, Map.of());
 
-        String message = exception.getMessage();
+        String message = _exception.getMessage();
         this.nativeCall("onOpButtonSessionError", message);
     }
 
     @Override
-    public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
+    public void onMengineLog(@NonNull MengineApplication _application, @NonNull MengineParamLoggerMessage _message) {
         MengineTag serviceTag = this.getServiceTag();
 
-        if (message.MESSAGE_CATEGORY.equals(serviceTag) == true) {
+        if (_message.MESSAGE_CATEGORY.equals(serviceTag) == true) {
             return;
         }
 
         OpButtonLogLevel level;
 
-        switch (message.MESSAGE_LEVEL) {
+        switch (_message.MESSAGE_LEVEL) {
             case MengineLog.LM_FATAL:
                 level = OpButtonLogLevel.CRITICAL;
                 break;
             case MengineLog.LM_ERROR:
-                if (MengineLog.isFilter(message.MESSAGE_FILTER, MengineLog.LFILTER_EXCEPTION) == true) {
+                if (MengineLog.isFilter(_message.MESSAGE_FILTER, MengineLog.LFILTER_EXCEPTION) == true) {
                     level = OpButtonLogLevel.EXCEPTION;
                 } else {
                     level = OpButtonLogLevel.ERROR;
@@ -589,42 +589,42 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
                 return;
         }
 
-        OpButton.log(level, message.MESSAGE_DATA, message.MESSAGE_CATEGORY.toString(), message.MESSAGE_THREAD);
+        OpButton.log(level, _message.MESSAGE_DATA, _message.MESSAGE_CATEGORY.toString(), _message.MESSAGE_THREAD);
     }
 
     @Override
-    public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
+    public void onMengineException(@NonNull MengineApplication _application, @NonNull MengineParamLoggerException _exception) {
         MengineTag serviceTag = this.getServiceTag();
 
-        if (exception.EXCEPTION_CATEGORY.equals(serviceTag) == true) {
+        if (_exception.EXCEPTION_CATEGORY.equals(serviceTag) == true) {
             return;
         }
 
-        String message = exception.EXCEPTION_THROWABLE.getMessage();
+        String message = _exception.EXCEPTION_THROWABLE.getMessage();
         if (message == null) {
-            message = exception.EXCEPTION_THROWABLE.toString();
+            message = _exception.EXCEPTION_THROWABLE.toString();
         }
-        OpButton.log(OpButtonLogLevel.EXCEPTION, message, exception.EXCEPTION_CATEGORY.toString(), exception.EXCEPTION_THREAD);
+        OpButton.log(OpButtonLogLevel.EXCEPTION, message, _exception.EXCEPTION_CATEGORY.toString(), _exception.EXCEPTION_THREAD);
     }
 
     @Override
-    public void onOpButtonLoggerMessage(@NonNull OpButtonLogLevel level, @NonNull String tag, @NonNull String message, @Nullable Throwable throwable) {
-        switch (level) {
+    public void onOpButtonLoggerMessage(@NonNull OpButtonLogLevel _level, @NonNull String _tag, @NonNull String _message, @Nullable Throwable _throwable) {
+        switch (_level) {
             case DEBUG:
-                this.logDebug("[%s] %s", tag, message);
+                this.logDebug("[%s] %s", _tag, _message);
                 break;
             case INFO:
-                this.logInfo("[%s] %s", tag, message);
+                this.logInfo("[%s] %s", _tag, _message);
                 break;
             case WARNING:
-                this.logWarning("[%s] %s", tag, message);
+                this.logWarning("[%s] %s", _tag, _message);
                 break;
             case ERROR:
             case CRITICAL:
-                this.logError("[%s] %s", tag, message);
+                this.logError("[%s] %s", _tag, _message);
                 break;
             case EXCEPTION:
-                this.logException(throwable, Map.of("tag", tag, "message", message));
+                this.logException(_throwable, Map.of("tag", _tag, "message", _message));
                 break;
         }
     }

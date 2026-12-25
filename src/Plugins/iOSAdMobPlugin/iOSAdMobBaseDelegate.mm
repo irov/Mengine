@@ -11,18 +11,18 @@
     BOOL m_loadPending;
 }
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId
-                                           adFormat:(NSString * _Nonnull)adFormat
-                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement {
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId
+                                           adFormat:(NSString * _Nonnull)_adFormat
+                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_adUnitId = adUnitId;
-    self.m_adFormat = adFormat;
-    self.m_advertisement = advertisement;
+    self.m_adUnitId = _adUnitId;
+    self.m_adFormat = _adFormat;
+    self.m_advertisement = _advertisement;
 
     self.m_requestAttempt = 0;
     self.m_enumeratorRequest = 0;
@@ -32,15 +32,15 @@
     return self;
 }
 
-- (NSDictionary * _Nonnull) getGADResponseInfoParams:(GADResponseInfo * _Nullable) responseInfo {
+- (NSDictionary * _Nonnull) getGADResponseInfoParams:(GADResponseInfo * _Nullable) _responseInfo {
     NSMutableDictionary * params = [NSMutableDictionary dictionary];
 
-    if (responseInfo != nil) {
-        if (responseInfo.responseIdentifier != nil) {
-            [params setObject:responseInfo.responseIdentifier forKey:@"responseIdentifier"];
+    if (_responseInfo != nil) {
+        if (_responseInfo.responseIdentifier != nil) {
+            [params setObject:_responseInfo.responseIdentifier forKey:@"responseIdentifier"];
         }
-        if (responseInfo.loadedAdNetworkResponseInfo != nil) {
-            GADAdNetworkResponseInfo * loadedInfo = responseInfo.loadedAdNetworkResponseInfo;
+        if (_responseInfo.loadedAdNetworkResponseInfo != nil) {
+            GADAdNetworkResponseInfo * loadedInfo = _responseInfo.loadedAdNetworkResponseInfo;
             if (loadedInfo.adNetworkClassName != nil) {
                 [params setObject:loadedInfo.adNetworkClassName forKey:@"adNetworkClassName"];
             }
@@ -54,17 +54,17 @@
     return params;
 }
 
-- (NSDictionary * _Nonnull) getGADAdErrorParams:(NSError * _Nonnull) error {
+- (NSDictionary * _Nonnull) getGADAdErrorParams:(NSError * _Nonnull) _error {
     NSMutableDictionary * params = [NSMutableDictionary dictionary];
 
-    [params setObject:@(error.code) forKey:@"code"];
+    [params setObject:@(_error.code) forKey:@"code"];
 
-    if (error.localizedDescription != nil) {
-        [params setObject:error.localizedDescription forKey:@"message"];
+    if (_error.localizedDescription != nil) {
+        [params setObject:_error.localizedDescription forKey:@"message"];
     }
 
-    if (error.userInfo != nil) {
-        NSDictionary * userInfo = error.userInfo;
+    if (_error.userInfo != nil) {
+        NSDictionary * userInfo = _error.userInfo;
 
         if (userInfo[@"NSUnderlyingError"] != nil) {
             NSError * underlyingError = userInfo[@"NSUnderlyingError"];
@@ -78,9 +78,9 @@
     return params;
 }
 
-- (void) log:(NSString * _Nonnull) method {
+- (void) log:(NSString * _Nonnull) _method {
     IOS_LOGGER_INFO(@"admob", @"[AdMob] %@: %@ adUnitId: %@ request: %ld attempt: %ld"
-        , method
+        , _method
         , self.m_adFormat
         , self.m_adUnitId
         , self.m_requestId
@@ -88,23 +88,23 @@
     );
 }
 
-- (void) log:(NSString * _Nonnull) method withParams:(NSDictionary * _Nonnull) params {
+- (void) log:(NSString * _Nonnull) _method withParams:(NSDictionary * _Nonnull) _params {
     IOS_LOGGER_INFO(@"admob", @"[AdMob] %@: %@ adUnitId: %@ request: %ld attempt: %ld %@"
-        , method
+        , _method
         , self.m_adFormat
         , self.m_adUnitId
         , self.m_requestId
         , self.m_requestAttempt
-        , params
+        , _params
     );
 }
 
-- (void) log:(NSString * _Nonnull) method withError:(NSError * _Nonnull) error {
+- (void) log:(NSString * _Nonnull) _method withError:(NSError * _Nonnull) _error {
 #if defined(MENGINE_DEBUG)
-    NSDictionary * errorParams = [self getGADAdErrorParams:error];
+    NSDictionary * errorParams = [self getGADAdErrorParams:_error];
 
     IOS_LOGGER_INFO(@"admob", @"[AdMob] %@: %@ adUnitId: %@ request: %ld attempt: %ld with error: %@"
-        , method
+        , _method
         , self.m_adFormat
         , self.m_adUnitId
         , self.m_requestId
@@ -173,7 +173,7 @@
     return requestTimeMillisec;
 }
 
-- (void) event:(NSString * _Nonnull)name params:(NSDictionary<NSString*, id> * _Nonnull)params {
+- (void) event:(NSString * _Nonnull)_name params:(NSDictionary<NSString*, id> * _Nonnull)_params {
     NSInteger requestTimeMillisec = [self getRequestTimeMillisec];
 
     NSMutableDictionary<NSString*, id> * total_params = [@{
@@ -183,13 +183,13 @@
         @"request_attempt": @(self.m_requestAttempt)
     } mutableCopy];
 
-    [total_params addEntriesFromDictionary:params];
+    [total_params addEntriesFromDictionary:_params];
 
-    [iOSAnalytics eventSystem:name params:total_params];
+    [iOSAnalytics eventSystem:_name params:total_params];
 }
 
-- (void) eventRevenue:(GADAdValue * _Nonnull)adValue responseInfo:(GADResponseInfo * _Nullable)responseInfo placement:(NSString * _Nullable)placement format:(NSString * _Nonnull)format {
-    GADAdNetworkResponseInfo * loadedInfo = responseInfo.loadedAdNetworkResponseInfo;
+- (void) eventRevenue:(GADAdValue * _Nonnull)_adValue responseInfo:(GADResponseInfo * _Nullable)_responseInfo placement:(NSString * _Nullable)_placement format:(NSString * _Nonnull)_format {
+    GADAdNetworkResponseInfo * loadedInfo = _responseInfo.loadedAdNetworkResponseInfo;
 
     NSString * revenueSource = @"AdMob";
     NSString * revenueNetworkPlacement = @"";
@@ -209,13 +209,13 @@
     iOSAdRevenueParam * revenue = [[iOSAdRevenueParam alloc] init];
     revenue.REVENUE_PLATFORM = @"AdMob";
     revenue.REVENUE_COUNTRY_CODE = @"";
-    revenue.REVENUE_PLACEMENT = placement;
+    revenue.REVENUE_PLACEMENT = _placement;
     revenue.REVENUE_NETWORK_PLACEMENT = revenueNetworkPlacement;
     revenue.REVENUE_SOURCE = revenueSource;
-    revenue.REVENUE_FORMAT = format;
+    revenue.REVENUE_FORMAT = _format;
     revenue.REVENUE_UNIT = self.m_adUnitId;
-    revenue.REVENUE_CURRENCY = adValue.currencyCode;
-    revenue.REVENUE_VALUE = adValue.value;
+    revenue.REVENUE_CURRENCY = _adValue.currencyCode;
+    revenue.REVENUE_VALUE = _adValue.value;
 
     [iOSDetail adRevenue:revenue];
 }
@@ -227,8 +227,8 @@
     return request;
 }
 
-- (void) setAdFreeze:(BOOL)freeze {
-    [self.m_advertisement setAdFreeze:self.m_adUnitId freeze:freeze];
+- (void) setAdFreeze:(BOOL)_freeze {
+    [self.m_advertisement setAdFreeze:self.m_adUnitId freeze:_freeze];
 }
 
 @end

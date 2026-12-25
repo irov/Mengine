@@ -17,8 +17,8 @@
 
 @implementation iOSAdMobRewardedDelegate
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement {
-    self = [super initWithAdUnitIdentifier:adUnitId adFormat:@"rewarded" advertisement:advertisement];
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement {
+    self = [super initWithAdUnitIdentifier:_adUnitId adFormat:@"rewarded" advertisement:_advertisement];
 
     if (self == nil) {
         return nil;
@@ -45,31 +45,31 @@
     }
 }
 
-- (void) eventRewarded:(NSString * _Nonnull) eventName params:(NSDictionary<NSString *, id> * _Nullable) params {
-    [self event:[@"mng_admob_rewarded_" stringByAppendingString:eventName] params:params];
+- (void) eventRewarded:(NSString * _Nonnull) _eventName params:(NSDictionary<NSString *, id> * _Nullable) _params {
+    [self event:[@"mng_admob_rewarded_" stringByAppendingString:_eventName] params:_params];
 }
 
-- (BOOL) canOffer:(NSString * _Nonnull)placement {
+- (BOOL) canOffer:(NSString * _Nonnull)_placement {
     BOOL ready = (self.m_rewardedAd != nil);
 
-    [self log:@"canOffer" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"canOffer" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     [self eventRewarded:@"offer" params:@{
-        @"placement": placement,
+        @"placement": _placement,
         @"ready": @(ready)
     }];
 
     return ready;
 }
 
-- (BOOL) canYouShow:(NSString * _Nonnull)placement {
+- (BOOL) canYouShow:(NSString * _Nonnull)_placement {
     BOOL ready = (self.m_rewardedAd != nil);
 
-    [self log:@"canYouShow" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"canYouShow" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     if (ready == NO) {
         [self eventRewarded:@"show" params:@{
-            @"placement": placement,
+            @"placement": _placement,
             @"ready": @(NO)
         }];
 
@@ -83,13 +83,13 @@
     return YES;
 }
 
-- (BOOL) show:(NSString * _Nonnull)placement {
+- (BOOL) show:(NSString * _Nonnull)_placement {
     BOOL ready = (self.m_rewardedAd != nil);
 
-    [self log:@"show" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"show" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     [self eventRewarded:@"show" params:@{
-        @"placement": placement,
+        @"placement": _placement,
         @"ready": @(ready)
     }];
 
@@ -97,7 +97,7 @@
         return NO;
     }
 
-    self.m_placement = placement;
+    self.m_placement = _placement;
 
     self.m_showing = YES;
 
@@ -127,19 +127,19 @@
         [strongSelf log:@"userDidEarnReward"];
 
         [strongSelf eventRewarded:@"rewarded" params:@{
-            @"placement": placement,
+            @"placement": _placement,
             @"label": reward.type != nil ? reward.type : @"",
             @"amount": @(reward.amount.doubleValue)
         }];
 
-        [strongSelf.m_advertisement onAdUserRewarded:placement];
+        [strongSelf.m_advertisement onAdUserRewarded:_placement];
 
         id<iOSAdvertisementCallbackInterface> callback = [[iOSAdMobPlugin sharedInstance] getAdvertisementRewardedCallback];
 
         if (callback != nil) {
             NSString * label = reward.type != nil ? reward.type : @"";
             NSInteger amount = (NSInteger)reward.amount.doubleValue;
-            [callback oniOSAdvertisementUserRewarded:placement withLabel:label withAmount:amount];
+            [callback oniOSAdvertisementUserRewarded:_placement withLabel:label withAmount:amount];
         }
     }];
 
@@ -167,19 +167,19 @@
 
     [GADRewardedAd loadWithAdUnitID:self.m_adUnitId
                              request:request
-                   completionHandler:^(GADRewardedAd * _Nullable rewardedAd, NSError * _Nullable error) {
+                   completionHandler:^(GADRewardedAd * _Nullable _rewardedAd, NSError * _Nullable _error) {
         __strong iOSAdMobRewardedDelegate * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
             return;
         }
 
-        if (error != nil) {
-            [strongSelf log:@"loadWithAdUnitID:completionHandler" withError:error];
+        if (_error != nil) {
+            [strongSelf log:@"loadWithAdUnitID:completionHandler" withError:_error];
 
             [strongSelf eventRewarded:@"load_failed" params:@{
-                @"error": [strongSelf getGADAdErrorParams:error],
-                @"error_code": @(error.code)
+                @"error": [strongSelf getGADAdErrorParams:_error],
+                @"error_code": @(_error.code)
             }];
 
             [strongSelf retryLoadAd];
@@ -187,17 +187,17 @@
             return;
         }
 
-        if (rewardedAd == nil) {
+        if (_rewardedAd == nil) {
             return;
         }
 
-        rewardedAd.fullScreenContentDelegate = strongSelf;
-        strongSelf.m_rewardedAd = rewardedAd;
+        _rewardedAd.fullScreenContentDelegate = strongSelf;
+        strongSelf.m_rewardedAd = _rewardedAd;
 
-        [strongSelf log:@"loadWithAdUnitID:completionHandler" withParams:[strongSelf getGADResponseInfoParams:rewardedAd.responseInfo]];
+        [strongSelf log:@"loadWithAdUnitID:completionHandler" withParams:[strongSelf getGADResponseInfoParams:_rewardedAd.responseInfo]];
 
         [strongSelf eventRewarded:@"loaded" params:@{
-            @"response": [strongSelf getGADResponseInfoParams:rewardedAd.responseInfo]
+            @"response": [strongSelf getGADResponseInfoParams:_rewardedAd.responseInfo]
         }];
 
         strongSelf.m_requestAttempt = 0;
@@ -229,7 +229,7 @@
     [callback oniOSAdvertisementRevenuePaid:placement withRevenue:revenue];
 }
 
-- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adWillPresentFullScreenContent"];
 
     [self eventRewarded:@"will_present" params:@{}];
@@ -237,18 +237,18 @@
     [self setAdFreeze:YES];
 }
 
-- (void)adWillDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adWillDismissFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adWillDismissFullScreenContent"];
 
     [self eventRewarded:@"will_dismiss" params:@{}];
 }
 
-- (void)ad:(id<GADFullScreenPresentingAd>)ad didFailToPresentFullScreenContentWithError:(NSError *)error {
-    [self log:@"ad:didFailToPresentFullScreenContentWithError" withError:error];
+- (void)ad:(id<GADFullScreenPresentingAd>)_ad didFailToPresentFullScreenContentWithError:(NSError *)_error {
+    [self log:@"ad:didFailToPresentFullScreenContentWithError" withError:_error];
 
     [self eventRewarded:@"present_failed" params:@{
-        @"error": [self getGADAdErrorParams:error],
-        @"error_code": @(error.code)
+        @"error": [self getGADAdErrorParams:_error],
+        @"error_code": @(_error.code)
     }];
 
     [self setAdFreeze:NO];
@@ -260,7 +260,7 @@
     id<iOSAdvertisementCallbackInterface> callback = [[iOSAdMobPlugin sharedInstance] getAdvertisementRewardedCallback];
 
     if (callback != nil) {
-        [callback oniOSAdvertisementShowFailed:self.m_placement withError:error.code];
+        [callback oniOSAdvertisementShowFailed:self.m_placement withError:_error.code];
     }
 
     self.m_placement = nil;
@@ -268,7 +268,7 @@
     [self loadAd];
 }
 
-- (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adDidDismissFullScreenContent"];
 
     [self eventRewarded:@"dismissed" params:@{}];
@@ -290,13 +290,13 @@
     [self loadAd];
 }
 
-- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adDidRecordImpression"];
 
     [self eventRewarded:@"impression" params:@{}];
 }
 
-- (void)adDidRecordClick:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidRecordClick:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adDidRecordClick"];
 
     [self eventRewarded:@"clicked" params:@{}];

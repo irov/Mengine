@@ -46,18 +46,18 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
     protected int m_requestAttempt;
     protected long m_requestTimestamp;
 
-    public MengineAppLovinBase(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAdFormat adFormat, @NonNull String adUnitId) {
-        m_adService = adService;
-        m_plugin = plugin;
-        m_adFormat = adFormat;
-        m_adUnitId = adUnitId;
+    public MengineAppLovinBase(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAdFormat _adFormat, @NonNull String _adUnitId) {
+        m_adService = _adService;
+        m_plugin = _plugin;
+        m_adFormat = _adFormat;
+        m_adUnitId = _adUnitId;
 
-        MengineAdResponseInterface response = adService.getAdResponse();
-        MengineAdFormat format = MengineAppLovinBase.getAdFormat(adFormat);
-        m_fullscreenAdShow = new MengineFullscreenAdShow(response, MengineAdMediation.ADMEDIATION_APPLOVINMAX, format, activity -> {
+        MengineAdResponseInterface response = _adService.getAdResponse();
+        MengineAdFormat format = MengineAppLovinBase.getAdFormat(_adFormat);
+        m_fullscreenAdShow = new MengineFullscreenAdShow(response, MengineAdMediation.ADMEDIATION_APPLOVINMAX, format, _activity -> {
             MengineActivity currentActivity = m_plugin.getMengineActivity();
 
-            if (MengineUtils.isCurrentActivity(activity, currentActivity) == false) {
+            if (MengineUtils.isCurrentActivity(_activity, currentActivity) == false) {
                 return false;
             }
 
@@ -81,16 +81,16 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
         //Empty
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
         //Empty
     }
 
-    public void firstLoadAd(@NonNull MengineAppLovinMediationLoadInterface loadCallback) {
+    public void firstLoadAd(@NonNull MengineAppLovinMediationLoadInterface _loadCallback) {
         final List<MengineAppLovinMediationInterface> mediations = m_plugin.getMediations();
 
         if (mediations.isEmpty() == false) {
@@ -98,17 +98,17 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
 
             MengineAppLovinMediationLoadedCallback adLoadCallback = new MengineAppLovinMediationLoadedCallback() {
                 @Override
-                public void onAdLoaded(MengineAppLovinMediationInterface mediation) {
-                    this.onAdLoadComplete(mediation);
+                public void onAdLoaded(MengineAppLovinMediationInterface _mediation) {
+                    this.onAdLoadComplete(_mediation);
                 }
 
                 @Override
-                public void onAdLoadFailed(@NonNull MengineAppLovinMediationInterface mediation, @NonNull Exception exception) {
-                    this.onAdLoadComplete(mediation);
+                public void onAdLoadFailed(@NonNull MengineAppLovinMediationInterface _mediation, @NonNull Exception _exception) {
+                    this.onAdLoadComplete(_mediation);
                 }
 
-                private void onAdLoadComplete(@NonNull MengineAppLovinMediationInterface mediation) {
-                    loadMediations.remove(mediation);
+                private void onAdLoadComplete(@NonNull MengineAppLovinMediationInterface _mediation) {
+                    loadMediations.remove(_mediation);
 
                     if (loadMediations.isEmpty()) {
                         MengineUtils.performOnMainThread(() -> {
@@ -120,7 +120,7 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
 
             for (MengineAppLovinMediationInterface mediation : mediations) {
                 try {
-                    loadCallback.onAdLoad(mediation, adLoadCallback);
+                    _loadCallback.onAdLoad(mediation, adLoadCallback);
                 } catch (final MengineServiceInvalidInitializeException e) {
                     m_plugin.logException(e, Map.of());
 
@@ -163,18 +163,18 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         return requestTime;
     }
 
-    protected String getMAAdParams(@NonNull MaxAd ad) {
-        MaxAdFormat format = ad.getFormat();
+    protected String getMAAdParams(@NonNull MaxAd _ad) {
+        MaxAdFormat format = _ad.getFormat();
         String formatLabel = format.getLabel();
-        AppLovinSdkUtils.Size size = ad.getSize();
+        AppLovinSdkUtils.Size size = _ad.getSize();
         int sizeWidth = size.getWidth();
         int sizeHeight = size.getHeight();
         List<Integer> dimensions = List.of(sizeWidth, sizeHeight);
-        String adUnitId = ad.getAdUnitId();
-        String networkName = ad.getNetworkName();
-        String networkPlacement = ad.getNetworkPlacement();
-        double revenue = ad.getRevenue();
-        String revenuePrecision = ad.getRevenuePrecision();
+        String adUnitId = _ad.getAdUnitId();
+        String networkName = _ad.getNetworkName();
+        String networkPlacement = _ad.getNetworkPlacement();
+        double revenue = _ad.getRevenue();
+        String revenuePrecision = _ad.getRevenuePrecision();
 
         Map<String, Object> params = new HashMap<>();
         params.put("format", formatLabel);
@@ -185,25 +185,25 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         params.put("revenue", revenue);
         params.put("revenue_precision", revenuePrecision);
 
-        String creativeId = ad.getCreativeId();
+        String creativeId = _ad.getCreativeId();
 
         if (creativeId != null) {
             params.put("creative_identifier", creativeId);
         }
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         if (placement != null) {
             params.put("placement", placement);
         }
 
-        String dspName = ad.getDspName();
+        String dspName = _ad.getDspName();
 
         if (dspName != null) {
             params.put("dsp_name", dspName);
         }
 
-        String dspId = ad.getDspId();
+        String dspId = _ad.getDspId();
 
         if (dspId != null) {
             params.put("dsp_id", dspId);
@@ -214,12 +214,12 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         return json;
     }
 
-    protected String getMaxErrorParams(@NonNull MaxError error) {
-        int code = error.getCode();
-        String message = error.getMessage();
-        int mediatedNetworkErrorCode = error.getMediatedNetworkErrorCode();
-        String mediatedNetworkErrorMessage = error.getMediatedNetworkErrorMessage();
-        long latency = error.getRequestLatencyMillis();
+    protected String getMaxErrorParams(@NonNull MaxError _error) {
+        int code = _error.getCode();
+        String message = _error.getMessage();
+        int mediatedNetworkErrorCode = _error.getMediatedNetworkErrorCode();
+        String mediatedNetworkErrorMessage = _error.getMediatedNetworkErrorMessage();
+        long latency = _error.getRequestLatencyMillis();
 
         Map<String, Object> params = new HashMap<>();
         params.put("code", code);
@@ -233,14 +233,14 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         return json;
     }
 
-    protected void setState(@NonNull @Size(min = 1L, max = 1024L) String name, Object value) {
-        m_plugin.setState(name, value);
+    protected void setState(@NonNull @Size(min = 1L, max = 1024L) String _name, Object _value) {
+        m_plugin.setState(_name, _value);
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildAdEvent(@Size(min = 1, max = 40) String name) {
+    protected MengineAnalyticsEventBuilderInterface buildAdEvent(@Size(min = 1, max = 40) String _name) {
         long requestTime = this.getRequestTime();
 
-        MengineAnalyticsEventBuilderInterface eventBuilder = m_plugin.buildEvent(name);
+        MengineAnalyticsEventBuilderInterface eventBuilder = m_plugin.buildEvent(_name);
 
         eventBuilder.addParameterString("ad_unit_id", m_adUnitId);
         eventBuilder.addParameterLong("request_id", m_requestId);
@@ -250,18 +250,18 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         return eventBuilder;
     }
 
-    protected void log(String callback) {
-        this.log(callback, null);
+    protected void log(String _callback) {
+        this.log(_callback, null);
     }
 
-    protected void log(String callback, Map<String, Object> params) {
+    protected void log(String _callback, Map<String, Object> _params) {
         StringBuilder sb = new StringBuilder(512);
 
         String label = m_adFormat.getLabel();
 
-        sb.append(String.format(Locale.US, "[%s] %s ", label, callback));
+        sb.append(String.format(Locale.US, "[%s] %s ", label, _callback));
 
-        this.writeParams(sb, params);
+        this.writeParams(sb, _params);
         this.writeBaseInfo(sb);
 
         sb.setLength(sb.length() - 1); //remove last ' '
@@ -271,12 +271,12 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         m_plugin.logInfo("%s", message);
     }
 
-    protected void logError(String callback, Exception e) {
+    protected void logError(String _callback, Exception _e) {
         StringBuilder sb = new StringBuilder(1024);
 
         String label = m_adFormat.getLabel();
 
-        sb.append(String.format(Locale.US, "[%s] %s exception: %s ", label, callback, e.getMessage()));
+        sb.append(String.format(Locale.US, "[%s] %s exception: %s ", label, _callback, _e.getMessage()));
 
         this.writeBaseInfo(sb);
 
@@ -287,22 +287,22 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         m_plugin.logError("%s", message);
     }
 
-    protected void logMaxAd(String callback, @NonNull MaxAd ad) {
-        this.logMaxAd(callback, ad, null);
+    protected void logMaxAd(String _callback, @NonNull MaxAd _ad) {
+        this.logMaxAd(_callback, _ad, null);
     }
 
-    protected void logMaxAd(String callback, @NonNull MaxAd ad, Map<String, Object> params) {
+    protected void logMaxAd(String _callback, @NonNull MaxAd _ad, Map<String, Object> _params) {
         StringBuilder sb = new StringBuilder(2048);
 
         String label = m_adFormat.getLabel();
 
-        sb.append(String.format(Locale.US, "[%s] %s ", label, callback));
+        sb.append(String.format(Locale.US, "[%s] %s ", label, _callback));
 
-        this.writeParams(sb, params);
+        this.writeParams(sb, _params);
         this.writeBaseInfo(sb);
-        this.writeMaxAdBaseInfo(sb, ad);
+        this.writeMaxAdBaseInfo(sb, _ad);
 
-        MaxAdWaterfallInfo waterfall = ad.getWaterfall();
+        MaxAdWaterfallInfo waterfall = _ad.getWaterfall();
 
         this.writeMaxAdWaterfallInfo(sb, waterfall);
 
@@ -313,26 +313,26 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         m_plugin.logInfo("%s", message);
     }
 
-    protected void logMaxAdReward(String callback, @NonNull MaxAd ad, MaxReward reward) {
-        this.logMaxAdReward(callback, ad, reward, null);
+    protected void logMaxAdReward(String _callback, @NonNull MaxAd _ad, MaxReward _reward) {
+        this.logMaxAdReward(_callback, _ad, _reward, null);
     }
 
-    protected void logMaxAdReward(String callback, @NonNull MaxAd ad, MaxReward reward, Map<String, Object> params) {
+    protected void logMaxAdReward(String _callback, @NonNull MaxAd _ad, MaxReward _reward, Map<String, Object> _params) {
         StringBuilder sb = new StringBuilder(2048);
 
         String label = m_adFormat.getLabel();
 
-        sb.append(String.format(Locale.US, "[%s] %s ", label, callback));
+        sb.append(String.format(Locale.US, "[%s] %s ", label, _callback));
 
-        this.writeParams(sb, params);
+        this.writeParams(sb, _params);
         this.writeBaseInfo(sb);
-        this.writeMaxAdBaseInfo(sb, ad);
+        this.writeMaxAdBaseInfo(sb, _ad);
 
-        MaxAdWaterfallInfo waterfall = ad.getWaterfall();
+        MaxAdWaterfallInfo waterfall = _ad.getWaterfall();
 
         this.writeBaseInfo(sb);
         this.writeMaxAdWaterfallInfo(sb, waterfall);
-        this.writeMaxReward(sb, reward);
+        this.writeMaxReward(sb, _reward);
 
         sb.setLength(sb.length() - 1); //remove last ' '
 
@@ -341,29 +341,29 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         m_plugin.logInfo("%s", message);
     }
 
-    protected void logMaxError(String callback, @NonNull MaxError error) {
-        this.logMaxError(callback, error, null);
+    protected void logMaxError(String _callback, @NonNull MaxError _error) {
+        this.logMaxError(_callback, _error, null);
     }
 
-    protected void logMaxError(String callback, @NonNull MaxError error, Map<String, Object> params) {
+    protected void logMaxError(String _callback, @NonNull MaxError _error, Map<String, Object> _params) {
         StringBuilder sb = new StringBuilder(1024);
 
         String label = m_adFormat.getLabel();
 
-        sb.append(String.format(Locale.US, "[%s] %s ", label, callback));
+        sb.append(String.format(Locale.US, "[%s] %s ", label, _callback));
 
-        this.writeParams(sb, params);
+        this.writeParams(sb, _params);
         this.writeBaseInfo(sb);
 
-        int errorCode = error.getCode();
-        String errorMessage = error.getMessage();
-        int mediatedNetworkErrorCode = error.getMediatedNetworkErrorCode();
-        String mediatedNetworkErrorMessage = error.getMediatedNetworkErrorMessage();
+        int errorCode = _error.getCode();
+        String errorMessage = _error.getMessage();
+        int mediatedNetworkErrorCode = _error.getMediatedNetworkErrorCode();
+        String mediatedNetworkErrorMessage = _error.getMediatedNetworkErrorMessage();
 
         sb.append(String.format(Locale.US, "MaxError: code: %d message: %s ", errorCode, errorMessage));
         sb.append(String.format(Locale.US, "MediatedNetwork: code: %d message: %s ", mediatedNetworkErrorCode, mediatedNetworkErrorMessage));
 
-        MaxAdWaterfallInfo waterfall = error.getWaterfall();
+        MaxAdWaterfallInfo waterfall = _error.getWaterfall();
 
         this.writeMaxAdWaterfallInfo(sb, waterfall);
 
@@ -374,139 +374,139 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         m_plugin.logInfo("%s", message);
     }
 
-    protected void writeParams(StringBuilder sb, Map<String, Object> params) {
-        if (params == null) {
+    protected void writeParams(StringBuilder _sb, Map<String, Object> _params) {
+        if (_params == null) {
             return;
         }
 
-        sb.append(String.format(Locale.US, "%s ", params));
+        _sb.append(String.format(Locale.US, "%s ", _params));
     }
 
-    protected void writeBaseInfo(StringBuilder sb) {
+    protected void writeBaseInfo(StringBuilder _sb) {
         long requestTime = this.getRequestTime();
 
-        sb.append(String.format(Locale.US, "AdUnitId: %s ", m_adUnitId));
-        sb.append(String.format(Locale.US, "RequestId: %d ", m_requestId));
-        sb.append(String.format(Locale.US, "RequestTime: %d ", requestTime));
-        sb.append(String.format(Locale.US, "RetryAttempt: %d ", m_requestAttempt));
+        _sb.append(String.format(Locale.US, "AdUnitId: %s ", m_adUnitId));
+        _sb.append(String.format(Locale.US, "RequestId: %d ", m_requestId));
+        _sb.append(String.format(Locale.US, "RequestTime: %d ", requestTime));
+        _sb.append(String.format(Locale.US, "RetryAttempt: %d ", m_requestAttempt));
     }
 
-    protected void writeMaxAdBaseInfo(StringBuilder sb, @NonNull MaxAd ad) {
-        sb.append("{Ad} -> ");
+    protected void writeMaxAdBaseInfo(StringBuilder _sb, @NonNull MaxAd _ad) {
+        _sb.append("{Ad} -> ");
 
-        MaxAdFormat format = ad.getFormat();
+        MaxAdFormat format = _ad.getFormat();
         String formatLabel = format.getLabel();
-        sb.append(String.format(Locale.US, "Format: %s ", formatLabel));
+        _sb.append(String.format(Locale.US, "Format: %s ", formatLabel));
 
-        AppLovinSdkUtils.Size size = ad.getSize();
+        AppLovinSdkUtils.Size size = _ad.getSize();
         int sizeWidth = size.getWidth();
         int sizeHeight = size.getHeight();
-        sb.append(String.format(Locale.US, "Size: %d x %d ", sizeWidth, sizeHeight));
+        _sb.append(String.format(Locale.US, "Size: %d x %d ", sizeWidth, sizeHeight));
 
-        String networkName = ad.getNetworkName();
-        sb.append(String.format(Locale.US, "NetworkName: %s ", networkName));
+        String networkName = _ad.getNetworkName();
+        _sb.append(String.format(Locale.US, "NetworkName: %s ", networkName));
 
-        String networkPlacement = ad.getNetworkPlacement();
-        sb.append(String.format(Locale.US, "NetworkPlacement: %s ", networkPlacement));
+        String networkPlacement = _ad.getNetworkPlacement();
+        _sb.append(String.format(Locale.US, "NetworkPlacement: %s ", networkPlacement));
 
-        String placement = ad.getPlacement();
-        sb.append(String.format(Locale.US, "Placement: %s ", placement));
+        String placement = _ad.getPlacement();
+        _sb.append(String.format(Locale.US, "Placement: %s ", placement));
 
-        double revenue = ad.getRevenue();
-        sb.append(String.format(Locale.US, "Revenue: %f ", revenue));
+        double revenue = _ad.getRevenue();
+        _sb.append(String.format(Locale.US, "Revenue: %f ", revenue));
 
-        String revenuePrecision = ad.getRevenuePrecision();
-        sb.append(String.format(Locale.US, "RevenuePrecision: %s ", revenuePrecision));
+        String revenuePrecision = _ad.getRevenuePrecision();
+        _sb.append(String.format(Locale.US, "RevenuePrecision: %s ", revenuePrecision));
 
-        long requestLatencyMillis = ad.getRequestLatencyMillis();
-        sb.append(String.format(Locale.US, "RequestLatencyMillis: %d ", requestLatencyMillis));
+        long requestLatencyMillis = _ad.getRequestLatencyMillis();
+        _sb.append(String.format(Locale.US, "RequestLatencyMillis: %d ", requestLatencyMillis));
     }
 
-    protected void writeMaxAdWaterfallInfo(StringBuilder sb, MaxAdWaterfallInfo waterfall) {
-        if (waterfall == null) {
+    protected void writeMaxAdWaterfallInfo(StringBuilder _sb, MaxAdWaterfallInfo _waterfall) {
+        if (_waterfall == null) {
             return;
         }
 
-        String waterfallName = waterfall.getName();
-        String waterfallTestName = waterfall.getTestName();
-        long waterfallLatencyMillis = waterfall.getLatencyMillis();
+        String waterfallName = _waterfall.getName();
+        String waterfallTestName = _waterfall.getTestName();
+        long waterfallLatencyMillis = _waterfall.getLatencyMillis();
 
-        sb.append("{Waterfall} -> ");
-        sb.append(String.format(Locale.US, "Name: %s ", waterfallName));
-        sb.append(String.format(Locale.US, "TestName: %s ", waterfallTestName));
-        sb.append(String.format(Locale.US, "Latency: %d ", waterfallLatencyMillis));
+        _sb.append("{Waterfall} -> ");
+        _sb.append(String.format(Locale.US, "Name: %s ", waterfallName));
+        _sb.append(String.format(Locale.US, "TestName: %s ", waterfallTestName));
+        _sb.append(String.format(Locale.US, "Latency: %d ", waterfallLatencyMillis));
 
-        List<MaxNetworkResponseInfo> responses = waterfall.getNetworkResponses();
+        List<MaxNetworkResponseInfo> responses = _waterfall.getNetworkResponses();
 
         for (MaxNetworkResponseInfo networkResponse : responses) {
-            this.writeMaxNetworkResponseInfo(sb, networkResponse);
+            this.writeMaxNetworkResponseInfo(_sb, networkResponse);
         }
     }
 
-    protected void writeMaxReward(StringBuilder sb, MaxReward reward) {
-        if (reward == null) {
+    protected void writeMaxReward(StringBuilder _sb, MaxReward _reward) {
+        if (_reward == null) {
             return;
         }
 
-        String label = reward.getLabel();
-        int amount = reward.getAmount();
+        String label = _reward.getLabel();
+        int amount = _reward.getAmount();
 
-        sb.append("{Reward} -> ");
-        sb.append(String.format(Locale.US, "Label: %s Amount: %d ", label, amount));
+        _sb.append("{Reward} -> ");
+        _sb.append(String.format(Locale.US, "Label: %s Amount: %d ", label, amount));
     }
 
-    protected void writeMaxNetworkResponseInfo(StringBuilder sb, MaxNetworkResponseInfo networkResponse) {
-        if (networkResponse == null) {
+    protected void writeMaxNetworkResponseInfo(StringBuilder _sb, MaxNetworkResponseInfo _networkResponse) {
+        if (_networkResponse == null) {
             return;
         }
 
-        MaxMediatedNetworkInfo responseMediatedNetwork = networkResponse.getMediatedNetwork();
-        MaxNetworkResponseInfo.AdLoadState responseAdLoadState = networkResponse.getAdLoadState();
-        long responseLatencyMillis = networkResponse.getLatencyMillis();
-        Bundle responseCredentials = networkResponse.getCredentials();
+        MaxMediatedNetworkInfo responseMediatedNetwork = _networkResponse.getMediatedNetwork();
+        MaxNetworkResponseInfo.AdLoadState responseAdLoadState = _networkResponse.getAdLoadState();
+        long responseLatencyMillis = _networkResponse.getLatencyMillis();
+        Bundle responseCredentials = _networkResponse.getCredentials();
 
-        sb.append("{NetworkResponse} -> ");
-        sb.append(String.format(Locale.US, "MediatedNetwork: %s ", responseMediatedNetwork));
-        sb.append(String.format(Locale.US, "AdLoadState: %s ", responseAdLoadState));
-        sb.append(String.format(Locale.US, "LatencyMillis: %d ", responseLatencyMillis));
-        sb.append(String.format(Locale.US, "Credentials: %s ", responseCredentials));
+        _sb.append("{NetworkResponse} -> ");
+        _sb.append(String.format(Locale.US, "MediatedNetwork: %s ", responseMediatedNetwork));
+        _sb.append(String.format(Locale.US, "AdLoadState: %s ", responseAdLoadState));
+        _sb.append(String.format(Locale.US, "LatencyMillis: %d ", responseLatencyMillis));
+        _sb.append(String.format(Locale.US, "Credentials: %s ", responseCredentials));
 
-        MaxError error = networkResponse.getError();
+        MaxError error = _networkResponse.getError();
 
         if (error != null) {
-            sb.append(String.format(Locale.US, "Error: %s ", error));
+            _sb.append(String.format(Locale.US, "Error: %s ", error));
         }
     }
 
-    private static MengineAdFormat getAdFormat(MaxAdFormat format) {
-        if (format == MaxAdFormat.BANNER) {
+    private static MengineAdFormat getAdFormat(MaxAdFormat _format) {
+        if (_format == MaxAdFormat.BANNER) {
             return MengineAdFormat.ADFORMAT_BANNER;
-        } else if (format == MaxAdFormat.MREC) {
+        } else if (_format == MaxAdFormat.MREC) {
             return MengineAdFormat.ADFORMAT_MREC;
-        } else if (format == MaxAdFormat.LEADER) {
+        } else if (_format == MaxAdFormat.LEADER) {
             return MengineAdFormat.ADFORMAT_LEADER;
-        } else if (format == MaxAdFormat.INTERSTITIAL) {
+        } else if (_format == MaxAdFormat.INTERSTITIAL) {
             return MengineAdFormat.ADFORMAT_INTERSTITIAL;
-        } else if (format == MaxAdFormat.APP_OPEN) {
+        } else if (_format == MaxAdFormat.APP_OPEN) {
             return MengineAdFormat.ADFORMAT_APPOPEN;
-        } else if (format == MaxAdFormat.REWARDED) {
+        } else if (_format == MaxAdFormat.REWARDED) {
             return MengineAdFormat.ADFORMAT_REWARDED;
-        } else if (format == MaxAdFormat.NATIVE) {
+        } else if (_format == MaxAdFormat.NATIVE) {
             return MengineAdFormat.ADFORMAT_NATIVE;
         }
 
         return MengineAdFormat.ADFORMAT_UNKNOWN;
     }
 
-    protected void revenuePaid(MaxAd ad) {
+    protected void revenuePaid(MaxAd _ad) {
         MengineAdMediation mediation = MengineAdMediation.ADMEDIATION_APPLOVINMAX;
-        String networkName = ad.getNetworkName();
-        MaxAdFormat format = ad.getFormat();
+        String networkName = _ad.getNetworkName();
+        MaxAdFormat format = _ad.getFormat();
         MengineAdFormat adFormat = MengineAppLovinBase.getAdFormat(format);
-        String adUnitId = ad.getAdUnitId();
-        String placement = ad.getPlacement();
-        double revenueValue = ad.getRevenue();
-        String revenuePrecision = ad.getRevenuePrecision();
+        String adUnitId = _ad.getAdUnitId();
+        String placement = _ad.getPlacement();
+        double revenueValue = _ad.getRevenue();
+        String revenuePrecision = _ad.getRevenuePrecision();
 
         MengineParamAdRevenue revenue = new MengineParamAdRevenue();
         revenue.ADREVENUE_MEDIATION = mediation;
@@ -525,12 +525,12 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         adResponse.onAdRevenuePaid(mediation, adFormat, placement, revenueValue);
     }
 
-    protected void invalidInitialize(String format, Object ... args) throws MengineServiceInvalidInitializeException {
+    protected void invalidInitialize(String _format, Object ... _args) throws MengineServiceInvalidInitializeException {
         String serviceName = m_plugin.getServiceName();
 
         this.setState("invalid.service", serviceName);
 
-        String message = MengineLog.buildTotalMsg(format, args);
+        String message = MengineLog.buildTotalMsg(_format, _args);
 
         throw new MengineServiceInvalidInitializeException(message);
     }

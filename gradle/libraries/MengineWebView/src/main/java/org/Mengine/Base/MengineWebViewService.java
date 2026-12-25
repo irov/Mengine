@@ -35,28 +35,28 @@ public class MengineWebViewService extends MengineService implements MengineList
         m_ui = new Handler(mainLooper);
     }
 
-    public void setWebViewResultCallback(Consumer<JSONObject> callback) {
-        m_resultCallback = callback;
+    public void setWebViewResultCallback(Consumer<JSONObject> _callback) {
+        m_resultCallback = _callback;
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         m_documentGeneration = "";
         this.onWebViewDocumentClosed();
     }
 
     @Override
-    public void onAppFinalize(@NonNull MengineApplication application) {
+    public void onAppFinalize(@NonNull MengineApplication _application) {
         m_ui.removeCallbacksAndMessages(null);
         m_content = null;
         m_resultCallback = null;
         m_events.clear();
         m_status = new JSONObject();
 
-        super.onAppFinalize(application);
+        super.onAppFinalize(_application);
     }
 
-    private static native int unprotectAsset_(byte[] _data);
+    private static native int unprotectAsset(byte[] _data);
 
     // The engine must wait for an in-flight JNI call before it finalizes SecureService.
     public final synchronized void setWebViewAssetsEnabled(boolean _enabled) {
@@ -68,7 +68,7 @@ public class MengineWebViewService extends MengineService implements MengineList
             return -1;
         }
 
-        int length = MengineWebViewService.unprotectAsset_(_data);
+        int length = MengineWebViewService.unprotectAsset(_data);
 
         if (length < 0) {
             this.logError("Cannot decode WebView asset '%s'", _path);
@@ -79,8 +79,8 @@ public class MengineWebViewService extends MengineService implements MengineList
         return length;
     }
 
-    public void attachWebView(MengineWebViewActivityContent content) {
-        m_content = content;
+    public void attachWebView(MengineWebViewActivityContent _content) {
+        m_content = _content;
         m_status = new JSONObject();
         JSONObject event = new JSONObject();
         String binding = Long.toString(++m_binding);
@@ -93,8 +93,8 @@ public class MengineWebViewService extends MengineService implements MengineList
         this.queueWebViewEvent(MengineWebViewEvent.ATTACH, event);
     }
 
-    public void detachWebView(MengineWebViewActivityContent content) {
-        if (m_content != content) {
+    public void detachWebView(MengineWebViewActivityContent _content) {
+        if (m_content != _content) {
             return;
         }
 
@@ -133,8 +133,8 @@ public class MengineWebViewService extends MengineService implements MengineList
         return bytes;
     }
 
-    public void connectWebViewDocument(String generation) {
-        m_documentGeneration = generation;
+    public void connectWebViewDocument(String _generation) {
+        m_documentGeneration = _generation;
     }
 
     public String getWebViewDocumentGeneration() {
@@ -147,26 +147,26 @@ public class MengineWebViewService extends MengineService implements MengineList
         return handlers;
     }
 
-    protected void onWebViewRequest(String method, String generation, String id, JSONObject arguments) {
-        this.completeWebViewRequest(generation, id, null, "Unknown native handler");
+    protected void onWebViewRequest(String _method, String _generation, String _id, JSONObject _arguments) {
+        this.completeWebViewRequest(_generation, _id, null, "Unknown native handler");
     }
 
     protected void onWebViewDocumentClosed() {
         //Empty
     }
 
-    protected void onWebViewExternalNavigation(String url) {
+    protected void onWebViewExternalNavigation(String _url) {
         //Empty
     }
 
-    protected void completeWebViewRequest(String generation, String id, Object result, String error) {
+    protected void completeWebViewRequest(String _generation, String _id, Object _result, String _error) {
         JSONObject event = new JSONObject();
-        Object value = result == null ? JSONObject.NULL : result;
+        Object value = _result == null ? JSONObject.NULL : _result;
         try {
-            event.put("generation", generation);
-            event.put("id", id);
+            event.put("generation", _generation);
+            event.put("id", _id);
             event.put("result", value);
-            event.put("error", error);
+            event.put("error", _error);
         } catch (JSONException exception) {
             throw new IllegalArgumentException(exception);
         }
@@ -174,8 +174,8 @@ public class MengineWebViewService extends MengineService implements MengineList
         this.queueWebViewEvent(MengineWebViewEvent.COMPLETE_REQUEST, event);
     }
 
-    public void queueWebViewEvent(int id, @Nullable JSONObject data) {
-        MengineWebViewEvent event = new MengineWebViewEvent(id, data);
+    public void queueWebViewEvent(int _id, @Nullable JSONObject _data) {
+        MengineWebViewEvent event = new MengineWebViewEvent(_id, _data);
 
         if (m_events.offer(event) == true) {
             return;
@@ -242,11 +242,11 @@ public class MengineWebViewService extends MengineService implements MengineList
         return event;
     }
 
-    public void postWebViewCommand(byte[] json) {
+    public void postWebViewCommand(byte[] _json) {
         JSONObject command;
         String binding;
         try {
-            String data = new String(json, StandardCharsets.UTF_8);
+            String data = new String(_json, StandardCharsets.UTF_8);
             JSONObject envelope = new JSONObject(data);
             command = envelope.getJSONObject("command");
             binding = envelope.getString("binding");
@@ -344,12 +344,12 @@ public class MengineWebViewService extends MengineService implements MengineList
         return activity;
     }
 
-    protected void onWebViewResult(JSONObject result) {
+    protected void onWebViewResult(JSONObject _result) {
         if (m_resultCallback == null) {
             return;
         }
 
-        m_resultCallback.accept(result);
+        m_resultCallback.accept(_result);
     }
 
     public JSONObject getWebViewStatus() {
@@ -359,19 +359,19 @@ public class MengineWebViewService extends MengineService implements MengineList
     }
 
     @Override
-    public void onAppLowMemory(@NonNull MengineApplication application) {
-        this.queueMemoryEvent_(-1);
+    public void onAppLowMemory(@NonNull MengineApplication _application) {
+        this.queueMemoryEvent(-1);
     }
 
     @Override
-    public void onAppTrimMemory(@NonNull MengineApplication application, int level) {
-        this.queueMemoryEvent_(level);
+    public void onAppTrimMemory(@NonNull MengineApplication _application, int _level) {
+        this.queueMemoryEvent(_level);
     }
 
-    private void queueMemoryEvent_(int level) {
+    private void queueMemoryEvent(int _level) {
         JSONObject event = new JSONObject();
         try {
-            event.put("level", level);
+            event.put("level", _level);
         } catch (JSONException error) {
             throw new IllegalArgumentException(error);
         }

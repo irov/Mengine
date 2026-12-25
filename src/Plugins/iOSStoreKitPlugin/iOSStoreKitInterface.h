@@ -4,16 +4,16 @@
 
 @protocol iOSStoreKitProviderInterface <NSObject>
 
-- (void)onStoreKitProductsResponse:(NSArray<NSDictionary *> *)products;
+- (void)onStoreKitProductsResponse:(NSArray<NSDictionary *> *)_products;
 - (void)onStoreKitProductsFailed;
-- (void)onStoreKitTransaction:(NSDictionary *)transaction;
-- (void)onStoreKitTransactionFinished:(NSString *)productIdentifier transactionIdentifier:(NSString *)transactionIdentifier;
-- (void)onStoreKitRestoreResult:(NSArray<NSDictionary *> *)transactions successful:(BOOL)successful;
-- (void)onStoreKitPurchaseCancelled:(NSString *)productIdentifier;
-- (void)onStoreKitPurchasePending:(NSString *)productIdentifier;
-- (void)onStoreKitPurchaseFailed:(NSString *)productIdentifier;
-- (void)onStoreKitEntitlementChanged:(NSString *)productIdentifier owned:(BOOL)owned;
-- (void)onStoreKitSubscriptionStatus:(NSString *)productIdentifier status:(NSDictionary *)status;
+- (void)onStoreKitTransaction:(NSDictionary *)_transaction;
+- (void)onStoreKitTransactionFinished:(NSString *)_productIdentifier transactionIdentifier:(NSString *)_transactionIdentifier;
+- (void)onStoreKitRestoreResult:(NSArray<NSDictionary *> *)_transactions successful:(BOOL)_successful;
+- (void)onStoreKitPurchaseCancelled:(NSString *)_productIdentifier;
+- (void)onStoreKitPurchasePending:(NSString *)_productIdentifier;
+- (void)onStoreKitPurchaseFailed:(NSString *)_productIdentifier;
+- (void)onStoreKitEntitlementChanged:(NSString *)_productIdentifier owned:(BOOL)_owned;
+- (void)onStoreKitSubscriptionStatus:(NSString *)_productIdentifier status:(NSDictionary *)_status;
 
 @end
 
@@ -21,16 +21,16 @@
 
 + (instancetype)sharedInstance;
 
-- (void)setProvider:(id<iOSStoreKitProviderInterface>)provider;
+- (void)setProvider:(id<iOSStoreKitProviderInterface>)_provider;
 - (id<iOSStoreKitProviderInterface>)getProvider;
 
 - (BOOL)canMakePayments;
-- (void)requestProducts:(NSArray<NSString *> *)consumableIdentifiers nonConsumableIdentifiers:(NSArray<NSString *> *)nonConsumableIdentifiers;
-- (BOOL)purchaseProduct:(NSString *)productIdentifier accountToken:(NSString *)accountToken;
-- (void)completeTransactionDelivery:(NSString *)transactionIdentifier successful:(BOOL)successful;
+- (void)requestProducts:(NSArray<NSString *> *)_consumableIdentifiers nonConsumableIdentifiers:(NSArray<NSString *> *)_nonConsumableIdentifiers;
+- (BOOL)purchaseProduct:(NSString *)_productIdentifier accountToken:(NSString *)_accountToken;
+- (void)completeTransactionDelivery:(NSString *)_transactionIdentifier successful:(BOOL)_successful;
 - (void)restorePurchases;
-- (BOOL)isOwnedProduct:(NSString *)productIdentifier;
-- (void)querySubscriptionStatus:(NSString *)productIdentifier;
+- (BOOL)isOwnedProduct:(NSString *)_productIdentifier;
+- (void)querySubscriptionStatus:(NSString *)_productIdentifier;
 - (BOOL)showManageSubscriptions;
 
 @end

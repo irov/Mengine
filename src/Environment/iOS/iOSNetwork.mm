@@ -28,8 +28,8 @@
 }
 
 - (void)startMonitoring {
-    nw_path_monitor_set_update_handler(self.m_monitor, ^(nw_path_t path) {
-        if (nw_path_get_status(path) == nw_path_status_satisfied) {
+    nw_path_monitor_set_update_handler(self.m_monitor, ^(nw_path_t _path) {
+        if (nw_path_get_status(_path) == nw_path_status_satisfied) {
             self.m_available = YES;
         } else {
             self.m_available = NO;

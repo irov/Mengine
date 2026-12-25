@@ -49,8 +49,8 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
 
         private final String m_scriptStatus;
 
-        ESavedGameStatus(String scriptStatus) {
-            m_scriptStatus = scriptStatus;
+        ESavedGameStatus(String _scriptStatus) {
+            m_scriptStatus = _scriptStatus;
         }
 
         String getScriptStatus() {
@@ -59,8 +59,8 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
     }
 
     record Result(ESavedGameStatus status, String player, String fingerprint, List<String> saves) {
-        Result(ESavedGameStatus status, String player) {
-            this(status, player, "", List.of());
+        Result(ESavedGameStatus _status, String _player) {
+            this(_status, _player, "", List.of());
         }
     }
 
@@ -73,23 +73,23 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
     private PlayersClient m_players;
     private SnapshotsClient m_snapshots;
 
-    protected MengineGoogleGameSocialSavedGameOperation(String operation, MengineGoogleGameSocialPlugin plugin, int requestId, String slot, String owner, boolean ownerOptional) {
-        super("%s %s", operation, slot);
+    protected MengineGoogleGameSocialSavedGameOperation(String _operation, MengineGoogleGameSocialPlugin _plugin, int _requestId, String _slot, String _owner, boolean _ownerOptional) {
+        super("%s %s", _operation, _slot);
 
-        m_plugin = plugin;
-        m_requestId = requestId;
-        m_slot = slot;
-        m_owner = owner;
-        m_ownerOptional = ownerOptional;
+        m_plugin = _plugin;
+        m_requestId = _requestId;
+        m_slot = _slot;
+        m_owner = _owner;
+        m_ownerOptional = _ownerOptional;
     }
 
     final int getRequestId() {
         return m_requestId;
     }
 
-    final void start(Activity activity) {
-        m_players = PlayGames.getPlayersClient(activity);
-        m_snapshots = PlayGames.getSnapshotsClient(activity);
+    final void start(Activity _activity) {
+        m_players = PlayGames.getPlayersClient(_activity);
+        m_snapshots = PlayGames.getSnapshotsClient(_activity);
 
         Thread worker = MengineUtils.performOnNewThread(this::run, "PlayGamesSave");
 
@@ -98,23 +98,23 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         }
     }
 
-    private synchronized void finish(Result result) {
+    private synchronized void finish(Result _result) {
         if (this.isCompleted() == true) {
             return;
         }
 
-        this.complete(result);
+        this.complete(_result);
     }
 
-    final void fail(ESavedGameStatus status) {
-        Result failure = new Result(status, "");
+    final void fail(ESavedGameStatus _status) {
+        Result failure = new Result(_status, "");
 
         this.finish(failure);
     }
 
     @Override
-    protected final void onComplete(Result result) {
-        m_plugin.onSavedGameComplete(this, m_requestId, result);
+    protected final void onComplete(Result _result) {
+        m_plugin.onSavedGameComplete(this, m_requestId, _result);
     }
 
     private void run() {
@@ -147,20 +147,20 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         });
     }
 
-    private void handleFailure(String method, Exception error) {
-        if (error instanceof InterruptedException) {
+    private void handleFailure(String _method, Exception _error) {
+        if (_error instanceof InterruptedException) {
             Thread thread = Thread.currentThread();
 
             thread.interrupt();
         }
 
-        m_plugin.logException(error, Map.of(
-            "method", method,
+        m_plugin.logException(_error, Map.of(
+            "method", _method,
             "slot", m_slot
         ));
     }
 
-    protected final <T> T awaitTask(Supplier<Task<T>> start) throws ExecutionException, InterruptedException {
+    protected final <T> T awaitTask(Supplier<Task<T>> _start) throws ExecutionException, InterruptedException {
         Task<T> task;
 
         // Serialize submission with cancellation, never wait for Play Games under the lock.
@@ -169,7 +169,7 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
                 throw new CancellationException();
             }
 
-            task = start.get();
+            task = _start.get();
         }
 
         T result = Tasks.await(task);
@@ -213,21 +213,21 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         return result;
     }
 
-    private boolean matchesOwner(String player) {
+    private boolean matchesOwner(String _player) {
         if (m_owner.isEmpty() == true) {
             return m_ownerOptional;
         }
 
-        if (m_owner.equals(player) == false) {
+        if (m_owner.equals(_player) == false) {
             return false;
         }
 
         return true;
     }
 
-    protected abstract Result execute(String player) throws ExecutionException, InterruptedException, IOException, NoSuchAlgorithmException;
+    protected abstract Result execute(String _player) throws ExecutionException, InterruptedException, IOException, NoSuchAlgorithmException;
 
-    protected final Result checkCurrentPlayer(String player) throws ExecutionException, InterruptedException {
+    protected final Result checkCurrentPlayer(String _player) throws ExecutionException, InterruptedException {
         String current = this.getCurrentPlayerId();
 
         if (this.isCompleted() == true) {
@@ -236,7 +236,7 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
             return failure;
         }
 
-        if (player.equals(current) == false) {
+        if (_player.equals(current) == false) {
             Result failure = new Result(ESavedGameStatus.ACCOUNT_CHANGED, "");
 
             return failure;
@@ -255,12 +255,12 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         return m_snapshots;
     }
 
-    protected static void checkMetadata(@Nullable SnapshotMetadata metadata) throws IOException {
-        if (metadata == null) {
+    protected static void checkMetadata(@Nullable SnapshotMetadata _metadata) throws IOException {
+        if (_metadata == null) {
             throw new IOException("Play Games returned no snapshot metadata");
         }
 
-        String id = metadata.getSnapshotId();
+        String id = _metadata.getSnapshotId();
 
         if (TextUtils.isEmpty(id) == true) {
             throw new IOException("Play Games returned no snapshot ID");
@@ -268,17 +268,17 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
     }
 
     @Nullable
-    private static ParcelFileDescriptor getOpenDescriptor(@Nullable SnapshotContents contents) {
+    private static ParcelFileDescriptor getOpenDescriptor(@Nullable SnapshotContents _contents) {
         // Play Games returns null after commitAndClose consumes the snapshot.
-        if (contents == null) {
+        if (_contents == null) {
             return null;
         }
 
-        if (contents.isClosed() == true) {
+        if (_contents.isClosed() == true) {
             return null;
         }
 
-        ParcelFileDescriptor descriptor = contents.getParcelFileDescriptor();
+        ParcelFileDescriptor descriptor = _contents.getParcelFileDescriptor();
 
         if (descriptor == null) {
             return null;
@@ -293,8 +293,8 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         return descriptor;
     }
 
-    protected static void checkContents(@Nullable SnapshotContents contents) throws IOException {
-        if (MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(contents) == null) {
+    protected static void checkContents(@Nullable SnapshotContents _contents) throws IOException {
+        if (MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(_contents) == null) {
             throw new IOException("Play Games returned unavailable snapshot contents");
         }
     }
@@ -310,13 +310,13 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
             m_conflict = null;
         }
 
-        OpenedSnapshots(@Nullable DataOrConflict<Snapshot> opened) throws IOException {
-            if (opened == null) {
+        OpenedSnapshots(@Nullable DataOrConflict<Snapshot> _opened) throws IOException {
+            if (_opened == null) {
                 throw new IOException("Play Games returned no snapshot result");
             }
 
-            if (opened.isConflict() == true) {
-                m_conflict = opened.getConflict();
+            if (_opened.isConflict() == true) {
+                m_conflict = _opened.getConflict();
 
                 Snapshot current = m_conflict.getSnapshot();
                 Snapshot other = m_conflict.getConflictingSnapshot();
@@ -325,7 +325,7 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
             } else {
                 m_conflict = null;
 
-                Snapshot snapshot = opened.getData();
+                Snapshot snapshot = _opened.getData();
 
                 m_copies = Arrays.asList(snapshot);
             }
@@ -373,8 +373,8 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
             return m_conflict;
         }
 
-        private void closeDescriptor(@Nullable SnapshotContents contents) {
-            ParcelFileDescriptor descriptor = MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(contents);
+        private void closeDescriptor(@Nullable SnapshotContents _contents) {
+            ParcelFileDescriptor descriptor = MengineGoogleGameSocialSavedGameOperation.getOpenDescriptor(_contents);
 
             if (descriptor == null) {
                 return;
@@ -425,11 +425,11 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         }
     }
 
-    protected final OpenedSnapshots openSnapshots(boolean create) throws ExecutionException, InterruptedException, IOException {
+    protected final OpenedSnapshots openSnapshots(boolean _create) throws ExecutionException, InterruptedException, IOException {
         DataOrConflict<Snapshot> opened;
         try {
             opened = this.awaitTask(() -> {
-                Task<DataOrConflict<Snapshot>> opening = m_snapshots.open(m_slot, create, SnapshotsClient.RESOLUTION_POLICY_MANUAL);
+                Task<DataOrConflict<Snapshot>> opening = m_snapshots.open(m_slot, _create, SnapshotsClient.RESOLUTION_POLICY_MANUAL);
 
                 return opening;
             });
@@ -448,11 +448,11 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         return snapshots;
     }
 
-    protected static SortedMap<String, byte[]> readContents(List<Snapshot> snapshots) throws IOException, NoSuchAlgorithmException {
+    protected static SortedMap<String, byte[]> readContents(List<Snapshot> _snapshots) throws IOException, NoSuchAlgorithmException {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         SortedMap<String, byte[]> saves = new TreeMap<>();
 
-        for (Snapshot snapshot : snapshots) {
+        for (Snapshot snapshot : _snapshots) {
             SnapshotContents contents = snapshot.getSnapshotContents();
             byte[] data = contents.readFully();
 
@@ -469,15 +469,15 @@ abstract class MengineGoogleGameSocialSavedGameOperation extends MengineOperatio
         return saves;
     }
 
-    protected static String getFingerprint(SortedMap<String, byte[]> contents) {
-        Set<String> hashes = contents.keySet();
+    protected static String getFingerprint(SortedMap<String, byte[]> _contents) {
+        Set<String> hashes = _contents.keySet();
         String fingerprint = String.join(",", hashes);
 
         return fingerprint;
     }
 
-    protected static boolean isMissing(ExecutionException error) {
-        Throwable cause = error.getCause();
+    protected static boolean isMissing(ExecutionException _error) {
+        Throwable cause = _error.getCause();
 
         if ((cause instanceof ApiException) == false) {
             return false;

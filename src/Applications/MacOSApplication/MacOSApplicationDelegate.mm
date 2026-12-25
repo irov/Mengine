@@ -15,15 +15,15 @@
 
 @implementation MacOSApplicationDelegate
 
-- (void)applicationDidFinishLaunching:(NSNotification *)notification {
-    MENGINE_UNUSED( notification );
+- (void)applicationDidFinishLaunching:(NSNotification *)_notification {
+    MENGINE_UNUSED( _notification );
 
     self.m_gameControllerInput = [[AppleGameControllerInput alloc] init];
     [self.m_gameControllerInput start];
 }
 
-- (void)applicationDidBecomeActive:(NSNotification *)notification {
-    MENGINE_UNUSED( notification );
+- (void)applicationDidBecomeActive:(NSNotification *)_notification {
+    MENGINE_UNUSED( _notification );
 
     if (SERVICE_PROVIDER_EXIST() == false || SERVICE_IS_INITIALIZE( Mengine::PlatformServiceInterface ) == false) {
         return;
@@ -35,8 +35,8 @@
     extension->handleApplicationDidBecomeActive();
 }
 
-- (void)applicationWillResignActive:(NSNotification *)notification {
-    MENGINE_UNUSED( notification );
+- (void)applicationWillResignActive:(NSNotification *)_notification {
+    MENGINE_UNUSED( _notification );
 
     if (SERVICE_PROVIDER_EXIST() == false || SERVICE_IS_INITIALIZE( Mengine::PlatformServiceInterface ) == false) {
         return;
@@ -48,8 +48,8 @@
     extension->handleApplicationWillResignActive();
 }
 
-- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender {
-    MENGINE_UNUSED( sender );
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)_sender {
+    MENGINE_UNUSED( _sender );
 
     if (SERVICE_PROVIDER_EXIST() == true && SERVICE_IS_INITIALIZE( Mengine::ApplicationInterface ) == true) {
         APPLICATION_SERVICE()
@@ -59,8 +59,8 @@
     return NSTerminateNow;
 }
 
-- (void)applicationWillTerminate:(NSNotification *)notification {
-    MENGINE_UNUSED( notification );
+- (void)applicationWillTerminate:(NSNotification *)_notification {
+    MENGINE_UNUSED( _notification );
 
     [self.m_gameControllerInput stop];
     self.m_gameControllerInput = nil;
@@ -75,26 +75,26 @@
     extension->handleApplicationWillTerminate();
 }
 
-- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
-    MENGINE_UNUSED( sender );
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)_sender {
+    MENGINE_UNUSED( _sender );
 
     return YES;
 }
 
-- (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)application {
-    MENGINE_UNUSED( application );
+- (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)_application {
+    MENGINE_UNUSED( _application );
 
     return YES;
 }
 
-- (BOOL)applicationShouldSaveApplicationState:(NSApplication *)application {
-    MENGINE_UNUSED( application );
+- (BOOL)applicationShouldSaveApplicationState:(NSApplication *)_application {
+    MENGINE_UNUSED( _application );
 
     return NO;
 }
 
-- (BOOL)applicationShouldRestoreApplicationState:(NSApplication *)application {
-    MENGINE_UNUSED( application );
+- (BOOL)applicationShouldRestoreApplicationState:(NSApplication *)_application {
+    MENGINE_UNUSED( _application );
 
     return NO;
 }

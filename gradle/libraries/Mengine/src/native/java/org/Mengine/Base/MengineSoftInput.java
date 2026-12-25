@@ -18,14 +18,14 @@ public class MengineSoftInput extends View implements View.OnKeyListener {
     protected InputMethodManager m_imm;
     protected View m_prevView;
 
-    public MengineSoftInput(Context context, View prevView) {
-        super(context);
+    public MengineSoftInput(Context _context, View _prevView) {
+        super(_context);
 
-        InputMethodManager imm = context.getSystemService(InputMethodManager.class);
+        InputMethodManager imm = _context.getSystemService(InputMethodManager.class);
 
         m_imm = imm;
 
-        m_prevView = prevView;
+        m_prevView = _prevView;
 
         this.setFocusableInTouchMode(true);
         this.setFocusable(true);
@@ -47,9 +47,9 @@ public class MengineSoftInput extends View implements View.OnKeyListener {
     }
 
     @Override
-    public InputConnection onCreateInputConnection(EditorInfo outAttrs) {
-        outAttrs.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
-        outAttrs.imeOptions = EditorInfo.IME_ACTION_DONE;
+    public InputConnection onCreateInputConnection(EditorInfo _outAttrs) {
+        _outAttrs.inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+        _outAttrs.imeOptions = EditorInfo.IME_ACTION_DONE;
 
         InputConnection connection = new BaseInputConnection(this, false);
 
@@ -57,14 +57,14 @@ public class MengineSoftInput extends View implements View.OnKeyListener {
     }
 
     @Override
-    public boolean onKey(View v, int keyCode, KeyEvent event) {
-        int action = event.getAction();
+    public boolean onKey(View _v, int _keyCode, KeyEvent _event) {
+        int action = _event.getAction();
 
-        if (action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_ENTER) {
+        if (action == KeyEvent.ACTION_UP && _keyCode == KeyEvent.KEYCODE_ENTER) {
             this.hideKeyboard();
         }
 
-        if (m_prevView.dispatchKeyEvent(event) == false) {
+        if (m_prevView.dispatchKeyEvent(_event) == false) {
             return false;
         }
 
@@ -72,14 +72,14 @@ public class MengineSoftInput extends View implements View.OnKeyListener {
     }
 
     @Override
-    public boolean onKeyPreIme(int keyCode, @NonNull KeyEvent event) {
-        int action = event.getAction();
+    public boolean onKeyPreIme(int _keyCode, @NonNull KeyEvent _event) {
+        int action = _event.getAction();
 
-        if (action == KeyEvent.ACTION_UP && keyCode == KeyEvent.KEYCODE_BACK) {
+        if (action == KeyEvent.ACTION_UP && _keyCode == KeyEvent.KEYCODE_BACK) {
             this.hideKeyboard();
         }
 
-        if (super.onKeyPreIme(keyCode, event) == false) {
+        if (super.onKeyPreIme(_keyCode, _event) == false) {
             return false;
         }
 

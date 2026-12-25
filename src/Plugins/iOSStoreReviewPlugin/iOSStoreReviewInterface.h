@@ -6,6 +6,6 @@
 
 + (instancetype)sharedInstance;
 
-- (void)launchTheInAppReview:(BOOL)eligibility;
+- (void)launchTheInAppReview:(BOOL)_eligibility;
 
 @end

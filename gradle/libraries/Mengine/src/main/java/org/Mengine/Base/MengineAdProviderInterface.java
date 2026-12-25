@@ -23,32 +23,32 @@ public interface MengineAdProviderInterface {
 
     boolean hasInterstitial();
 
-    boolean canYouShowInterstitial(String placement);
-    boolean showInterstitial(String placement);
+    boolean canYouShowInterstitial(String _placement);
+    boolean showInterstitial(String _placement);
     boolean isShowingInterstitial();
 
     boolean hasRewarded();
 
-    boolean canOfferRewarded(String placement);
-    boolean canYouShowRewarded(String placement);
-    boolean showRewarded(String placement);
+    boolean canOfferRewarded(String _placement);
+    boolean canYouShowRewarded(String _placement);
+    boolean showRewarded(String _placement);
     boolean isShowingRewarded();
 
     boolean hasRewardedInterstitial();
 
-    boolean canYouShowRewardedInterstitial(String placement);
-    boolean showRewardedInterstitial(String placement);
+    boolean canYouShowRewardedInterstitial(String _placement);
+    boolean showRewardedInterstitial(String _placement);
     boolean isShowingRewardedInterstitial();
 
     boolean hasAppOpen();
 
-    boolean canYouShowAppOpen(String placement, long timeStop);
-    boolean showAppOpen(String placement);
+    boolean canYouShowAppOpen(String _placement, long _timeStop);
+    boolean showAppOpen(String _placement);
 
     boolean hasMREC();
 
     boolean canYouShowMREC();
-    void showMREC(int leftMargin, int topMargin);
+    void showMREC(int _leftMargin, int _topMargin);
     void hideMREC();
 
     int getMRECLeftMargin();

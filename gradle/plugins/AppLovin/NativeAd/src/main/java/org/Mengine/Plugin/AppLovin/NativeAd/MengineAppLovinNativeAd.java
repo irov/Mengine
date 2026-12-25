@@ -43,23 +43,23 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
     protected volatile boolean m_visible = false;
     protected volatile boolean m_loaded = false;
 
-    public MengineAppLovinNativeAd(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull String adUnitId) throws MengineServiceInvalidInitializeException {
-        super(adService, plugin, MaxAdFormat.NATIVE, adUnitId);
+    public MengineAppLovinNativeAd(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull String _adUnitId) throws MengineServiceInvalidInitializeException {
+        super(_adService, _plugin, MaxAdFormat.NATIVE, _adUnitId);
 
-        String MengineAppLovinPlugin_Native_Placement = plugin.getResourceString(METADATA_NATIVE_PLACEMENT);
+        String MengineAppLovinPlugin_Native_Placement = _plugin.getResourceString(METADATA_NATIVE_PLACEMENT);
 
         m_placement = MengineAppLovinPlugin_Native_Placement;
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildNativeAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_native_" + event)
+    protected MengineAnalyticsEventBuilderInterface buildNativeAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_native_" + _event)
             .addParameterString("placement", m_placement);
 
         return builder;
     }
 
-    protected void setNativeState(@NonNull String state) {
-        this.setState("applovin.native.state." + m_adUnitId, state);
+    protected void setNativeState(@NonNull String _state) {
+        this.setState("applovin.native.state." + m_adUnitId, _state);
     }
 
     public int getLeftMarginPx() {
@@ -87,8 +87,8 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         MaxNativeAdViewBinder binder = new MaxNativeAdViewBinder.Builder(R.layout.native_ad_view)
             .setTitleTextViewId(R.id.title_text_view)
@@ -101,12 +101,12 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
             .setCallToActionButtonId(R.id.cta_button)
             .build();
 
-        MaxNativeAdView adView = new MaxNativeAdView(binder, activity);
+        MaxNativeAdView adView = new MaxNativeAdView(binder, _activity);
 
         adView.setVisibility(View.GONE);
         adView.setBackgroundColor(Color.TRANSPARENT);
 
-        ViewGroup viewGroup = activity.getContentViewGroup();
+        ViewGroup viewGroup = _activity.getContentViewGroup();
         viewGroup.addView(adView);
 
         m_adView = adView;
@@ -117,35 +117,35 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
 
         adLoader.setNativeAdListener(new MaxNativeAdListener() {
             @Override
-            public void onNativeAdLoaded(@Nullable MaxNativeAdView nativeAdView, @NonNull MaxAd nativeAd) {
+            public void onNativeAdLoaded(@Nullable MaxNativeAdView _nativeAdView, @NonNull MaxAd _nativeAd) {
                 if (m_cachedAd != null) {
                     m_adLoader.destroy(m_cachedAd);
                     m_cachedAd = null;
                 }
 
-                MengineAppLovinNativeAd.this.logMaxAd("onNativeAdLoaded", nativeAd);
+                MengineAppLovinNativeAd.this.logMaxAd("onNativeAdLoaded", _nativeAd);
 
                 MengineAppLovinNativeAd.this.buildNativeAdEvent("loaded")
-                        .addParameterJSON("ad", MengineAppLovinNativeAd.this.getMAAdParams(nativeAd))
+                        .addParameterJSON("ad", MengineAppLovinNativeAd.this.getMAAdParams(_nativeAd))
                         .log();
 
                 m_requestAttempt = 0;
 
                 m_loaded = true;
 
-                m_cachedAd = nativeAd;
+                m_cachedAd = _nativeAd;
 
-                MengineAppLovinNativeAd.this.setNativeState("loaded." + m_placement + "." + nativeAd.getNetworkName());
+                MengineAppLovinNativeAd.this.setNativeState("loaded." + m_placement + "." + _nativeAd.getNetworkName());
             }
 
             @Override
-            public void onNativeAdLoadFailed(@NonNull String adUnitId, @NonNull MaxError error) {
-                MengineAppLovinNativeAd.this.logMaxError("onNativeAdLoadFailed", error);
+            public void onNativeAdLoadFailed(@NonNull String _adUnitId, @NonNull MaxError _error) {
+                MengineAppLovinNativeAd.this.logMaxError("onNativeAdLoadFailed", _error);
 
-                int errorCode = error.getCode();
+                int errorCode = _error.getCode();
 
                 MengineAppLovinNativeAd.this.buildNativeAdEvent("load_failed")
-                    .addParameterJSON("error", MengineAppLovinNativeAd.this.getMaxErrorParams(error))
+                    .addParameterJSON("error", MengineAppLovinNativeAd.this.getMaxErrorParams(_error))
                     .addParameterLong("error_code", errorCode)
                     .log();
 
@@ -155,27 +155,27 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
             }
 
             @Override
-            public void onNativeAdClicked(@NonNull MaxAd ad) {
-                MengineAppLovinNativeAd.this.logMaxAd("onNativeAdClicked", ad);
+            public void onNativeAdClicked(@NonNull MaxAd _ad) {
+                MengineAppLovinNativeAd.this.logMaxAd("onNativeAdClicked", _ad);
 
                 MengineAppLovinNativeAd.this.buildNativeAdEvent("clicked")
-                    .addParameterJSON("ad", MengineAppLovinNativeAd.this.getMAAdParams(ad))
+                    .addParameterJSON("ad", MengineAppLovinNativeAd.this.getMAAdParams(_ad))
                     .log();
 
-                MengineAppLovinNativeAd.this.setNativeState("clicked." + m_placement + "." + ad.getNetworkName());
+                MengineAppLovinNativeAd.this.setNativeState("clicked." + m_placement + "." + _ad.getNetworkName());
             }
 
             @Override
-            public void onNativeAdExpired(@NonNull MaxAd ad) {
-                MengineAppLovinNativeAd.this.logMaxAd("onNativeAdExpired", ad);
+            public void onNativeAdExpired(@NonNull MaxAd _ad) {
+                MengineAppLovinNativeAd.this.logMaxAd("onNativeAdExpired", _ad);
 
                 MengineAppLovinNativeAd.this.buildNativeAdEvent("expired")
-                    .addParameterJSON("ad", MengineAppLovinNativeAd.this.getMAAdParams(ad))
+                    .addParameterJSON("ad", MengineAppLovinNativeAd.this.getMAAdParams(_ad))
                     .log();
 
                 m_loaded = false;
 
-                MengineAppLovinNativeAd.this.setNativeState("expired." + m_placement + "." + ad.getNetworkName());
+                MengineAppLovinNativeAd.this.setNativeState("expired." + m_placement + "." + _ad.getNetworkName());
 
                 MengineAppLovinNativeAd.this.retryLoadAd();
             }
@@ -190,17 +190,17 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
 
         this.setNativeState("init." + m_placement);
 
-        this.firstLoadAd((mediation, callback) -> {
-            mediation.loadMediatorNative(activity, m_plugin, m_adLoader, callback);
+        this.firstLoadAd((_mediation, _callback) -> {
+            _mediation.loadMediatorNative(_activity, m_plugin, m_adLoader, _callback);
         });
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         if (m_adView != null) {
-            ViewGroup viewGroup = activity.getContentViewGroup();
+            ViewGroup viewGroup = _activity.getContentViewGroup();
             viewGroup.removeView(m_adView);
 
             m_adView = null;
@@ -258,8 +258,8 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
         }
     }
 
-    protected void enableAdView(@NonNull MaxNativeAdView adView) {
-        if (adView.getVisibility() == View.VISIBLE) {
+    protected void enableAdView(@NonNull MaxNativeAdView _adView) {
+        if (_adView.getVisibility() == View.VISIBLE) {
             return;
         }
 
@@ -267,12 +267,12 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
             return;
         }
 
-        adView.setVisibility(View.VISIBLE);
-        adView.requestLayout();
+        _adView.setVisibility(View.VISIBLE);
+        _adView.requestLayout();
     }
 
-    protected void disableAdView(@NonNull MaxNativeAdView adView) {
-        if (adView.getVisibility() == View.GONE) {
+    protected void disableAdView(@NonNull MaxNativeAdView _adView) {
+        if (_adView.getVisibility() == View.GONE) {
             return;
         }
 
@@ -280,8 +280,8 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
             return;
         }
 
-        adView.setVisibility(View.GONE);
-        adView.requestLayout();
+        _adView.setVisibility(View.GONE);
+        _adView.requestLayout();
     }
 
     private void updateVisible() {
@@ -327,14 +327,14 @@ public class MengineAppLovinNativeAd extends MengineAppLovinBase implements Meng
     }
 
     @Override
-    public void onAdRevenuePaid(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdRevenuePaid", ad);
+    public void onAdRevenuePaid(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdRevenuePaid", _ad);
 
-        this.revenuePaid(ad);
+        this.revenuePaid(_ad);
     }
 
     @Override
-    public void onCreativeIdGenerated(@NonNull String creativeId, @NonNull MaxAd ad) {
+    public void onCreativeIdGenerated(@NonNull String _creativeId, @NonNull MaxAd _ad) {
         //ToDo
     }
 }

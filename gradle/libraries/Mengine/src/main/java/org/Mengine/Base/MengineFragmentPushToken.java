@@ -9,7 +9,7 @@ public class MengineFragmentPushToken extends MengineFragment<MengineListenerPus
         INSTANCE = this;
     }
 
-    public void changePushToken(String token) {
-        this.propagate(MengineListenerPushToken::onMengineChangePushToken, token);
+    public void changePushToken(String _token) {
+        this.propagate(MengineListenerPushToken::onMengineChangePushToken, _token);
     }
 }

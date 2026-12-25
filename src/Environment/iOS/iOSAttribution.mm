@@ -6,13 +6,13 @@
 
 @implementation iOSAttribution
 
-+ (void)setAttribution:(NSString *)name value:(id)value {
-    id attributionValue = value ?: NSNull.null;
++ (void)setAttribution:(NSString *)_name value:(id)_value {
+    id attributionValue = _value ?: NSNull.null;
 
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
 
-        [delegate eventAttribution:name value:attributionValue];
+        [delegate eventAttribution:_name value:attributionValue];
     }];
 }
 

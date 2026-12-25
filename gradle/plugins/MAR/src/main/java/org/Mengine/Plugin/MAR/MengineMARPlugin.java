@@ -45,8 +45,8 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
     public static final boolean SERVICE_EMBEDDING = true;
 
     @Override
-    public void onCreate(MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
-        MARPlatform.getInstance().init(activity, this);
+    public void onCreate(MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
+        MARPlatform.getInstance().init(_activity, this);
     }
 
     public long getNetworkTime() {
@@ -55,12 +55,12 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return networkTime;
     }
 
-    public void setSeverUserID(String userID) {
+    public void setSeverUserID(String _userID) {
         this.logInfo("setSeverUserID userID: %s"
-            , userID
+            , _userID
         );
 
-        MARSDK.getInstance().setSeverUserID(userID);
+        MARSDK.getInstance().setSeverUserID(_userID);
     }
 
     public String getSeverUserID() {
@@ -69,12 +69,12 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return severUserID;
     }
 
-    public void setServerToken(String token) {
+    public void setServerToken(String _token) {
         this.logInfo("setServerToken token: %s"
-            , token
+            , _token
         );
 
-        MARSDK.getInstance().setServerToken(token);
+        MARSDK.getInstance().setServerToken(_token);
     }
 
     public String getServerToken() {
@@ -97,7 +97,7 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         MARPlatform.getInstance().login(activity);
     }
 
-    public void loginCustom(final String loginType) {
+    public void loginCustom(final String _loginType) {
         MengineActivity activity = this.getMengineActivity();
 
         if (activity == null) {
@@ -107,17 +107,17 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         }
 
         this.logInfo("login custom loginType: %s"
-            , loginType
+            , _loginType
         );
 
-        MARPlatform.getInstance().loginCustom(activity, loginType);
+        MARPlatform.getInstance().loginCustom(activity, _loginType);
     }
 
-    private PayParams makePayParams(String jsonData) {
+    private PayParams makePayParams(String _jsonData) {
         PayParams params = new PayParams();
 
         try {
-            JSONObject json = new JSONObject(jsonData);
+            JSONObject json = new JSONObject(_jsonData);
 
             String productId = json.optString("productId", params.getProductId());
             String productName = json.optString("productName", params.getProductName());
@@ -158,7 +158,7 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             params.setState(state);
         } catch (final JSONException e) {
             this.logError("[ERROR] makePayParams jsonData: %s error: %s"
-                , jsonData
+                , _jsonData
                 , e.getMessage()
             );
 
@@ -168,7 +168,7 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return params;
     }
 
-    public boolean pay(String jsonData) {
+    public boolean pay(String _jsonData) {
         MengineActivity activity = this.getMengineActivity();
 
         if (activity == null) {
@@ -178,10 +178,10 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         }
 
         this.logInfo("pay json: %s"
-            , jsonData
+            , _jsonData
         );
 
-        PayParams params = this.makePayParams(jsonData);
+        PayParams params = this.makePayParams(_jsonData);
 
         if (params == null) {
             return false;
@@ -196,12 +196,12 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return true;
     }
 
-    public void redeemCode(String code) {
+    public void redeemCode(String _code) {
         this.logInfo("try redeem code: %s"
-            , code
+            , _code
         );
 
-        MARPlatform.getInstance().exchangeGift(code);
+        MARPlatform.getInstance().exchangeGift(_code);
     }
 
     public boolean showAd() {
@@ -220,19 +220,19 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return true;
     }
 
-    public void updateData(String gameArchive, int serialNumber) {
+    public void updateData(String _gameArchive, int _serialNumber) {
         this.logInfo("update data: %s serialNumber: %d"
-            , gameArchive
-            , serialNumber
+            , _gameArchive
+            , _serialNumber
         );
 
-        MARPlatform.getInstance().updateGameArchive(gameArchive, serialNumber, new MARCloudCallBack() {
+        MARPlatform.getInstance().updateGameArchive(_gameArchive, _serialNumber, new MARCloudCallBack() {
             @Override
-            public void onCloudResult(UGameArchive var1) {
-                int status = var1.getStatus();
-                int serialNumber = var1.getSerialNumber();
-                String gameArchive = var1.getGameArchive();
-                String extraData = var1.getExtraData();
+            public void onCloudResult(UGameArchive _var1) {
+                int status = _var1.getStatus();
+                int serialNumber = _var1.getSerialNumber();
+                String gameArchive = _var1.getGameArchive();
+                String extraData = _var1.getExtraData();
 
                 MengineMARPlugin.this.logInfo("update data to server status: %d serialNumber: %d gameArchive: %s extraData: %s"
                     , status
@@ -246,18 +246,18 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         });
     }
 
-    public void getData(int serialNumber) {
+    public void getData(int _serialNumber) {
         this.logInfo("get data: %d"
-            , serialNumber
+            , _serialNumber
         );
 
-        MARPlatform.getInstance().getGameArchive(serialNumber, new MARCloudCallBack() {
+        MARPlatform.getInstance().getGameArchive(_serialNumber, new MARCloudCallBack() {
             @Override
-            public void onCloudResult(UGameArchive var1) {
-                int status = var1.getStatus();
-                int serialNumber = var1.getSerialNumber();
-                String gameArchive = var1.getGameArchive();
-                String extraData = var1.getExtraData();
+            public void onCloudResult(UGameArchive _var1) {
+                int status = _var1.getStatus();
+                int serialNumber = _var1.getSerialNumber();
+                String gameArchive = _var1.getGameArchive();
+                String extraData = _var1.getExtraData();
 
                 MengineMARPlugin.this.logInfo("get data from server status: %s serialNumber: %d gameArchive: %s extraData: %s"
                     , status
@@ -307,11 +307,11 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return true;
     }
 
-    private UserExtraData makeUserExtraData(String jsonData) {
+    private UserExtraData makeUserExtraData(String _jsonData) {
         UserExtraData data = new UserExtraData();
 
         try {
-            JSONObject json = new JSONObject(jsonData);
+            JSONObject json = new JSONObject(_jsonData);
 
             int dataType = json.has("dataType") == true ? json.getInt("dataType") : data.getDataType();
             String roleID = json.has("roleID") == true ? json.getString("roleID") : data.getRoleID();
@@ -352,7 +352,7 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             data.setPartyMasterName(partyMasterName);
         } catch (final JSONException e) {
             this.logError("[ERROR] makeUserExtraData jsonData: %s error: %s"
-                , jsonData
+                , _jsonData
                 , e.getMessage()
             );
 
@@ -362,12 +362,12 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         return data;
     }
 
-    public boolean submitExtraData(String jsonData) {
+    public boolean submitExtraData(String _jsonData) {
         this.logInfo("submitExtraData jsonData: %s"
-            , jsonData
+            , _jsonData
         );
 
-        UserExtraData data = this.makeUserExtraData(jsonData);
+        UserExtraData data = this.makeUserExtraData(_jsonData);
 
         if (data == null) {
             return false;
@@ -394,79 +394,79 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
         MggControl.getInstance().reqAdControlInfo();
     }
 
-    public void setPropDeliveredComplete(String orderID) {
+    public void setPropDeliveredComplete(String _orderID) {
         this.logInfo("setPropDeliveredComplete orderID: %s"
-            , orderID
+            , _orderID
         );
 
-        MARPlatform.getInstance().setPropDeliveredComplete(orderID);
+        MARPlatform.getInstance().setPropDeliveredComplete(_orderID);
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MARSDK.getInstance().onAppCreateAll(application);
-        MARSDK.getInstance().onAppCreate(application);
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MARSDK.getInstance().onAppCreateAll(_application);
+        MARSDK.getInstance().onAppCreate(_application);
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         MARSDK.getInstance().onTerminate();
     }
 
     @Override
-    public void onAppAttachBaseContext(@NonNull MengineApplication application, Context base) {
-        MARSDK.getInstance().onAppAttachBaseContext(application, base);
+    public void onAppAttachBaseContext(@NonNull MengineApplication _application, Context _base) {
+        MARSDK.getInstance().onAppAttachBaseContext(_application, _base);
     }
 
     @Override
-    public void onAppConfigurationChanged(@NonNull MengineApplication application, Configuration newConfig) {
-        MARSDK.getInstance().onAppConfigurationChanged(application, newConfig);
+    public void onAppConfigurationChanged(@NonNull MengineApplication _application, Configuration _newConfig) {
+        MARSDK.getInstance().onAppConfigurationChanged(_application, _newConfig);
     }
 
     @Override
-    public void onActivityResultBefore(@NonNull MengineActivity activity, int requestCode, int resultCode, Intent data) {
-        MARSDK.getInstance().onActivityResult(requestCode, resultCode, data);
+    public void onActivityResultBefore(@NonNull MengineActivity _activity, int _requestCode, int _resultCode, Intent _data) {
+        MARSDK.getInstance().onActivityResult(_requestCode, _resultCode, _data);
     }
 
     @Override
-    public void onStart(@NonNull MengineActivity activity) {
+    public void onStart(@NonNull MengineActivity _activity) {
         MARSDK.getInstance().onStart();
     }
 
     @Override
-    public void onPause(@NonNull MengineActivity activity) {
+    public void onPause(@NonNull MengineActivity _activity) {
         MARSDK.getInstance().onPause();
     }
 
     @Override
-    public void onResume(@NonNull MengineActivity activity) {
+    public void onResume(@NonNull MengineActivity _activity) {
         MARSDK.getInstance().onResume();
     }
 
     @Override
-    public void onNewIntent(@NonNull MengineActivity activity, Intent intent) {
-        MARSDK.getInstance().onNewIntent(intent);
+    public void onNewIntent(@NonNull MengineActivity _activity, Intent _intent) {
+        MARSDK.getInstance().onNewIntent(_intent);
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         MARSDK.getInstance().onDestroy();
     }
 
     @Override
-    public void onRestart(@NonNull MengineActivity activity) {
+    public void onRestart(@NonNull MengineActivity _activity) {
         MARSDK.getInstance().onRestart();
     }
 
     @Override
-    public void onConfigurationChanged(@NonNull MengineActivity activity, Configuration newConfig){
-        MARSDK.getInstance().onConfigurationChanged(newConfig);
+    public void onConfigurationChanged(@NonNull MengineActivity _activity, Configuration _newConfig){
+        MARSDK.getInstance().onConfigurationChanged(_newConfig);
     }
 
     @Override
-    public boolean onMengineKeyEvent(@NonNull MengineApplication application, @NonNull MengineActivity activity, KeyEvent event) {
-        int action = event.getAction();
-        int keyCode = event.getKeyCode();
+    public boolean onMengineKeyEvent(@NonNull MengineApplication _application, @NonNull MengineActivity _activity, KeyEvent _event) {
+        int action = _event.getAction();
+        int keyCode = _event.getKeyCode();
 
         if (keyCode == KeyEvent.KEYCODE_BACK && action == KeyEvent.ACTION_DOWN) {
             this.logInfo("exit MARSDK");
@@ -476,22 +476,22 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
                 public void onGameExit() {
                     //游戏自己的退出确认框
 
-                    AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+                    AlertDialog.Builder builder = new AlertDialog.Builder(_activity);
                     builder.setTitle("退出确认");
                     builder.setMessage("主公，现在还早，要不要再玩一会？");
                     builder.setCancelable(true);
                     builder.setPositiveButton("好吧",
                         new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int whichButton) {
+                            public void onClick(DialogInterface _dialog, int _whichButton) {
                                 //这里什么都不用做
                             }
                         });
 
                     builder.setNeutralButton("一会再玩",
                         new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface dialog, int whichButton) {
+                            public void onClick(DialogInterface _dialog, int _whichButton) {
                                 //退出游戏
-                                activity.finish();
+                                _activity.finish();
 
                                 System.exit(0);
                             }
@@ -508,15 +508,15 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
     }
 
     @Override
-    public void onRequestPermissionsResult(@NonNull MengineActivity activity, int requestCode, String[] permissions, int[] grantResults) {
-        MARSDK.getInstance().onRequestPermissionResult(requestCode, permissions, grantResults);
+    public void onRequestPermissionsResult(@NonNull MengineActivity _activity, int _requestCode, String[] _permissions, int[] _grantResults) {
+        MARSDK.getInstance().onRequestPermissionResult(_requestCode, _permissions, _grantResults);
     }
 
     @Override
-    public void onInitResult(int code, String msg) {
+    public void onInitResult(int _code, String _msg) {
         this.logInfo("onInitResult code: %d msg: %s"
-            , code
-            , msg
+            , _code
+            , _msg
         );
 
         String versionName = MARSDK.getInstance().getSDKVersionName();
@@ -527,7 +527,7 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             , versionCode
         );
 
-        switch(code) {
+        switch(_code) {
             case MARCode.CODE_INIT_SUCCESS: {
                 this.logInfo("init success");
 
@@ -540,21 +540,21 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             } break;
             default: {
                 this.logWarning("init undefined code: %d msg: %s"
-                    , code
-                    , msg
+                    , _code
+                    , _msg
                 );
             } break;
         }
     }
 
     @Override
-    public void onLoginResult(int code, UToken uToken) {
+    public void onLoginResult(int _code, UToken _uToken) {
         this.logInfo("onLoginResult code: %d uToken: %s"
-            , code
-            , uToken
+            , _code
+            , _uToken
         );
 
-        switch(code) {
+        switch(_code) {
             case MARCode.CODE_LOGIN_SUCCESS: {
                 int gameType = MARSDK.getInstance().getGameType();
                 boolean isFreeFlag = MggControl.getInstance().getFreeFlag();
@@ -582,19 +582,19 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             } break;
             default: {
                 this.logWarning("login undefined code: %d"
-                    , code
+                    , _code
                 );
             }
         }
     }
     
     @Override
-    public void onSwitchAccount(UToken uToken) {
+    public void onSwitchAccount(UToken _uToken) {
         this.logInfo("onSwitchAccount uToken: %s"
-            , uToken
+            , _uToken
         );
 
-        if (uToken != null) {
+        if (_uToken != null) {
             this.nativeCall("onMarSDKSwitchAccount");
         }
     }
@@ -607,14 +607,14 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
     }    
     
     @Override
-    public void onPayResult(int code, String msg) {
+    public void onPayResult(int _code, String _msg) {
         this.logInfo("onPayResult code: %d msg: %s"
-            , code
-            , msg
+            , _code
+            , _msg
         );
         
         try {
-            JSONObject json = new JSONObject(msg);
+            JSONObject json = new JSONObject(_msg);
 
             String productId = json.getString("productId");
             int payResult = json.getInt("payResult");
@@ -638,24 +638,24 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             }
         } catch (final JSONException e) {
             this.logError("[ERROR] pay msg: %s JSONException: %s"
-                , msg
+                , _msg
                 , e.getMessage()
             );
 
             String message = e.getMessage();
 
-            this.nativeCall("onMarSDKPayError", code, msg, message);
+            this.nativeCall("onMarSDKPayError", _code, _msg, message);
         }
     }
 
     @Override
-    public void onRedeemResult(String msg) {
+    public void onRedeemResult(String _msg) {
         this.logInfo("onRedeemResult msg: %s"
-            , msg
+            , _msg
         );
 
         try {
-            JSONObject json = new JSONObject(msg);
+            JSONObject json = new JSONObject(_msg);
 
             int propNumber = json.getInt("propNumber");
             String propType = json.getString("propType");
@@ -664,35 +664,35 @@ public class MengineMARPlugin extends MengineService implements MARInitListener,
             this.nativeCall("onMarSDKRedeemResult", propNumber, propType, message);
         } catch(final JSONException e) {
             this.logError("[ERROR] onRedeemResult msg: %s JSONException: %s"
-                , msg
+                , _msg
                 , e.getMessage()
             );
 
             String message = e.getMessage();
 
-            this.nativeCall("onMarSDKRedeemError", msg, message);
+            this.nativeCall("onMarSDKRedeemError", _msg, message);
         }
     }
 
     @Override
-    public void onResult(int code, String msg) {
-        switch (code) {
+    public void onResult(int _code, String _msg) {
+        switch (_code) {
             case MARCode.CODE_AD_VIDEO_CALLBACK: {
                 this.logInfo("onResult CODE_AD_VIDEO_CALLBACK: %s"
-                    , msg
+                    , _msg
                 );
 
                 String watchAdTime = this.getCurrentTime();
 
-                this.nativeCall("onMarSDKAdVideoCallback", msg, watchAdTime);
+                this.nativeCall("onMarSDKAdVideoCallback", _msg, watchAdTime);
             } break;
             default: {
                 this.logInfo("onResult code: %d msg: %s"
-                    , code
-                    , msg
+                    , _code
+                    , _msg
                 );
 
-                this.nativeCall("onMarSDKResult", code, msg);
+                this.nativeCall("onMarSDKResult", _code, _msg);
             } break;
         }
     }

@@ -6,7 +6,7 @@
 
 @protocol iOSPluginUserIdDelegateInterface <NSObject>
 
-- (void)onUserId:(iOSUserParam *)user;
+- (void)onUserId:(iOSUserParam *)_user;
 - (void)onRemoveUserData;
 
 @end

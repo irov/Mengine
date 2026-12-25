@@ -1,7 +1,7 @@
 package org.Mengine.Plugin.AppLovin.Core;
 
 public interface MengineAppLovinAppOpenAdInterface extends MengineAppLovinAdInterface {
-    boolean canYouShowAppOpen(String placement);
+    boolean canYouShowAppOpen(String _placement);
 
-    boolean showAppOpen(String placement);
+    boolean showAppOpen(String _placement);
 }

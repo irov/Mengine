@@ -134,10 +134,10 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @SuppressWarnings("unchecked")
-    public <T> T getService(Class<T> cls) {
+    public <T> T getService(Class<T> _cls) {
         MengineApplication application = MengineApplication.INSTANCE;
 
-        T plugin = application.getService(cls);
+        T plugin = application.getService(_cls);
 
         return plugin;
     }
@@ -165,24 +165,24 @@ public class MengineActivity extends AppCompatActivity {
         m_activityContent.onContentChanged();
     }
 
-    protected void finishWithAlertDialog(String format, Object ... args) {
-        m_activityContent.finishWithAlertDialog(format, args);
+    protected void finishWithAlertDialog(String _format, Object ... _args) {
+        m_activityContent.finishWithAlertDialog(_format, _args);
     }
 
-    public void checkPermission(String permission) {
-        this.checkPermission(permission, null, null);
+    public void checkPermission(String _permission) {
+        this.checkPermission(_permission, null, null);
     }
 
-    public void checkPermission(String permission, Runnable onSuccess, Runnable onFailure) {
-        this.checkPermissionRationale(permission, onSuccess, onFailure, null, null);
+    public void checkPermission(String _permission, Runnable _onSuccess, Runnable _onFailure) {
+        this.checkPermissionRationale(_permission, _onSuccess, _onFailure, null, null);
     }
 
-    public void checkPermissionPostNotifications(Runnable onSuccess, Runnable onFailure) {
+    public void checkPermissionPostNotifications(Runnable _onSuccess, Runnable _onFailure) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            this.checkPermission(Manifest.permission.POST_NOTIFICATIONS, onSuccess, onFailure);
+            this.checkPermission(Manifest.permission.POST_NOTIFICATIONS, _onSuccess, _onFailure);
         } else {
-            if (onSuccess != null) {
-                onSuccess.run();
+            if (_onSuccess != null) {
+                _onSuccess.run();
             }
         }
     }
@@ -191,32 +191,32 @@ public class MengineActivity extends AppCompatActivity {
         this.checkPermissionPostNotifications(null, null);
     }
 
-    public void checkPermissionRationale(String permission, Runnable onSuccess, Runnable onFailure, String title, String format, Object ... args) {
-        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+    public void checkPermissionRationale(String _permission, Runnable _onSuccess, Runnable _onFailure, String _title, String _format, Object ... _args) {
+        if (ContextCompat.checkSelfPermission(this, _permission) == PackageManager.PERMISSION_GRANTED) {
             MengineLog.logDebug(TAG, "checkPermission: %s already granted"
-                , permission
+                , _permission
             );
 
-            if (onSuccess != null) {
-                onSuccess.run();
+            if (_onSuccess != null) {
+                _onSuccess.run();
             }
 
             return;
         }
 
-        PermissionRequestCallbacks pendingCallbacks = m_permissionRequestCallbacks.get(permission);
+        PermissionRequestCallbacks pendingCallbacks = m_permissionRequestCallbacks.get(_permission);
 
         if (pendingCallbacks != null) {
-            if (onSuccess != null) {
-                pendingCallbacks.successCallbacks.add(onSuccess);
+            if (_onSuccess != null) {
+                pendingCallbacks.successCallbacks.add(_onSuccess);
             }
 
-            if (onFailure != null) {
-                pendingCallbacks.failureCallbacks.add(onFailure);
+            if (_onFailure != null) {
+                pendingCallbacks.failureCallbacks.add(_onFailure);
             }
 
             MengineLog.logDebug(TAG, "checkPermission: %s join pending request"
-                , permission
+                , _permission
             );
 
             return;
@@ -224,88 +224,88 @@ public class MengineActivity extends AppCompatActivity {
 
         PermissionRequestCallbacks callbacks = new PermissionRequestCallbacks();
 
-        if (onSuccess != null) {
-            callbacks.successCallbacks.add(onSuccess);
+        if (_onSuccess != null) {
+            callbacks.successCallbacks.add(_onSuccess);
         }
 
-        if (onFailure != null) {
-            callbacks.failureCallbacks.add(onFailure);
+        if (_onFailure != null) {
+            callbacks.failureCallbacks.add(_onFailure);
         }
 
-        m_permissionRequestCallbacks.put(permission, callbacks);
+        m_permissionRequestCallbacks.put(_permission, callbacks);
 
         ActivityResultRegistry registry = this.getActivityResultRegistry();
 
-        final String name = permission + MengineUtils.getRandomUUIDString();
+        final String name = _permission + MengineUtils.getRandomUUIDString();
 
         @SuppressWarnings("unchecked")
         final ActivityResultLauncher<String>[] launcher = new ActivityResultLauncher[1];
 
         launcher[0] = registry.register(name
             , new ActivityResultContracts.RequestPermission()
-            , isGranted -> {
-                if (isGranted == true) {
+            , _isGranted -> {
+                if (_isGranted == true) {
                     MengineLog.logInfo(TAG, "checkPermission: %s granted"
-                        , permission
+                        , _permission
                     );
 
                     launcher[0].unregister();
 
-                    this.completePermissionRequest(permission, true);
+                    this.completePermissionRequest(_permission, true);
                 } else {
                     MengineLog.logInfo(TAG, "checkPermission: %s denied"
-                        , permission
+                        , _permission
                     );
 
                     launcher[0].unregister();
 
-                    this.completePermissionRequest(permission, false);
+                    this.completePermissionRequest(_permission, false);
                 }
             });
 
-        if (title != null && format != null && this.shouldShowRequestPermissionRationale(permission) == true) {
+        if (_title != null && _format != null && this.shouldShowRequestPermissionRationale(_permission) == true) {
             MengineLog.logInfo(TAG, "checkPermission: %s show rationale"
-                , permission
+                , _permission
             );
 
             MengineUI.showAllowPermissionAlertDialog(this
                 , () -> {
                     MengineLog.logInfo(TAG, "checkPermission: %s show rationale [granted]"
-                        , permission
+                        , _permission
                     );
 
-                    launcher[0].launch(permission);
+                    launcher[0].launch(_permission);
                 }
                 , () -> {
                     MengineLog.logInfo(TAG, "checkPermission: %s show rationale [denied]"
-                        , permission
+                        , _permission
                     );
 
                     launcher[0].unregister();
 
-                    this.completePermissionRequest(permission, false);
+                    this.completePermissionRequest(_permission, false);
                 }
-                , title
-                , format
-                , args
+                , _title
+                , _format
+                , _args
             );
         } else {
             MengineLog.logInfo(TAG, "checkPermission: %s request"
-                , permission
+                , _permission
             );
 
-            launcher[0].launch(permission);
+            launcher[0].launch(_permission);
         }
     }
 
-    private void completePermissionRequest(String permission, boolean granted) {
-        PermissionRequestCallbacks callbacks = m_permissionRequestCallbacks.remove(permission);
+    private void completePermissionRequest(String _permission, boolean _granted) {
+        PermissionRequestCallbacks callbacks = m_permissionRequestCallbacks.remove(_permission);
 
         if (callbacks == null) {
             return;
         }
 
-        List<Runnable> resultCallbacks = granted == true
+        List<Runnable> resultCallbacks = _granted == true
             ? callbacks.successCallbacks
             : callbacks.failureCallbacks;
 
@@ -313,23 +313,23 @@ public class MengineActivity extends AppCompatActivity {
             try {
                 callback.run();
             } catch (final RuntimeException e) {
-                MengineLog.logException(TAG, e, Map.of("permission", permission));
+                MengineLog.logException(TAG, e, Map.of("permission", _permission));
             }
         }
     }
 
-    public ActivityResultLauncher<Intent> registerForActivityResultIntent(@NonNull ActivityResultCallback<ActivityResult> callback) {
+    public ActivityResultLauncher<Intent> registerForActivityResultIntent(@NonNull ActivityResultCallback<ActivityResult> _callback) {
         ActivityResultContract<Intent, ActivityResult> contract = new ActivityResultContracts.StartActivityForResult();
 
-        ActivityResultLauncher<Intent> launcher = this.registerForActivityResult(contract, callback);
+        ActivityResultLauncher<Intent> launcher = this.registerForActivityResult(contract, _callback);
 
         return launcher;
     }
 
-    public ActivityResultLauncher<IntentSenderRequest> registerForActivityResultIntentSender(@NonNull ActivityResultCallback<ActivityResult> callback) {
+    public ActivityResultLauncher<IntentSenderRequest> registerForActivityResultIntentSender(@NonNull ActivityResultCallback<ActivityResult> _callback) {
         ActivityResultContract<IntentSenderRequest, ActivityResult> contract = new ActivityResultContracts.StartIntentSenderForResult();
 
-        ActivityResultLauncher<IntentSenderRequest> launcher = this.registerForActivityResult(contract, callback);
+        ActivityResultLauncher<IntentSenderRequest> launcher = this.registerForActivityResult(contract, _callback);
 
         return launcher;
     }
@@ -339,13 +339,13 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle _savedInstanceState) {
+        super.onCreate(_savedInstanceState);
 
         m_lifecycleState = ELifecycleState.ACTIVITY_CREATE;
 
         MengineLog.logDebug(TAG, "[BEGIN] onCreate savedInstanceState: %s"
-            , savedInstanceState
+            , _savedInstanceState
         );
 
         long activity_timestamp = MengineUtils.getTimestamp();
@@ -440,7 +440,7 @@ public class MengineActivity extends AppCompatActivity {
             long service_timestamp = MengineUtils.getTimestamp();
 
             try {
-                l.onCreate(this, savedInstanceState);
+                l.onCreate(this, _savedInstanceState);
             } catch (final MengineServiceInvalidInitializeException e) {
                 application.setState("activity.init", "plugin_create_exception." + l.getServiceName());
 
@@ -476,13 +476,13 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
+    protected void onPostCreate(@Nullable Bundle _savedInstanceState) {
+        super.onPostCreate(_savedInstanceState);
 
         m_lifecycleState = ELifecycleState.ACTIVITY_POST_CREATE;
 
         MengineLog.logDebug(TAG, "[BEGIN] onPostCreate savedInstanceState: %s"
-            , savedInstanceState
+            , _savedInstanceState
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -507,7 +507,7 @@ public class MengineActivity extends AppCompatActivity {
             );
 
             try {
-                l.onPostCreate(this, savedInstanceState);
+                l.onPostCreate(this, _savedInstanceState);
             } catch (final MengineServiceInvalidInitializeException e) {
                 application.setState("activity.init", "plugin_create_exception." + l.getServiceName());
 
@@ -529,46 +529,46 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @SuppressWarnings("deprecation")
-    private void setupFullscreenModeListener(Window window) {
-        if (window == null) {
+    private void setupFullscreenModeListener(Window _window) {
+        if (_window == null) {
             MengineLog.logError(TAG, "setupFullscreenModeListener invalid window");
 
             return;
         }
 
-        View decorView = window.getDecorView();
+        View decorView = _window.getDecorView();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            decorView.setOnApplyWindowInsetsListener((v, insets) -> {
-                boolean isSystemBarsVisible = insets.isVisible(WindowInsets.Type.systemBars());
+            decorView.setOnApplyWindowInsetsListener((_v, _insets) -> {
+                boolean isSystemBarsVisible = _insets.isVisible(WindowInsets.Type.systemBars());
 
                 if (isSystemBarsVisible == true) {
-                    this.syncFullscreenWindow(window);
+                    this.syncFullscreenWindow(_window);
                 }
 
-                return insets;
+                return _insets;
             });
         } else {
-            decorView.setOnSystemUiVisibilityChangeListener(visibility -> {
-                boolean isFullscreenEnable = (visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
-                boolean isNavigationHidden = (visibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) != 0;
+            decorView.setOnSystemUiVisibilityChangeListener(_visibility -> {
+                boolean isFullscreenEnable = (_visibility & View.SYSTEM_UI_FLAG_FULLSCREEN) != 0;
+                boolean isNavigationHidden = (_visibility & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) != 0;
 
                 if (isFullscreenEnable == false || isNavigationHidden == false) {
-                    this.syncFullscreenWindow(window);
+                    this.syncFullscreenWindow(_window);
                 }
             });
         }
     }
 
     @SuppressWarnings("deprecation")
-    private void releaseFullscreenModeListener(Window window) {
-        if (window == null) {
+    private void releaseFullscreenModeListener(Window _window) {
+        if (_window == null) {
             MengineLog.logError(TAG, "releaseFullscreenModeListener invalid window");
 
             return;
         }
 
-        View decorView = window.getDecorView();
+        View decorView = _window.getDecorView();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             decorView.setOnApplyWindowInsetsListener(null);
@@ -578,7 +578,7 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @SuppressWarnings("deprecation")
-    private void syncFullscreenWindowQ(Window window) {
+    private void syncFullscreenWindowQ(Window _window) {
         int flags = View.SYSTEM_UI_FLAG_FULLSCREEN |
                 View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
@@ -586,17 +586,17 @@ public class MengineActivity extends AppCompatActivity {
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
 
-        View decorView = window.getDecorView();
+        View decorView = _window.getDecorView();
         decorView.setSystemUiVisibility(flags);
 
-        window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-        window.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
+        _window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        _window.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+        _window.clearFlags(WindowManager.LayoutParams.FLAG_FORCE_NOT_FULLSCREEN);
     }
 
     @SuppressWarnings("deprecation")
-    private void syncFullscreenWindow(Window window) {
-        if (window == null) {
+    private void syncFullscreenWindow(Window _window) {
+        if (_window == null) {
             MengineLog.logError(TAG, "syncFullscreenWindow invalid window");
 
             return;
@@ -605,33 +605,33 @@ public class MengineActivity extends AppCompatActivity {
         MengineLog.logDebug(TAG, "sync fullscreen mode");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false);
+            _window.setDecorFitsSystemWindows(false);
 
-            WindowInsetsController insetsController = window.getInsetsController();
+            WindowInsetsController insetsController = _window.getInsetsController();
 
             if (insetsController == null) {
-                this.syncFullscreenWindowQ(window);
+                this.syncFullscreenWindowQ(_window);
             } else {
                 insetsController.hide(WindowInsets.Type.systemBars());
                 insetsController.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             }
         } else {
-            this.syncFullscreenWindowQ(window);
+            this.syncFullscreenWindowQ(_window);
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            WindowManager.LayoutParams params = window.getAttributes();
+            WindowManager.LayoutParams params = _window.getAttributes();
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            window.setAttributes(params);
+            _window.setAttributes(params);
         }
     }
 
     @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
+    public void onWindowFocusChanged(boolean _hasFocus) {
+        super.onWindowFocusChanged(_hasFocus);
 
         MengineLog.logDebug(TAG, "[BEGIN] onWindowFocusChanged focus: %s"
-            , hasFocus
+            , _hasFocus
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -642,18 +642,18 @@ public class MengineActivity extends AppCompatActivity {
             return;
         }
 
-        application.setState("activity.lifecycle", "window_focus_changed:" + (hasFocus == true ? "true" : "false"));
+        application.setState("activity.lifecycle", "window_focus_changed:" + (_hasFocus == true ? "true" : "false"));
 
-        if (hasFocus == true) {
+        if (_hasFocus == true) {
             Window window = this.getWindow();
 
             this.syncFullscreenWindow(window);
         }
 
-        m_activityContent.onPlatformFocus(hasFocus);
+        m_activityContent.onPlatformFocus(_hasFocus);
 
         MengineLog.logDebug(TAG, "[END] onWindowFocusChanged focus: %s"
-            , hasFocus
+            , _hasFocus
         );
     }
 
@@ -706,11 +706,11 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
+    public void onSaveInstanceState(@NonNull Bundle _outState) {
+        super.onSaveInstanceState(_outState);
 
         MengineLog.logDebug(TAG, "[BEGIN] onSaveInstanceState: %s"
-            , outState
+            , _outState
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -727,11 +727,11 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
-        super.onRestoreInstanceState(savedInstanceState);
+    public void onRestoreInstanceState(@NonNull Bundle _savedInstanceState) {
+        super.onRestoreInstanceState(_savedInstanceState);
 
         MengineLog.logDebug(TAG, "[BEGIN] onRestoreInstanceState: %s"
-            , savedInstanceState
+            , _savedInstanceState
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -748,12 +748,12 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+    public void onActivityResult(int _requestCode, int _resultCode, Intent _data) {
         MengineApplication application = (MengineApplication)this.getApplication();
 
         MengineLog.logDebug(TAG, "[BEGIN] onActivityResult request: %d result: %d"
-            , requestCode
-            , resultCode
+            , _requestCode
+            , _resultCode
         );
 
         if (application.isInvalidInitialize() == true) {
@@ -762,7 +762,7 @@ public class MengineActivity extends AppCompatActivity {
             return;
         }
 
-        application.setState("activity.result", "request." + requestCode + ".result." + resultCode );
+        application.setState("activity.result", "request." + _requestCode + ".result." + _resultCode );
 
         List<MengineListenerActivity> listeners = this.getActivityListeners();
 
@@ -773,14 +773,14 @@ public class MengineActivity extends AppCompatActivity {
 
             MengineLog.logDebug(TAG, "onActivityResultBefore plugin: %s request: %d result: %d"
                 , l.getServiceName()
-                , requestCode
-                , resultCode
+                , _requestCode
+                , _resultCode
             );
 
-            l.onActivityResultBefore(this, requestCode, resultCode, data);
+            l.onActivityResultBefore(this, _requestCode, _resultCode, _data);
         }
 
-        super.onActivityResult(requestCode, resultCode, data);
+        super.onActivityResult(_requestCode, _resultCode, _data);
 
         for (MengineListenerActivity l : listeners) {
             if (l.onAvailable(application) == false) {
@@ -789,11 +789,11 @@ public class MengineActivity extends AppCompatActivity {
 
             MengineLog.logDebug(TAG, "onActivityResult plugin: %s request: %d result: %d"
                 , l.getServiceName()
-                , requestCode
-                , resultCode
+                , _requestCode
+                , _resultCode
             );
 
-            l.onActivityResult(this, requestCode, resultCode, data);
+            l.onActivityResult(this, _requestCode, _resultCode, _data);
         }
 
         MengineLog.logDebug(TAG, "[END] onActivityResult");
@@ -972,11 +972,11 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
+    public void onNewIntent(Intent _intent) {
+        super.onNewIntent(_intent);
 
         MengineLog.logDebug(TAG, "[BEGIN] onNewIntent intent: %s"
-            , intent
+            , _intent
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -987,13 +987,13 @@ public class MengineActivity extends AppCompatActivity {
             return;
         }
 
-        String action = intent.getAction();
+        String action = _intent.getAction();
 
         action = Objects.requireNonNullElse(action, "");
 
         application.setState("activity.intent_action", action);
 
-        m_activityContent.onPlatformIntent(intent, false);
+        m_activityContent.onPlatformIntent(_intent, false);
 
         List<MengineListenerActivity> listeners = this.getActivityListeners();
 
@@ -1006,7 +1006,7 @@ public class MengineActivity extends AppCompatActivity {
                 , l.getServiceName()
             );
 
-            l.onNewIntent(this, intent);
+            l.onNewIntent(this, _intent);
         }
 
         MengineLog.logDebug(TAG, "[END] onNewIntent intent");
@@ -1141,11 +1141,11 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onConfigurationChanged(@NonNull Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
+    public void onConfigurationChanged(@NonNull Configuration _newConfig) {
+        super.onConfigurationChanged(_newConfig);
 
         MengineLog.logDebug(TAG, "[BEGIN] onConfigurationChanged config: %s"
-            , newConfig
+            , _newConfig
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -1156,7 +1156,7 @@ public class MengineActivity extends AppCompatActivity {
             return;
         }
 
-        application.setState("configuration.orientation", newConfig.orientation);
+        application.setState("configuration.orientation", _newConfig.orientation);
 
         List<MengineListenerActivity> listeners = this.getActivityListeners();
 
@@ -1169,10 +1169,10 @@ public class MengineActivity extends AppCompatActivity {
                 , l.getServiceName()
             );
 
-            l.onConfigurationChanged(this, newConfig);
+            l.onConfigurationChanged(this, _newConfig);
         }
 
-        Locale newLocale = MengineUtils.getConfigurationLocale(newConfig);
+        Locale newLocale = MengineUtils.getConfigurationLocale(_newConfig);
 
         if (Objects.equals(m_currentLocale, newLocale) == false) {
             m_currentLocale = newLocale;
@@ -1186,13 +1186,13 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    public void onRequestPermissionsResult(int _requestCode, @NonNull String[] _permissions, @NonNull int[] _grantResults) {
+        super.onRequestPermissionsResult(_requestCode, _permissions, _grantResults);
 
         MengineLog.logDebug(TAG, "[BEGIN] onRequestPermissionsResult request: %d permissions: %s grantResults: %s"
-            , requestCode
-            , Arrays.toString(permissions)
-            , Arrays.toString(grantResults)
+            , _requestCode
+            , Arrays.toString(_permissions)
+            , Arrays.toString(_grantResults)
         );
 
         MengineApplication application = (MengineApplication)this.getApplication();
@@ -1212,55 +1212,55 @@ public class MengineActivity extends AppCompatActivity {
 
             MengineLog.logDebug(TAG, "onRequestPermissionsResult plugin: %s request: %d"
                 , l.getServiceName()
-                , requestCode
+                , _requestCode
             );
 
-            l.onRequestPermissionsResult(this, requestCode, permissions, grantResults);
+            l.onRequestPermissionsResult(this, _requestCode, _permissions, _grantResults);
         }
 
         MengineLog.logDebug(TAG, "[END] onRequestPermissionsResult");
     }
 
     @Override
-    public boolean dispatchKeyEvent(KeyEvent event) {
+    public boolean dispatchKeyEvent(KeyEvent _event) {
         MengineApplication application = (MengineApplication)this.getApplication();
 
         MengineLog.logDebug(TAG, "[BEGIN] dispatchKeyEvent action: %d key: %d scan: %d"
-            , event.getAction()
-            , event.getKeyCode()
-            , event.getScanCode()
+            , _event.getAction()
+            , _event.getKeyCode()
+            , _event.getScanCode()
         );
 
         if (application.isInvalidInitialize() == true) {
             MengineLog.logMessage(TAG, "dispatchKeyEvent: application invalid initialize");
 
-            return super.dispatchKeyEvent(event);
+            return super.dispatchKeyEvent(_event);
         }
 
-        if (MengineFragmentKeyEvent.INSTANCE.dispatchKeyEvent(this, event) == true) {
+        if (MengineFragmentKeyEvent.INSTANCE.dispatchKeyEvent(this, _event) == true) {
             return true;
         }
 
         MengineLog.logDebug(TAG, "[END] dispatchKeyEvent");
 
-        return super.dispatchKeyEvent(event);
+        return super.dispatchKeyEvent(_event);
     }
 
-    public void postCommand(Runnable command) {
-        m_commandHandler.post(command);
+    public void postCommand(Runnable _command) {
+        m_commandHandler.post(_command);
     }
 
     /***********************************************************************************************
      * Activity Listeners
      **********************************************************************************************/
 
-    public void showAlertDialog(String caption, String message) {
-        MengineUI.showOkAlertDialog(this, null, caption, message);
+    public void showAlertDialog(String _caption, String _message) {
+        MengineUI.showOkAlertDialog(this, null, _caption, _message);
     }
 
-    public boolean showSystemDialog(String title, String message, @NonNull MengineNativeRunnable callback) {
-        if (MengineUI.showOkAlertDialog(this, callback, callback::close, title, message) == false) {
-            callback.close();
+    public boolean showSystemDialog(String _title, String _message, @NonNull MengineNativeRunnable _callback) {
+        if (MengineUI.showOkAlertDialog(this, _callback, _callback::close, _title, _message) == false) {
+            _callback.close();
 
             return false;
         }
@@ -1304,22 +1304,22 @@ public class MengineActivity extends AppCompatActivity {
         return text;
     }
 
-    public void setClipboardText(String text) {
-        m_clipboard.setText(text);
+    public void setClipboardText(String _text) {
+        m_clipboard.setText(_text);
     }
 
     /***********************************************************************************************
      * Linking Methods
      **********************************************************************************************/
 
-    public boolean linkingOpenURL(String url) {
-        boolean result = MengineProcedureManager.execute(this, "openUrl", url);
+    public boolean linkingOpenURL(String _url) {
+        boolean result = MengineProcedureManager.execute(this, "openUrl", _url);
 
         return result;
     }
 
-    public boolean linkingOpenMail(String email, String subject, String body, String technically) {
-        boolean result = MengineProcedureManager.execute(this, "sendMail", email, subject, body, technically);
+    public boolean linkingOpenMail(String _email, String _subject, String _body, String _technically) {
+        boolean result = MengineProcedureManager.execute(this, "sendMail", _email, _subject, _body, _technically);
 
         return result;
     }
@@ -1381,8 +1381,8 @@ public class MengineActivity extends AppCompatActivity {
         this.dismissDeleteAccountProgressDialog();
     }
 
-    public boolean linkingCompleteDeleteAccount(int result) {
-        if (result < DELETE_ACCOUNT_RESULT_ACCEPTED || result > DELETE_ACCOUNT_RESULT_COMPLETED) {
+    public boolean linkingCompleteDeleteAccount(int _result) {
+        if (_result < DELETE_ACCOUNT_RESULT_ACCEPTED || _result > DELETE_ACCOUNT_RESULT_COMPLETED) {
             return false;
         }
 
@@ -1395,7 +1395,7 @@ public class MengineActivity extends AppCompatActivity {
         this.runOnUiThread(() -> {
             this.dismissDeleteAccountProgressDialog();
 
-            switch (result) {
+            switch (_result) {
             case DELETE_ACCOUNT_RESULT_ACCEPTED:
                 MengineApplication.INSTANCE.removeUserDataForAccountDeletion();
 

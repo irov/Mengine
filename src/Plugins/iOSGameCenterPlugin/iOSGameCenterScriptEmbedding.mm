@@ -20,24 +20,24 @@
 
 @implementation PythoniOSGameCenterConnectCallback
 
-- (void)oniOSGameCenterAuthenticate:(BOOL)successful {
+- (void)oniOSGameCenterAuthenticate:(BOOL)_successful {
     pybind::object py_cb = [self getMethod:@"oniOSGameCenterAuthenticate"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( successful, self.m_args );
+    py_cb.call_args( _successful, self.m_args );
 }
 
-- (void)oniOSGameCenterSynchronize:(BOOL)successful {
+- (void)oniOSGameCenterSynchronize:(BOOL)_successful {
     pybind::object py_cb = [self getMethod:@"oniOSGameCenterSynchronize"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( successful, self.m_args );
+    py_cb.call_args( _successful, self.m_args );
 }
 
 @end
@@ -123,18 +123,18 @@ namespace Mengine
             pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
-            bool result = [[iOSGameCenterPlugin sharedInstance] requestIdentityVerificationSignature:^(NSError * error, NSString * playerId, NSURL * publicKeyURL, NSData * signature, NSData * salt, uint64_t timestamp) {
-                if (error != nil || playerId == nil || publicKeyURL == nil || signature == nil || salt == nil) {
+            bool result = [[iOSGameCenterPlugin sharedInstance] requestIdentityVerificationSignature:^(NSError * _error, NSString * _playerId, NSURL * _publicKeyURL, NSData * _signature, NSData * _salt, uint64_t _timestamp) {
+                if (_error != nil || _playerId == nil || _publicKeyURL == nil || _signature == nil || _salt == nil) {
                     copy_cb.call_args( false, @"", @"", @"", @"", @"", copy_args );
 
                     return;
                 }
 
-                NSString * signatureBase64 = [signature base64EncodedStringWithOptions:0];
-                NSString * saltBase64 = [salt base64EncodedStringWithOptions:0];
-                NSString * timestampString = [NSString stringWithFormat:@"%llu", (unsigned long long)timestamp];
+                NSString * signatureBase64 = [_signature base64EncodedStringWithOptions:0];
+                NSString * saltBase64 = [_salt base64EncodedStringWithOptions:0];
+                NSString * timestampString = [NSString stringWithFormat:@"%llu", (unsigned long long)_timestamp];
 
-                copy_cb.call_args( true, playerId, publicKeyURL.absoluteString, signatureBase64, saltBase64, timestampString, copy_args );
+                copy_cb.call_args( true, _playerId, _publicKeyURL.absoluteString, signatureBase64, saltBase64, timestampString, copy_args );
             }];
 
             return result;
@@ -147,8 +147,8 @@ namespace Mengine
 
             bool result = [[iOSGameCenterPlugin sharedInstance] reportAchievement:_identifier
                                                                                          percent:_percent
-                                                                                        response:^(BOOL successful) {
-                copy_cb.call_args( successful, copy_args );
+                                                                                        response:^(BOOL _successful) {
+                copy_cb.call_args( _successful, copy_args );
             }];
 
             return result;
@@ -166,8 +166,8 @@ namespace Mengine
             pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
-            bool result = [[iOSGameCenterPlugin sharedInstance] resetAchievements:^(NSError * error) {
-                if (error != nil) {
+            bool result = [[iOSGameCenterPlugin sharedInstance] resetAchievements:^(NSError * _error) {
+                if (_error != nil) {
                     copy_cb.call_args( false, copy_args );
                 } else {
                     copy_cb.call_args( true, copy_args );
@@ -182,8 +182,8 @@ namespace Mengine
             pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
-            bool result = [[iOSGameCenterPlugin sharedInstance] reportScore:_identifier score:_score response:^(NSError * error) {
-                if (error != nil) {
+            bool result = [[iOSGameCenterPlugin sharedInstance] reportScore:_identifier score:_score response:^(NSError * _error) {
+                if (_error != nil) {
                     copy_cb.call_args( false, copy_args );
                 } else {
                     copy_cb.call_args( true, copy_args );

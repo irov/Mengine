@@ -9,21 +9,21 @@ constexpr NSInteger DEFAULT_SHOW_TIMEOUT = 86400;
     iOSAdvertisementFrequency * m_frequency;
 }
 
-- (instancetype)initWithName:(NSString *)name withJson:(NSDictionary *)json {
-    self = [super initWithName:name withJson:json];
+- (instancetype)initWithName:(NSString *)_name withJson:(NSDictionary *)_json {
+    self = [super initWithName:_name withJson:_json];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_showLimit = [self parseAdPointInteger:json key:@"trigger_show_limit" required:NO defaultValue:DEFAULT_SHOW_LIMIT minValue:@(-1) maxValue:@(INT32_MAX)];
-    self.m_showTimeout = [self parseAdPointTimeInterval:json key:@"trigger_show_timeout" required:NO defaultValue:DEFAULT_SHOW_TIMEOUT minValue:@1 maxValue:nil];
+    self.m_showLimit = [self parseAdPointInteger:_json key:@"trigger_show_limit" required:NO defaultValue:DEFAULT_SHOW_LIMIT minValue:@(-1) maxValue:@(INT32_MAX)];
+    self.m_showTimeout = [self parseAdPointTimeInterval:_json key:@"trigger_show_timeout" required:NO defaultValue:DEFAULT_SHOW_TIMEOUT minValue:@1 maxValue:nil];
 
     return self;
 }
 
-- (void)setFrequency:(iOSAdvertisementFrequency *)frequency {
-    m_frequency = frequency;
+- (void)setFrequency:(iOSAdvertisementFrequency *)_frequency {
+    m_frequency = _frequency;
 }
 
 - (NSInteger)getShowLimit {

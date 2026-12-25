@@ -12,18 +12,18 @@
 
 @implementation AppleDetail
 
-+ (NSString * _Nonnull)NSIdToString:(id _Nonnull)value {
-    NSString * value_string = [NSString stringWithFormat:@"%@", value];
++ (NSString * _Nonnull)NSIdToString:(id _Nonnull)_value {
+    NSString * value_string = [NSString stringWithFormat:@"%@", _value];
     
     return value_string;
 }
 
-+ (NSString * _Nonnull)getMessageFromNSError:(NSError * _Nonnull)error {
++ (NSString * _Nonnull)getMessageFromNSError:(NSError * _Nonnull)_error {
     NSString * message = [NSString stringWithFormat:@"[Error %ld Description: %@ Failure reason: %@ Recovery suggestion: %@"
-        , [error code]
-        , [error description]
-        , [error localizedFailureReason]
-        , [error localizedRecoverySuggestion]
+        , [_error code]
+        , [_error description]
+        , [_error localizedFailureReason]
+        , [_error localizedRecoverySuggestion]
     ];
     
     return message;
@@ -50,8 +50,8 @@
     return timestamp;
 }
 
-+ (NSInteger)getTimestampOffsetSeconds:(NSInteger)timestamp baseTimestamp:(NSInteger)baseTimestamp {
-    NSInteger offset = MAX(0L, (timestamp - baseTimestamp) / 1000L);
++ (NSInteger)getTimestampOffsetSeconds:(NSInteger)_timestamp baseTimestamp:(NSInteger)_baseTimestamp {
+    NSInteger offset = MAX(0L, (_timestamp - _baseTimestamp) / 1000L);
 
     return offset;
 }
@@ -73,16 +73,16 @@
     return randomNumber;
 }
 
-+ (NSString * _Nonnull)getRandomHexString:(NSUInteger)length {
-    MENGINE_ASSERTION_FATAL(length < 2048, "length must be less than 2048");
++ (NSString * _Nonnull)getRandomHexString:(NSUInteger)_length {
+    MENGINE_ASSERTION_FATAL(_length < 2048, "length must be less than 2048");
     
-    NSUInteger lengthBytes = (length + 1) / 2;
+    NSUInteger lengthBytes = (_length + 1) / 2;
     uint8_t randomBytes[1028];
     if (SecRandomCopyBytes(kSecRandomDefault, lengthBytes, randomBytes) != 0) {
         return @"";
     }
     
-    NSUInteger capacity = (length + 1) / 2 * 2;
+    NSUInteger capacity = (_length + 1) / 2 * 2;
     
     NSMutableString * randomHexString = [NSMutableString stringWithCapacity:capacity];
     
@@ -90,7 +90,7 @@
         [randomHexString appendFormat:@"%02X", randomBytes[i]];
     }
     
-    NSString * randomHexStringTrim = [randomHexString substringToIndex:length];
+    NSString * randomHexStringTrim = [randomHexString substringToIndex:_length];
     
     return randomHexStringTrim;
 }
@@ -185,74 +185,74 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
     return queue;
 }
 
-+ (void)addMainQueueOperation:(dispatch_block_t _Nonnull)block {
++ (void)addMainQueueOperation:(dispatch_block_t _Nonnull)_block {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:block];
+    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:_block];
     
     [[NSOperationQueue mainQueue] addOperation:operation];
 }
 
-+ (void)addMainQueueOperation:(dispatch_block_t _Nonnull)block afterSeconds:(NSTimeInterval)seconds {
++ (void)addMainQueueOperation:(dispatch_block_t _Nonnull)_block afterSeconds:(NSTimeInterval)_seconds {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    dispatch_time_t time = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC));
+    dispatch_time_t time = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(_seconds * NSEC_PER_SEC));
     
     dispatch_after(time, dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
-        [AppleDetail addMainQueueOperation:block];
+        [AppleDetail addMainQueueOperation:_block];
     });
 }
 
-+ (void)addDefaultQueueOperation:(dispatch_block_t _Nonnull)block {
++ (void)addDefaultQueueOperation:(dispatch_block_t _Nonnull)_block {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:block];
+    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:_block];
     
     [[AppleDetail defaultOperationQueue] addOperation:operation];
 }
 
-+ (void)addBackgroundQueueOperation:(dispatch_block_t _Nonnull)block {
++ (void)addBackgroundQueueOperation:(dispatch_block_t _Nonnull)_block {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:block];
+    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:_block];
     
     [[AppleDetail backgroundOperationQueue] addOperation:operation];
 }
 
-+ (void)addUtilityQueueOperation:(dispatch_block_t _Nonnull)block {
++ (void)addUtilityQueueOperation:(dispatch_block_t _Nonnull)_block {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:block];
+    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:_block];
     
     [[AppleDetail utilityOperationQueue] addOperation:operation];
 }
 
-+ (void)addUserInitiatedQueueOperation:(dispatch_block_t _Nonnull)block {
++ (void)addUserInitiatedQueueOperation:(dispatch_block_t _Nonnull)_block {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:block];
+    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:_block];
     
     [[AppleDetail userInitiatedOperationQueue] addOperation:operation];
 }
 
-+ (void)addUserInteractiveQueueOperation:(dispatch_block_t _Nonnull)block {
++ (void)addUserInteractiveQueueOperation:(dispatch_block_t _Nonnull)_block {
     if (OPERATION_QUEUES_WORKING == NO) {
         return;
     }
     
-    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:block];
+    NSBlockOperation * operation = [NSBlockOperation blockOperationWithBlock:_block];
     
     [[AppleDetail userInteractiveOperationQueue] addOperation:operation];
 }
@@ -269,14 +269,14 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
     [[NSOperationQueue mainQueue] cancelAllOperations];
 }
 
-+ (BOOL)hasOption:(NSString *)value {
-    NSString * hyphen_value = [NSString stringWithFormat:@"-%@", value];
++ (BOOL)hasOption:(NSString *)_value {
+    NSString * hyphen_value = [NSString stringWithFormat:@"-%@", _value];
     
     if ([[[NSProcessInfo processInfo] arguments] containsObject:hyphen_value] == YES) {
         return YES;
     }
     
-    NSString * double_hyphen_value = [NSString stringWithFormat:@"--%@", value];
+    NSString * double_hyphen_value = [NSString stringWithFormat:@"--%@", _value];
     
     if ([[[NSProcessInfo processInfo] arguments] containsObject:double_hyphen_value] == YES) {
         return YES;
@@ -285,12 +285,12 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
     return NO;
 }
 
-+ (BOOL)isValidJSONString:(NSString *)value {
-    if (value == nil) {
++ (BOOL)isValidJSONString:(NSString *)_value {
+    if (_value == nil) {
         return NO;
     }
     
-    NSData *data = [value dataUsingEncoding:NSUTF8StringEncoding];
+    NSData *data = [_value dataUsingEncoding:NSUTF8StringEncoding];
     NSError *error = nil;
     
     [NSJSONSerialization JSONObjectWithData:data options:0 error:&error];
@@ -323,32 +323,32 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
     return YES;
 }
 
-+ (void)visitParameters:(NSDictionary<NSString *, id> * _Nonnull)parameters
-                forBool:(void (^ _Nonnull)(NSString * _Nonnull key, BOOL value))forBool
-             forInteger:(void (^ _Nonnull)(NSString * _Nonnull key, int64_t value))forInteger
-              forDouble:(void (^ _Nonnull)(NSString * _Nonnull key, double value))forDouble
-              forString:(void (^ _Nonnull)(NSString * _Nonnull key, NSString * _Nonnull value))forString
-                forNull:(void (^ _Nonnull)(NSString * _Nonnull key))forNull
-             forUnknown:(void (^ _Nonnull)(NSString * _Nonnull key, id _Nonnull value))forUnknown {
-    if (parameters == nil) {
++ (void)visitParameters:(NSDictionary<NSString *, id> * _Nonnull)_parameters
+                forBool:(void (^ _Nonnull)(NSString * _Nonnull _key, BOOL _value))_forBool
+             forInteger:(void (^ _Nonnull)(NSString * _Nonnull _key, int64_t _value))_forInteger
+              forDouble:(void (^ _Nonnull)(NSString * _Nonnull _key, double _value))_forDouble
+              forString:(void (^ _Nonnull)(NSString * _Nonnull _key, NSString * _Nonnull _value))_forString
+                forNull:(void (^ _Nonnull)(NSString * _Nonnull _key))_forNull
+             forUnknown:(void (^ _Nonnull)(NSString * _Nonnull _key, id _Nonnull _value))_forUnknown {
+    if (_parameters == nil) {
         return;
     }
     
     CFTypeID boolenTypeId = CFBooleanGetTypeID();
     CFTypeID numberTypeId = CFNumberGetTypeID();
     
-    for (NSString * key in parameters) {
-        id value = [parameters objectForKey:key];
+    for (NSString * key in _parameters) {
+        id value = [_parameters objectForKey:key];
         
         if (value == nil) {
-            forNull(key);
+            _forNull(key);
         } else if ([value isKindOfClass:[NSNumber class]] == YES) {
             CFTypeID valueTypeId = CFGetTypeID((__bridge CFTypeRef)(value));
             
             if (valueTypeId == boolenTypeId) {
                 BOOL b = [value boolValue];
                 
-                forBool(key, b);
+                _forBool(key, b);
             } else if (valueTypeId == numberTypeId) {
                 CFNumberType numberType = CFNumberGetType((__bridge CFNumberRef)value);
                 
@@ -364,7 +364,7 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
                     case kCFNumberLongLongType: {
                         int64_t n = [value longLongValue];
                         
-                        forInteger(key, n);
+                        _forInteger(key, n);
                     } break;
                     case kCFNumberFloat32Type:
                     case kCFNumberFloat64Type:
@@ -372,27 +372,27 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
                     case kCFNumberDoubleType: {
                         double d = [value doubleValue];
                         
-                        forDouble(key, d);
+                        _forDouble(key, d);
                     } break;
                     case kCFNumberCFIndexType:
                     case kCFNumberNSIntegerType:
                     case kCFNumberCGFloatType: {
                         double d = [value doubleValue];
                         
-                        forDouble(key, d);
+                        _forDouble(key, d);
                     } break;
                 }
             } else {
-                forUnknown(key, value);
+                _forUnknown(key, value);
             }
         } else if ([value isKindOfClass:[NSString class]] == YES) {
             NSString * s = (NSString *)value;
             
-            forString(key, s);
+            _forString(key, s);
         } else if ([value isKindOfClass:[NSNull class]]) {
-            forNull(key);
+            _forNull(key);
         } else {
-            forUnknown(key, value);
+            _forUnknown(key, value);
         }
     }
 }
@@ -402,35 +402,35 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
         return;
     }
     
-    [AppleDetail visitParameters:_in forBool:^(NSString * key, BOOL value) {
-        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:key];
-        Mengine::ParamVariant variant = Mengine::ParamBool(value);
+    [AppleDetail visitParameters:_in forBool:^(NSString * _key, BOOL _value) {
+        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:_key];
+        Mengine::ParamVariant variant = Mengine::ParamBool(_value);
         
         _out->emplace(key_cstr, variant);
-    } forInteger:^(NSString * key, int64_t value) {
-        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:key];
-        Mengine::ParamVariant variant = Mengine::ParamInteger(value);
+    } forInteger:^(NSString * _key, int64_t _value) {
+        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:_key];
+        Mengine::ParamVariant variant = Mengine::ParamInteger(_value);
         
         _out->emplace(key_cstr, variant);
-    } forDouble:^(NSString * key, double value) {
-        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:key];
-        Mengine::ParamVariant variant = Mengine::ParamDouble(value);
+    } forDouble:^(NSString * _key, double _value) {
+        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:_key];
+        Mengine::ParamVariant variant = Mengine::ParamDouble(_value);
         
         _out->emplace(key_cstr, variant);
-    } forString:^(NSString * key, NSString * value) {
-        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:key];
-        Mengine::ConstString s = [AppleString NSStringToConstString:value];
+    } forString:^(NSString * _key, NSString * _value) {
+        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:_key];
+        Mengine::ConstString s = [AppleString NSStringToConstString:_value];
         Mengine::ParamVariant variant = Mengine::ParamConstString(s);
         
         _out->emplace(key_cstr, variant);
-    } forNull:^(NSString * key) {
-        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:key];
+    } forNull:^(NSString * _key) {
+        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:_key];
         Mengine::ParamVariant variant = Mengine::ParamNull();
         
         _out->emplace(key_cstr, variant);
-    } forUnknown:^(NSString * key, id value) {
-        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:key];
-        const Mengine::Char * value_str = [[NSString stringWithFormat:@"%@", value] UTF8String];
+    } forUnknown:^(NSString * _key, id _value) {
+        Mengine::ConstString key_cstr = [AppleString NSStringToConstString:_key];
+        const Mengine::Char * value_str = [[NSString stringWithFormat:@"%@", _value] UTF8String];
         Mengine::ParamVariant variant = Mengine::ParamString(value_str);
         
         _out->emplace(key_cstr, variant);
@@ -540,9 +540,9 @@ static volatile BOOL OPERATION_QUEUES_WORKING = YES;
     return data;
 }
 
-+ (void)raisePureVirtualMethodException:(Class)klass selector:(SEL)selector {
++ (void)raisePureVirtualMethodException:(Class)_klass selector:(SEL)_selector {
     @throw [NSException exceptionWithName:NSInternalInconsistencyException
-                                   reason:[NSString stringWithFormat:@"You must override %@.%@ in a subclass", NSStringFromClass(klass), NSStringFromSelector(selector)]
+                                   reason:[NSString stringWithFormat:@"You must override %@.%@ in a subclass", NSStringFromClass(_klass), NSStringFromSelector(_selector)]
                                  userInfo:nil];
 }
 

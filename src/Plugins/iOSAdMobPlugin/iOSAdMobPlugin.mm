@@ -91,7 +91,7 @@
 
 #pragma mark - iOSPluginAppTrackingTransparencyDelegateInterface
 
-- (void)onAppTrackingTransparency:(iOSAppTrackingTransparencyParam *)param {
+- (void)onAppTrackingTransparency:(iOSAppTrackingTransparencyParam *)_param {
     self.m_appTrackingCompleted = YES;
 
     [self tryInitializeAdMob];
@@ -99,7 +99,7 @@
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
     if (self.m_initializationAttempted == YES) {
         [self.m_bannerAd onConsentChanged];
         [self.m_topperAd onConsentChanged];
@@ -136,7 +136,7 @@
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     if ([AppleBundle hasPluginConfig:@PLUGIN_BUNDLE_NAME] == NO) {
         IOS_LOGGER_ERROR(@"[ERROR] AdMob plugin not found bundle config [%@]", @PLUGIN_BUNDLE_NAME);
 
@@ -269,7 +269,7 @@
 
     __weak iOSAdMobPlugin * weakSelf = self;
 
-    [[GADMobileAds sharedInstance] startWithCompletionHandler:^(GADInitializationStatus * _Nonnull status) {
+    [[GADMobileAds sharedInstance] startWithCompletionHandler:^(GADInitializationStatus * _Nonnull _status) {
         iOSAdMobPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
@@ -357,7 +357,7 @@
     [self.m_bannerAd hide];
 }
 
-- (BOOL)getBannerWidth:(uint32_t *)width height:(uint32_t *)height {
+- (BOOL)getBannerWidth:(uint32_t *)_width height:(uint32_t *)_height {
     if (self.m_bannerAd == nil) {
         return NO;
     }
@@ -365,8 +365,8 @@
     CGFloat withPx = [self.m_bannerAd getWidthPx];
     CGFloat heightPx = [self.m_bannerAd getHeightPx];
 
-    *width = withPx;
-    *height = heightPx;
+    *_width = withPx;
+    *_height = heightPx;
 
     return YES;
 }
@@ -407,7 +407,7 @@
     [self.m_topperAd hide];
 }
 
-- (BOOL)getTopperWidth:(uint32_t *)width height:(uint32_t *)height {
+- (BOOL)getTopperWidth:(uint32_t *)_width height:(uint32_t *)_height {
     if (self.m_topperAd == nil) {
         return NO;
     }
@@ -415,8 +415,8 @@
     CGFloat widthPx = [self.m_topperAd getWidthPx];
     CGFloat heightPx = [self.m_topperAd getHeightPx];
 
-    *width = widthPx;
-    *height = heightPx;
+    *_width = widthPx;
+    *_height = heightPx;
 
     return YES;
 }
@@ -429,7 +429,7 @@
     return YES;
 }
 
-- (BOOL)canYouShowInterstitial:(NSString *)placement {
+- (BOOL)canYouShowInterstitial:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -450,14 +450,14 @@
         return NO;
     }
 
-    if ([self.m_interstitialAd canYouShow:placement] == NO) {
+    if ([self.m_interstitialAd canYouShow:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)showInterstitial:(NSString *)placement {
+- (BOOL)showInterstitial:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -478,7 +478,7 @@
         return NO;
     }
 
-    if ([self.m_interstitialAd show:placement] == NO) {
+    if ([self.m_interstitialAd show:_placement] == NO) {
         return NO;
     }
 
@@ -505,7 +505,7 @@
     return YES;
 }
 
-- (BOOL)canOfferRewarded:(NSString *)placement {
+- (BOOL)canOfferRewarded:(NSString *)_placement {
     if (self.m_rewardedAd == nil) {
         return NO;
     }
@@ -514,14 +514,14 @@
         return NO;
     }
 
-    if ([self.m_rewardedAd canOffer:placement] == NO) {
+    if ([self.m_rewardedAd canOffer:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)canYouShowRewarded:(NSString *)placement {
+- (BOOL)canYouShowRewarded:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -542,14 +542,14 @@
         return NO;
     }
 
-    if ([self.m_rewardedAd canYouShow:placement] == NO) {
+    if ([self.m_rewardedAd canYouShow:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)showRewarded:(NSString *)placement {
+- (BOOL)showRewarded:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -570,7 +570,7 @@
         return NO;
     }
 
-    if ([self.m_rewardedAd show:placement] == NO) {
+    if ([self.m_rewardedAd show:_placement] == NO) {
         return NO;
     }
 
@@ -593,7 +593,7 @@
     return self.m_rewardedInterstitialAd != nil;
 }
 
-- (BOOL)canYouShowRewardedInterstitial:(NSString *)placement {
+- (BOOL)canYouShowRewardedInterstitial:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -606,17 +606,17 @@
         return NO;
     }
 
-    BOOL canShow = [self.m_rewardedInterstitialAd canYouShow:placement];
+    BOOL canShow = [self.m_rewardedInterstitialAd canYouShow:_placement];
 
     return canShow;
 }
 
-- (BOOL)showRewardedInterstitial:(NSString *)placement {
-    if ([self canYouShowRewardedInterstitial:placement] == NO) {
+- (BOOL)showRewardedInterstitial:(NSString *)_placement {
+    if ([self canYouShowRewardedInterstitial:_placement] == NO) {
         return NO;
     }
 
-    BOOL shown = [self.m_rewardedInterstitialAd show:placement];
+    BOOL shown = [self.m_rewardedInterstitialAd show:_placement];
 
     return shown;
 }

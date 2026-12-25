@@ -4,18 +4,18 @@
 
 @implementation iOSAppLovinBannerAmazonLoader
 
-- (instancetype _Nonnull) initWithSlotId:(NSString * _Nullable) amazonAdSlotId adView:(MAAdView * _Nonnull) adView rect:(CGRect) rect {
+- (instancetype _Nonnull) initWithSlotId:(NSString * _Nullable) _amazonAdSlotId adView:(MAAdView * _Nonnull) _adView rect:(CGRect) _rect {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_adView = adView;
+    self.m_adView = _adView;
 
-    DTBAdSize *size = [[DTBAdSize alloc] initBannerAdSizeWithWidth: rect.size.width
-                                                            height: rect.size.height
-                                                       andSlotUUID: amazonAdSlotId];
+    DTBAdSize *size = [[DTBAdSize alloc] initBannerAdSizeWithWidth: _rect.size.width
+                                                            height: _rect.size.height
+                                                       andSlotUUID: _amazonAdSlotId];
 
     DTBAdLoader *adLoader = [[DTBAdLoader alloc] init];
     [adLoader setAdSizes: @[size]];
@@ -26,13 +26,13 @@
 
 #pragma mark - DTBAdCallback Protocol
 
-- (void) onFailure:(DTBAdError) error dtbAdErrorInfo:(DTBAdErrorInfo *) errorInfo {
-    [self.m_adView setLocalExtraParameterForKey: @"amazon_ad_error" value: errorInfo];
+- (void) onFailure:(DTBAdError) _error dtbAdErrorInfo:(DTBAdErrorInfo *) _errorInfo {
+    [self.m_adView setLocalExtraParameterForKey: @"amazon_ad_error" value: _errorInfo];
     [self.m_adView loadAd];
 }
 
-- (void) onSuccess:(DTBAdResponse *) adResponse {
-    [self.m_adView setLocalExtraParameterForKey: @"amazon_ad_response" value: adResponse];
+- (void) onSuccess:(DTBAdResponse *) _adResponse {
+    [self.m_adView setLocalExtraParameterForKey: @"amazon_ad_response" value: _adResponse];
     [self.m_adView loadAd];
 }
 

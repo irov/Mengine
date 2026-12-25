@@ -50,7 +50,7 @@
 #endif
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     if ([AppleBundle hasPluginConfig:PLUGIN_BUNDLE_NAME] == NO) {
         return NO;
     }
@@ -60,8 +60,8 @@
     return YES;
 }
 
-- (void)updateConsent:(iOSTransparencyConsentParam *)consent {
-    BOOL attributionAllowed = [consent getConsentAttribution];
+- (void)updateConsent:(iOSTransparencyConsentParam *)_consent {
+    BOOL attributionAllowed = [_consent getConsentAttribution];
 
     IOS_LOGGER_MESSAGE(@"[Adjust] consent attributionAllowed: %@"
         , attributionAllowed == YES ? @"YES" : @"NO"
@@ -70,7 +70,7 @@
     if (attributionAllowed == NO) {
         m_attributionAllowed = NO;
 
-        if ([consent isPending] == NO) {
+        if ([_consent isPending] == NO) {
             m_pendingDeeplink = nil;
         }
 
@@ -106,7 +106,7 @@
     [Adjust setPushToken:self.m_pushToken];
 }
 
-- (void)onUserId:(iOSUserParam *)user {
+- (void)onUserId:(iOSUserParam *)_user {
     //Empty
 }
 
@@ -155,24 +155,24 @@
     }
 }
 
-- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {
-    self.m_pushToken = deviceToken;
+- (void)application:(UIApplication *)_application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)_deviceToken {
+    self.m_pushToken = _deviceToken;
 
     // The SDK writes the token to the device even before the start.
     if (m_attributionAllowed == NO) {
         return;
     }
 
-    [Adjust setPushToken:deviceToken];
+    [Adjust setPushToken:_deviceToken];
 }
 
-- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options {
-    BOOL handled = [self processDeeplink:url];
+- (BOOL)application:(UIApplication *)_application openURL:(NSURL *)_url options:(NSDictionary<NSString *,id> *)_options {
+    BOOL handled = [self processDeeplink:_url];
 
     return handled;
 }
 
-- (BOOL)processDeeplink:(NSURL *)url {
+- (BOOL)processDeeplink:(NSURL *)_url {
     if (self.m_configured == NO) {
         return NO;
     }
@@ -180,7 +180,7 @@
     iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
 
     if ([consent isPending] == YES) {
-        m_pendingDeeplink = url;
+        m_pendingDeeplink = _url;
 
         return NO;
     }
@@ -190,27 +190,27 @@
     }
 
     if (m_attributionAllowed == NO) {
-        m_pendingDeeplink = url;
+        m_pendingDeeplink = _url;
 
         return NO;
     }
 
-    ADJDeeplink * deeplink = [[ADJDeeplink alloc] initWithDeeplink:url];
+    ADJDeeplink * deeplink = [[ADJDeeplink alloc] initWithDeeplink:_url];
 
     [Adjust processDeeplink:deeplink];
 
     return YES;
 }
 
-- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable restorableObjects))restorationHandler {
-    MENGINE_UNUSED( application );
-    MENGINE_UNUSED( restorationHandler );
+- (BOOL)application:(UIApplication *)_application continueUserActivity:(NSUserActivity *)_userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable _restorableObjects))_restorationHandler {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _restorationHandler );
 
-    if ([userActivity.activityType isEqualToString:NSUserActivityTypeBrowsingWeb] == NO) {
+    if ([_userActivity.activityType isEqualToString:NSUserActivityTypeBrowsingWeb] == NO) {
         return NO;
     }
 
-    NSURL * incomingUrl = userActivity.webpageURL;
+    NSURL * incomingUrl = _userActivity.webpageURL;
 
     if (incomingUrl == nil) {
         return NO;
@@ -223,20 +223,20 @@
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
     if (self.m_configured == NO) {
         return;
     }
 
     if (self.m_started == NO) {
-        if ([consent isPending] == YES) {
+        if ([_consent isPending] == YES) {
             IOS_LOGGER_MESSAGE(@"[Adjust] consent is pending, still waiting for the answer");
 
             return;
         }
     }
 
-    [self updateConsent:consent];
+    [self updateConsent:_consent];
 
     id<iOSAppTrackingInterface> appTracking = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSAppTrackingInterface)];
 
@@ -255,15 +255,15 @@
 
 - (void)requestAppTrackingAuthorization {
     // The system shows the window only while the application is active.
-    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull completion)(void)) {
+    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull _completion)(void)) {
         if (m_attributionAllowed == NO) {
-            completion();
+            _completion();
 
             return;
         }
 
-        [Adjust requestAppTrackingAuthorizationWithCompletionHandler:^(NSUInteger status) {
-            switch (status) {
+        [Adjust requestAppTrackingAuthorizationWithCompletionHandler:^(NSUInteger _status) {
+            switch (_status) {
                 case 0:
                     IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusNotDetermined");
                     break;
@@ -277,12 +277,12 @@
                     IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusAuthorized");
                     break;
                 default:
-                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatus unknown: %lu", (unsigned long)status);
+                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatus unknown: %lu", (unsigned long)_status);
                     break;
             }
 
             [AppleDetail addMainQueueOperation:^{
-                completion();
+                _completion();
             }];
         }];
     }];
@@ -290,75 +290,75 @@
 
 #pragma mark - iOSAdjustApi
 
-- (void)eventTraking:(NSString *)token {
+- (void)eventTraking:(NSString *)_token {
     if (m_attributionAllowed == NO) {
         return;
     }
 
-    if (token == nil) {
+    if (_token == nil) {
         IOS_LOGGER_MESSAGE(@"[Adjust] eventTraking token is null");
         return;
     }
 
-    IOS_LOGGER_MESSAGE(@"[Adjust] eventTraking token: %s", token.UTF8String);
+    IOS_LOGGER_MESSAGE(@"[Adjust] eventTraking token: %s", _token.UTF8String);
 
-    ADJEvent * event = [[ADJEvent alloc] initWithEventToken:token];
+    ADJEvent * event = [[ADJEvent alloc] initWithEventToken:_token];
 
     [Adjust trackEvent:event];
 }
 
-- (void)revenueTracking:(NSString *)token amount:(double)amount currency:(NSString *)currency {
+- (void)revenueTracking:(NSString *)_token amount:(double)_amount currency:(NSString *)_currency {
     if (m_attributionAllowed == NO) {
         return;
     }
 
-    if (token == nil) {
+    if (_token == nil) {
         IOS_LOGGER_MESSAGE(@"[Adjust] revenueTracking token is null");
         return;
     }
 
-    NSString * adjustCurrency = currency != nil ? currency : @"EUR";
+    NSString * adjustCurrency = _currency != nil ? _currency : @"EUR";
 
     IOS_LOGGER_MESSAGE(@"[Adjust] revenueTracking token: %s amount: %lf currency: %s"
-        , token.UTF8String
-        , amount
+        , _token.UTF8String
+        , _amount
         , adjustCurrency.UTF8String
     );
 
-    ADJEvent * event = [[ADJEvent alloc] initWithEventToken:token];
+    ADJEvent * event = [[ADJEvent alloc] initWithEventToken:_token];
 
-    [event setRevenue:amount currency:adjustCurrency];
+    [event setRevenue:_amount currency:adjustCurrency];
 
     [Adjust trackEvent:event];
 }
 
 #pragma mark - AdjustDelegate
 
-- (void)adjustAttributionChanged:(nullable ADJAttribution *)attribution {
+- (void)adjustAttributionChanged:(nullable ADJAttribution *)_attribution {
     //ToDo
 }
 
-- (void)adjustEventTrackingSucceeded:(nullable ADJEventSuccess *)eventSuccessResponseData {
+- (void)adjustEventTrackingSucceeded:(nullable ADJEventSuccess *)_eventSuccessResponseData {
     //ToDo
 }
 
-- (void)adjustEventTrackingFailed:(nullable ADJEventFailure *)eventFailureResponseData {
+- (void)adjustEventTrackingFailed:(nullable ADJEventFailure *)_eventFailureResponseData {
     //ToDo
 }
 
-- (void)adjustSessionTrackingSucceeded:(nullable ADJSessionSuccess *)sessionSuccessResponseData {
+- (void)adjustSessionTrackingSucceeded:(nullable ADJSessionSuccess *)_sessionSuccessResponseData {
     //ToDo
 }
 
-- (void)adjustSessionTrackingFailed:(nullable ADJSessionFailure *)sessionFailureResponseData {
+- (void)adjustSessionTrackingFailed:(nullable ADJSessionFailure *)_sessionFailureResponseData {
     //ToDo
 }
 
-- (BOOL)adjustDeeplinkResponse:(nullable NSURL *)deeplink {
+- (BOOL)adjustDeeplinkResponse:(nullable NSURL *)_deeplink {
     return NO;
 }
 
-- (void)adjustConversionValueUpdated:(nullable NSNumber *)conversionValue {
+- (void)adjustConversionValueUpdated:(nullable NSNumber *)_conversionValue {
     //ToDo
 }
 

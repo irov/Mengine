@@ -10,11 +10,11 @@
 
 @interface iOSAdMobBannerDelegate : iOSAdMobBaseDelegate<GADBannerViewDelegate, GADAdSizeDelegate>
 
-- (instancetype _Nullable)initWithAdUnitIdentifier:(NSString * _Nonnull) adUnitId
-                                     advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement
-                                         placement:(NSString * _Nonnull) placement
-                                            anchor:(EiOSAdvertisementBannerAnchor)anchor
-                                          adaptive:(BOOL) adaptive;
+- (instancetype _Nullable)initWithAdUnitIdentifier:(NSString * _Nonnull) _adUnitId
+                                     advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement
+                                         placement:(NSString * _Nonnull) _placement
+                                            anchor:(EiOSAdvertisementBannerAnchor)_anchor
+                                          adaptive:(BOOL) _adaptive;
 
 - (void)show;
 - (void)hide;

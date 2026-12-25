@@ -39,12 +39,12 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
     private volatile boolean m_playerIdentificationAllowed = false;
 
     @Override
-    public void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
-        if (isMainProcess == true) {
-            m_previousExecutionExpectedExit = application.consumeExpectedProcessExit();
+    public void onAppInit(@NonNull MengineApplication _application, boolean _isMainProcess) throws MengineServiceInvalidInitializeException {
+        if (_isMainProcess == true) {
+            m_previousExecutionExpectedExit = _application.consumeExpectedProcessExit();
         }
 
-        boolean is_publish = application.isBuildPublish();
+        boolean is_publish = _application.isBuildPublish();
         FirebaseCrashlytics.getInstance().setCustomKey("is_publish", is_publish);
         FirebaseCrashlytics.getInstance().setCustomKey("is_debug", BuildConfig.DEBUG);
 
@@ -56,15 +56,15 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
     }
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
-        this.onMengineTransparencyConsent(application, tcParam);
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
+        this.onMengineTransparencyConsent(_application, tcParam);
 
-        long installTimestamp = application.getInstallTimestamp();
-        String installVersion = application.getInstallVersion();
-        long sessionIndex = application.getSessionIndex();
-        long sessionTimestamp = application.getSessionTimestamp();
-        long sessionRND = application.getSessionRND();
+        long installTimestamp = _application.getInstallTimestamp();
+        String installVersion = _application.getInstallVersion();
+        long sessionIndex = _application.getSessionIndex();
+        long sessionTimestamp = _application.getSessionTimestamp();
+        long sessionRND = _application.getSessionRND();
 
         FirebaseCrashlytics.getInstance().setCustomKey("install_timestamp", installTimestamp);
         FirebaseCrashlytics.getInstance().setCustomKey("install_version", installVersion);
@@ -75,14 +75,14 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
 
     // Crashes are reported in any case, but whose they are only with the consent of the player.
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean ANALYTICS_STORAGE = tcParam.getConsentAnalyticsWithTCF();
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean ANALYTICS_STORAGE = _tcParam.getConsentAnalyticsWithTCF();
 
         m_playerIdentificationAllowed = ANALYTICS_STORAGE;
 
-        boolean attributionAllowed = ANALYTICS_STORAGE && tcParam.getConsentAttribution();
-        String acquisitionNetwork = attributionAllowed ? application.getAcquisitionNetwork() : "";
-        String acquisitionCampaign = attributionAllowed ? application.getAcquisitionCampaign() : "";
+        boolean attributionAllowed = ANALYTICS_STORAGE && _tcParam.getConsentAttribution();
+        String acquisitionNetwork = attributionAllowed ? _application.getAcquisitionNetwork() : "";
+        String acquisitionCampaign = attributionAllowed ? _application.getAcquisitionCampaign() : "";
 
         FirebaseCrashlytics.getInstance().setCustomKey("acquisition_network", acquisitionNetwork);
         FirebaseCrashlytics.getInstance().setCustomKey("acquisition_campaign", acquisitionCampaign);
@@ -95,21 +95,21 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
             return;
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
 
         if (userId != null) {
             FirebaseCrashlytics.getInstance().setUserId(userId);
         }
 
-        String installId = application.getInstallId();
-        long installRND = application.getInstallRND();
+        String installId = _application.getInstallId();
+        long installRND = _application.getInstallRND();
 
         FirebaseCrashlytics.getInstance().setCustomKey("install_id", installId);
         FirebaseCrashlytics.getInstance().setCustomKey("install_rnd", installRND);
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         if (BuildConfig.DEBUG == true) {
             boolean didCrashOnPreviousExecution = FirebaseCrashlytics.getInstance().didCrashOnPreviousExecution();
 
@@ -117,7 +117,7 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
                 this.logInfo("skip previous crash notification after expected process exit");
             } else if (didCrashOnPreviousExecution == true) {
                 MengineUtils.performOnMainThreadDelayed(() -> {
-                    MengineUI.showToast(activity, "Last launch ended in a crash");
+                    MengineUI.showToast(_activity, "Last launch ended in a crash");
                 }, 10000L);
             }
         }
@@ -134,29 +134,29 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
     }
 
     @Override
-    public void onResume(@NonNull MengineActivity activity) {
+    public void onResume(@NonNull MengineActivity _activity) {
         if (BuildConfig.MENGINE_APP_PLUGIN_FIREBASE_CRASHLYTICS_ANRMONITOR == true) {
             MengineFirebaseCrashlyticsANRMonitor.start();
         }
     }
 
     @Override
-    public void onPause(@NonNull MengineActivity activity) {
+    public void onPause(@NonNull MengineActivity _activity) {
         if (BuildConfig.MENGINE_APP_PLUGIN_FIREBASE_CRASHLYTICS_ANRMONITOR == true) {
             MengineFirebaseCrashlyticsANRMonitor.stop();
         }
     }
 
     @Override
-    public void onMengineCaughtException(@NonNull MengineApplication application, Throwable throwable) {
-        throwable.printStackTrace(System.err);
+    public void onMengineCaughtException(@NonNull MengineApplication _application, Throwable _throwable) {
+        _throwable.printStackTrace(System.err);
 
-        this.recordException(throwable);
+        this.recordException(_throwable);
     }
 
     @Override
-    public void onAppState(@NonNull MengineApplication application, @NonNull Map<String, Object> states, @NonNull String name, Object value) {
-        String statesValue = MengineUtils.jsonStringFromMap(states);
+    public void onAppState(@NonNull MengineApplication _application, @NonNull Map<String, Object> _states, @NonNull String _name, Object _value) {
+        String statesValue = MengineUtils.jsonStringFromMap(_states);
 
         if (statesValue == null) {
             return;
@@ -166,53 +166,53 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         if (m_playerIdentificationAllowed == false) {
             return;
         }
 
-        FirebaseCrashlytics.getInstance().setUserId(newUserId);
+        FirebaseCrashlytics.getInstance().setUserId(_newUserId);
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         FirebaseCrashlytics.getInstance().setUserId("");
     }
 
-    public void recordException(Throwable throwable) {
+    public void recordException(Throwable _throwable) {
         this.logInfo("recordException throwable: %s"
-            , throwable.getMessage()
+            , _throwable.getMessage()
         );
 
-        FirebaseCrashlytics.getInstance().recordException(throwable);
+        FirebaseCrashlytics.getInstance().recordException(_throwable);
     }
 
-    public void setCustomKey(@NonNull @Size(min = 1L, max = 1024L) String key, Object value) {
-        if (value == null) {
-            FirebaseCrashlytics.getInstance().setCustomKey(key, "null");
-        } else if (value instanceof Boolean booleanValue) {
-            FirebaseCrashlytics.getInstance().setCustomKey(key, booleanValue);
-        } else if (value instanceof Integer integerValue) {
-            FirebaseCrashlytics.getInstance().setCustomKey(key, integerValue);
-        } else if (value instanceof Long longValue) {
-            FirebaseCrashlytics.getInstance().setCustomKey(key, longValue);
-        } else if (value instanceof Float floatValue) {
-            FirebaseCrashlytics.getInstance().setCustomKey(key, floatValue);
-        } else if (value instanceof Double doubleValue) {
-            FirebaseCrashlytics.getInstance().setCustomKey(key, doubleValue);
-        } else if (value instanceof String stringValue) {
+    public void setCustomKey(@NonNull @Size(min = 1L, max = 1024L) String _key, Object _value) {
+        if (_value == null) {
+            FirebaseCrashlytics.getInstance().setCustomKey(_key, "null");
+        } else if (_value instanceof Boolean booleanValue) {
+            FirebaseCrashlytics.getInstance().setCustomKey(_key, booleanValue);
+        } else if (_value instanceof Integer integerValue) {
+            FirebaseCrashlytics.getInstance().setCustomKey(_key, integerValue);
+        } else if (_value instanceof Long longValue) {
+            FirebaseCrashlytics.getInstance().setCustomKey(_key, longValue);
+        } else if (_value instanceof Float floatValue) {
+            FirebaseCrashlytics.getInstance().setCustomKey(_key, floatValue);
+        } else if (_value instanceof Double doubleValue) {
+            FirebaseCrashlytics.getInstance().setCustomKey(_key, doubleValue);
+        } else if (_value instanceof String stringValue) {
             if (stringValue.length() > 1024) {
                 String stringValue1024 = stringValue.substring(0, 1024);
 
-                FirebaseCrashlytics.getInstance().setCustomKey(key, stringValue1024);
+                FirebaseCrashlytics.getInstance().setCustomKey(_key, stringValue1024);
             } else {
-                FirebaseCrashlytics.getInstance().setCustomKey(key, stringValue);
+                FirebaseCrashlytics.getInstance().setCustomKey(_key, stringValue);
             }
         } else {
             this.logError("[ERROR] unsupported custom key: %s value: %s class: %s"
-                , key
-                , value
-                , value.getClass()
+                , _key
+                , _value
+                , _value.getClass()
             );
         }
     }
@@ -226,36 +226,36 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
     }
 
     @Override
-    public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
+    public void onMengineLog(@NonNull MengineApplication _application, @NonNull MengineParamLoggerMessage _message) {
         if (BuildConfig.DEBUG == true) {
             return;
         }
 
-        switch (message.MESSAGE_LEVEL) {
+        switch (_message.MESSAGE_LEVEL) {
             case MengineLog.LM_MESSAGE_RELEASE: {
-                FirebaseCrashlytics.getInstance().log("[" + message.MESSAGE_CATEGORY + "] R " + message.MESSAGE_DATA);
+                FirebaseCrashlytics.getInstance().log("[" + _message.MESSAGE_CATEGORY + "] R " + _message.MESSAGE_DATA);
             }break;
             case MengineLog.LM_ERROR: {
-                String text = "[" + message.MESSAGE_CATEGORY + "] E " + message.MESSAGE_DATA;
+                String text = "[" + _message.MESSAGE_CATEGORY + "] E " + _message.MESSAGE_DATA;
 
-                if (MengineLog.isFilter(message.MESSAGE_FILTER, MengineLog.LFILTER_EXCEPTION) == true) {
+                if (MengineLog.isFilter(_message.MESSAGE_FILTER, MengineLog.LFILTER_EXCEPTION) == true) {
                     FirebaseCrashlytics.getInstance().recordException(new MengineFatalErrorException(text));
                 } else {
                     FirebaseCrashlytics.getInstance().log(text);
                 }
             }break;
             case MengineLog.LM_FATAL: {
-                FirebaseCrashlytics.getInstance().recordException(new MengineFatalErrorException(message.MESSAGE_DATA));
+                FirebaseCrashlytics.getInstance().recordException(new MengineFatalErrorException(_message.MESSAGE_DATA));
             }break;
         }
     }
 
     @Override
-    public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
+    public void onMengineException(@NonNull MengineApplication _application, @NonNull MengineParamLoggerException _exception) {
         CustomKeysAndValues.Builder builder = new CustomKeysAndValues.Builder();
-        builder.putString("category", exception.EXCEPTION_CATEGORY.toString());
+        builder.putString("category", _exception.EXCEPTION_CATEGORY.toString());
 
-        for (Map.Entry<String, Object> entry : exception.EXCEPTION_ATTRIBUTES.entrySet()) {
+        for (Map.Entry<String, Object> entry : _exception.EXCEPTION_ATTRIBUTES.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
 
@@ -293,6 +293,6 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
 
         CustomKeysAndValues values = builder.build();
 
-        FirebaseCrashlytics.getInstance().recordException(exception.EXCEPTION_THROWABLE, values);
+        FirebaseCrashlytics.getInstance().recordException(_exception.EXCEPTION_THROWABLE, values);
     }
 }

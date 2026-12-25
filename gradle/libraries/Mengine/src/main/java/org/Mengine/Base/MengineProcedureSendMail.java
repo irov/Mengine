@@ -22,15 +22,15 @@ public class MengineProcedureSendMail implements MengineProcedureInterface {
     private final String m_body;
     private final String m_technically;
 
-    public MengineProcedureSendMail(@NonNull String email, @NonNull String subject, @NonNull String body, @NonNull String technically) {
-        this.m_email = email;
-        this.m_subject = subject;
-        this.m_body = body;
-        this.m_technically = technically;
+    public MengineProcedureSendMail(@NonNull String _email, @NonNull String _subject, @NonNull String _body, @NonNull String _technically) {
+        this.m_email = _email;
+        this.m_subject = _subject;
+        this.m_body = _body;
+        this.m_technically = _technically;
     }
 
     @Override
-    public boolean execute(@NonNull MengineActivity activity) {
+    public boolean execute(@NonNull MengineActivity _activity) {
         MengineLog.logInfo(TAG, "linkingOpenMail mail: %s subject: %s body: %s technically: %s"
             , m_email
             , m_subject
@@ -48,7 +48,7 @@ public class MengineProcedureSendMail implements MengineProcedureInterface {
 
         Context context = application.getApplicationContext();
 
-        ShareCompat.IntentBuilder intentBuilder = new ShareCompat.IntentBuilder(activity);
+        ShareCompat.IntentBuilder intentBuilder = new ShareCompat.IntentBuilder(_activity);
         intentBuilder.setType("application/zip");
 
         StringBuilder body_builder = new StringBuilder(4096);
@@ -353,7 +353,7 @@ public class MengineProcedureSendMail implements MengineProcedureInterface {
         Intent chooser = intentBuilder.createChooserIntent();
 
         try {
-            activity.startActivity(chooser);
+            _activity.startActivity(chooser);
         } catch (final ActivityNotFoundException e) {
             MengineLog.logError(TAG, "[ERROR] linkingOpenMail failed start mail: %s subject: %s body: %s exception: %s"
                 , m_email

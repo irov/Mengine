@@ -9,8 +9,8 @@ public class MengineFragmentUser extends MengineFragment<MengineListenerUser> {
         INSTANCE = this;
     }
 
-    public void changeUserId(String oldUserId, String newUserId) {
-        this.propagate(MengineListenerUser::onMengineChangeUserId, oldUserId, newUserId);
+    public void changeUserId(String _oldUserId, String _newUserId) {
+        this.propagate(MengineListenerUser::onMengineChangeUserId, _oldUserId, _newUserId);
     }
 
     public void removeUserData() {

@@ -172,25 +172,25 @@
     return delegate;
 }
 
-+ (id _Nullable) getPluginDelegateOfClass:(Class)delegateClass {
++ (id _Nullable) getPluginDelegateOfClass:(Class)_delegateClass {
     NSObject<iOSUIMainApplicationDelegateInterface> * mainDelegate = [iOSDetail getUIMainApplicationDelegate];
-    id pluginDelegate = [mainDelegate getPluginDelegateOfClass:delegateClass];
+    id pluginDelegate = [mainDelegate getPluginDelegateOfClass:_delegateClass];
 
     return pluginDelegate;
 }
 
-+ (id _Nullable) getPluginDelegateOfProtocol:(Protocol *)protocol {
++ (id _Nullable) getPluginDelegateOfProtocol:(Protocol *)_protocol {
     NSObject<iOSUIMainApplicationDelegateInterface> * mainDelegate = [iOSDetail getUIMainApplicationDelegate];
-    id pluginDelegate = [mainDelegate getPluginDelegateOfProtocol:protocol];
+    id pluginDelegate = [mainDelegate getPluginDelegateOfProtocol:_protocol];
 
     return pluginDelegate;
 }
 
-+ (void) setUserId:(iOSUserParam *)userId {
++ (void) setUserId:(iOSUserParam *)_userId {
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> *delegate = [iOSDetail getUIMainApplicationDelegate];
 
-        [delegate eventSetUserId:userId];
+        [delegate eventSetUserId:_userId];
     }];
 }
 
@@ -202,28 +202,28 @@
     }];
 }
 
-+ (void) adRevenue:(iOSAdRevenueParam *)revenue {
++ (void) adRevenue:(iOSAdRevenueParam *)_revenue {
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> *delegate = [iOSDetail getUIMainApplicationDelegate];
 
-        [delegate eventAdRevenue:revenue];
+        [delegate eventAdRevenue:_revenue];
     }];
 }
 
-+ (void) appTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)tracking {
++ (void) appTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)_tracking {
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
 
-        [delegate eventAppTrackingTransparency:tracking];
+        [delegate eventAppTrackingTransparency:_tracking];
     }];
 }
 
-+ (void) log:(AppleLogRecordParam *)record {
-    [AppleLog withRecord:record];
++ (void) log:(AppleLogRecordParam *)_record {
+    [AppleLog withRecord:_record];
 
-    if (record.LOG_LEVEL == Mengine::LM_FATAL && [NSThread isMainThread] == YES) {
+    if (_record.LOG_LEVEL == Mengine::LM_FATAL && [NSThread isMainThread] == YES) {
         NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
-        [delegate eventLog:record];
+        [delegate eventLog:_record];
 
         return;
     }
@@ -231,22 +231,22 @@
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> *delegate = [iOSDetail getUIMainApplicationDelegate];
 
-        [delegate eventLog:record];
+        [delegate eventLog:_record];
     }];
 }
 
-+ (void) config:(NSDictionary * _Nonnull)config ids:(NSDictionary * _Nonnull)ids {
++ (void) config:(NSDictionary * _Nonnull)_config ids:(NSDictionary * _Nonnull)_ids {
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> *delegate = [iOSDetail getUIMainApplicationDelegate];
 
-        [delegate eventConfig:config ids:ids];
+        [delegate eventConfig:_config ids:_ids];
     }];
 }
 
-+ (void) addDidBecomeActiveOperationWithCompletion:(void (^ _Nonnull)(void (^ _Nonnull completion)(void)))block {
++ (void) addDidBecomeActiveOperationWithCompletion:(void (^ _Nonnull)(void (^ _Nonnull _completion)(void)))_block {
     NSObject<iOSUIMainApplicationDelegateInterface> *delegate = [iOSDetail getUIMainApplicationDelegate];
 
-    [delegate addDidBecomeActiveOperationWithCompletion:block];
+    [delegate addDidBecomeActiveOperationWithCompletion:_block];
 }
 
 + (BOOL)hasSystemWindows {
@@ -291,12 +291,12 @@
     return YES;
 }
 
-+ (NSString *) pathForTemporaryFileWithPrefix:(NSString *)prefix ext:(NSString *)ext {
++ (NSString *) pathForTemporaryFileWithPrefix:(NSString *)_prefix ext:(NSString *)_ext {
     NSString * result;
     CFUUIDRef uuid = CFUUIDCreate(NULL);
     CFStringRef uuidStr = CFUUIDCreateString(NULL, uuid);
 
-    result = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"%@%@.%@", prefix, uuidStr, ext]];
+    result = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"%@%@.%@", _prefix, uuidStr, _ext]];
 
     CFRelease(uuidStr);
     CFRelease(uuid);
@@ -304,8 +304,8 @@
     return result;
 }
 
-+ (void)showToast:(NSString *)message {
-    if (message.length == 0) {
++ (void)showToast:(NSString *)_message {
+    if (_message.length == 0) {
         return;
     }
 
@@ -320,7 +320,7 @@
             return;
         }
 
-        [iOSToastView showInView:view message:message];
+        [iOSToastView showInView:view message:_message];
     }];
 }
 
@@ -335,8 +335,8 @@
 
     // The application can fail to launch before the system connects its scene.
     __block id observer = nil;
-    observer = [NSNotificationCenter.defaultCenter addObserverForName:UISceneWillConnectNotification object:nil queue:nil usingBlock:^(NSNotification * notification) {
-        UIScene * scene = notification.object;
+    observer = [NSNotificationCenter.defaultCenter addObserverForName:UISceneWillConnectNotification object:nil queue:nil usingBlock:^(NSNotification * _notification) {
+        UIScene * scene = _notification.object;
 
         if ([iOSDetail showFatalAlertInScene:scene message:_message] == NO) {
             return;
@@ -374,97 +374,97 @@
     return YES;
 }
 
-+ (void) showOkAlertWithTitle:(NSString *)title message:(NSString *)message ok:(void (^)(void) _Nonnull)ok {
++ (void) showOkAlertWithTitle:(NSString *)_title message:(NSString *)_message ok:(void (^)(void) _Nonnull)_ok {
     UIViewController * viewController = [iOSDetail getRootViewController];
 
     [iOSDetail showOkAlertWithViewController:viewController
-                                 title:title
-                               message:message
-                                    ok:ok];
+                                 title:_title
+                               message:_message
+                                    ok:_ok];
 }
 
-+ (void) showOkAlertWithViewController:(UIViewController *)viewController
-                          title:(NSString *)title
-                        message:(NSString *)message
-                             ok:(void (^)(void) _Nonnull)ok {
-    if (viewController == nil) {
++ (void) showOkAlertWithViewController:(UIViewController *)_viewController
+                          title:(NSString *)_title
+                        message:(NSString *)_message
+                             ok:(void (^)(void) _Nonnull)_ok {
+    if (_viewController == nil) {
         return;
     }
 
-    UIAlertController * alertController = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController * alertController = [UIAlertController alertControllerWithTitle:_title message:_message preferredStyle:UIAlertControllerStyleAlert];
 
-    UIAlertAction * okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+    UIAlertAction * okAction = [UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:^(UIAlertAction *_action) {
         [AppleDetail addMainQueueOperation:^{
-            ok();
+            _ok();
         }];
     }];
 
     [alertController addAction:okAction];
 
     [AppleDetail addMainQueueOperation:^{
-        [viewController presentViewController:alertController animated:YES completion:nil];
+        [_viewController presentViewController:alertController animated:YES completion:nil];
     }];
 }
 
-+ (void) showAreYouSureAlertDialogWithTitle:(NSString *)title
-                                   message:(NSString *)message
-                                     delay:(NSTimeInterval)delayMillis
-                                       yes:(void (^)(void) _Nonnull)yes
-                                    cancel:(void (^)(void) _Nonnull)cancel {
++ (void) showAreYouSureAlertDialogWithTitle:(NSString *)_title
+                                   message:(NSString *)_message
+                                     delay:(NSTimeInterval)_delayMillis
+                                       yes:(void (^)(void) _Nonnull)_yes
+                                    cancel:(void (^)(void) _Nonnull)_cancel {
     UIViewController * viewController = [iOSDetail getRootViewController];
 
     [iOSDetail showAreYouSureAlertDialogWithContext:viewController
-                                              title:title
-                                            message:message
-                                              delay:delayMillis
-                                                yes:yes
-                                             cancel:cancel];
+                                              title:_title
+                                            message:_message
+                                              delay:_delayMillis
+                                                yes:_yes
+                                             cancel:_cancel];
 }
 
-+ (void) showAreYouSureAlertDialogWithContext:(UIViewController *)viewController
-                                       title:(NSString *)title
-                                     message:(NSString *)message
-                                        delay:(NSTimeInterval)delayMillis
-                                          yes:(void (^)(void) _Nonnull)yes
-                                      cancel:(void (^)(void) _Nonnull)cancel {
++ (void) showAreYouSureAlertDialogWithContext:(UIViewController *)_viewController
+                                       title:(NSString *)_title
+                                     message:(NSString *)_message
+                                        delay:(NSTimeInterval)_delayMillis
+                                          yes:(void (^)(void) _Nonnull)_yes
+                                      cancel:(void (^)(void) _Nonnull)_cancel {
     NSString * areYouSureText = @"\n\nAre you sure?";
-    NSString * fullMessage = [message stringByAppendingString:areYouSureText];
+    NSString * fullMessage = [_message stringByAppendingString:areYouSureText];
 
-    UIAlertController * alert = [UIAlertController alertControllerWithTitle:title
+    UIAlertController * alert = [UIAlertController alertControllerWithTitle:_title
                                                                    message:fullMessage
                                                             preferredStyle:UIAlertControllerStyleAlert];
 
     UIAlertAction * yesAction = [UIAlertAction actionWithTitle:@"YES"
                                                         style:UIAlertActionStyleDefault
-                                                      handler:^(UIAlertAction * _Nonnull action) {
+                                                      handler:^(UIAlertAction * _Nonnull _action) {
         [AppleDetail addMainQueueOperation:^{
-            yes();
+            _yes();
         }];
     }];
 
     UIAlertAction * cancelAction = [UIAlertAction actionWithTitle:@"CANCEL"
                                                            style:UIAlertActionStyleCancel
-                                                         handler:^(UIAlertAction * _Nonnull action) {
+                                                         handler:^(UIAlertAction * _Nonnull _action) {
         [AppleDetail addMainQueueOperation:^{
-            cancel();
+            _cancel();
         }];
     }];
 
     [alert addAction:cancelAction];
     [alert addAction:yesAction];
 
-    if (delayMillis > 0) {
+    if (_delayMillis > 0) {
         yesAction.enabled = NO;
         yesAction.accessibilityHint = @"Disabled temporarily";
 
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayMillis * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(_delayMillis * NSEC_PER_MSEC)), dispatch_get_main_queue(), ^{
             yesAction.enabled = YES;
             yesAction.accessibilityHint = nil;
         });
     }
 
     [AppleDetail addMainQueueOperation:^{
-        [viewController presentViewController:alert animated:YES completion:nil];
+        [_viewController presentViewController:alert animated:YES completion:nil];
     }];
 }
 

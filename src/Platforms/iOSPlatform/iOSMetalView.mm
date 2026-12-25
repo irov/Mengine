@@ -10,14 +10,14 @@
     return [CAMetalLayer class];
 }
 
-- (instancetype)initWithFrame:(CGRect)frame device:(id<MTLDevice>)device {
-    self = [super initWithFrame:frame];
+- (instancetype)initWithFrame:(CGRect)_frame device:(id<MTLDevice>)_metalDevice {
+    self = [super initWithFrame:_frame];
 
     if (self == nil) {
         return nil;
     }
 
-    _device = device;
+    _device = _metalDevice;
 
     CAMetalLayer * metalLayer = (CAMetalLayer *)self.layer;
     metalLayer.device = _device;

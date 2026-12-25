@@ -12,6 +12,6 @@
 
 @property (nonatomic, weak) id<iOSFacebookInterface> m_facebook;
 
-- (instancetype _Nonnull) initWithFacebook:(id<iOSFacebookInterface> _Nonnull)facebook;
+- (instancetype _Nonnull) initWithFacebook:(id<iOSFacebookInterface> _Nonnull)_facebook;
 
 @end

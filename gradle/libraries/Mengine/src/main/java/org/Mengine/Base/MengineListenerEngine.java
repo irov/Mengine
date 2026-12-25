@@ -3,27 +3,27 @@ package org.Mengine.Base;
 import androidx.annotation.NonNull;
 
 public interface MengineListenerEngine extends MengineServiceInterface {
-    default void onMengineInitializeBaseServices(@NonNull MengineApplication application) {
+    default void onMengineInitializeBaseServices(@NonNull MengineApplication _application) {
         //Empty
     }
 
-    default void onMengineCreateApplication(@NonNull MengineApplication application) {
+    default void onMengineCreateApplication(@NonNull MengineApplication _application) {
         //Empty
     }
 
-    default void onMenginePlatformRun(@NonNull MengineApplication application) {
+    default void onMenginePlatformRun(@NonNull MengineApplication _application) {
         //Empty
     }
 
-    default void onMenginePlatformStop(@NonNull MengineApplication application) {
+    default void onMenginePlatformStop(@NonNull MengineApplication _application) {
         //Empty
     }
 
-    default void onMengineCaughtException(@NonNull MengineApplication application, Throwable e) {
+    default void onMengineCaughtException(@NonNull MengineApplication _application, Throwable _e) {
         //Empty
     }
 
-    default void onMengineAbort(@NonNull MengineApplication application, @NonNull String message) {
+    default void onMengineAbort(@NonNull MengineApplication _application, @NonNull String _message) {
         //Empty
     }
 }

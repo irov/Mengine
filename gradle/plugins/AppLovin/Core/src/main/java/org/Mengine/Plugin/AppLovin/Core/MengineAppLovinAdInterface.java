@@ -8,8 +8,8 @@ import org.Mengine.Base.MengineFactorable;
 public interface MengineAppLovinAdInterface extends MengineFactorable {
     String getAdUnitId();
 
-    void onActivityCreate(@NonNull MengineActivity activity);
-    void onActivityDestroy(@NonNull MengineActivity activity);
+    void onActivityCreate(@NonNull MengineActivity _activity);
+    void onActivityDestroy(@NonNull MengineActivity _activity);
 
     void loadAd();
 }

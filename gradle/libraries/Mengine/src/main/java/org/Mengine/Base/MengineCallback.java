@@ -4,14 +4,14 @@ import java.util.Map;
 
 @FunctionalInterface
 public interface MengineCallback {
-    void call(boolean successful, Map<String, Object> params);
+    void call(boolean _successful, Map<String, Object> _params);
 
-    static MengineCallback onMainThread(MengineCallback callback) {
+    static MengineCallback onMainThread(MengineCallback _callback) {
         return new MengineCallback() {
             @Override
-            public void call(boolean successful, Map<String, Object> params) {
+            public void call(boolean _successful, Map<String, Object> _params) {
                 MengineUtils.performOnMainThread(() -> {
-                    callback.call(successful, params);
+                    _callback.call(_successful, _params);
                 });
             }
         };

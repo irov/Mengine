@@ -23,15 +23,15 @@
     return self;
 }
 
-- (void)activateSemaphore:(NSString * _Nonnull)name withValue:(id _Nullable)value {
+- (void)activateSemaphore:(NSString * _Nonnull)_name withValue:(id _Nullable)_value {
     NSMutableArray<AppleSemaphoreListenerNSProxy *> * listeners;
     @synchronized (self) {
-        AppleSemaphore * semaphore = self.m_semaphores[name];
+        AppleSemaphore * semaphore = self.m_semaphores[_name];
 
         if (semaphore == nil) {
-            semaphore = [[AppleSemaphore alloc] initWithActivated:YES value:value];
+            semaphore = [[AppleSemaphore alloc] initWithActivated:YES value:_value];
 
-            self.m_semaphores[name] = semaphore;
+            self.m_semaphores[_name] = semaphore;
 
             return;
         }
@@ -40,36 +40,36 @@
             return;
         }
 
-        listeners = [semaphore activate:value];
+        listeners = [semaphore activate:_value];
     }
 
     for (AppleSemaphoreListenerNSProxy * proxy in listeners) {
-        [proxy invoke:value];
+        [proxy invoke:_value];
     }
 }
 
-- (void)deactivateSemaphore:(NSString * _Nonnull)name {
+- (void)deactivateSemaphore:(NSString * _Nonnull)_name {
     @synchronized (self) {
-        [self.m_semaphores removeObjectForKey:name];
+        [self.m_semaphores removeObjectForKey:_name];
     }
 }
 
-- (void)waitSemaphore:(NSString * _Nonnull)name withListener:(AppleSemaphoreListenerNSProxy * _Nonnull)listener {
+- (void)waitSemaphore:(NSString * _Nonnull)_name withListener:(AppleSemaphoreListenerNSProxy * _Nonnull)_listener {
     id value;
     @synchronized (self) {
-        AppleSemaphore * semaphore = self.m_semaphores[name];
+        AppleSemaphore * semaphore = self.m_semaphores[_name];
 
         if (semaphore == nil) {
             semaphore = [[AppleSemaphore alloc] initWithActivated:NO value:nil];
-            [semaphore addListener:listener];
+            [semaphore addListener:_listener];
 
-            self.m_semaphores[name] = semaphore;
+            self.m_semaphores[_name] = semaphore;
 
             return;
         }
 
         if ([semaphore isActivated] == NO) {
-            [semaphore addListener:listener];
+            [semaphore addListener:_listener];
 
             return;
         }
@@ -77,7 +77,7 @@
         value = [semaphore getValue];
     }
 
-    [listener invoke:value];
+    [_listener invoke:value];
 }
 
 - (void)clearSemaphores {

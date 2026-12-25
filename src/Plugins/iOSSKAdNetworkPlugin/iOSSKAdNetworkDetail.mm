@@ -5,13 +5,13 @@
 
 @implementation iOSSKAdNetworkDetail
 
-+ (NSString *)getSKAdNetworkCoarseConversionValue:(NSString *)coarseValue {
++ (NSString *)getSKAdNetworkCoarseConversionValue:(NSString *)_coarseValue {
     if (@available(iOS 16.1, *)) {
-        if ([coarseValue isEqualToString:@"low"]) {
+        if ([_coarseValue isEqualToString:@"low"]) {
             return SKAdNetworkCoarseConversionValueLow;
-        } else if ([coarseValue isEqualToString:@"medium"]) {
+        } else if ([_coarseValue isEqualToString:@"medium"]) {
             return SKAdNetworkCoarseConversionValueMedium;
-        } else if ([coarseValue isEqualToString:@"high"]) {
+        } else if ([_coarseValue isEqualToString:@"high"]) {
             return SKAdNetworkCoarseConversionValueHigh;
         } else {
             return nil;
@@ -21,38 +21,38 @@
     }
 }
 
-+ (void)registerAppForAdNetworkAttribution:(NSString *)coarseValue
-                         completionHandler:(void (^)(NSError *error))completion {
++ (void)registerAppForAdNetworkAttribution:(NSString *)_coarseValue
+                         completionHandler:(void (^)(NSError *_error))_completion {
     if (@available(iOS 16.1, *)) {
-        NSString *coarseConversionValue = [iOSSKAdNetworkDetail getSKAdNetworkCoarseConversionValue:coarseValue];
+        NSString *coarseConversionValue = [iOSSKAdNetworkDetail getSKAdNetworkCoarseConversionValue:_coarseValue];
         [SKAdNetwork updatePostbackConversionValue:0
                                        coarseValue:coarseConversionValue
                                         lockWindow:NO
-                                 completionHandler:completion];
+                                 completionHandler:_completion];
     } else {
         [SKAdNetwork updatePostbackConversionValue:0
-                                 completionHandler:completion];
+                                 completionHandler:_completion];
     }
 }
 
-+ (void)updatePostbackConversionValue:(NSInteger)fineValue
-                          coarseValue:(NSString *)coarseValue
-                           lockWindow:(BOOL)lockWindow
-                    completionHandler:(void (^)(NSError *error))completion {
++ (void)updatePostbackConversionValue:(NSInteger)_fineValue
+                          coarseValue:(NSString *)_coarseValue
+                           lockWindow:(BOOL)_lockWindow
+                    completionHandler:(void (^)(NSError *_error))_completion {
     if (@available(iOS 16.1, *)) {
-        NSString *coarseConversionValue = [iOSSKAdNetworkDetail getSKAdNetworkCoarseConversionValue:coarseValue];
-        [SKAdNetwork updatePostbackConversionValue:fineValue
+        NSString *coarseConversionValue = [iOSSKAdNetworkDetail getSKAdNetworkCoarseConversionValue:_coarseValue];
+        [SKAdNetwork updatePostbackConversionValue:_fineValue
                                        coarseValue:coarseConversionValue
-                                        lockWindow:lockWindow
-                                 completionHandler:completion];
+                                        lockWindow:_lockWindow
+                                 completionHandler:_completion];
     } else {
-        [SKAdNetwork updatePostbackConversionValue:fineValue
-                                 completionHandler:completion];
+        [SKAdNetwork updatePostbackConversionValue:_fineValue
+                                 completionHandler:_completion];
     }
 }
 
-+ (BOOL)isPostbackConversionUnknownError:(NSError *)error {
-    if (error.code == SKANErrorUnknown) {
++ (BOOL)isPostbackConversionUnknownError:(NSError *)_error {
+    if (_error.code == SKANErrorUnknown) {
         return YES;
     }
 

@@ -54,7 +54,7 @@
 #endif
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     self.m_configs = [NSMutableDictionary dictionary];
 
     FIRRemoteConfigSettings *remoteConfigSettings = [[FIRRemoteConfigSettings alloc] init];
@@ -71,7 +71,7 @@
     return YES;
 }
 
-- (BOOL)application:(UIApplication *)application didPostLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didPostLaunchingWithOptions:(NSDictionary *)_launchOptions {
     FIRRemoteConfig * remoteConfig = [FIRRemoteConfig remoteConfig];
 
     [self updateRemoteConfigValues:remoteConfig];
@@ -82,21 +82,21 @@
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    NSObject * userId = [self getUserIdSignal:consent];
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
+    NSObject * userId = [self getUserIdSignal:_consent];
     NSDictionary<NSString *, NSObject *> * signals = @{
         @"user_id": userId
     };
 
-    [[FIRRemoteConfig remoteConfig] setCustomSignals:signals withCompletion:^(NSError *error) {
-        if (error != nil) {
-            IOS_LOGGER_ERROR(@"Firebase Remote Config user id signal error: %@", [error description]);
+    [[FIRRemoteConfig remoteConfig] setCustomSignals:signals withCompletion:^(NSError *_error) {
+        if (_error != nil) {
+            IOS_LOGGER_ERROR(@"Firebase Remote Config user id signal error: %@", [_error description]);
         }
     }];
 }
 
-- (NSObject *)getUserIdSignal:(iOSTransparencyConsentParam *)consent {
-    if ([consent getConsentAnalyticsWithTCF] == YES) {
+- (NSObject *)getUserIdSignal:(iOSTransparencyConsentParam *)_consent {
+    if ([_consent getConsentAnalyticsWithTCF] == YES) {
         NSString * userId = [[iOSApplication sharedInstance] getUserId];
 
         if (userId.length != 0) {
@@ -141,61 +141,61 @@
     return signals;
 }
 
-- (void)fetchRemoteConfigValues:(FIRRemoteConfig *)remoteConfig {
+- (void)fetchRemoteConfigValues:(FIRRemoteConfig *)_remoteConfig {
     if ([[iOSNetwork sharedInstance] isNetworkAvailable] == NO) {
         return;
     }
 
     NSDictionary<NSString *, NSObject *> * signals = [self makeCustomSignals];
 
-    [remoteConfig setCustomSignals:signals withCompletion:^(NSError *error) {
-        if (error != nil) {
-            IOS_LOGGER_ERROR(@"Firebase Remote Config signals error: %@", [error description]);
+    [_remoteConfig setCustomSignals:signals withCompletion:^(NSError *_error) {
+        if (_error != nil) {
+            IOS_LOGGER_ERROR(@"Firebase Remote Config signals error: %@", [_error description]);
         }
 
         [self fetchAndActivateRemoteConfigValues:[FIRRemoteConfig remoteConfig]];
     }];
 }
 
-- (void)fetchAndActivateRemoteConfigValues:(FIRRemoteConfig *)remoteConfig {
-    [remoteConfig fetchWithCompletionHandler:^(FIRRemoteConfigFetchStatus status, NSError *error) {
-        switch (status) {
+- (void)fetchAndActivateRemoteConfigValues:(FIRRemoteConfig *)_remoteConfig {
+    [_remoteConfig fetchWithCompletionHandler:^(FIRRemoteConfigFetchStatus _status, NSError *_error) {
+        switch (_status) {
             case FIRRemoteConfigFetchStatusNoFetchYet: {
                 IOS_LOGGER_MESSAGE(@"FIRRemoteConfigFetchStatusNoFetchYet: %@"
-                                   , [error description]
+                                   , [_error description]
                                    );
 
             } break;
             case FIRRemoteConfigFetchStatusSuccess: {
                 IOS_LOGGER_MESSAGE(@"FIRRemoteConfigFetchStatusSuccess");
 
-                [[FIRRemoteConfig remoteConfig] activateWithCompletion:^(BOOL changed, NSError * _Nullable error) {
-                    if (error != nil) {
+                [[FIRRemoteConfig remoteConfig] activateWithCompletion:^(BOOL _changed, NSError * _Nullable _error) {
+                    if (_error != nil) {
                         IOS_LOGGER_ERROR(@"FIRRemoteConfigFetchStatusSuccess activate error: %@"
-                              , [error description]
+                              , [_error description]
                               );
 
                         return;
                     }
 
                     IOS_LOGGER_MESSAGE(@"FIRRemoteConfigFetchStatusSuccess activate changed: %d"
-                          , changed
+                          , _changed
                           );
 
-                    if (changed == YES) {
-                        [self updateRemoteConfigValues:remoteConfig];
+                    if (_changed == YES) {
+                        [self updateRemoteConfigValues:_remoteConfig];
                     }
                 }];
             } break;
             case FIRRemoteConfigFetchStatusFailure: {
                 IOS_LOGGER_ERROR(@"FIRRemoteConfigFetchStatusFailure: %@"
-                                   , [error description]
+                                   , [_error description]
                                    );
 
             } break;
             case FIRRemoteConfigFetchStatusThrottled: {
                 IOS_LOGGER_MESSAGE(@"FIRRemoteConfigFetchStatusThrottled: %@"
-                                   , [error description]
+                                   , [_error description]
                                    );
 
             } break;
@@ -205,8 +205,8 @@
     }];
 }
 
-- (void)updateRemoteConfigValues:(FIRRemoteConfig *)remoteConfig {
-    NSArray<NSString *> * remoteKeys = [remoteConfig allKeysFromSource:FIRRemoteConfigSourceDefault];
+- (void)updateRemoteConfigValues:(FIRRemoteConfig *)_remoteConfig {
+    NSArray<NSString *> * remoteKeys = [_remoteConfig allKeysFromSource:FIRRemoteConfigSourceDefault];
 
     Class dictionaryClass = [NSDictionary class];
 
@@ -214,7 +214,7 @@
     NSMutableDictionary * ids = [NSMutableDictionary dictionary];
 
     for (NSString * key in remoteKeys) {
-        FIRRemoteConfigValue * value = [remoteConfig configValueForKey:key];
+        FIRRemoteConfigValue * value = [_remoteConfig configValueForKey:key];
 
         if (value == nil) {
             IOS_LOGGER_MESSAGE(@"iOS Firebase Remote Config has no value: %@", key);
@@ -255,17 +255,17 @@
     [iOSDetail config:configs ids:ids];
 }
 
-- (BOOL)hasRemoteConfig:(NSString *)key {
+- (BOOL)hasRemoteConfig:(NSString *)_key {
     @synchronized (self) {
-        BOOL exist = [self.m_configs objectForKey:key] != nil;
+        BOOL exist = [self.m_configs objectForKey:_key] != nil;
 
         return exist;
     }
 }
 
-- (NSDictionary *)getRemoteConfigValue:(NSString *)key {
+- (NSDictionary *)getRemoteConfigValue:(NSString *)_key {
     @synchronized (self) {
-        NSDictionary * value = [self.m_configs objectForKey:key];
+        NSDictionary * value = [self.m_configs objectForKey:_key];
 
         return value;
     }

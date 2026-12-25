@@ -41,21 +41,21 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         this.cancelConsentForm();
 
         this.m_consentRequestInProgress = false;
-        this.retryConsent(activity);
+        this.retryConsent(_activity);
     }
 
     @Override
-    public void onResume(@NonNull MengineActivity activity) {
-        this.retryConsent(activity);
+    public void onResume(@NonNull MengineActivity _activity) {
+        this.retryConsent(_activity);
     }
 
     @Override
-    public void onMengineConnectivityChanged(@NonNull MengineApplication application, boolean available) {
-        if (available == false) {
+    public void onMengineConnectivityChanged(@NonNull MengineApplication _application, boolean _available) {
+        if (_available == false) {
             return;
         }
 
@@ -74,7 +74,7 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
         });
     }
 
-    private void retryConsent(@NonNull MengineActivity activity) {
+    private void retryConsent(@NonNull MengineActivity _activity) {
         if (this.m_consentResolved == true) {
             return;
         }
@@ -87,12 +87,12 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
             return;
         }
 
-        this.requestConsentInfoUpdate(activity);
+        this.requestConsentInfoUpdate(_activity);
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
-        if (activity != this.getMengineActivity()) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
+        if (_activity != this.getMengineActivity()) {
             return;
         }
 
@@ -101,14 +101,14 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
     }
 
     @Override
-    public void onAppFinalize(@NonNull MengineApplication application) {
-        super.onAppFinalize(application);
+    public void onAppFinalize(@NonNull MengineApplication _application) {
+        super.onAppFinalize(_application);
 
         this.cancelConsentForm();
     }
 
-    private void requestConsentInfoUpdate(@NonNull MengineActivity activity) {
-        if (MengineUtils.isCurrentActivity(activity, this.getMengineActivity()) == false) {
+    private void requestConsentInfoUpdate(@NonNull MengineActivity _activity) {
+        if (MengineUtils.isCurrentActivity(_activity, this.getMengineActivity()) == false) {
             return;
         }
 
@@ -116,7 +116,7 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
 
         if (BuildConfig.DEBUG == true) {
             if (BuildConfig.MENGINE_APP_PLUGIN_GOOGLE_CONSENT_TEST_DEVICE_HASHED_ID.isEmpty() == false) {
-                ConsentDebugSettings debugSettings = new ConsentDebugSettings.Builder(activity)
+                ConsentDebugSettings debugSettings = new ConsentDebugSettings.Builder(_activity)
                     .setDebugGeography(ConsentDebugSettings
                         .DebugGeography
                         .DEBUG_GEOGRAPHY_EEA)
@@ -131,7 +131,7 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
 
         ConsentRequestParameters params = builder.build();
 
-        ConsentInformation consentInformation = UserMessagingPlatform.getConsentInformation(activity);
+        ConsentInformation consentInformation = UserMessagingPlatform.getConsentInformation(_activity);
 
         MengineApplication application = this.getMengineApplication();
 
@@ -139,9 +139,9 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
 
         this.logInfo("Google Consent requestConsentInfoUpdate started");
 
-        consentInformation.requestConsentInfoUpdate(activity, params
+        consentInformation.requestConsentInfoUpdate(_activity, params
             , () -> {
-                if (MengineUtils.isCurrentActivity(activity, this.getMengineActivity()) == false) {
+                if (MengineUtils.isCurrentActivity(_activity, this.getMengineActivity()) == false) {
                     return;
                 }
 
@@ -155,31 +155,31 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
                     , privacyOptionsRequirementStatus.toString()
                 );
 
-                this.loadForm(application, activity, consentInformation);
+                this.loadForm(application, _activity, consentInformation);
             }
-            , (formError) -> {
-                if (MengineUtils.isCurrentActivity(activity, this.getMengineActivity()) == false) {
+            , (_formError) -> {
+                if (MengineUtils.isCurrentActivity(_activity, this.getMengineActivity()) == false) {
                     return;
                 }
 
                 this.logError("consent info update failure: %s [%d]"
-                    , formError.getMessage()
-                    , formError.getErrorCode()
+                    , _formError.getMessage()
+                    , _formError.getErrorCode()
                 );
 
                 this.m_consentRequestInProgress = false;
-                this.notifyTransparencyConsent(application, consentInformation, formError);
+                this.notifyTransparencyConsent(application, consentInformation, _formError);
             });
     }
 
-    private boolean notifyTransparencyConsent(@NonNull MengineApplication application, @NonNull ConsentInformation consentInformation, @Nullable FormError error) {
-        boolean canRequestAds = consentInformation.canRequestAds();
-        int status = consentInformation.getConsentStatus();
+    private boolean notifyTransparencyConsent(@NonNull MengineApplication _application, @NonNull ConsentInformation _consentInformation, @Nullable FormError _error) {
+        boolean canRequestAds = _consentInformation.canRequestAds();
+        int status = _consentInformation.getConsentStatus();
 
         this.logInfo("Google Consent canRequestAds: %b status: %d", canRequestAds, status);
 
         if (canRequestAds == false) {
-            application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
+            _application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
 
             return false;
         }
@@ -187,83 +187,83 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
         MengineParamTransparencyConsent.EConsentState state = switch (status) {
             case ConsentInformation.ConsentStatus.NOT_REQUIRED -> MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED;
             case ConsentInformation.ConsentStatus.OBTAINED -> MengineParamTransparencyConsent.EConsentState.OBTAINED;
-            default -> error != null ? MengineParamTransparencyConsent.EConsentState.ADS_ONLY : MengineParamTransparencyConsent.EConsentState.PENDING;
+            default -> _error != null ? MengineParamTransparencyConsent.EConsentState.ADS_ONLY : MengineParamTransparencyConsent.EConsentState.PENDING;
         };
 
-        if (error != null) {
-            application.updateCachedTransparencyConsent(state);
+        if (_error != null) {
+            _application.updateCachedTransparencyConsent(state);
 
             return false;
         }
 
-        application.updateTransparencyConsent(state);
+        _application.updateTransparencyConsent(state);
 
         return state == MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED || state == MengineParamTransparencyConsent.EConsentState.OBTAINED;
     }
 
-    private boolean isCurrentConsentActivity(@NonNull MengineApplication application, @NonNull MengineActivity activity) {
-        if (application != this.getMengineApplication()) {
+    private boolean isCurrentConsentActivity(@NonNull MengineApplication _application, @NonNull MengineActivity _activity) {
+        if (_application != this.getMengineApplication()) {
             return false;
         }
 
-        if (application.isQuitRequested() == true) {
+        if (_application.isQuitRequested() == true) {
             return false;
         }
 
-        if (activity.getLifecycleState() == MengineActivity.ELifecycleState.ACTIVITY_DESTROY) {
+        if (_activity.getLifecycleState() == MengineActivity.ELifecycleState.ACTIVITY_DESTROY) {
             return false;
         }
 
         MengineActivity currentActivity = this.getMengineActivity();
 
-        if (MengineUtils.isCurrentActivity(activity, currentActivity) == false) {
+        if (MengineUtils.isCurrentActivity(_activity, currentActivity) == false) {
             return false;
         }
 
         return true;
     }
 
-    public void loadForm(@NonNull MengineApplication application, @NonNull MengineActivity activity, @NonNull ConsentInformation consentInformation) {
-        ConsentForm.OnConsentFormDismissedListener onDismissed = formError -> {
-            if (this.isCurrentConsentActivity(application, activity) == false) {
+    public void loadForm(@NonNull MengineApplication _application, @NonNull MengineActivity _activity, @NonNull ConsentInformation _consentInformation) {
+        ConsentForm.OnConsentFormDismissedListener onDismissed = _formError -> {
+            if (this.isCurrentConsentActivity(_application, _activity) == false) {
                 return;
             }
 
-            if (formError != null) {
+            if (_formError != null) {
                 this.logError("consent form load and show failure: %s [%d]"
-                    , formError.getMessage()
-                    , formError.getErrorCode()
+                    , _formError.getMessage()
+                    , _formError.getErrorCode()
                 );
             } else {
                 this.logInfo("consent form load and show success");
             }
 
             this.m_consentRequestInProgress = false;
-            boolean canRequestAds = this.notifyTransparencyConsent(application, consentInformation, formError);
+            boolean canRequestAds = this.notifyTransparencyConsent(_application, _consentInformation, _formError);
 
-            if (formError != null) {
+            if (_formError != null) {
                 return;
             }
 
             this.m_consentResolved = canRequestAds;
         };
 
-        if (consentInformation.canRequestAds() == true) {
+        if (_consentInformation.canRequestAds() == true) {
             onDismissed.onConsentFormDismissed(null);
 
             return;
         }
 
-        application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
+        _application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
 
-        UserMessagingPlatform.loadConsentForm(activity
-            , consentForm -> {
-                this.showForm(activity, listener -> {
-                    consentForm.show(activity, listener);
+        UserMessagingPlatform.loadConsentForm(_activity
+            , _consentForm -> {
+                this.showForm(_activity, _listener -> {
+                    _consentForm.show(_activity, _listener);
                 }, onDismissed);
             }
-            , formError -> {
-                onDismissed.onConsentFormDismissed(formError);
+            , _formError -> {
+                onDismissed.onConsentFormDismissed(_formError);
             });
     }
 
@@ -277,15 +277,15 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
     }
 
     @MainThread
-    private void showForm(@NonNull MengineActivity activity, @NonNull Consumer<ConsentForm.OnConsentFormDismissedListener> show, @NonNull ConsentForm.OnConsentFormDismissedListener onDismissed) {
-        if (MengineUtils.isCurrentActivity(activity, this.getMengineActivity()) == false) {
-            onDismissed.onConsentFormDismissed(new FormError(FormError.ErrorCode.INVALID_OPERATION, "invalid activity"));
+    private void showForm(@NonNull MengineActivity _activity, @NonNull Consumer<ConsentForm.OnConsentFormDismissedListener> _show, @NonNull ConsentForm.OnConsentFormDismissedListener _onDismissed) {
+        if (MengineUtils.isCurrentActivity(_activity, this.getMengineActivity()) == false) {
+            _onDismissed.onConsentFormDismissed(new FormError(FormError.ErrorCode.INVALID_OPERATION, "invalid activity"));
 
             return;
         }
 
         if (m_consentForm != null) {
-            onDismissed.onConsentFormDismissed(new FormError(FormError.ErrorCode.INVALID_OPERATION, "consent form already in progress"));
+            _onDismissed.onConsentFormDismissed(new FormError(FormError.ErrorCode.INVALID_OPERATION, "consent form already in progress"));
 
             return;
         }
@@ -293,14 +293,14 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
         MengineApplication application = this.getMengineApplication();
 
         if (application == null) {
-            onDismissed.onConsentFormDismissed(new FormError(FormError.ErrorCode.INVALID_OPERATION, "consent application finalized"));
+            _onDismissed.onConsentFormDismissed(new FormError(FormError.ErrorCode.INVALID_OPERATION, "consent application finalized"));
 
             return;
         }
 
         MengineOperation<FormError> operation = new MengineOperation<>("show consent form") {
             @Override
-            protected void onComplete(FormError formError) {
+            protected void onComplete(FormError _formError) {
                 if (m_consentForm == this) {
                     m_consentForm = null;
 
@@ -308,38 +308,38 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
                     MenginePlatformEventQueue.pushUnfreezeEvent(MenginePlatformEventQueue.FREEZE_RENDER);
                 }
 
-                if (MengineGoogleConsentPlugin.this.isCurrentConsentActivity(application, activity) == false) {
+                if (MengineGoogleConsentPlugin.this.isCurrentConsentActivity(application, _activity) == false) {
                     return;
                 }
 
-                onDismissed.onConsentFormDismissed(formError);
+                _onDismissed.onConsentFormDismissed(_formError);
             }
         };
 
-        Consumer<Boolean> onRenderFreeze = applied -> {
+        Consumer<Boolean> onRenderFreeze = _applied -> {
             if (operation.isCompleted() == true) {
                 return;
             }
 
-            if (applied == false) {
+            if (_applied == false) {
                 operation.complete(new FormError(FormError.ErrorCode.INTERNAL_ERROR, "failed to pause rendering for consent form"));
 
                 return;
             }
 
-            if (this.isCurrentConsentActivity(application, activity) == false) {
+            if (this.isCurrentConsentActivity(application, _activity) == false) {
                 operation.complete(new FormError(FormError.ErrorCode.INVALID_OPERATION, "invalid activity"));
 
                 return;
             }
 
             try {
-                show.accept(formError -> {
+                _show.accept(_formError -> {
                     if (operation.isCompleted() == true) {
                         return;
                     }
 
-                    operation.complete(formError);
+                    operation.complete(_formError);
                 });
             } catch (final RuntimeException e) {
                 if (operation.isCompleted() == true) {
@@ -407,15 +407,15 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
                 return;
             }
 
-            this.showForm(activity, listener -> {
-                UserMessagingPlatform.showPrivacyOptionsForm(activity, listener);
-            }, formError -> {
-                if (formError != null) {
-                    String message = formError.getMessage();
+            this.showForm(activity, _listener -> {
+                UserMessagingPlatform.showPrivacyOptionsForm(activity, _listener);
+            }, _formError -> {
+                if (_formError != null) {
+                    String message = _formError.getMessage();
 
                     this.logError("Failed to show consent dialog error: %s [%d]"
                         , message
-                        , formError.getErrorCode()
+                        , _formError.getErrorCode()
                     );
 
                     RuntimeException exception = new RuntimeException(message);

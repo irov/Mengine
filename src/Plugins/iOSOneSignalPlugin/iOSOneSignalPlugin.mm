@@ -10,7 +10,7 @@
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     if ([AppleBundle hasPluginConfig:@"MengineiOSOneSignalPlugin"] == NO) {
         return YES;
     }
@@ -26,7 +26,7 @@
     }
 
     [OneSignal setConsentRequired:YES];
-    [OneSignal initialize:MengineiOSOneSignalPlugin_AppId withLaunchOptions:launchOptions];
+    [OneSignal initialize:MengineiOSOneSignalPlugin_AppId withLaunchOptions:_launchOptions];
 
     iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
     [self onTransparencyConsent:consent];
@@ -36,8 +36,8 @@
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    BOOL consentGiven = [consent getPurposeConsentArgument:0] == YES && [consent getPurposeConsentArgument:3] == YES && [consent getPurposeConsentArgument:4] == YES;
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
+    BOOL consentGiven = [_consent getPurposeConsentArgument:0] == YES && [_consent getPurposeConsentArgument:3] == YES && [_consent getPurposeConsentArgument:4] == YES;
 
     IOS_LOGGER_MESSAGE( @"[OneSignal] consent given: %@"
         , consentGiven == YES ? @"YES" : @"NO"

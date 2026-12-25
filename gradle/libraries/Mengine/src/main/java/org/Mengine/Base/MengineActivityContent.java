@@ -9,8 +9,8 @@ import org.Mengine.Base.MengineActivity.ELifecycleState;
 public abstract class MengineActivityContent implements MengineFactorable {
     protected final MengineActivity m_activity;
 
-    protected MengineActivityContent(MengineActivity activity) {
-        m_activity = activity;
+    protected MengineActivityContent(MengineActivity _activity) {
+        m_activity = _activity;
     }
 
     public MengineActivity getMengineActivity() {
@@ -28,17 +28,17 @@ public abstract class MengineActivityContent implements MengineFactorable {
     public abstract void hideKeyboard();
     public abstract boolean isShowKeyboard();
 
-    public abstract void finishWithAlertDialog(String format, Object ... args);
+    public abstract void finishWithAlertDialog(String _format, Object ... _args);
 
-    public abstract void onActivityCreate(RelativeLayout contentView);
+    public abstract void onActivityCreate(RelativeLayout _contentView);
     public abstract void onActivityDestroy();
     public abstract void onActivityPostDestroy();
 
     public abstract void onContentChanged();
-    public abstract void onContentLifecycle(ELifecycleState state);
+    public abstract void onContentLifecycle(ELifecycleState _state);
 
-    public abstract void onPlatformLifecycle(ELifecycleState state);
-    public abstract void onPlatformFocus(boolean focus);
-    public abstract void onPlatformIntent(Intent intent, boolean start);
-    public abstract void onPlatformLocale(String locale);
+    public abstract void onPlatformLifecycle(ELifecycleState _state);
+    public abstract void onPlatformFocus(boolean _focus);
+    public abstract void onPlatformIntent(Intent _intent, boolean _start);
+    public abstract void onPlatformLocale(String _locale);
 }

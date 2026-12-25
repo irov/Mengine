@@ -11,11 +11,11 @@ public class MengineFragmentAcquisition extends MengineFragment<MengineListenerA
         INSTANCE = this;
     }
 
-    public void changeADID(@NonNull String adid) {
-        this.propagate(MengineListenerAcquisition::onADIDChange, adid);
+    public void changeADID(@NonNull String _adid) {
+        this.propagate(MengineListenerAcquisition::onADIDChange, _adid);
     }
 
-    public void changeAcquisition(@NonNull MengineParamAcquisition acquisition) {
-        this.propagate(MengineListenerAcquisition::onAcquisitionChange, acquisition);
+    public void changeAcquisition(@NonNull MengineParamAcquisition _acquisition) {
+        this.propagate(MengineListenerAcquisition::onAcquisitionChange, _acquisition);
     }
 }

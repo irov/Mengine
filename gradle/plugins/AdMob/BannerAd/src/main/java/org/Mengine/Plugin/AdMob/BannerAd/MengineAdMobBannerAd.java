@@ -40,26 +40,26 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
     protected volatile boolean m_visible = false;
     protected volatile boolean m_loaded = false;
 
-    public MengineAdMobBannerAd(@NonNull MengineAdService adService, @NonNull MengineAdMobPluginInterface plugin, @NonNull String adUnitId) {
-        this(adService, plugin, adUnitId, plugin.getResourceString(R.string.mengine_admob_banner_placement));
+    public MengineAdMobBannerAd(@NonNull MengineAdService _adService, @NonNull MengineAdMobPluginInterface _plugin, @NonNull String _adUnitId) {
+        this(_adService, _plugin, _adUnitId, _plugin.getResourceString(R.string.mengine_admob_banner_placement));
     }
 
-    public MengineAdMobBannerAd(@NonNull MengineAdService adService, @NonNull MengineAdMobPluginInterface plugin, @NonNull String adUnitId, @NonNull String placement) {
-        super(adService, plugin, MengineAdFormat.ADFORMAT_BANNER, adUnitId);
+    public MengineAdMobBannerAd(@NonNull MengineAdService _adService, @NonNull MengineAdMobPluginInterface _plugin, @NonNull String _adUnitId, @NonNull String _placement) {
+        super(_adService, _plugin, MengineAdFormat.ADFORMAT_BANNER, _adUnitId);
 
-        m_placement = placement;
+        m_placement = _placement;
     }
 
-    protected int getBannerWidthDp(@NonNull MengineActivity activity) {
+    protected int getBannerWidthDp(@NonNull MengineActivity _activity) {
         final int defaultWidthDp = 320;
 
-        Display display = MengineUtils.getDefaultDisplay(activity);
+        Display display = MengineUtils.getDefaultDisplay(_activity);
 
         if (display == null) {
             return defaultWidthDp;
         }
 
-        Rect windowRect = MengineUtils.getDeviceWindowRect(activity, display);
+        Rect windowRect = MengineUtils.getDeviceWindowRect(_activity, display);
 
         int widthPx = windowRect.width();
 
@@ -67,7 +67,7 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
             return defaultWidthDp;
         }
 
-        float density = activity.getResources().getDisplayMetrics().density;
+        float density = _activity.getResources().getDisplayMetrics().density;
 
         if (density <= 0.f) {
             return defaultWidthDp;
@@ -78,23 +78,23 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
         return widthDp;
     }
 
-    protected AdSize getBannerSize(@NonNull MengineActivity activity) {
-        int widthDp = this.getBannerWidthDp(activity);
+    protected AdSize getBannerSize(@NonNull MengineActivity _activity) {
+        int widthDp = this.getBannerWidthDp(_activity);
 
-        AdSize adSize = AdSize.getLargeAnchoredAdaptiveBannerAdSize(activity, widthDp);
+        AdSize adSize = AdSize.getLargeAnchoredAdaptiveBannerAdSize(_activity, widthDp);
 
         return adSize;
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildBannerAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_admob_banner_" + event)
+    protected MengineAnalyticsEventBuilderInterface buildBannerAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_admob_banner_" + _event)
             .addParameterString("placement", m_placement);
 
         return builder;
     }
 
-    protected void setBannerState(@NonNull String state) {
-        this.setState("admob.banner.state." + m_adUnitId, state);
+    protected void setBannerState(@NonNull String _state) {
+        this.setState("admob.banner.state." + m_adUnitId, _state);
     }
 
     public int getWidthPx() {
@@ -134,12 +134,12 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
-        AdSize adSize = this.getBannerSize(activity);
+        AdSize adSize = this.getBannerSize(_activity);
 
-        AdView adView = new AdView(activity);
+        AdView adView = new AdView(_activity);
 
         m_adView = adView;
         m_adSize = adSize;
@@ -157,7 +157,7 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
         adView.setVisibility(View.GONE);
         adView.setBackgroundColor(Color.TRANSPARENT);
 
-        ViewGroup viewGroup = activity.getContentViewGroup();
+        ViewGroup viewGroup = _activity.getContentViewGroup();
         viewGroup.addView(adView);
 
         int widthDp = m_adSize.getWidth();
@@ -185,23 +185,23 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
         this.updateVisible();
     }
 
-    private int logBannerLoadError(@NonNull String callback, @NonNull LoadAdError error) {
-        this.logLoadAdError(callback, error);
+    private int logBannerLoadError(@NonNull String _callback, @NonNull LoadAdError _error) {
+        this.logLoadAdError(_callback, _error);
 
-        int errorCode = error.getCode().getValue();
+        int errorCode = _error.getCode().getValue();
 
         this.buildBannerAdEvent("load_failed")
-            .addParameterJSON("error", this.getLoadAdErrorParams(error))
+            .addParameterJSON("error", this.getLoadAdErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
         return errorCode;
     }
 
-    private void handleAdFailedToLoad(@NonNull LoadAdError error) {
+    private void handleAdFailedToLoad(@NonNull LoadAdError _error) {
         m_loaded = false;
 
-        int errorCode = this.logBannerLoadError("onAdFailedToLoad", error);
+        int errorCode = this.logBannerLoadError("onAdFailedToLoad", _error);
 
         m_requestAttempt++;
 
@@ -220,8 +220,8 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
     }
 
     @Override
-    public void onAdFailedToRefresh(@NonNull LoadAdError error) {
-        this.logBannerLoadError("onAdFailedToRefresh", error);
+    public void onAdFailedToRefresh(@NonNull LoadAdError _error) {
+        this.logBannerLoadError("onAdFailedToRefresh", _error);
     }
 
     @Override
@@ -265,8 +265,8 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         m_loaded = false;
         m_visible = false;
@@ -316,19 +316,19 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
 
             m_adView.loadAd(adRequest, new AdLoadCallback<BannerAd>() {
                 @Override
-                public void onAdLoaded(@NonNull BannerAd bannerAd) {
+                public void onAdLoaded(@NonNull BannerAd _bannerAd) {
                     MengineAdMobBannerAd.this.performOnMainThread(() -> {
-                        bannerAd.setAdEventCallback(MengineAdMobBannerAd.this);
-                        bannerAd.setBannerAdRefreshCallback(MengineAdMobBannerAd.this);
+                        _bannerAd.setAdEventCallback(MengineAdMobBannerAd.this);
+                        _bannerAd.setBannerAdRefreshCallback(MengineAdMobBannerAd.this);
 
                         MengineAdMobBannerAd.this.handleAdLoaded();
                     });
                 }
 
                 @Override
-                public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                public void onAdFailedToLoad(@NonNull LoadAdError _error) {
                     MengineAdMobBannerAd.this.performOnMainThread(() -> {
-                        MengineAdMobBannerAd.this.handleAdFailedToLoad(error);
+                        MengineAdMobBannerAd.this.handleAdFailedToLoad(_error);
                     });
                 }
             });
@@ -348,8 +348,8 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
         }
     }
 
-    protected void enableAdView(@NonNull AdView adView) {
-        if (adView.getVisibility() == View.VISIBLE) {
+    protected void enableAdView(@NonNull AdView _adView) {
+        if (_adView.getVisibility() == View.VISIBLE) {
             return;
         }
 
@@ -359,12 +359,12 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
 
         m_plugin.logInfo("[Banner] show adView: %s", m_adUnitId);
 
-        adView.setVisibility(View.VISIBLE);
-        adView.requestLayout();
+        _adView.setVisibility(View.VISIBLE);
+        _adView.requestLayout();
     }
 
-    protected void disableAdView(@NonNull AdView adView) {
-        if (adView.getVisibility() == View.GONE) {
+    protected void disableAdView(@NonNull AdView _adView) {
+        if (_adView.getVisibility() == View.GONE) {
             return;
         }
 
@@ -374,8 +374,8 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
 
         m_plugin.logInfo("[Banner] hide adView: %s", m_adUnitId);
 
-        adView.setVisibility(View.GONE);
-        adView.requestLayout();
+        _adView.setVisibility(View.GONE);
+        _adView.requestLayout();
     }
 
     @Override
@@ -459,10 +459,10 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
 
 
     @Override
-    public void onAdPaid(@NonNull AdValue adValue) {
+    public void onAdPaid(@NonNull AdValue _adValue) {
         this.log("onPaidEvent");
 
-        long valueMicros = adValue.getValueMicros();
+        long valueMicros = _adValue.getValueMicros();
         double value = valueMicros / 1000000.0;
 
         this.revenuePaid(MengineAdFormat.ADFORMAT_BANNER, m_placement, value);

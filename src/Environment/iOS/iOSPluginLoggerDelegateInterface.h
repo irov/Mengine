@@ -5,6 +5,6 @@
 
 @protocol iOSPluginLoggerDelegateInterface <NSObject>
 
-- (void)onLogger:(AppleLogRecordParam * _Nonnull)record;
+- (void)onLogger:(AppleLogRecordParam * _Nonnull)_record;
 
 @end

@@ -39,7 +39,7 @@
     m_urlWallpaper = url;
 }
 
-- (void)workspaceActiveSpaceDidChangeNotification:(NSNotification*) notification {
+- (void)workspaceActiveSpaceDidChangeNotification:(NSNotification*) _notification {
     LOGGER_INFO("platform", "workspaceActiveSpaceDidChangeNotification");
 
     if (m_urlWallpaper != nil) {

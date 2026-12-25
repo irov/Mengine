@@ -6,10 +6,10 @@
 
 + (instancetype)sharedInstance;
 
-- (void)log:(NSString *)message;
-- (void)setCustomValue:(NSString *)value forKey:(NSString *)key;
-- (void)setCustomKeysAndValues:(NSDictionary *)keysAndValues;
-- (void)recordError:(NSString *)name errorCode:(NSInteger)code;
-- (void)recordError:(NSError *)error;
+- (void)log:(NSString *)_message;
+- (void)setCustomValue:(NSString *)_value forKey:(NSString *)_key;
+- (void)setCustomKeysAndValues:(NSDictionary *)_keysAndValues;
+- (void)recordError:(NSString *)_name errorCode:(NSInteger)_code;
+- (void)recordError:(NSError *)_error;
 
 @end

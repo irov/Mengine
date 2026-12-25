@@ -63,7 +63,7 @@
 }
 #endif
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     [[MARSDK sharedInstance] setDelegate:self.m_delegate];
 
     NSDictionary * MARSDKConfig = Mengine::Helper::AppleGetBundlePluginConfig(@"MARSDK");
@@ -73,51 +73,51 @@
     [[MARSDK sharedInstance] openXcodeLog];
 #endif
 
-    [[MARSDK sharedInstance] application:application didFinishLaunchingWithOptions:launchOptions];
+    [[MARSDK sharedInstance] application:_application didFinishLaunchingWithOptions:_launchOptions];
 
     return YES;
 }
 
 #pragma mark - UISceneSession lifecycle
 
-- (void)applicationWillResignActive:(UIApplication *)application {
-    [[MARSDK sharedInstance] applicationWillResignActive:application];
+- (void)applicationWillResignActive:(UIApplication *)_application {
+    [[MARSDK sharedInstance] applicationWillResignActive:_application];
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    [[MARSDK sharedInstance] applicationDidEnterBackground:application];
+- (void)applicationDidEnterBackground:(UIApplication *)_application {
+    [[MARSDK sharedInstance] applicationDidEnterBackground:_application];
 }
 
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-    [[MARSDK sharedInstance] applicationWillEnterForeground:application];
+- (void)applicationWillEnterForeground:(UIApplication *)_application {
+    [[MARSDK sharedInstance] applicationWillEnterForeground:_application];
 }
 
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    [[MARSDK sharedInstance] applicationDidBecomeActive:application];
+- (void)applicationDidBecomeActive:(UIApplication *)_application {
+    [[MARSDK sharedInstance] applicationDidBecomeActive:_application];
 }
 
-- (void)applicationWillTerminate:(UIApplication *)application {
-    [[MARSDK sharedInstance] applicationWillTerminate:application];
+- (void)applicationWillTerminate:(UIApplication *)_application {
+    [[MARSDK sharedInstance] applicationWillTerminate:_application];
 }
 
-- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {
-    [[MARSDK sharedInstance] application:application didRegisterForRemoteNotificationsWithDeviceToken:deviceToken];
+- (void)application:(UIApplication *)_application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)_deviceToken {
+    [[MARSDK sharedInstance] application:_application didRegisterForRemoteNotificationsWithDeviceToken:_deviceToken];
 }
 
-- (void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void(^)(UIBackgroundFetchResult)) completionHandler {
-    [[MARSDK sharedInstance] application:application didReceiveRemoteNotification: userInfo fetchCompletionHandler:completionHandler];
+- (void)application:(UIApplication *)_application didReceiveRemoteNotification:(NSDictionary *)_userInfo fetchCompletionHandler:(void(^)(UIBackgroundFetchResult)) _completionHandler {
+    [[MARSDK sharedInstance] application:_application didReceiveRemoteNotification: _userInfo fetchCompletionHandler:_completionHandler];
 }
 
-- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options {
-    BOOL result = [[MARSDK sharedInstance] application:application openURL:url options:options];
+- (BOOL)application:(UIApplication *)_application openURL:(NSURL *)_url options:(NSDictionary<NSString *,id> *)_options {
+    BOOL result = [[MARSDK sharedInstance] application:_application openURL:_url options:_options];
 
     return result;
 }
 
 #pragma mark - iOSMARSDKInterface
 
-- (void)setProvider:(id<iOSMARSDKProviderInterface>)provider {
-    self.m_provider = provider;
+- (void)setProvider:(id<iOSMARSDKProviderInterface>)_provider {
+    self.m_provider = _provider;
 }
 
 - (id<iOSMARSDKProviderInterface>)getProvider {
@@ -153,9 +153,9 @@
 
     id<iOSMARSDKProviderInterface> provider = self.m_provider;
 
-    [[EP_AppStorePay sharedInstance] setPurchasedNonConsumableArray:^(NSArray * _Nonnull purchasedNonConsumableArray) {
+    [[EP_AppStorePay sharedInstance] setPurchasedNonConsumableArray:^(NSArray * _Nonnull _purchasedNonConsumableArray) {
         IOS_LOGGER_MESSAGE( @"onPurchasedNonConsumable: %@"
-            , purchasedNonConsumableArray
+            , _purchasedNonConsumableArray
         );
 
         if (provider == nil) {
@@ -165,31 +165,31 @@
         }
 
         [AppleDetail addMainQueueOperation:^{
-            [provider onPurchasedNonConsumable:purchasedNonConsumableArray];
+            [provider onPurchasedNonConsumable:_purchasedNonConsumableArray];
         }];
     }];
 }
 
-- (void)submitExtendedData:(NSString *)data {
+- (void)submitExtendedData:(NSString *)_data {
     IOS_LOGGER_MESSAGE( @"submitExtendedData data: %@"
-        , data
+        , _data
     );
 
-    MARUserExtraData * extraData = [MARUserExtraData dataFromJsonString:data];
+    MARUserExtraData * extraData = [MARUserExtraData dataFromJsonString:_data];
 
     [[MARSDK sharedInstance] submitExtraData:extraData];
 }
 
-- (void)submitPaymentData:(NSString *)data {
+- (void)submitPaymentData:(NSString *)_data {
     IOS_LOGGER_MESSAGE( @"submitPaymentData data: %@"
-        , data
+        , _data
     );
 
-    MARProductInfo * productInfo = [MARProductInfo productFromJsonString:data];
+    MARProductInfo * productInfo = [MARProductInfo productFromJsonString:_data];
 
     if (productInfo == nil) {
         IOS_LOGGER_ERROR( @"invalid create product from data: %@"
-            , data
+            , _data
         );
 
         return;
@@ -198,13 +198,13 @@
     [[MARSDK sharedInstance] pay:productInfo];
 }
 
-- (void)propComplete:(NSString *)productId {
+- (void)propComplete:(NSString *)_productId {
     IOS_LOGGER_MESSAGE( @"propComplete orderId: %@"
-        , productId
+        , _productId
     );
 
     id<iOSMARSDKProviderInterface> provider = self.m_provider;
-    NSString * orderId = [productId copy];
+    NSString * orderId = [_productId copy];
 
     [[MARSDK sharedInstance] propComplete:orderId
                           responseHandler:^(NSURLResponse * _response, id _data, NSError * _connectionError) {
@@ -247,17 +247,17 @@
     }];
 }
 
-- (void)showRewardVideoAd:(NSString *)itemName itemNum:(NSUInteger)itemNum {
+- (void)showRewardVideoAd:(NSString *)_itemName itemNum:(NSUInteger)_itemNum {
     IOS_LOGGER_MESSAGE( @"showRewardVideoAd itemName: %@ itemNum: %u"
-        , itemName
-        , (uint32_t)itemNum
+        , _itemName
+        , (uint32_t)_itemNum
     );
 
     UIViewController * rootViewController = Mengine::Helper::iOSGetRootViewController();
 
     [[MARAd sharedInstance] showRewardVideoAd:rootViewController
-                                     itemName:itemName
-                                      itemNum:(int)itemNum
+                                     itemName:_itemName
+                                      itemNum:(int)_itemNum
                                      delegate:self.m_adRewardedDelegate];
 }
 

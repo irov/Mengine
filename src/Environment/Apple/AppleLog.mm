@@ -19,68 +19,68 @@
     MENGINE_VA_LIST_END( args );
 }
 
-+ (void)withFormatV:(NSString *)format arguments:(va_list)args {
-    NSLogv(format, args);
++ (void)withFormatV:(NSString *)_format arguments:(va_list)_args {
+    NSLogv(_format, _args);
 }
 
-+ (void) withRecord:(AppleLogRecordParam * _Nonnull)record {   
++ (void) withRecord:(AppleLogRecordParam * _Nonnull)_record {
     NSMutableString * buffer = [[NSMutableString alloc] initWithCapacity:512];
 
 #if defined(MENGINE_DEBUG)
-    if (record.LOG_LEVEL == Mengine::LM_ERROR) {
+    if (_record.LOG_LEVEL == Mengine::LM_ERROR) {
         [buffer appendString:@"🔴 "];
-    } else if (record.LOG_LEVEL == Mengine::LM_WARNING) {
+    } else if (_record.LOG_LEVEL == Mengine::LM_WARNING) {
         [buffer appendString:@"🟡 "];
     }
 #endif
     
-    if (record.LOG_FLAG & Mengine::LFLAG_TIMESTAMP) {
-        NSDate * date = [NSDate dateWithTimeIntervalSince1970:record.LOG_TIMESTAMP / 1000];
+    if (_record.LOG_FLAG & Mengine::LFLAG_TIMESTAMP) {
+        NSDate * date = [NSDate dateWithTimeIntervalSince1970:_record.LOG_TIMESTAMP / 1000];
         NSDateFormatter * formatter = [[NSDateFormatter alloc] init];
-        [formatter setDateFormat:[NSString stringWithFormat:@"[HH:mm:ss:%04lld] ", record.LOG_TIMESTAMP % 1000]];
+        [formatter setDateFormat:[NSString stringWithFormat:@"[HH:mm:ss:%04lld] ", _record.LOG_TIMESTAMP % 1000]];
         NSString * datestamp = [formatter stringFromDate:date];
         
         [buffer appendString:datestamp];
     }
 
-    if (record.LOG_FLAG & Mengine::LFLAG_SYMBOLSTAMP) {
-        Mengine::ELoggerLevel level = record.LOG_LEVEL;
+    if (_record.LOG_FLAG & Mengine::LFLAG_SYMBOLSTAMP) {
+        Mengine::ELoggerLevel level = _record.LOG_LEVEL;
 
         Mengine::Char symbol = Mengine::Helper::getLoggerLevelSymbol( level );
 
         [buffer appendFormat:@"%c ", symbol];
     }
 
-    if (record.LOG_FLAG & Mengine::LFLAG_CATEGORYSTAMP) {
-        NSString * category = record.LOG_CATEGORY;
+    if (_record.LOG_FLAG & Mengine::LFLAG_CATEGORYSTAMP) {
+        NSString * category = _record.LOG_CATEGORY;
         
         [buffer appendFormat:@"[%@] ", category];
     }
     
-    if (record.LOG_FLAG & Mengine::LFLAG_THREADSTAMP) {
-        NSString * threadName = record.LOG_THREAD;
+    if (_record.LOG_FLAG & Mengine::LFLAG_THREADSTAMP) {
+        NSString * threadName = _record.LOG_THREAD;
         
         [buffer appendFormat:@"|%@| ", threadName];
     }
     
-    if (record.LOG_FLAG & Mengine::LFLAG_FILESTAMP) {
-        NSString * file = record.LOG_FILE;
-        int32_t line = record.LOG_LINE;
+    if (_record.LOG_FLAG & Mengine::LFLAG_FILESTAMP) {
+        NSString * file = _record.LOG_FILE;
+        int32_t line = _record.LOG_LINE;
         
         if (file != nil) {
             [buffer appendFormat:@"%@[%d] ", file, line];
         }
     }
 
-    if (record.LOG_FLAG & Mengine::LFLAG_FUNCTIONSTAMP) {
-        NSString * function = record.LOG_FUNCTION;
+    if (_record.LOG_FLAG & Mengine::LFLAG_FUNCTIONSTAMP) {
+        NSString * function = _record.LOG_FUNCTION;
         
         if (function != nil) {
             [buffer appendFormat:@"%@ ", function];
         }
     }
 
-    NSString * data = record.LOG_DATA;
+    NSString * data = _record.LOG_DATA;
     
     [buffer appendString:data];
     

@@ -30,12 +30,12 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
     }
 
     @Override
-    public void onExtensionInitialize(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        if (application.findService("AdMob") == null) {
+    public void onExtensionInitialize(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        if (_application.findService("AdMob") == null) {
             throw new MengineServiceInvalidInitializeException("AdMob service not found");
         }
 
-        m_adService = application.getService(MengineAdService.class);
+        m_adService = _application.getService(MengineAdService.class);
 
         if (m_adService == null) {
             throw new MengineServiceInvalidInitializeException("MengineAdService not found");
@@ -45,7 +45,7 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
     }
 
     @Override
-    public void onExtensionFinalize(@NonNull MengineApplication application) {
+    public void onExtensionFinalize(@NonNull MengineApplication _application) {
         //Empty
     }
 
@@ -63,10 +63,10 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
         this.setupAdPoints(root);
     }
 
-    private void setupBanner(@NonNull OpButtonLayout root) {
-        root.addLabel("Banner").color("primary");
+    private void setupBanner(@NonNull OpButtonLayout _root) {
+        _root.addLabel("Banner").color("primary");
 
-        OpButtonLayout statsRow = root.addHorizontal();
+        OpButtonLayout statsRow = _root.addHorizontal();
 
         statsRow.addStat("Can Show")
             .valueProvider(() -> m_adService.canYouShowBanner() == true ? "Yes" : "No");
@@ -75,25 +75,25 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
             .unit("px")
             .valueProvider(() -> m_adService.getBannerWidth() + "x" + m_adService.getBannerHeight());
 
-        OpButtonLayout btnsRow = root.addHorizontal();
+        OpButtonLayout btnsRow = _root.addHorizontal();
 
         btnsRow.addButton("Show Banner")
             .variant("contained").color("success")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.showBanner();
             });
 
         btnsRow.addButton("Hide Banner")
             .variant("outlined").color("warning")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.hideBanner();
             });
     }
 
-    private void setupTopper(@NonNull OpButtonLayout root) {
-        root.addLabel("Topper").color("primary");
+    private void setupTopper(@NonNull OpButtonLayout _root) {
+        _root.addLabel("Topper").color("primary");
 
-        OpButtonLayout statsRow = root.addHorizontal();
+        OpButtonLayout statsRow = _root.addHorizontal();
 
         statsRow.addStat("Can Show")
             .valueProvider(() -> m_adService.canYouShowTopper() == true ? "Yes" : "No");
@@ -102,22 +102,22 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
             .unit("px")
             .valueProvider(() -> m_adService.getTopperWidth() + "x" + m_adService.getTopperHeight());
 
-        OpButtonLayout btnsRow = root.addHorizontal();
+        OpButtonLayout btnsRow = _root.addHorizontal();
 
         btnsRow.addButton("Show Topper")
             .variant("contained").color("success")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.showTopper();
             });
 
         btnsRow.addButton("Hide Topper")
             .variant("outlined").color("warning")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.hideTopper();
             });
     }
 
-    private void setupAdPoints(@NonNull OpButtonLayout root) {
+    private void setupAdPoints(@NonNull OpButtonLayout _root) {
         List<MengineAdPointInterstitial> interstitialPoints = new ArrayList<>();
         List<MengineAdPointRewarded> rewardedPoints = new ArrayList<>();
         List<MengineAdPointAppOpen> appOpenPoints = new ArrayList<>();
@@ -127,44 +127,44 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
         m_adService.forEachAdAppOpenPoint(appOpenPoints::add);
 
         if (interstitialPoints.isEmpty() == false) {
-            root.addLabel("Interstitial Points").color("primary");
+            _root.addLabel("Interstitial Points").color("primary");
 
             for (MengineAdPointInterstitial adPoint : interstitialPoints) {
                 String pointName = adPoint.getName();
-                OpButtonLayout content = root.addCollapsible(pointName);
+                OpButtonLayout content = _root.addCollapsible(pointName);
                 this.setupInterstitialPoint(content, adPoint);
             }
         }
 
         if (rewardedPoints.isEmpty() == false) {
-            root.addLabel("Rewarded Points").color("primary");
+            _root.addLabel("Rewarded Points").color("primary");
 
             for (MengineAdPointRewarded adPoint : rewardedPoints) {
                 String pointName = adPoint.getName();
-                OpButtonLayout content = root.addCollapsible(pointName);
+                OpButtonLayout content = _root.addCollapsible(pointName);
                 this.setupRewardedPoint(content, adPoint);
             }
         }
 
         if (appOpenPoints.isEmpty() == false) {
-            root.addLabel("AppOpen Points").color("primary");
+            _root.addLabel("AppOpen Points").color("primary");
 
             for (MengineAdPointAppOpen adPoint : appOpenPoints) {
                 String pointName = adPoint.getName();
-                OpButtonLayout content = root.addCollapsible(pointName);
+                OpButtonLayout content = _root.addCollapsible(pointName);
                 this.setupAppOpenPoint(content, adPoint);
             }
         }
     }
 
-    private static String formatTimeMs(long ms) {
-        if (ms < 0) {
+    private static String formatTimeMs(long _ms) {
+        if (_ms < 0) {
             return "off";
         }
 
         long millisecondsPerSecond = 1000;
         long secondsPerMinute = 60;
-        long seconds = ms / millisecondsPerSecond;
+        long seconds = _ms / millisecondsPerSecond;
 
         if (seconds < secondsPerMinute) {
             String result = seconds + "s";
@@ -179,16 +179,16 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
         return result;
     }
 
-    private static String formatCooldownRemaining(MengineAdCooldown cooldown, long timeCooldownMs) {
-        if (cooldown == null) {
+    private static String formatCooldownRemaining(MengineAdCooldown _cooldown, long _timeCooldownMs) {
+        if (_cooldown == null) {
             return "off";
         }
 
-        if (timeCooldownMs <= 0) {
+        if (_timeCooldownMs <= 0) {
             return "off";
         }
 
-        long lastShown = cooldown.getLastShownTimestamp();
+        long lastShown = _cooldown.getLastShownTimestamp();
 
         if (lastShown == 0) {
             return "ready";
@@ -196,7 +196,7 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         long now = MengineUtils.getTimestamp();
         long elapsed = now - lastShown;
-        long remaining = timeCooldownMs - elapsed;
+        long remaining = _timeCooldownMs - elapsed;
 
         if (remaining <= 0) {
             return "ready";
@@ -207,17 +207,17 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
         return result;
     }
 
-    private void setupInterstitialPoint(@NonNull OpButtonLayout root, @NonNull MengineAdPointInterstitial adPoint) {
-        String pointName = adPoint.getName();
+    private void setupInterstitialPoint(@NonNull OpButtonLayout _root, @NonNull MengineAdPointInterstitial _adPoint) {
+        String pointName = _adPoint.getName();
 
-        OpButtonLayout row1 = root.addHorizontal();
+        OpButtonLayout row1 = _root.addHorizontal();
 
         row1.addStat("Enabled")
-            .valueProvider(() -> adPoint.isEnabled() == true ? "Yes" : "No");
+            .valueProvider(() -> _adPoint.isEnabled() == true ? "Yes" : "No");
 
         row1.addStat("Attempts")
             .valueProvider(() -> {
-                MengineAdAttempts attempts = adPoint.getAttempts();
+                MengineAdAttempts attempts = _adPoint.getAttempts();
 
                 if (attempts == null) {
                     return 0;
@@ -230,42 +230,42 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         row1.addStat("Cooldown")
             .valueProvider(() -> {
-                MengineAdCooldown cooldown = adPoint.getCooldown();
-                long timeCooldownMs = adPoint.getTimeCooldown();
+                MengineAdCooldown cooldown = _adPoint.getCooldown();
+                long timeCooldownMs = _adPoint.getTimeCooldown();
 
                 String result = MengineAdMobOpButtonExtension.formatCooldownRemaining(cooldown, timeCooldownMs);
 
                 return result;
             });
 
-        OpButtonLayout row2 = root.addHorizontal();
+        OpButtonLayout row2 = _root.addHorizontal();
 
         row2.addStat("Act Offset")
             .valueProvider(() -> {
-                int value = adPoint.getActionOffset();
+                int value = _adPoint.getActionOffset();
 
                 return value;
             });
 
         row2.addStat("Act Cooldown")
             .valueProvider(() -> {
-                int value = adPoint.getActionCooldown();
+                int value = _adPoint.getActionCooldown();
 
                 return value;
             });
 
         row2.addStat("Session Offset")
             .valueProvider(() -> {
-                long value = adPoint.getSessionOffset();
+                long value = _adPoint.getSessionOffset();
 
                 return value;
             });
 
-        OpButtonLayout row3 = root.addHorizontal();
+        OpButtonLayout row3 = _root.addHorizontal();
 
         row3.addStat("Time Offset")
             .valueProvider(() -> {
-                long timeMs = adPoint.getTimeOffset();
+                long timeMs = _adPoint.getTimeOffset();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 
@@ -274,7 +274,7 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         row3.addStat("Time Cooldown")
             .valueProvider(() -> {
-                long timeMs = adPoint.getTimeCooldown();
+                long timeMs = _adPoint.getTimeCooldown();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 
@@ -283,7 +283,7 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         row3.addStat("Install Offset")
             .valueProvider(() -> {
-                long timeMs = adPoint.getInstallTimeOffset();
+                long timeMs = _adPoint.getInstallTimeOffset();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 
@@ -291,24 +291,24 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
             });
 
         String buttonTitle = "Show [" + pointName + "]";
-        root.addButton(buttonTitle)
+        _root.addButton(buttonTitle)
             .variant("contained").color("primary")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.showInterstitial(pointName);
             });
     }
 
-    private void setupRewardedPoint(@NonNull OpButtonLayout root, @NonNull MengineAdPointRewarded adPoint) {
-        String pointName = adPoint.getName();
+    private void setupRewardedPoint(@NonNull OpButtonLayout _root, @NonNull MengineAdPointRewarded _adPoint) {
+        String pointName = _adPoint.getName();
 
-        OpButtonLayout row = root.addHorizontal();
+        OpButtonLayout row = _root.addHorizontal();
 
         row.addStat("Enabled")
-            .valueProvider(() -> adPoint.isEnabled() == true ? "Yes" : "No");
+            .valueProvider(() -> _adPoint.isEnabled() == true ? "Yes" : "No");
 
         row.addStat("Attempts")
             .valueProvider(() -> {
-                MengineAdAttempts attempts = adPoint.getAttempts();
+                MengineAdAttempts attempts = _adPoint.getAttempts();
 
                 if (attempts == null) {
                     return 0;
@@ -320,31 +320,31 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
             });
 
         String buttonTitle = "Show [" + pointName + "]";
-        root.addButton(buttonTitle)
+        _root.addButton(buttonTitle)
             .variant("contained").color("primary")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.showRewarded(pointName);
             });
 
         String rewardedInterstitialTitle = "Show rewarded interstitial [" + pointName + "]";
-        root.addButton(rewardedInterstitialTitle)
+        _root.addButton(rewardedInterstitialTitle)
             .variant("contained").color("secondary")
-            .onClick(action -> {
+            .onClick(_action -> {
                 m_adService.showRewardedInterstitial(pointName);
             });
     }
 
-    private void setupAppOpenPoint(@NonNull OpButtonLayout root, @NonNull MengineAdPointAppOpen adPoint) {
-        String pointName = adPoint.getName();
+    private void setupAppOpenPoint(@NonNull OpButtonLayout _root, @NonNull MengineAdPointAppOpen _adPoint) {
+        String pointName = _adPoint.getName();
 
-        OpButtonLayout row1 = root.addHorizontal();
+        OpButtonLayout row1 = _root.addHorizontal();
 
         row1.addStat("Enabled")
-            .valueProvider(() -> adPoint.isEnabled() == true ? "Yes" : "No");
+            .valueProvider(() -> _adPoint.isEnabled() == true ? "Yes" : "No");
 
         row1.addStat("Attempts")
             .valueProvider(() -> {
-                MengineAdAttempts attempts = adPoint.getAttempts();
+                MengineAdAttempts attempts = _adPoint.getAttempts();
 
                 if (attempts == null) {
                     return 0;
@@ -357,44 +357,44 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         row1.addStat("Cooldown")
             .valueProvider(() -> {
-                MengineAdCooldown cooldown = adPoint.getCooldown();
-                long timeCooldownMs = adPoint.getTimeCooldown();
+                MengineAdCooldown cooldown = _adPoint.getCooldown();
+                long timeCooldownMs = _adPoint.getTimeCooldown();
 
                 String result = MengineAdMobOpButtonExtension.formatCooldownRemaining(cooldown, timeCooldownMs);
 
                 return result;
             });
 
-        OpButtonLayout row2 = root.addHorizontal();
+        OpButtonLayout row2 = _root.addHorizontal();
 
         row2.addStat("Act Offset")
             .valueProvider(() -> {
-                int value = adPoint.getActionOffset();
+                int value = _adPoint.getActionOffset();
 
                 return value;
             });
 
         row2.addStat("Act Cooldown")
             .valueProvider(() -> {
-                int value = adPoint.getActionCooldown();
+                int value = _adPoint.getActionCooldown();
 
                 return value;
             });
 
         row2.addStat("Time Sleep")
             .valueProvider(() -> {
-                long timeMs = adPoint.getTimeSleep();
+                long timeMs = _adPoint.getTimeSleep();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 
                 return result;
             });
 
-        OpButtonLayout row3 = root.addHorizontal();
+        OpButtonLayout row3 = _root.addHorizontal();
 
         row3.addStat("Time Offset")
             .valueProvider(() -> {
-                long timeMs = adPoint.getTimeOffset();
+                long timeMs = _adPoint.getTimeOffset();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 
@@ -403,7 +403,7 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         row3.addStat("Time Cooldown")
             .valueProvider(() -> {
-                long timeMs = adPoint.getTimeCooldown();
+                long timeMs = _adPoint.getTimeCooldown();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 
@@ -412,7 +412,7 @@ public class MengineAdMobOpButtonExtension implements MenginePluginExtensionInte
 
         row3.addStat("Install Offset")
             .valueProvider(() -> {
-                long timeMs = adPoint.getInstallTimeOffset();
+                long timeMs = _adPoint.getInstallTimeOffset();
 
                 String result = MengineAdMobOpButtonExtension.formatTimeMs(timeMs);
 

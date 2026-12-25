@@ -27,16 +27,16 @@ typedef NS_ENUM(NSInteger, iOSConsentDecision) {
 
 - (instancetype _Nonnull)init NS_UNAVAILABLE;
 + (instancetype _Nonnull)new NS_UNAVAILABLE;
-- (instancetype _Nonnull)initWithState:(iOSTransparencyConsentState)state previousGeography:(iOSConsentFlowUserGeography)previous;
+- (instancetype _Nonnull)initWithState:(iOSTransparencyConsentState)_state previousGeography:(iOSConsentFlowUserGeography)_previous;
 
 + (iOSTransparencyConsentState)getTCFConsentState;
 - (iOSTransparencyConsentState)getConsentState;
 - (iOSConsentFlowUserGeography)getConsentFlowUserGeography;
 - (BOOL)isPending;
 - (BOOL)canRequestAds;
-- (BOOL)getPurposeConsentArgument:(NSInteger)index;
+- (BOOL)getPurposeConsentArgument:(NSInteger)_index;
 - (BOOL)isEEA;
-- (iOSConsentDecision)getConsentDecision:(iOSConsentPurpose)purpose;
+- (iOSConsentDecision)getConsentDecision:(iOSConsentPurpose)_purpose;
 - (BOOL)getConsentAdStorage;
 - (BOOL)getConsentAnalyticsStorage;
 - (BOOL)getConsentDiagnostics;

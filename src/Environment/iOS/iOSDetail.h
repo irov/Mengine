@@ -31,46 +31,46 @@
 
 + (NSObject<iOSUIMainApplicationDelegateInterface> * _Nonnull)getUIMainApplicationDelegate;
 
-+ (id _Nullable)getPluginDelegateOfClass:(Class _Nonnull)delegateClass;
-+ (id _Nullable)getPluginDelegateOfProtocol:(Protocol * _Nonnull)delegateProtocol;
++ (id _Nullable)getPluginDelegateOfClass:(Class _Nonnull)_delegateClass;
++ (id _Nullable)getPluginDelegateOfProtocol:(Protocol * _Nonnull)_delegateProtocol;
 
-+ (void)setUserId:(iOSUserParam * _Nonnull)userId;
++ (void)setUserId:(iOSUserParam * _Nonnull)_userId;
 + (void)removeUserData;
-+ (void)adRevenue:(iOSAdRevenueParam * _Nonnull)revenue;
-+ (void)appTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)tracking;
-+ (void)log:(AppleLogRecordParam * _Nonnull)record;
-+ (void)config:(NSDictionary * _Nonnull)config ids:(NSDictionary * _Nonnull)ids;
++ (void)adRevenue:(iOSAdRevenueParam * _Nonnull)_revenue;
++ (void)appTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)_tracking;
++ (void)log:(AppleLogRecordParam * _Nonnull)_record;
++ (void)config:(NSDictionary * _Nonnull)_config ids:(NSDictionary * _Nonnull)_ids;
 
-+ (void)addDidBecomeActiveOperationWithCompletion:(void (^ _Nonnull)(void (^ _Nonnull completion)(void)))block;
++ (void)addDidBecomeActiveOperationWithCompletion:(void (^ _Nonnull)(void (^ _Nonnull _completion)(void)))_block;
 
 + (BOOL)hasSystemWindows;
 
-+ (NSString * _Nonnull)pathForTemporaryFileWithPrefix:(NSString * _Nonnull)prefix ext:(NSString * _Nonnull)ext;
++ (NSString * _Nonnull)pathForTemporaryFileWithPrefix:(NSString * _Nonnull)_prefix ext:(NSString * _Nonnull)_ext;
 
-+ (void)showToast:(NSString * _Nonnull)message;
++ (void)showToast:(NSString * _Nonnull)_message;
 
 + (void)showFatalAlertWithMessage:(NSString * _Nonnull)_message;
 
-+ (void)showOkAlertWithTitle:(NSString * _Nonnull)title
-                    message:(NSString * _Nonnull)message
-                         ok:(void (^ _Nonnull)(void) _Nonnull)ok;
++ (void)showOkAlertWithTitle:(NSString * _Nonnull)_title
+                    message:(NSString * _Nonnull)_message
+                         ok:(void (^ _Nonnull)(void) _Nonnull)_ok;
 
-+ (void)showOkAlertWithViewController:(UIViewController * _Nonnull)viewController
-                               title:(NSString * _Nonnull)title
-                             message:(NSString * _Nonnull)message
-                                  ok:(void (^ _Nonnull)(void) _Nonnull)ok;
++ (void)showOkAlertWithViewController:(UIViewController * _Nonnull)_viewController
+                               title:(NSString * _Nonnull)_title
+                             message:(NSString * _Nonnull)_message
+                                  ok:(void (^ _Nonnull)(void) _Nonnull)_ok;
 
-+ (void)showAreYouSureAlertDialogWithTitle:(NSString * _Nonnull)title
-                                  message:(NSString * _Nonnull)message
-                                    delay:(NSTimeInterval)delayMillis
-                                      yes:(void (^ _Nonnull)(void) _Nonnull)yes
-                                   cancel:(void (^ _Nonnull)(void) _Nonnull)cancel;
++ (void)showAreYouSureAlertDialogWithTitle:(NSString * _Nonnull)_title
+                                  message:(NSString * _Nonnull)_message
+                                    delay:(NSTimeInterval)_delayMillis
+                                      yes:(void (^ _Nonnull)(void) _Nonnull)_yes
+                                   cancel:(void (^ _Nonnull)(void) _Nonnull)_cancel;
 
-+ (void)showAreYouSureAlertDialogWithContext:(UIViewController * _Nonnull)viewController
-                                      title:(NSString * _Nonnull)title
-                                    message:(NSString * _Nonnull)message
-                                      delay:(NSTimeInterval)delayMillis
-                                        yes:(void (^ _Nonnull)(void) _Nonnull)yes
-                                     cancel:(void (^ _Nonnull)(void) _Nonnull)cancel;
++ (void)showAreYouSureAlertDialogWithContext:(UIViewController * _Nonnull)_viewController
+                                      title:(NSString * _Nonnull)_title
+                                    message:(NSString * _Nonnull)_message
+                                      delay:(NSTimeInterval)_delayMillis
+                                        yes:(void (^ _Nonnull)(void) _Nonnull)_yes
+                                     cancel:(void (^ _Nonnull)(void) _Nonnull)_cancel;
 
 @end

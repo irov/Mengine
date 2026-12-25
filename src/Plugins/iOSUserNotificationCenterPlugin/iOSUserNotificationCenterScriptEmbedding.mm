@@ -15,8 +15,8 @@ namespace Mengine
             pybind::callable copy_cb = _cb;
             pybind::args copy_args = _args;
 
-            [[iOSUserNotificationCenterPlugin sharedInstance] requestAuthorization:^(BOOL granted) {
-                copy_cb.call_args( granted, copy_args );
+            [[iOSUserNotificationCenterPlugin sharedInstance] requestAuthorization:^(BOOL _granted) {
+                copy_cb.call_args( _granted, copy_args );
             }];
         }
         //////////////////////////////////////////////////////////////////////////

@@ -14,14 +14,14 @@
 
 @implementation PythoniOSStoreKitProvider
 
-- (void)onStoreKitProductsResponse:(NSArray<NSDictionary *> *)products {
+- (void)onStoreKitProductsResponse:(NSArray<NSDictionary *> *)_products {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitProductsResponse"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    NSArray * value = products;
+    NSArray * value = _products;
 
     py_cb.call_args( value, self.m_args );
 }
@@ -36,89 +36,89 @@
     py_cb.call_args( self.m_args );
 }
 
-- (void)onStoreKitTransaction:(NSDictionary *)transaction {
+- (void)onStoreKitTransaction:(NSDictionary *)_transaction {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitTransaction"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( transaction, self.m_args );
+    py_cb.call_args( _transaction, self.m_args );
 }
 
-- (void)onStoreKitTransactionFinished:(NSString *)productIdentifier transactionIdentifier:(NSString *)transactionIdentifier {
+- (void)onStoreKitTransactionFinished:(NSString *)_productIdentifier transactionIdentifier:(NSString *)_transactionIdentifier {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitTransactionFinished"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( productIdentifier, transactionIdentifier, self.m_args );
+    py_cb.call_args( _productIdentifier, _transactionIdentifier, self.m_args );
 }
 
-- (void)onStoreKitRestoreResult:(NSArray<NSDictionary *> *)transactions successful:(BOOL)successful {
+- (void)onStoreKitRestoreResult:(NSArray<NSDictionary *> *)_transactions successful:(BOOL)_successful {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitRestoreResult"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    NSArray * value = transactions;
-    bool result = successful == YES;
+    NSArray * value = _transactions;
+    bool result = _successful == YES;
 
     py_cb.call_args( value, result, self.m_args );
 }
 
-- (void)onStoreKitPurchaseCancelled:(NSString *)productIdentifier {
+- (void)onStoreKitPurchaseCancelled:(NSString *)_productIdentifier {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitPurchaseCancelled"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( productIdentifier, self.m_args );
+    py_cb.call_args( _productIdentifier, self.m_args );
 }
 
-- (void)onStoreKitPurchasePending:(NSString *)productIdentifier {
+- (void)onStoreKitPurchasePending:(NSString *)_productIdentifier {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitPurchasePending"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( productIdentifier, self.m_args );
+    py_cb.call_args( _productIdentifier, self.m_args );
 }
 
-- (void)onStoreKitPurchaseFailed:(NSString *)productIdentifier {
+- (void)onStoreKitPurchaseFailed:(NSString *)_productIdentifier {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitPurchaseFailed"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( productIdentifier, self.m_args );
+    py_cb.call_args( _productIdentifier, self.m_args );
 }
 
-- (void)onStoreKitEntitlementChanged:(NSString *)productIdentifier owned:(BOOL)owned {
+- (void)onStoreKitEntitlementChanged:(NSString *)_productIdentifier owned:(BOOL)_owned {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitEntitlementChanged"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    bool value = owned == YES;
+    bool value = _owned == YES;
 
-    py_cb.call_args( productIdentifier, value, self.m_args );
+    py_cb.call_args( _productIdentifier, value, self.m_args );
 }
 
-- (void)onStoreKitSubscriptionStatus:(NSString *)productIdentifier status:(NSDictionary *)status {
+- (void)onStoreKitSubscriptionStatus:(NSString *)_productIdentifier status:(NSDictionary *)_status {
     pybind::object py_cb = [self getMethod:@"oniOSStoreKitSubscriptionStatus"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( productIdentifier, status, self.m_args );
+    py_cb.call_args( _productIdentifier, _status, self.m_args );
 }
 
 @end

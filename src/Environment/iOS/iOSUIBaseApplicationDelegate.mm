@@ -9,7 +9,7 @@
 #import "Environment/iOS/iOSLog.h"
 #import "Environment/iOS/iOSNetwork.h"
 
-typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
+typedef void (^iOSDidBecomeActiveOperationBlock)(void (^_completion)(void));
 
 @interface iOSUIBaseApplicationDelegate ()
 
@@ -151,9 +151,9 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     return self.m_pluginTransparencyConsentDelegates;
 }
 
-- (id _Nullable)getPluginDelegateOfClass:(Class)delegateClass {
+- (id _Nullable)getPluginDelegateOfClass:(Class)_delegateClass {
     for (id delegate in self.m_pluginDelegates) {
-        if ([delegate isKindOfClass:delegateClass] == NO) {
+        if ([delegate isKindOfClass:_delegateClass] == NO) {
             continue;
         }
 
@@ -163,9 +163,9 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     return nil;
 }
 
-- (id _Nullable)getPluginDelegateOfProtocol:(Protocol *)protocol {
+- (id _Nullable)getPluginDelegateOfProtocol:(Protocol *)_protocol {
     for (id delegate in self.m_pluginDelegates) {
-        if ([delegate conformsToProtocol:protocol] == NO) {
+        if ([delegate conformsToProtocol:_protocol] == NO) {
             continue;
         }
 
@@ -175,34 +175,34 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     return nil;
 }
 
-- (void)eventLog:(AppleLogRecordParam *)record {
+- (void)eventLog:(AppleLogRecordParam *)_record {
     @autoreleasepool {
         for (NSObject<iOSPluginLoggerDelegateInterface> * delegate in self.m_pluginLoggerDelegates) {
-            [delegate onLogger:record];
+            [delegate onLogger:_record];
         }
     }
 }
 
-- (void)eventConfig:(NSDictionary *)config ids:(NSDictionary *)ids {
+- (void)eventConfig:(NSDictionary *)_config ids:(NSDictionary *)_ids {
     @autoreleasepool {
         for (NSObject<iOSPluginConfigDelegateInterface> * delegate in self.m_pluginConfigDelegates) {
-            [delegate onConfig:config ids:ids];
+            [delegate onConfig:_config ids:_ids];
         }
     }
 }
 
-- (void)eventAnalytic:(NSString * _Nonnull)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary * _Nonnull)params {
+- (void)eventAnalytic:(NSString * _Nonnull)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary * _Nonnull)_params {
     @autoreleasepool {
         for (NSObject<iOSPluginAnalyticDelegateInterface> * delegate in self.m_pluginAnalyticDelegates) {
-            [delegate onAnalyticEvent:event category:category params:params];
+            [delegate onAnalyticEvent:_event category:_category params:_params];
         }
     }
 }
 
-- (void)eventAnalyticScreen:(NSString *)name type:(NSString *)type {
+- (void)eventAnalyticScreen:(NSString *)_name type:(NSString *)_type {
     @autoreleasepool {
         for (NSObject<iOSPluginAnalyticDelegateInterface> * delegate in self.m_pluginAnalyticDelegates) {
-            [delegate onAnalyticScreen:name type:type];
+            [delegate onAnalyticScreen:_name type:_type];
         }
     }
 }
@@ -215,18 +215,18 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     }
 }
 
-- (void)eventAttribution:(NSString *)name value:(id)value {
+- (void)eventAttribution:(NSString *)_name value:(id)_value {
     @autoreleasepool {
         for (NSObject<iOSPluginAttributionDelegateInterface> * delegate in self.m_pluginAttributionDelegates) {
-            [delegate onAttribution:name value:value];
+            [delegate onAttribution:_name value:_value];
         }
     }
 }
 
-- (void)eventSetUserId:(iOSUserParam *)userId {
+- (void)eventSetUserId:(iOSUserParam *)_userId {
     @autoreleasepool {
         for (NSObject<iOSPluginUserIdDelegateInterface> * delegate in self.m_pluginUserIdDelegates) {
-            [delegate onUserId:userId];
+            [delegate onUserId:_userId];
         }
     }
 }
@@ -239,33 +239,33 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     }
 }
 
-- (void)eventAdRevenue:(iOSAdRevenueParam *)revenue {
+- (void)eventAdRevenue:(iOSAdRevenueParam *)_revenue {
     @autoreleasepool {
         for (NSObject<iOSPluginAdRevenueDelegateInterface> * delegate in self.m_pluginAdRevenueDelegates) {
-            [delegate onAdRevenue:revenue];
+            [delegate onAdRevenue:_revenue];
         }
     }
 }
 
-- (void)eventAppTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)tracking {
+- (void)eventAppTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)_tracking {
     @autoreleasepool {
         for (NSObject<iOSPluginAppTrackingTransparencyDelegateInterface> * delegate in self.m_pluginAppTrackingTransparencyDelegates) {
-            [delegate onAppTrackingTransparency:tracking];
+            [delegate onAppTrackingTransparency:_tracking];
         }
     }
 }
 
-- (void)eventTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)eventTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
     @autoreleasepool {
         for (NSObject<iOSPluginTransparencyConsentDelegateInterface> * delegate in self.m_pluginTransparencyConsentDelegates) {
-            [delegate onTransparencyConsent:consent];
+            [delegate onTransparencyConsent:_consent];
         }
     }
 }
 
-- (void)addDidBecomeActiveOperationWithCompletion:(iOSDidBecomeActiveOperationBlock)block {
+- (void)addDidBecomeActiveOperationWithCompletion:(iOSDidBecomeActiveOperationBlock)_block {
     @synchronized (self.m_didBecomeActiveOperations) {
-        [self.m_didBecomeActiveOperations addObject:block];
+        [self.m_didBecomeActiveOperations addObject:_block];
     }
 
     [self processNextOperation];
@@ -302,9 +302,9 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     }];
 }
 
-- (void)processOperation:(iOSDidBecomeActiveOperationBlock)block {
+- (void)processOperation:(iOSDidBecomeActiveOperationBlock)_block {
     [AppleDetail addMainQueueOperation:^{
-        block(^{
+        _block(^{
             @synchronized (self.m_didBecomeActiveOperations) {
                 self.m_isProcessingDidBecomeActiveOperation = NO;
             }
@@ -314,7 +314,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     }];
 }
 
-- (void)forEachPluginWithSelector:(SEL)_selector block:(void (^)(id<iOSPluginInterface> plugin))_block {
+- (void)forEachPluginWithSelector:(SEL)_selector block:(void (^)(id<iOSPluginInterface> _plugin))_block {
     @autoreleasepool {
         for (id<iOSPluginInterface> plugin in self.m_plugins) {
             if ([plugin respondsToSelector:_selector] == NO) {
@@ -326,10 +326,10 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     }
 }
 
-- (void)reportFatalLaunchFailure:(NSString *)format, ... {
+- (void)reportFatalLaunchFailure:(NSString *)_format, ... {
     va_list args;
-    va_start( args, format );
-    NSString * message = [[NSString alloc] initWithFormat:format arguments:args];
+    va_start( args, _format );
+    NSString * message = [[NSString alloc] initWithFormat:_format arguments:args];
     va_end( args );
 
     IOS_LOGGER_FATAL( @"Mengine launch failed: %@"
@@ -341,7 +341,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
 
 #pragma mark - UIApplicationDelegate
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions API_AVAILABLE(ios(3.0)) {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)_launchOptions API_AVAILABLE(ios(3.0)) {
     [AppleLog withFormat:@"Mengine application '%@' didFinishLaunchingWithOptions"
         , [[NSBundle mainBundle] bundleIdentifier]
     ];
@@ -349,7 +349,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     [[iOSNetwork sharedInstance] startMonitoring];
 
     @autoreleasepool {
-        if ([iOSApplication.sharedInstance didFinishLaunchingWithOptions:launchOptions] == NO) {
+        if ([iOSApplication.sharedInstance didFinishLaunchingWithOptions:_launchOptions] == NO) {
             [self reportFatalLaunchFailure:@"Mengine engine failed to start. The application cannot continue."];
 
             return YES;
@@ -358,7 +358,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
 
     @autoreleasepool {
         for (id plugin in self.m_plugins) {
-            if ([plugin application:application didFinishLaunchingWithOptions:launchOptions] == NO) {
+            if ([plugin application:_application didFinishLaunchingWithOptions:_launchOptions] == NO) {
                 NSString * pluginName = NSStringFromClass([plugin class]);
 
                 [self reportFatalLaunchFailure:@"Plugin '%@' failed to start. The application cannot continue.", pluginName];
@@ -374,7 +374,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            if ([plugin application:application didPostLaunchingWithOptions:launchOptions] == NO) {
+            if ([plugin application:_application didPostLaunchingWithOptions:_launchOptions] == NO) {
                 NSString * pluginName = NSStringFromClass([plugin class]);
 
                 [self reportFatalLaunchFailure:@"Plugin '%@' failed to finish initialization. The application cannot continue.", pluginName];
@@ -413,36 +413,36 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     //Empty
 }
 
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    [self handleApplicationDidBecomeActive:application];
+- (void)applicationDidBecomeActive:(UIApplication *)_application {
+    [self handleApplicationDidBecomeActive:_application];
 }
 
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-    [self handleApplicationWillEnterForeground:application];
+- (void)applicationWillEnterForeground:(UIApplication *)_application {
+    [self handleApplicationWillEnterForeground:_application];
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    [self handleApplicationDidEnterBackground:application];
+- (void)applicationDidEnterBackground:(UIApplication *)_application {
+    [self handleApplicationDidEnterBackground:_application];
 }
 
-- (void)applicationWillResignActive:(UIApplication *)application {
-    [self handleApplicationWillResignActive:application];
+- (void)applicationWillResignActive:(UIApplication *)_application {
+    [self handleApplicationWillResignActive:_application];
 }
 
-- (void)applicationWillTerminate:(UIApplication *)application {
-    [self handleApplicationWillTerminate:application];
+- (void)applicationWillTerminate:(UIApplication *)_application {
+    [self handleApplicationWillTerminate:_application];
 
     [[iOSNetwork sharedInstance] stopMonitoring];
 }
 
-- (void)handleApplicationDidBecomeActive:(UIApplication *)application {
+- (void)handleApplicationDidBecomeActive:(UIApplication *)_application {
     [AppleLog withFormat:@"Mengine application applicationDidBecomeActive"];
 
     if (self.m_isApplicationTerminating == NO) {
         [iOSApplication.sharedInstance startPlayTime];
 
         if (self.m_isIdleTimerDisabled == YES) {
-            application.idleTimerDisabled = YES;
+            _application.idleTimerDisabled = YES;
         }
 
         [self processNextOperation];
@@ -454,14 +454,14 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            [plugin applicationDidBecomeActive:application];
+            [plugin applicationDidBecomeActive:_application];
         }
     }
 
     [self onApplicationDidBecomeActive];
 }
 
-- (void)handleApplicationWillEnterForeground:(UIApplication *)application {
+- (void)handleApplicationWillEnterForeground:(UIApplication *)_application {
     if (self.m_isApplicationForeground == YES) {
         return;
     }
@@ -476,14 +476,14 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            [plugin applicationWillEnterForeground:application];
+            [plugin applicationWillEnterForeground:_application];
         }
     }
 
     [self onApplicationWillEnterForeground];
 }
 
-- (void)handleApplicationDidEnterBackground:(UIApplication *)application {
+- (void)handleApplicationDidEnterBackground:(UIApplication *)_application {
     if (self.m_isApplicationForeground == NO) {
         return;
     }
@@ -498,20 +498,20 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            [plugin applicationDidEnterBackground:application];
+            [plugin applicationDidEnterBackground:_application];
         }
     }
 
     [self onApplicationDidEnterBackground];
 }
 
-- (void)handleApplicationWillResignActive:(UIApplication *)application {
+- (void)handleApplicationWillResignActive:(UIApplication *)_application {
     [AppleLog withFormat:@"Mengine application applicationWillResignActive"];
 
     [iOSApplication.sharedInstance stopPlayTime];
 
     if (self.m_isIdleTimerDisabled == YES) {
-        application.idleTimerDisabled = NO;
+        _application.idleTimerDisabled = NO;
     }
 
     @autoreleasepool {
@@ -520,14 +520,14 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            [plugin applicationWillResignActive:application];
+            [plugin applicationWillResignActive:_application];
         }
     }
 
     [self onApplicationWillResignActive];
 }
 
-- (void)handleApplicationWillTerminate:(UIApplication *)application {
+- (void)handleApplicationWillTerminate:(UIApplication *)_application {
     if (self.m_isApplicationTerminating == YES) {
         return;
     }
@@ -540,7 +540,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     [iOSApplication.sharedInstance stopPlayTime];
 
     if (self.m_isIdleTimerDisabled == YES) {
-        application.idleTimerDisabled = NO;
+        _application.idleTimerDisabled = NO;
     }
 
     @autoreleasepool {
@@ -549,14 +549,14 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            [plugin applicationWillTerminate:application];
+            [plugin applicationWillTerminate:_application];
         }
     }
 
     [self onApplicationWillTerminate];
 }
 
-- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> *)options API_AVAILABLE(ios(9.0)) {
+- (BOOL)application:(UIApplication *)_application openURL:(NSURL *)_url options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> *)_options API_AVAILABLE(ios(9.0)) {
     BOOL anySuccess = NO;
 
     @autoreleasepool {
@@ -565,7 +565,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            BOOL result = [plugin application:application openURL:url options:options];
+            BOOL result = [plugin application:_application openURL:_url options:_options];
 
             if (result == YES) {
                 anySuccess = YES;
@@ -576,7 +576,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     return anySuccess;
 }
 
-- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable restorableObjects))restorationHandler {
+- (BOOL)application:(UIApplication *)_application continueUserActivity:(NSUserActivity *)_userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable _restorableObjects))_restorationHandler {
     BOOL anySuccess = NO;
 
     @autoreleasepool {
@@ -585,7 +585,7 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
                 continue;
             }
 
-            BOOL result = [plugin application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
+            BOOL result = [plugin application:_application continueUserActivity:_userActivity restorationHandler:_restorationHandler];
 
             if (result == YES) {
                 anySuccess = YES;
@@ -600,8 +600,8 @@ typedef void (^iOSDidBecomeActiveOperationBlock)(void (^completion)(void));
     return self.m_window;
 }
 
-- (void)setWindow:(UIWindow *)window {
-    self.m_window = window;
+- (void)setWindow:(UIWindow *)_window {
+    self.m_window = _window;
 }
 
 @end

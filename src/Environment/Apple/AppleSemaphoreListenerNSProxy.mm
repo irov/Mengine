@@ -14,8 +14,8 @@
     return self;
 }
 
-- (void)invoke:(id)value {
-    self.m_proxy->invoke( value );
+- (void)invoke:(id)_value {
+    self.m_proxy->invoke( _value );
 }
 
 @end

@@ -16,20 +16,20 @@ public class MengineFragmentInAppPurchase extends MengineFragment<MengineListene
         INSTANCE = this;
     }
 
-    public void setInAppProducts(@NonNull List<MengineParamInAppProduct> products) {
-        this.propagate(MengineListenerInAppPurchase::onMengineSetInAppProducts, products);
+    public void setInAppProducts(@NonNull List<MengineParamInAppProduct> _products) {
+        this.propagate(MengineListenerInAppPurchase::onMengineSetInAppProducts, _products);
     }
 
-    public void purchaseInAppProduct(@NonNull MengineParamInAppPurchase purchase) {
+    public void purchaseInAppProduct(@NonNull MengineParamInAppPurchase _purchase) {
         long purchase_timestamp = MengineUtils.getTimestamp();
 
         MengineStatistic.increaseInteger("purchase.count", 1);
         MengineStatistic.setInteger("purchase.timestamp", purchase_timestamp);
 
-        this.propagate(MengineListenerInAppPurchase::onMenginePurchaseInAppProduct, purchase);
+        this.propagate(MengineListenerInAppPurchase::onMenginePurchaseInAppProduct, _purchase);
     }
 
-    public boolean isOwnedInAppProduct(@NonNull String product) {
+    public boolean isOwnedInAppProduct(@NonNull String _product) {
         Set<String> ownedProducts = MenginePreferences.getPreferenceStrings(PREFERENCE_PURCHASE_OWNED_PRODUCTS, null);
 
         if (ownedProducts == null) {
@@ -40,12 +40,12 @@ public class MengineFragmentInAppPurchase extends MengineFragment<MengineListene
             return false;
         }
 
-        return ownedProducts.contains(product);
+        return ownedProducts.contains(_product);
     }
 
-    public void ownedInAppProducts(@NonNull Set<String> products) {
-        MenginePreferences.setPreferenceStrings(PREFERENCE_PURCHASE_OWNED_PRODUCTS, products);
+    public void ownedInAppProducts(@NonNull Set<String> _products) {
+        MenginePreferences.setPreferenceStrings(PREFERENCE_PURCHASE_OWNED_PRODUCTS, _products);
 
-        this.propagate(MengineListenerInAppPurchase::onMengineOwnedInAppProducts, products);
+        this.propagate(MengineListenerInAppPurchase::onMengineOwnedInAppProducts, _products);
     }
 }

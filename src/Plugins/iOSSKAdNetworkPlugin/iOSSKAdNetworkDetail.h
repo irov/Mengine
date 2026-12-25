@@ -4,13 +4,13 @@
 
 @interface iOSSKAdNetworkDetail : NSObject
 
-+ (void)registerAppForAdNetworkAttribution:(NSString *)coarseValue
-                         completionHandler:(void (^)(NSError *error))completion;
++ (void)registerAppForAdNetworkAttribution:(NSString *)_coarseValue
+                         completionHandler:(void (^)(NSError *_error))_completion;
 
-+ (void)updatePostbackConversionValue:(NSInteger)fineValue
-                          coarseValue:(NSString *)coarseValue
-                           lockWindow:(BOOL)lockWindow
-                    completionHandler:(void (^)(NSError *error))completion;
++ (void)updatePostbackConversionValue:(NSInteger)_fineValue
+                          coarseValue:(NSString *)_coarseValue
+                           lockWindow:(BOOL)_lockWindow
+                    completionHandler:(void (^)(NSError *_error))_completion;
 
-+ (BOOL)isPostbackConversionUnknownError:(NSError *)error;
++ (BOOL)isPostbackConversionUnknownError:(NSError *)_error;
 @end

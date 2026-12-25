@@ -42,42 +42,42 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     return sharedInstance;
 }
 
-- (BOOL)addCommandButton:(NSString *)tabName identifier:(NSString *)identifier title:(NSString *)title handler:(void (^)(void))handler {
+- (BOOL)addCommandButton:(NSString *)_tabName identifier:(NSString *)_identifier title:(NSString *)_title handler:(void (^)(void))_handler {
     if ([OpButtonBridge isInitialized] == NO) {
         return NO;
     }
 
-    OpButtonCommandTab * tab = m_commandTabs[tabName];
+    OpButtonCommandTab * tab = m_commandTabs[_tabName];
 
     if (tab == nil) {
-        tab = [OpButtonBridge createCommandTab:tabName title:tabName];
-        m_commandTabs[tabName] = tab;
+        tab = [OpButtonBridge createCommandTab:_tabName title:_tabName];
+        m_commandTabs[_tabName] = tab;
     }
 
-    [tab addButton:identifier title:title onClick:handler];
+    [tab addButton:_identifier title:_title onClick:_handler];
 
     return YES;
 }
 
-- (BOOL)setCommandTab:(NSString *)tabName layout:(NSString *)layout handler:(void (^)(NSString *, id))handler {
+- (BOOL)setCommandTab:(NSString *)_tabName layout:(NSString *)_layout handler:(void (^)(NSString *, id))_handler {
     if ([OpButtonBridge isInitialized] == NO) {
         return NO;
     }
 
-    OpButtonCommandTab * tab = m_commandTabs[tabName];
+    OpButtonCommandTab * tab = m_commandTabs[_tabName];
 
     BOOL created = tab == nil;
 
     if (tab == nil) {
-        tab = [OpButtonBridge createCommandTab:tabName title:tabName];
-        m_commandTabs[tabName] = tab;
+        tab = [OpButtonBridge createCommandTab:_tabName title:_tabName];
+        m_commandTabs[_tabName] = tab;
     }
 
     NSError * error = nil;
 
-    if ([tab setJson:layout error:&error onAction:handler] == NO) {
+    if ([tab setJson:_layout error:&error onAction:_handler] == NO) {
         if (created == YES) {
-            [self removeCommandTab:tabName];
+            [self removeCommandTab:_tabName];
         }
 
         return NO;
@@ -86,17 +86,17 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     return YES;
 }
 
-- (void)removeCommandTab:(NSString *)tabName {
-    OpButtonCommandTab * tab = m_commandTabs[tabName];
-    [m_commandTabs removeObjectForKey:tabName];
+- (void)removeCommandTab:(NSString *)_tabName {
+    OpButtonCommandTab * tab = m_commandTabs[_tabName];
+    [m_commandTabs removeObjectForKey:_tabName];
     [tab close];
 }
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    (void)application;
-    (void)launchOptions;
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    (void)_application;
+    (void)_launchOptions;
 
     NSString * apiUrl = [AppleBundle getPluginConfigString:@PLUGIN_BUNDLE_NAME withKey:@"ApiUrl" withDefault:nil];
     NSString * apiToken = [AppleBundle getPluginConfigString:@PLUGIN_BUNDLE_NAME withKey:@"ApiToken" withDefault:nil];
@@ -172,10 +172,10 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
 }
 
 // The attribute is empty until the player agrees, and becomes empty again after the refusal.
-- (void)putPlayerProvider:(OpButtonSessionAttributeBuilder *)sessionAttrs key:(NSString *)key provider:(id _Nullable (^)(void))provider {
+- (void)putPlayerProvider:(OpButtonSessionAttributeBuilder *)_sessionAttrs key:(NSString *)_key provider:(id _Nullable (^)(void))_provider {
     __weak iOSOpButtonPlugin * weakSelf = self;
 
-    [sessionAttrs putProvider:key provider:^id _Nullable {
+    [_sessionAttrs putProvider:_key provider:^id _Nullable {
         iOSOpButtonPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
@@ -186,7 +186,7 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
             return nil;
         }
 
-        id value = provider();
+        id value = _provider();
 
         return value;
     }];
@@ -241,21 +241,21 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
 #endif
 }
 
-- (void)applicationWillTerminate:(UIApplication *)application {
-    (void)application;
+- (void)applicationWillTerminate:(UIApplication *)_application {
+    (void)_application;
     [OpButtonBridge shutdown];
 }
 
 #pragma mark - iOSPluginLoggerDelegateInterface
 
-- (void)onLogger:(AppleLogRecordParam *)record {
-    if ([record.LOG_CATEGORY isEqualToString:@(MENGINE_CODE_LIBRARY)] == YES) {
+- (void)onLogger:(AppleLogRecordParam *)_record {
+    if ([_record.LOG_CATEGORY isEqualToString:@(MENGINE_CODE_LIBRARY)] == YES) {
         return;
     }
 
     OpButtonObjCLogLevel level;
 
-    switch (record.LOG_LEVEL) {
+    switch (_record.LOG_LEVEL) {
         case Mengine::LM_FATAL:
             level = OpButtonObjCLogLevelCritical;
             break;
@@ -279,20 +279,20 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     }
 
     [OpButtonBridge sendLogDetailed:level
-                         message:record.LOG_DATA
-                        category:record.LOG_CATEGORY
-                          thread:record.LOG_THREAD];
+                         message:_record.LOG_DATA
+                        category:_record.LOG_CATEGORY
+                          thread:_record.LOG_THREAD];
 }
 
 #pragma mark - iOSPluginAnalyticDelegateInterface
 
-- (void)onAnalyticEvent:(NSString *)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary *)params {
-    (void)category;
-    [OpButtonBridge sendEvent:event metadata:params];
+- (void)onAnalyticEvent:(NSString *)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary *)_params {
+    (void)_category;
+    [OpButtonBridge sendEvent:_event metadata:_params];
 }
 
-- (void)onAnalyticScreen:(NSString *)screen type:(NSString *)type {
-    [OpButtonBridge changeScreenWithType:type name:screen];
+- (void)onAnalyticScreen:(NSString *)_screen type:(NSString *)_type {
+    [OpButtonBridge changeScreenWithType:_type name:_screen];
 }
 
 - (void)onAnalyticFlush {
@@ -301,15 +301,15 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
 
 #pragma mark - iOSPluginAdRevenueDelegateInterface
 
-- (void)onAdRevenue:(iOSAdRevenueParam *)revenue {
+- (void)onAdRevenue:(iOSAdRevenueParam *)_revenue {
     NSDictionary * metadata = @{
-        @"ad_platform": revenue.REVENUE_PLATFORM,
-        @"ad_source": revenue.REVENUE_SOURCE,
-        @"ad_format": revenue.REVENUE_FORMAT,
-        @"ad_unit_name": revenue.REVENUE_UNIT,
-        @"placement": revenue.REVENUE_PLACEMENT ?: @"",
-        @"currency": revenue.REVENUE_CURRENCY,
-        @"value": revenue.REVENUE_VALUE
+        @"ad_platform": _revenue.REVENUE_PLATFORM,
+        @"ad_source": _revenue.REVENUE_SOURCE,
+        @"ad_format": _revenue.REVENUE_FORMAT,
+        @"ad_unit_name": _revenue.REVENUE_UNIT,
+        @"placement": _revenue.REVENUE_PLACEMENT ?: @"",
+        @"currency": _revenue.REVENUE_CURRENCY,
+        @"value": _revenue.REVENUE_VALUE
     };
 
     [OpButtonBridge sendRevenue:@"ad_impression" metadata:metadata];
@@ -317,8 +317,8 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    self.m_playerAllowed = [consent getConsentAnalyticsWithTCF];
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
+    self.m_playerAllowed = [_consent getConsentAnalyticsWithTCF];
 }
 
 #pragma mark - OpButtonObjCSessionDelegate
@@ -327,12 +327,12 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     IOS_LOGGER_MESSAGE(@"Connecting to OpButton...");
 }
 
-- (void)onOpButtonSessionWaitingApproval:(NSString *)requestId {
-    IOS_LOGGER_MESSAGE(@"Waiting for approval: %@", requestId);
+- (void)onOpButtonSessionWaitingApproval:(NSString *)_requestId {
+    IOS_LOGGER_MESSAGE(@"Waiting for approval: %@", _requestId);
 }
 
-- (void)onOpButtonSessionStarted:(NSString *)sessionToken {
-    (void)sessionToken;
+- (void)onOpButtonSessionStarted:(NSString *)_sessionToken {
+    (void)_sessionToken;
     IOS_LOGGER_MESSAGE(@"OpButton session started");
 }
 
@@ -348,31 +348,31 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     IOS_LOGGER_ERROR(@"OpButton authentication failed: invalid API token");
 }
 
-- (void)onOpButtonSessionError:(NSString *)message {
-    IOS_LOGGER_ERROR(@"OpButton session error: %@", message);
+- (void)onOpButtonSessionError:(NSString *)_message {
+    IOS_LOGGER_ERROR(@"OpButton session error: %@", _message);
 }
 
 #pragma mark - OpButtonObjCActionDelegate
 
-- (void)onOpButtonActionReceived:(NSString *)actionId widgetId:(NSInteger)widgetId actionType:(NSString *)actionType {
-    IOS_LOGGER_MESSAGE(@"OpButton action received: widget=%ld type=%@", (long)widgetId, actionType);
+- (void)onOpButtonActionReceived:(NSString *)_actionId widgetId:(NSInteger)_widgetId actionType:(NSString *)_actionType {
+    IOS_LOGGER_MESSAGE(@"OpButton action received: widget=%ld type=%@", (long)_widgetId, _actionType);
 }
 
 #pragma mark - OpButtonObjCLoggerDelegate
 
-- (void)onOpButtonLoggerMessage:(OpButtonObjCLogLevel)level tag:(NSString *)tag message:(NSString *)message {
-    switch (level) {
+- (void)onOpButtonLoggerMessage:(OpButtonObjCLogLevel)_level tag:(NSString *)_tag message:(NSString *)_message {
+    switch (_level) {
         case OpButtonObjCLogLevelDebug:
         case OpButtonObjCLogLevelInfo:
-            IOS_LOGGER_MESSAGE(@"[%@] %@", tag, message);
+            IOS_LOGGER_MESSAGE(@"[%@] %@", _tag, _message);
             break;
         case OpButtonObjCLogLevelWarning:
-            IOS_LOGGER_WARNING(@"[%@] %@", tag, message);
+            IOS_LOGGER_WARNING(@"[%@] %@", _tag, _message);
             break;
         case OpButtonObjCLogLevelError:
         case OpButtonObjCLogLevelCritical:
         case OpButtonObjCLogLevelException:
-            IOS_LOGGER_ERROR(@"[%@] %@", tag, message);
+            IOS_LOGGER_ERROR(@"[%@] %@", _tag, _message);
             break;
     }
 }

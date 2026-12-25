@@ -70,12 +70,12 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @SuppressWarnings("unchecked")
-    protected <T extends MengineAdMobAdInterface> T createAd(@NonNull String className, Object ... args) throws MengineServiceInvalidInitializeException {
-        T ad = (T)this.newInstance(className, true, args);
+    protected <T extends MengineAdMobAdInterface> T createAd(@NonNull String _className, Object ... _args) throws MengineServiceInvalidInitializeException {
+        T ad = (T)this.newInstance(_className, true, _args);
 
         if (ad == null) {
             this.invalidInitialize("not found AdMob extension ad: %s"
-                , className
+                , _className
             );
         }
 
@@ -85,23 +85,23 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MengineAdService adService = application.getService(MengineAdService.class);
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MengineAdService adService = _application.getService(MengineAdService.class);
 
         adService.setAdProvider(this);
     }
 
     @Override
-    public void onAppPost(@NonNull MengineApplication application) {
+    public void onAppPost(@NonNull MengineApplication _application) {
         m_applicationReady = true;
 
-        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+        MengineParamTransparencyConsent consent = _application.getTransparencyConsent();
 
-        this.onMengineTransparencyConsent(application, consent);
+        this.onMengineTransparencyConsent(_application, consent);
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         m_applicationReady = false;
 
         MengineActivity activity = this.getMengineActivity();
@@ -114,20 +114,20 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) {
         if (m_adMobSdkInitialized == false) {
             return;
         }
 
-        this.initializeAds(activity);
+        this.initializeAds(_activity);
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
-        this.destroyAds(activity);
+    public void onDestroy(@NonNull MengineActivity _activity) {
+        this.destroyAds(_activity);
     }
 
-    private void initializeAds(@NonNull MengineActivity activity) {
+    private void initializeAds(@NonNull MengineActivity _activity) {
         MengineApplication application = this.getMengineApplication();
         MengineAdService adService = application.getService(MengineAdService.class);
 
@@ -135,17 +135,17 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
             this.createAds(adService, m_adUnitIds);
 
             for (MengineAdMobAdInterface ad : m_ads) {
-                ad.onActivityCreate(activity);
+                ad.onActivityCreate(_activity);
             }
         } catch (final MengineServiceInvalidInitializeException | RuntimeException e) {
-            this.destroyAds(activity);
+            this.destroyAds(_activity);
             this.logException(e, Map.of());
         }
     }
 
-    private void destroyAds(@NonNull MengineActivity activity) {
+    private void destroyAds(@NonNull MengineActivity _activity) {
         for (MengineAdMobAdInterface ad : m_ads) {
-            ad.onActivityDestroy(activity);
+            ad.onActivityDestroy(_activity);
         }
 
         m_ads.clear();
@@ -359,7 +359,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public boolean canYouShowInterstitial(String placement) {
+    public boolean canYouShowInterstitial(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -370,7 +370,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
             return false;
         }
 
-        if (interstitialAd.canYouShowInterstitial(placement) == false) {
+        if (interstitialAd.canYouShowInterstitial(_placement) == false) {
             return false;
         }
 
@@ -378,7 +378,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public synchronized boolean showInterstitial(String placement) {
+    public synchronized boolean showInterstitial(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -387,7 +387,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
 
         if (interstitialAd == null) {
             this.logWarning("invalid show unavailable interstitial placement: %s"
-                , placement
+                , _placement
             );
 
             return false;
@@ -402,10 +402,10 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
         }
 
         this.logInfo("showInterstitial placement: %s"
-            , placement
+            , _placement
         );
 
-        if (interstitialAd.showInterstitial(activity, placement) == false) {
+        if (interstitialAd.showInterstitial(activity, _placement) == false) {
             return false;
         }
 
@@ -437,7 +437,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public boolean canOfferRewarded(String placement) {
+    public boolean canOfferRewarded(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -448,7 +448,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
             return false;
         }
 
-        if (rewardedAd.canOfferRewarded(placement) == false) {
+        if (rewardedAd.canOfferRewarded(_placement) == false) {
             return false;
         }
 
@@ -456,7 +456,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public boolean canYouShowRewarded(String placement) {
+    public boolean canYouShowRewarded(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -467,7 +467,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
             return false;
         }
 
-        if (rewardedAd.canYouShowRewarded(placement) == false) {
+        if (rewardedAd.canYouShowRewarded(_placement) == false) {
             return false;
         }
 
@@ -475,7 +475,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public synchronized boolean showRewarded(String placement) {
+    public synchronized boolean showRewarded(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -484,7 +484,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
 
         if (rewardedAd == null) {
             this.logWarning("invalid show unavailable rewarded placement: %s"
-                , placement
+                , _placement
             );
 
             return false;
@@ -499,10 +499,10 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
         }
 
         this.logInfo("showRewarded placement: %s"
-            , placement
+            , _placement
         );
 
-        if (rewardedAd.showRewarded(activity, placement) == false) {
+        if (rewardedAd.showRewarded(activity, _placement) == false) {
             return false;
         }
 
@@ -534,7 +534,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public boolean canYouShowRewardedInterstitial(String placement) {
+    public boolean canYouShowRewardedInterstitial(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -545,7 +545,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
             return false;
         }
 
-        if (rewardedInterstitialAd.canYouShowRewardedInterstitial(placement) == false) {
+        if (rewardedInterstitialAd.canYouShowRewardedInterstitial(_placement) == false) {
             return false;
         }
 
@@ -553,7 +553,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public synchronized boolean showRewardedInterstitial(String placement) {
+    public synchronized boolean showRewardedInterstitial(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -562,7 +562,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
 
         if (rewardedInterstitialAd == null) {
             this.logWarning("invalid show unavailable rewarded interstitial placement: %s"
-                , placement
+                , _placement
             );
 
             return false;
@@ -577,10 +577,10 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
         }
 
         this.logInfo("showRewardedInterstitial placement: %s"
-            , placement
+            , _placement
         );
 
-        if (rewardedInterstitialAd.showRewardedInterstitial(activity, placement) == false) {
+        if (rewardedInterstitialAd.showRewardedInterstitial(activity, _placement) == false) {
             return false;
         }
 
@@ -623,13 +623,13 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public boolean canYouShowAppOpen(String placement, long timeStop) {
+    public boolean canYouShowAppOpen(String _placement, long _timeStop) {
         //TODO
         return false;
     }
 
     @Override
-    public boolean showAppOpen(String placement) {
+    public boolean showAppOpen(String _placement) {
         //TODO
         return false;
     }
@@ -647,7 +647,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     }
 
     @Override
-    public void showMREC(int leftMargin, int topMargin) {
+    public void showMREC(int _leftMargin, int _topMargin) {
         //TODO
     }
 
@@ -726,57 +726,57 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
         return 0;
     }
 
-    private void createAds(@NonNull MengineAdService adService, @NonNull Map<String, String> adUnitIds) throws MengineServiceInvalidInitializeException {
-        boolean noAds = adService.getNoAds();
+    private void createAds(@NonNull MengineAdService _adService, @NonNull Map<String, String> _adUnitIds) throws MengineServiceInvalidInitializeException {
+        boolean noAds = _adService.getNoAds();
 
         if (BuildConfig.MENGINE_APP_PLUGIN_ADMOB_BANNERAD == true) {
             if (noAds == false) {
-                String adUnitId = adUnitIds.get("banner");
+                String adUnitId = _adUnitIds.get("banner");
 
                 if (adUnitId != null) {
-                    m_bannerAd = this.createAd("org.Mengine.Plugin.AdMob.BannerAd.MengineAdMobBannerAd", adService, this, adUnitId);
+                    m_bannerAd = this.createAd("org.Mengine.Plugin.AdMob.BannerAd.MengineAdMobBannerAd", _adService, this, adUnitId);
                 }
             }
         }
 
         if (BuildConfig.MENGINE_APP_PLUGIN_ADMOB_BANNERAD == true) {
             if (noAds == false) {
-                String adUnitId = adUnitIds.get("topper");
+                String adUnitId = _adUnitIds.get("topper");
 
                 if (adUnitId != null) {
-                    m_topperAd = this.createAd("org.Mengine.Plugin.AdMob.BannerAd.MengineAdMobBannerAd", adService, this, adUnitId, "topper");
+                    m_topperAd = this.createAd("org.Mengine.Plugin.AdMob.BannerAd.MengineAdMobBannerAd", _adService, this, adUnitId, "topper");
                 }
             }
         }
 
         if (BuildConfig.MENGINE_APP_PLUGIN_ADMOB_INTERSTITIALAD == true) {
             if (noAds == false) {
-                String adUnitId = adUnitIds.get("interstitial");
+                String adUnitId = _adUnitIds.get("interstitial");
 
                 if (adUnitId != null) {
-                    m_interstitialAd = this.createAd("org.Mengine.Plugin.AdMob.InterstitialAd.MengineAdMobInterstitialAd", adService, this, adUnitId);
+                    m_interstitialAd = this.createAd("org.Mengine.Plugin.AdMob.InterstitialAd.MengineAdMobInterstitialAd", _adService, this, adUnitId);
                 }
             }
         }
 
         if (BuildConfig.MENGINE_APP_PLUGIN_ADMOB_REWARDEDAD == true) {
-            String adUnitId = adUnitIds.get("rewarded");
+            String adUnitId = _adUnitIds.get("rewarded");
 
             if (adUnitId != null) {
-                m_rewardedAd = this.createAd("org.Mengine.Plugin.AdMob.RewardedAd.MengineAdMobRewardedAd", adService, this, adUnitId);
+                m_rewardedAd = this.createAd("org.Mengine.Plugin.AdMob.RewardedAd.MengineAdMobRewardedAd", _adService, this, adUnitId);
             }
         }
 
         if (BuildConfig.MENGINE_APP_PLUGIN_ADMOB_REWARDEDINTERSTITIALAD == true) {
-            String adUnitId = adUnitIds.get("rewarded_interstitial");
+            String adUnitId = _adUnitIds.get("rewarded_interstitial");
 
             if (adUnitId != null) {
-                m_rewardedInterstitialAd = this.createAd("org.Mengine.Plugin.AdMob.RewardedInterstitialAd.MengineAdMobRewardedInterstitialAd", adService, this, adUnitId);
+                m_rewardedInterstitialAd = this.createAd("org.Mengine.Plugin.AdMob.RewardedInterstitialAd.MengineAdMobRewardedInterstitialAd", _adService, this, adUnitId);
             }
         }
     }
 
-    protected void initializeAdMob(@NonNull MengineApplication application, @NonNull MengineAdService adService) {
+    protected void initializeAdMob(@NonNull MengineApplication _application, @NonNull MengineAdService _adService) {
         if (m_initializationAttempted == true) {
             return;
         }
@@ -788,7 +788,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
         if (config == null) {
             this.logInfo("[AdMob] no cached Remote Config admob_ad_units, skipping initialization for this session");
 
-            adService.readyAdProvider(false);
+            _adService.readyAdProvider(false);
 
             return;
         }
@@ -806,7 +806,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
             if ((value instanceof String) == false) {
                 this.logError("[AdMob] Remote Config admob_ad_units.%s must be a string", format);
 
-                adService.readyAdProvider(false);
+                _adService.readyAdProvider(false);
 
                 return;
             }
@@ -828,13 +828,13 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
 
         this.logInfo("[AdMob SDK] version: %s", admobSdkVersionString);
 
-        String admobAppId = MengineUtils.getMetaDataString(application, "com.google.android.gms.ads.APPLICATION_ID");
+        String admobAppId = MengineUtils.getMetaDataString(_application, "com.google.android.gms.ads.APPLICATION_ID");
 
         InitializationConfig initializationConfig = new InitializationConfig.Builder(admobAppId)
             .build();
 
         Thread thread = MengineUtils.performOnNewThread(() -> {
-            MobileAds.initialize(application, initializationConfig, initializationStatus -> {
+            MobileAds.initialize(_application, initializationConfig, _initializationStatus -> {
                 MengineUtils.performOnMainThread(() -> {
                     if (m_applicationReady == false) {
                         return;
@@ -848,18 +848,18 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
                         this.initializeAds(activity);
                     }
 
-                    adService.readyAdProvider(true);
+                    _adService.readyAdProvider(true);
                 });
             });
         }, "MNGAdMobInit");
 
         if (thread == null) {
-            adService.readyAdProvider(false);
+            _adService.readyAdProvider(false);
         }
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
         MengineUtils.performOnMainThread(() -> {
             if (m_applicationReady == false) {
                 return;
@@ -873,19 +873,19 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
                 return;
             }
 
-            MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+            MengineParamTransparencyConsent consent = _application.getTransparencyConsent();
 
             if (consent.canRequestAds() == false) {
                 return;
             }
 
-            MengineAdService adService = application.getService(MengineAdService.class);
+            MengineAdService adService = _application.getService(MengineAdService.class);
 
             if (adService == null) {
                 return;
             }
 
-            this.initializeAdMob(application, adService);
+            this.initializeAdMob(_application, adService);
         });
     }
 }

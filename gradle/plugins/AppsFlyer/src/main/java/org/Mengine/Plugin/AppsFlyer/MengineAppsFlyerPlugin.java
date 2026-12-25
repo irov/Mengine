@@ -43,15 +43,15 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
     private boolean m_sessionStarted = false;
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        String MengineAppsFlyerPlugin_ApiKey = application.getResourceString(METADATA_API_KEY);
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        String MengineAppsFlyerPlugin_ApiKey = _application.getResourceString(METADATA_API_KEY);
 
         this.logInfo("%s: %s"
             , this.getResourceName(METADATA_API_KEY)
             , MengineUtils.getRedactedValue(MengineAppsFlyerPlugin_ApiKey)
         );
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
 
@@ -62,11 +62,11 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
         appsFlyer.init(MengineAppsFlyerPlugin_ApiKey, null, context);
         appsFlyer.registerSessionReadyListener(() -> {
             MengineUtils.performOnMainThread(() -> {
-                this.onSessionReady(application);
+                this.onSessionReady(_application);
             });
         });
 
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
         if (tcParam.isPending() == true) {
             this.logInfo("start postponed: transparency consent pending");
@@ -74,36 +74,36 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
             return;
         }
 
-        this.onMengineTransparencyConsent(application, tcParam);
+        this.onMengineTransparencyConsent(_application, tcParam);
     }
 
-    private void onSessionReady(@NonNull MengineApplication application) {
+    private void onSessionReady(@NonNull MengineApplication _application) {
         if (m_sessionAllowed == false) {
             m_sessionReady = true;
 
             return;
         }
 
-        this.startSession(application);
+        this.startSession(_application);
     }
 
-    private void startSession(@NonNull MengineApplication application) {
+    private void startSession(@NonNull MengineApplication _application) {
         m_sessionReady = false;
         m_sessionStarted = true;
 
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
         appsFlyer.setCustomerUserId(userId);
 
         appsFlyer.start();
     }
 
-    private void setConsentData(@NonNull MengineParamTransparencyConsent tcParam) {
-        boolean GDPR = tcParam.isEEA() == true && tcParam.TRANSPARENCYCONSENT_GDPRAPPLIES == 1;
-        boolean AD_USER_DATA = tcParam.getConsentAdUserData();
-        boolean AD_PERSONALIZATION = tcParam.getConsentAdPersonalization();
-        boolean AD_STORAGE = tcParam.getConsentAdStorage();
+    private void setConsentData(@NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean GDPR = _tcParam.isEEA() == true && _tcParam.TRANSPARENCYCONSENT_GDPRAPPLIES == 1;
+        boolean AD_USER_DATA = _tcParam.getConsentAdUserData();
+        boolean AD_PERSONALIZATION = _tcParam.getConsentAdPersonalization();
+        boolean AD_STORAGE = _tcParam.getConsentAdStorage();
 
         AppsFlyerConsent consentData = new AppsFlyerConsent(GDPR, AD_USER_DATA, AD_PERSONALIZATION, AD_STORAGE);
 
@@ -111,8 +111,8 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
         appsFlyer.setConsentData(consentData);
     }
 
-    private void allowSession(@NonNull MengineApplication application) {
-        Context context = application.getApplicationContext();
+    private void allowSession(@NonNull MengineApplication _application) {
+        Context context = _application.getApplicationContext();
 
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
 
@@ -125,7 +125,7 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
         m_sessionAllowed = true;
 
         if (m_sessionReady == true) {
-            this.startSession(application);
+            this.startSession(_application);
 
             return;
         }
@@ -138,47 +138,47 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
             return;
         }
 
-        this.startSession(application);
+        this.startSession(_application);
     }
 
-    private void refuseSession(@NonNull MengineApplication application) {
+    private void refuseSession(@NonNull MengineApplication _application) {
         m_sessionAllowed = false;
 
         if (m_sessionStarted == false) {
             return;
         }
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
         appsFlyer.stop(true, context);
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
         MengineUtils.performOnMainThread(() -> {
-            this.updateConsent(application, tcParam);
+            this.updateConsent(_application, _tcParam);
         });
     }
 
-    private void updateConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean attributionAllowed = tcParam.getConsentAttribution();
+    private void updateConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean attributionAllowed = _tcParam.getConsentAttribution();
 
         this.logInfo("consent attributionAllowed: %s"
             , attributionAllowed
         );
 
-        this.setConsentData(tcParam);
+        this.setConsentData(_tcParam);
 
         if (attributionAllowed == true) {
-            this.allowSession(application);
+            this.allowSession(_application);
         } else {
-            this.refuseSession(application);
+            this.refuseSession(_application);
         }
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
         m_sessionAllowed = false;
 
@@ -186,37 +186,37 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         if (m_sessionAllowed == false) {
             return;
         }
 
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
-        appsFlyer.setCustomerUserId(newUserId);
+        appsFlyer.setCustomerUserId(_newUserId);
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
         appsFlyer.setCustomerUserId(null);
     }
 
     @Override
-    public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
+    public void onMengineAnalyticsEvent(@NonNull MengineApplication _application, @NonNull MengineParamAnalyticsEvent _param) {
         if (m_sessionAllowed == false) {
             return;
         }
 
-        if (param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
+        if (_param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
             return;
         }
 
         Map<String, Object> params = new HashMap<>();
 
-        params.putAll(param.ANALYTICS_BASES);
-        params.putAll(param.ANALYTICS_PARAMETERS);
+        params.putAll(_param.ANALYTICS_BASES);
+        params.putAll(_param.ANALYTICS_PARAMETERS);
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
         AppsFlyerRequestListener listener = new AppsFlyerRequestListener() {
             @Override
@@ -225,47 +225,47 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
             }
 
             @Override
-            public void onError(int errorCode, String errorMessage) {
+            public void onError(int _errorCode, String _errorMessage) {
                 MengineAppsFlyerPlugin.this.logInfo("logEvent [CUSTOM] eventName: %s params: %s [ERROR] code: %d description: %s"
-                    , param.ANALYTICS_NAME
+                    , _param.ANALYTICS_NAME
                     , params
-                    , errorCode
-                    , errorMessage
+                    , _errorCode
+                    , _errorMessage
                 );
             }
         };
 
         AppsFlyerLib appsFlyer = AppsFlyerLib.getInstance();
 
-        appsFlyer.logEvent(context, param.ANALYTICS_NAME, params, listener);
+        appsFlyer.logEvent(context, _param.ANALYTICS_NAME, params, listener);
     }
 
-    private static String getAppsFlyerAdType(MengineAdFormat adType) {
-        if (adType == MengineAdFormat.ADFORMAT_BANNER) {
+    private static String getAppsFlyerAdType(MengineAdFormat _adType) {
+        if (_adType == MengineAdFormat.ADFORMAT_BANNER) {
             return "BANNER";
-        } else if (adType == MengineAdFormat.ADFORMAT_LEADER) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_LEADER) {
             return "BANNER";
-        } else if (adType == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
             return "INTERSTITIAL";
-        } else if (adType == MengineAdFormat.ADFORMAT_REWARDED) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_REWARDED) {
             return "REWARDED";
-        } else if (adType == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
             return "REWARDED";
-        } else if (adType == MengineAdFormat.ADFORMAT_APPOPEN) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_APPOPEN) {
             return "APP_OPEN";
-        } else if (adType == MengineAdFormat.ADFORMAT_NATIVE) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_NATIVE) {
             return "NATIVE";
         }
 
         return "UNKNOWN";
     }
 
-    private static MediationNetwork getMediationNetwork(MengineAdMediation adMediation) {
-        if (adMediation == MengineAdMediation.ADMEDIATION_APPLOVINMAX) {
+    private static MediationNetwork getMediationNetwork(MengineAdMediation _adMediation) {
+        if (_adMediation == MengineAdMediation.ADMEDIATION_APPLOVINMAX) {
             return MediationNetwork.APPLOVIN_MAX;
         }
 
-        if (adMediation == MengineAdMediation.ADMEDIATION_ADMOB) {
+        if (_adMediation == MengineAdMediation.ADMEDIATION_ADMOB) {
             return MediationNetwork.GOOGLE_ADMOB;
         }
 
@@ -273,21 +273,21 @@ public class MengineAppsFlyerPlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+    public void onMengineAdRevenue(@NonNull MengineApplication _application, @NonNull MengineParamAdRevenue _revenue) {
         if (m_sessionAllowed == false) {
             return;
         }
 
-        MengineAdMediation mediation = revenue.ADREVENUE_MEDIATION;
+        MengineAdMediation mediation = _revenue.ADREVENUE_MEDIATION;
         MediationNetwork AppsFlyerSource = MengineAppsFlyerPlugin.getMediationNetwork(mediation);
-        String network = revenue.ADREVENUE_NETWORK;
-        MengineAdFormat adFormat = revenue.ADREVENUE_FORMAT;
+        String network = _revenue.ADREVENUE_NETWORK;
+        MengineAdFormat adFormat = _revenue.ADREVENUE_FORMAT;
         String AppsFlyerAdType = MengineAppsFlyerPlugin.getAppsFlyerAdType(adFormat);
-        String adUnitId = revenue.ADREVENUE_ADUNITID;
-        String placement = revenue.ADREVENUE_PLACEMENT;
-        double revenueValue = revenue.ADREVENUE_REVENUE_VALUE;
-        String revenuePrecision = revenue.ADREVENUE_REVENUE_PRECISION;
-        String revenueCurrency = revenue.ADREVENUE_REVENUE_CURRENCY;
+        String adUnitId = _revenue.ADREVENUE_ADUNITID;
+        String placement = _revenue.ADREVENUE_PLACEMENT;
+        double revenueValue = _revenue.ADREVENUE_REVENUE_VALUE;
+        String revenuePrecision = _revenue.ADREVENUE_REVENUE_PRECISION;
+        String revenueCurrency = _revenue.ADREVENUE_REVENUE_CURRENCY;
 
         Map<String, Object> params = new HashMap<>();
         params.put(AdRevenueScheme.AD_UNIT, adUnitId);

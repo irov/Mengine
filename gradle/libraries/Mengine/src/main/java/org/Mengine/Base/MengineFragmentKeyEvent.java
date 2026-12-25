@@ -13,8 +13,8 @@ public class MengineFragmentKeyEvent extends MengineFragment<MengineListenerKeyE
         INSTANCE = this;
     }
 
-    public boolean dispatchKeyEvent(@NonNull MengineActivity activity, @NonNull KeyEvent event) {
-        if (this.propagateB(MengineListenerKeyEvent::onMengineKeyEvent, activity, event) == true) {
+    public boolean dispatchKeyEvent(@NonNull MengineActivity _activity, @NonNull KeyEvent _event) {
+        if (this.propagateB(MengineListenerKeyEvent::onMengineKeyEvent, _activity, _event) == true) {
             return true;
         }
 

@@ -4,6 +4,6 @@ import androidx.annotation.NonNull;
 
 @FunctionalInterface
 public interface MengineFactory {
-    MengineFactorable create(@NonNull Object ... args);
+    MengineFactorable create(@NonNull Object ... _args);
 }
 

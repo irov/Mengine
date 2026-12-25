@@ -11,7 +11,7 @@ public class MengineAdCooldown {
         m_timestamp = 0;
     }
 
-    public MengineBundle onSave(@NonNull MengineApplication application) {
+    public MengineBundle onSave(@NonNull MengineApplication _application) {
         MengineBundle bundle = new MengineBundle();
 
         bundle.putInt("version", SAVE_VERSION);
@@ -20,10 +20,10 @@ public class MengineAdCooldown {
         return bundle;
     }
 
-    public void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
-        int version = bundle.getInt("version", 0);
+    public void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
+        int version = _bundle.getInt("version", 0);
 
-        m_timestamp = bundle.getLong("timestamp", 0L);
+        m_timestamp = _bundle.getLong("timestamp", 0L);
     }
 
     public long getLastShownTimestamp() {

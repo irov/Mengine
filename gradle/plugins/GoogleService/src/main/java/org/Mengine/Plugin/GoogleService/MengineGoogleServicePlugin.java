@@ -18,7 +18,7 @@ public class MengineGoogleServicePlugin extends MengineService implements Mengin
 
     private static int m_cacheIsGooglePlayServicesResultCode = ConnectionResult.UNKNOWN;
 
-    public static boolean isGooglePlayServicesAvailable(MengineApplication application) {
+    public static boolean isGooglePlayServicesAvailable(MengineApplication _application) {
         if (MengineGoogleServicePlugin.m_cacheIsGooglePlayServicesResultCode == ConnectionResult.SUCCESS) {
             return true;
         }
@@ -26,7 +26,7 @@ public class MengineGoogleServicePlugin extends MengineService implements Mengin
         if (MengineGoogleServicePlugin.m_cacheIsGooglePlayServicesResultCode == ConnectionResult.UNKNOWN) {
             GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
 
-            Context context = application.getApplicationContext();
+            Context context = _application.getApplicationContext();
             int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
 
             MengineGoogleServicePlugin.m_cacheIsGooglePlayServicesResultCode = resultCode;
@@ -40,10 +40,10 @@ public class MengineGoogleServicePlugin extends MengineService implements Mengin
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
         int clientVersion = apiAvailability.getClientVersion(context);
 
         this.logInfo("Google Play Services client version: %s", String.valueOf(clientVersion));

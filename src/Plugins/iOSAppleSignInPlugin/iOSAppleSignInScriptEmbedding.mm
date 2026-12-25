@@ -15,14 +15,14 @@
 
 @implementation PythoniOSAppleSignInProvider
 
-- (void)onAppleSignInSuccess:(NSDictionary<NSString *, id> *)credential {
+- (void)onAppleSignInSuccess:(NSDictionary<NSString *, id> *)_credential {
     pybind::object py_cb = [self getMethod:@"oniOSAppleSignInSuccess"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( credential, self.m_args );
+    py_cb.call_args( _credential, self.m_args );
 }
 
 - (void)onAppleSignInCancel {
@@ -35,44 +35,44 @@
     py_cb.call_args( self.m_args );
 }
 
-- (void)onAppleSignInError:(NSInteger)code message:(NSString *)errorMessage {
+- (void)onAppleSignInError:(NSInteger)_code message:(NSString *)_errorMessage {
     pybind::object py_cb = [self getMethod:@"oniOSAppleSignInError"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( code, errorMessage, self.m_args );
+    py_cb.call_args( _code, _errorMessage, self.m_args );
 }
 
-- (void)onAppleSignInCredentialState:(NSString *)userId state:(iOSAppleSignInCredentialState)state {
+- (void)onAppleSignInCredentialState:(NSString *)_userId state:(iOSAppleSignInCredentialState)_state {
     pybind::object py_cb = [self getMethod:@"oniOSAppleSignInCredentialState"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( userId, state, self.m_args );
+    py_cb.call_args( _userId, _state, self.m_args );
 }
 
-- (void)onAppleSignInCredentialStateError:(NSString *)userId code:(NSInteger)code message:(NSString *)errorMessage {
+- (void)onAppleSignInCredentialStateError:(NSString *)_userId code:(NSInteger)_code message:(NSString *)_errorMessage {
     pybind::object py_cb = [self getMethod:@"oniOSAppleSignInCredentialStateError"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( userId, code, errorMessage, self.m_args );
+    py_cb.call_args( _userId, _code, _errorMessage, self.m_args );
 }
 
-- (void)onAppleSignInCredentialRevoked:(NSString *)userId {
+- (void)onAppleSignInCredentialRevoked:(NSString *)_userId {
     pybind::object py_cb = [self getMethod:@"oniOSAppleSignInCredentialRevoked"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( userId, self.m_args );
+    py_cb.call_args( _userId, self.m_args );
 }
 
 @end

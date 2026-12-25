@@ -44,7 +44,7 @@
 
 #pragma mark - UIApplicationDelegate
 
-- (BOOL)application:(UIApplication*)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication*)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     NSString * plistPath = [[NSBundle mainBundle] pathForResource:@MENGINE_IOS_SKADNETWORK_ADREVENUE_PLIST_NAME ofType:@"plist"];
 
     NSDictionary * config = [NSDictionary dictionaryWithContentsOfFile:plistPath];
@@ -87,8 +87,8 @@
     return YES;
 }
 
-- (BOOL)validateSKANPlist:(NSDictionary *)config {
-    NSArray * windows = config[@"windows"];
+- (BOOL)validateSKANPlist:(NSDictionary *)_config {
+    NSArray * windows = _config[@"windows"];
 
     if ([windows isKindOfClass:[NSArray class]] == NO) {
         return NO;
@@ -126,7 +126,7 @@
         }
     }
 
-    NSArray * conditions = config[@"conditions"];
+    NSArray * conditions = _config[@"conditions"];
 
     if ([conditions isKindOfClass:[NSArray class]] == NO) {
         return NO;
@@ -234,15 +234,15 @@
     }
 
     [iOSSKAdNetworkDetail registerAppForAdNetworkAttribution:@"low"
-                                           completionHandler:^(NSError *error) {
-        if (error != nil) {
+                                           completionHandler:^(NSError *_error) {
+        if (_error != nil) {
             IOS_LOGGER_ERROR( @"registerAppForAdNetworkAttribution error: %@"
-                , [AppleDetail getMessageFromNSError:error]
+                , [AppleDetail getMessageFromNSError:_error]
             );
 
             [iOSAnalytics eventSystem:@"mng_skadnetwork_installation_error" params:@{
-                @"error": error,
-                @"error_code": @(error.code)
+                @"error": _error,
+                @"error_code": @(_error.code)
             }];
 
             return;
@@ -282,11 +282,11 @@
     return nil;
 }
 
-- (NSArray *)getConversionValue:(NSString *)window_id withValue:(double)value {
+- (NSArray *)getConversionValue:(NSString *)_windowId withValue:(double)_value {
     for (NSDictionary * condition in [self.m_config[@"conditions"] reverseObjectEnumerator]) {
         double threshold = [condition[@"threshold"] doubleValue];
 
-        if (threshold > value) {
+        if (threshold > _value) {
             continue;
         }
 
@@ -295,7 +295,7 @@
         for (NSDictionary * coarse in condition[@"coarses"]) {
             NSString * coarse_window_id = coarse[@"window"];
 
-            if ([coarse_window_id isEqualToString:window_id] == NO) {
+            if ([coarse_window_id isEqualToString:_windowId] == NO) {
                 continue;
             }
 
@@ -310,7 +310,7 @@
 
 #pragma mark - iOSPluginAdRevenueDelegateInterface
 
-- (void)onAdRevenue:(iOSAdRevenueParam *)revenue {
+- (void)onAdRevenue:(iOSAdRevenueParam *)_revenue {
     if (self.m_closed == YES) {
         return;
     }
@@ -319,7 +319,7 @@
         return;
     }
 
-    double value = [revenue.REVENUE_VALUE doubleValue];
+    double value = [_revenue.REVENUE_VALUE doubleValue];
 
     if (value <= 0.0) {
         return;
@@ -381,21 +381,21 @@
         self.m_sendFine = fine;
     }
 
-    [iOSSKAdNetworkDetail updatePostbackConversionValue:fine coarseValue:coarse lockWindow:NO completionHandler:^(NSError *error) {
-        if (error != nil) {
-            if ([iOSSKAdNetworkDetail isPostbackConversionUnknownError:error] == YES) {
+    [iOSSKAdNetworkDetail updatePostbackConversionValue:fine coarseValue:coarse lockWindow:NO completionHandler:^(NSError *_error) {
+        if (_error != nil) {
+            if ([iOSSKAdNetworkDetail isPostbackConversionUnknownError:_error] == YES) {
                 return;
             }
 
             IOS_LOGGER_ERROR( @"updatePostbackConversionValue fine: %ld coarse: %@ error: %@"
                 , fine
                 , coarse
-                , [AppleDetail getMessageFromNSError:error]
+                , [AppleDetail getMessageFromNSError:_error]
             );
 
             [iOSAnalytics eventSystem:@"mng_skadnetwork_conversion_error" params:@{
-                @"error": error,
-                @"error_code": @(error.code),
+                @"error": _error,
+                @"error_code": @(_error.code),
                 @"fine": @(fine),
                 @"coarse": coarse,
                 @"window": window_id,

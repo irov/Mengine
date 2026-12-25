@@ -8,13 +8,13 @@
 
 - (instancetype _Nullable)initWithPluginDelegates:(NSArray<NSString *> * _Nonnull)_pluginDelegates;
 
-- (void)handleApplicationDidBecomeActive:(UIApplication * _Nonnull)application;
-- (void)handleApplicationWillEnterForeground:(UIApplication * _Nonnull)application;
-- (void)handleApplicationDidEnterBackground:(UIApplication * _Nonnull)application;
-- (void)handleApplicationWillResignActive:(UIApplication * _Nonnull)application;
-- (void)handleApplicationWillTerminate:(UIApplication * _Nonnull)application;
+- (void)handleApplicationDidBecomeActive:(UIApplication * _Nonnull)_application;
+- (void)handleApplicationWillEnterForeground:(UIApplication * _Nonnull)_application;
+- (void)handleApplicationDidEnterBackground:(UIApplication * _Nonnull)_application;
+- (void)handleApplicationWillResignActive:(UIApplication * _Nonnull)_application;
+- (void)handleApplicationWillTerminate:(UIApplication * _Nonnull)_application;
 
-- (void)forEachPluginWithSelector:(SEL _Nonnull)_selector block:(void (^ _Nonnull)(id<iOSPluginInterface> _Nonnull plugin))_block;
+- (void)forEachPluginWithSelector:(SEL _Nonnull)_selector block:(void (^ _Nonnull)(id<iOSPluginInterface> _Nonnull _plugin))_block;
 
 - (void)onApplicationDidFinishLaunching;
 - (void)onApplicationDidBecomeActive;
@@ -23,6 +23,6 @@
 - (void)onApplicationWillResignActive;
 - (void)onApplicationWillTerminate;
 
-- (void)reportFatalLaunchFailure:(NSString * _Nonnull)format, ... NS_FORMAT_FUNCTION(1, 2);
+- (void)reportFatalLaunchFailure:(NSString * _Nonnull)_format, ... NS_FORMAT_FUNCTION(1, 2);
 
 @end

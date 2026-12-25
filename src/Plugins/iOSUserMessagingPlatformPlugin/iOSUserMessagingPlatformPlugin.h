@@ -12,7 +12,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)showConsentFlow;
 - (BOOL)isConsentFlowUserGeographyGDPR;
-- (void)waitForConsentCompletion:(void (^)(void))completion;
+- (void)waitForConsentCompletion:(void (^)(void))_completion;
 
 @property (atomic, assign) BOOL m_completed;
 @property (atomic, assign) iOSUserMessagingPlatformConsentState m_consentState;

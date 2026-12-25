@@ -20,13 +20,13 @@ public class MengineAdPointBase {
 
     protected long m_lastShowTime;
 
-    MengineAdPointBase(@NonNull String name, @NonNull JSONObject values) {
-        m_name = name;
+    MengineAdPointBase(@NonNull String _name, @NonNull JSONObject _values) {
+        m_name = _name;
 
-        m_id = this.parseAdPointInteger(values, "id", false, 1, null, null);
-        m_enabled = this.parseAdPointBoolean(values, "enable", true, false);
+        m_id = this.parseAdPointInteger(_values, "id", false, 1, null, null);
+        m_enabled = this.parseAdPointBoolean(_values, "enable", true, false);
 
-        m_cooldownGroupName = this.parseAdPointString(values, "trigger_cooldown_group", false, null);
+        m_cooldownGroupName = this.parseAdPointString(_values, "trigger_cooldown_group", false, null);
 
         m_lastShowTime = 0;
     }
@@ -35,8 +35,8 @@ public class MengineAdPointBase {
         return m_name;
     }
 
-    public void setAttempts(MengineAdAttempts attempts) {
-        m_attempts = attempts;
+    public void setAttempts(MengineAdAttempts _attempts) {
+        m_attempts = _attempts;
     }
 
     public MengineAdAttempts getAttempts() {
@@ -47,108 +47,108 @@ public class MengineAdPointBase {
         return m_cooldownGroupName;
     }
 
-    public void setCooldown(MengineAdCooldown cooldown) {
-        m_cooldown = cooldown;
+    public void setCooldown(MengineAdCooldown _cooldown) {
+        m_cooldown = _cooldown;
     }
 
     public MengineAdCooldown getCooldown() {
         return m_cooldown;
     }
 
-    protected boolean parseAdPointBoolean(@NonNull JSONObject values, @NonNull String key, boolean required, boolean defaultValue) {
-        if (values.has(key) == false) {
-            if (required == true) {
+    protected boolean parseAdPointBoolean(@NonNull JSONObject _values, @NonNull String _key, boolean _required, boolean _defaultValue) {
+        if (_values.has(_key) == false) {
+            if (_required == true) {
                 MengineLog.logError(TAG, "%s attribute %s is required"
                     , m_name
-                    , key
+                    , _key
                 );
             }
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        Object value = values.opt(key);
+        Object value = _values.opt(_key);
 
         if (value instanceof Boolean == false) {
             MengineLog.logError(TAG, "%s attribute %s must be a boolean, but not a %s"
                 , m_name
-                , key
+                , _key
                 , value.getClass().getSimpleName()
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
         return (boolean)value;
     }
 
     // Bounds are inclusive; null disables the corresponding bound.
-    protected int parseAdPointInteger(@NonNull JSONObject values, @NonNull String key, boolean required, int defaultValue, @Nullable Integer minValue, @Nullable Integer maxValue) {
-        if (values.has(key) == false) {
-            if (required == true) {
+    protected int parseAdPointInteger(@NonNull JSONObject _values, @NonNull String _key, boolean _required, int _defaultValue, @Nullable Integer _minValue, @Nullable Integer _maxValue) {
+        if (_values.has(_key) == false) {
+            if (_required == true) {
                 MengineLog.logError(TAG, "%s attribute %s is required"
                     , m_name
-                    , key
+                    , _key
                 );
             }
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        Object value = values.opt(key);
+        Object value = _values.opt(_key);
 
         if (value instanceof Integer == false) {
             MengineLog.logError(TAG, "%s attribute %s must be an integer, but not a %s"
                 , m_name
-                , key
+                , _key
                 , value.getClass().getSimpleName()
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
         int result = (int)value;
 
-        if (minValue != null && result < minValue) {
+        if (_minValue != null && result < _minValue) {
             MengineLog.logError(TAG, "%s attribute %s must be >= %d, but got %d; using default %d"
                 , m_name
-                , key
-                , minValue
+                , _key
+                , _minValue
                 , result
-                , defaultValue
+                , _defaultValue
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        if (maxValue != null && result > maxValue) {
+        if (_maxValue != null && result > _maxValue) {
             MengineLog.logError(TAG, "%s attribute %s must be <= %d, but got %d; using default %d"
                 , m_name
-                , key
-                , maxValue
+                , _key
+                , _maxValue
                 , result
-                , defaultValue
+                , _defaultValue
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
         return result;
     }
 
-    protected long parseAdPointLong(@NonNull JSONObject values, @NonNull String key, boolean required, long defaultValue, @Nullable Long minValue, @Nullable Long maxValue) {
-        if (values.has(key) == false) {
-            if (required == true) {
+    protected long parseAdPointLong(@NonNull JSONObject _values, @NonNull String _key, boolean _required, long _defaultValue, @Nullable Long _minValue, @Nullable Long _maxValue) {
+        if (_values.has(_key) == false) {
+            if (_required == true) {
                 MengineLog.logError(TAG, "%s attribute %s is required"
                     , m_name
-                    , key
+                    , _key
                 );
             }
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        Object value = values.opt(key);
+        Object value = _values.opt(_key);
         long result;
 
         if (value instanceof Integer == true) {
@@ -161,71 +161,71 @@ public class MengineAdPointBase {
 
             MengineLog.logError(TAG, "%s attribute %s must be an integer or a long, but not a %s"
                 , m_name
-                , key
+                , _key
                 , valueClassName
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        if (minValue != null && result < minValue) {
+        if (_minValue != null && result < _minValue) {
             MengineLog.logError(TAG, "%s attribute %s must be >= %d, but got %d; using default %d"
                 , m_name
-                , key
-                , minValue
+                , _key
+                , _minValue
                 , result
-                , defaultValue
+                , _defaultValue
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        if (maxValue != null && result > maxValue) {
+        if (_maxValue != null && result > _maxValue) {
             MengineLog.logError(TAG, "%s attribute %s must be <= %d, but got %d; using default %d"
                 , m_name
-                , key
-                , maxValue
+                , _key
+                , _maxValue
                 , result
-                , defaultValue
+                , _defaultValue
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
         return result;
     }
 
     // JSON, default value and bounds are seconds; the result is milliseconds.
-    protected long parseAdPointTime(@NonNull JSONObject values, @NonNull String key, boolean required, long defaultValue, @Nullable Long minValue, @Nullable Long maxValue) {
-        long value = this.parseAdPointLong(values, key, required, defaultValue, minValue, maxValue);
+    protected long parseAdPointTime(@NonNull JSONObject _values, @NonNull String _key, boolean _required, long _defaultValue, @Nullable Long _minValue, @Nullable Long _maxValue) {
+        long value = this.parseAdPointLong(_values, _key, _required, _defaultValue, _minValue, _maxValue);
 
         long time = value * 1000;
 
         return time;
     }
 
-    protected String parseAdPointString(@NonNull JSONObject values, @NonNull String key, boolean required, String defaultValue) {
-        if (values.has(key) == false) {
-            if (required == true) {
+    protected String parseAdPointString(@NonNull JSONObject _values, @NonNull String _key, boolean _required, String _defaultValue) {
+        if (_values.has(_key) == false) {
+            if (_required == true) {
                 MengineLog.logError(TAG, "%s attribute %s is required"
                     , m_name
-                    , key
+                    , _key
                 );
             }
 
-            return defaultValue;
+            return _defaultValue;
         }
 
-        Object value = values.opt(key);
+        Object value = _values.opt(_key);
 
         if (value instanceof String == false && value != null) {
             MengineLog.logError(TAG, "%s attribute %s must be a string or null, but not a %s"
                 , m_name
-                , key
+                , _key
                 , value.getClass().getSimpleName()
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
 
         return (String)value;

@@ -18,8 +18,8 @@
 
 @implementation AppleHttpNetwork
 
-+ (void)httpRequestSetCacheWithMemoryCapacity:(NSUInteger)memoryCapacity diskCapacity:(NSUInteger)diskCapacity directoryURL:(NSURL * _Nonnull)directoryURL {
-    NSURLCache *sharedCache = [[NSURLCache alloc] initWithMemoryCapacity:memoryCapacity diskCapacity:diskCapacity directoryURL:directoryURL];
++ (void)httpRequestSetCacheWithMemoryCapacity:(NSUInteger)_memoryCapacity diskCapacity:(NSUInteger)_diskCapacity directoryURL:(NSURL * _Nonnull)_directoryURL {
+    NSURLCache *sharedCache = [[NSURLCache alloc] initWithMemoryCapacity:_memoryCapacity diskCapacity:_diskCapacity directoryURL:_directoryURL];
 
     [NSURLCache setSharedURLCache:sharedCache];
 }
@@ -28,75 +28,75 @@
     [[NSURLCache sharedURLCache] removeAllCachedResponses];
 }
 
-+ (void)setTimeout:(NSMutableURLRequest *)request timeout:(int)timeout {
-    if (timeout != -1) {
-        request.timeoutInterval = timeout;
++ (void)setTimeout:(NSMutableURLRequest *)_request timeout:(int)_timeout {
+    if (_timeout != -1) {
+        _request.timeoutInterval = _timeout;
     }
 }
 
-+ (void)setBasicAuthorization:(NSMutableURLRequest *)request login:(NSString *)login password:(NSString *)password {
-    if (login.length == 0) {
++ (void)setBasicAuthorization:(NSMutableURLRequest *)_request login:(NSString *)_login password:(NSString *)_password {
+    if (_login.length == 0) {
         return;
     }
 
-    NSString * userCredentials = [NSString stringWithFormat:@"%@:%@", login, password];
+    NSString * userCredentials = [NSString stringWithFormat:@"%@:%@", _login, _password];
     NSData * data = [userCredentials dataUsingEncoding:NSUTF8StringEncoding];
     NSString * base64 = [data base64EncodedStringWithOptions:NSDataBase64Encoding64CharacterLineLength];
     NSString * authHeader = [NSString stringWithFormat:@"Basic %@", base64];
-    [request setValue:authHeader forHTTPHeaderField:@"Authorization"];
+    [_request setValue:authHeader forHTTPHeaderField:@"Authorization"];
 }
 
-+ (void)setData:(NSMutableURLRequest *)request data:(NSData *)data {
-    request.HTTPBody = data;
++ (void)setData:(NSMutableURLRequest *)_request data:(NSData *)_data {
+    _request.HTTPBody = _data;
 }
 
-+ (void)setHeaders:(NSMutableURLRequest *)request headers:(NSArray<NSString *> *)headers {
-    for (NSString * header in headers) {
++ (void)setHeaders:(NSMutableURLRequest *)_request headers:(NSArray<NSString *> *)_headers {
+    for (NSString * header in _headers) {
         NSRange range = [header rangeOfString:@":"];
         if (range.location != NSNotFound) {
             NSString * key = [header substringToIndex:range.location];
             NSString * value = [[header substringFromIndex:range.location + 1] stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
-            [request setValue:value forHTTPHeaderField:key];
+            [_request setValue:value forHTTPHeaderField:key];
         }
     }
 }
 
-+ (void)setMultipartFormData:(NSMutableURLRequest *)request properties:(NSDictionary<NSString *, NSString *> *)properties {
++ (void)setMultipartFormData:(NSMutableURLRequest *)_request properties:(NSDictionary<NSString *, NSString *> *)_properties {
     NSString * boundary = [[NSUUID UUID] UUIDString];
     NSString * contentType = [NSString stringWithFormat:@"multipart/form-data; boundary=%@", boundary];
-    [request setValue:contentType forHTTPHeaderField:@"Content-Type"];
+    [_request setValue:contentType forHTTPHeaderField:@"Content-Type"];
 
     NSMutableData * body = [NSMutableData data];
-    [properties enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL *stop) {
+    [_properties enumerateKeysAndObjectsUsingBlock:^(NSString *_key, NSString *_value, BOOL *_stop) {
         [body appendData:[[NSString stringWithFormat:@"--%@\r\n", boundary] dataUsingEncoding:NSUTF8StringEncoding]];
-        [body appendData:[[NSString stringWithFormat:@"Content-Disposition: form-data; name=\"%@\"\r\n\r\n", key] dataUsingEncoding:NSUTF8StringEncoding]];
-        [body appendData:[[NSString stringWithFormat:@"%@\r\n", value] dataUsingEncoding:NSUTF8StringEncoding]];
+        [body appendData:[[NSString stringWithFormat:@"Content-Disposition: form-data; name=\"%@\"\r\n\r\n", _key] dataUsingEncoding:NSUTF8StringEncoding]];
+        [body appendData:[[NSString stringWithFormat:@"%@\r\n", _value] dataUsingEncoding:NSUTF8StringEncoding]];
     }];
     [body appendData:[[NSString stringWithFormat:@"--%@--\r\n", boundary] dataUsingEncoding:NSUTF8StringEncoding]];
 
-    request.HTTPBody = body;
+    _request.HTTPBody = body;
 }
 
-+ (AppleHttpResponseParam *)makeResponse:(NSHTTPURLResponse *)response data:(NSData *)data error:(NSError *)error {
++ (AppleHttpResponseParam *)makeResponse:(NSHTTPURLResponse *)_response data:(NSData *)_data error:(NSError *)_error {
     AppleHttpResponseParam * httpResponse = [[AppleHttpResponseParam alloc] init];
 
-    if (response != nil) {
-        httpResponse.HTTP_RESPONSE_CODE = (int)response.statusCode;
+    if (_response != nil) {
+        httpResponse.HTTP_RESPONSE_CODE = (int)_response.statusCode;
     } else {
         httpResponse.HTTP_RESPONSE_CODE = 0;
     }
 
-    if (error != nil) {
-        httpResponse.HTTP_ERROR_MESSAGE = error.domain;
-        httpResponse.HTTP_ERROR_CODE = error.code;
+    if (_error != nil) {
+        httpResponse.HTTP_ERROR_MESSAGE = _error.domain;
+        httpResponse.HTTP_ERROR_CODE = _error.code;
     } else {
         httpResponse.HTTP_ERROR_MESSAGE = nil;
         httpResponse.HTTP_ERROR_CODE = 0;
     }
 
-    if (data != nil) {
-        httpResponse.HTTP_CONTENT_DATA = data;
-        httpResponse.HTTP_CONTENT_LENGTH = (int)data.length;
+    if (_data != nil) {
+        httpResponse.HTTP_CONTENT_DATA = _data;
+        httpResponse.HTTP_CONTENT_LENGTH = (int)_data.length;
     } else {
         httpResponse.HTTP_CONTENT_DATA = nil;
         httpResponse.HTTP_CONTENT_LENGTH = 0;
@@ -105,30 +105,30 @@
     return httpResponse;
 }
 
-+ (NSMutableURLRequest *)makeRequest:(AppleHttpRequestParam *)request method:(NSString *)method {
-    NSURL * url = [NSURL URLWithString:request.HTTP_URL];
++ (NSMutableURLRequest *)makeRequest:(AppleHttpRequestParam *)_request method:(NSString *)_method {
+    NSURL * url = [NSURL URLWithString:_request.HTTP_URL];
 
     if (url == nil) {
-        IOS_LOGGER_ERROR(@"[HTTP] invalid URL: %@", request.HTTP_URL);
+        IOS_LOGGER_ERROR(@"[HTTP] invalid URL: %@", _request.HTTP_URL);
 
         return nil;
     }
 
     NSMutableURLRequest * urlRequest = [NSMutableURLRequest requestWithURL:url];
-    urlRequest.HTTPMethod = method;
-    [AppleHttpNetwork setTimeout:urlRequest timeout:request.HTTP_TIMEOUT];
-    [AppleHttpNetwork setHeaders:urlRequest headers:request.HTTP_HEADERS];
+    urlRequest.HTTPMethod = _method;
+    [AppleHttpNetwork setTimeout:urlRequest timeout:_request.HTTP_TIMEOUT];
+    [AppleHttpNetwork setHeaders:urlRequest headers:_request.HTTP_HEADERS];
 
     return urlRequest;
 }
 
-+ (AppleHttpResponseParam *)processRequest:(NSMutableURLRequest *)urlRequest {
++ (AppleHttpResponseParam *)processRequest:(NSMutableURLRequest *)_urlRequest {
     __block AppleHttpResponseParam *responseParam = nil;
     dispatch_semaphore_t semaphore = dispatch_semaphore_create(0);
 
-    NSURLSessionDataTask * dataTask = [[NSURLSession sharedSession] dataTaskWithRequest:urlRequest completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
-        NSHTTPURLResponse * httpResponse = (NSHTTPURLResponse *)response;
-        responseParam = [AppleHttpNetwork makeResponse:httpResponse data:data error:error];
+    NSURLSessionDataTask * dataTask = [[NSURLSession sharedSession] dataTaskWithRequest:_urlRequest completionHandler:^(NSData *_data, NSURLResponse *_response, NSError *_error) {
+        NSHTTPURLResponse * httpResponse = (NSHTTPURLResponse *)_response;
+        responseParam = [AppleHttpNetwork makeResponse:httpResponse data:_data error:_error];
         dispatch_semaphore_signal(semaphore);
     }];
 
@@ -138,9 +138,9 @@
     return responseParam;
 }
 
-+ (nullable AppleHttpResponseParam *)httpRequestPing:(AppleHttpRequestParam *)request {
++ (nullable AppleHttpResponseParam *)httpRequestPing:(AppleHttpRequestParam *)_request {
     @try {
-        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:request method:@"HEAD"];
+        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:_request method:@"HEAD"];
 
         if (urlRequest == nil) {
             return nil;
@@ -156,15 +156,15 @@
     return nil;
 }
 
-+ (nullable AppleHttpResponseParam *)httpRequestPostMessage:(AppleHttpRequestParam *)request properties:(NSDictionary<NSString *, NSString *> *)properties {
++ (nullable AppleHttpResponseParam *)httpRequestPostMessage:(AppleHttpRequestParam *)_request properties:(NSDictionary<NSString *, NSString *> *)_properties {
     @try {
-        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:request method:@"POST"];
+        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:_request method:@"POST"];
 
         if (urlRequest == nil) {
             return nil;
         }
 
-        [AppleHttpNetwork setMultipartFormData:urlRequest properties:properties];
+        [AppleHttpNetwork setMultipartFormData:urlRequest properties:_properties];
 
         AppleHttpResponseParam * responseParam = [AppleHttpNetwork processRequest:urlRequest];
 
@@ -176,15 +176,15 @@
     return nil;
 }
 
-+ (nullable AppleHttpResponseParam *)httpRequestHeaderData:(AppleHttpRequestParam *)request data:(NSData *)data {
++ (nullable AppleHttpResponseParam *)httpRequestHeaderData:(AppleHttpRequestParam *)_request data:(NSData *)_data {
     @try {
-        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:request method:@"POST"];
+        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:_request method:@"POST"];
 
         if (urlRequest == nil) {
             return nil;
         }
 
-        [AppleHttpNetwork setData:urlRequest data:data];
+        [AppleHttpNetwork setData:urlRequest data:_data];
 
         AppleHttpResponseParam * responseParam = [AppleHttpNetwork processRequest:urlRequest];
 
@@ -196,9 +196,9 @@
     return nil;
 }
 
-+ (nullable AppleHttpResponseParam *)httpRequestGetMessage:(AppleHttpRequestParam *)request {
++ (nullable AppleHttpResponseParam *)httpRequestGetMessage:(AppleHttpRequestParam *)_request {
     @try {
-        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:request method:@"GET"];
+        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:_request method:@"GET"];
 
         if (urlRequest == nil) {
             return nil;
@@ -214,9 +214,9 @@
     return nil;
 }
 
-+ (nullable AppleHttpResponseParam *)httpRequestDeleteMessage:(AppleHttpRequestParam *)request {
++ (nullable AppleHttpResponseParam *)httpRequestDeleteMessage:(AppleHttpRequestParam *)_request {
     @try {
-        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:request method:@"DELETE"];
+        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:_request method:@"DELETE"];
 
         if (urlRequest == nil) {
             return nil;
@@ -232,15 +232,15 @@
     return nil;
 }
 
-+ (nullable AppleHttpResponseParam *)httpRequestGetAsset:(AppleHttpRequestParam *)request login:(NSString *)login password:(NSString *)password {
++ (nullable AppleHttpResponseParam *)httpRequestGetAsset:(AppleHttpRequestParam *)_request login:(NSString *)_login password:(NSString *)_password {
     @try {
-        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:request method:@"GET"];
+        NSMutableURLRequest * urlRequest = [AppleHttpNetwork makeRequest:_request method:@"GET"];
 
         if (urlRequest == nil) {
             return nil;
         }
 
-        [AppleHttpNetwork setBasicAuthorization:urlRequest login:login password:password];
+        [AppleHttpNetwork setBasicAuthorization:urlRequest login:_login password:_password];
 
         AppleHttpResponseParam * responseParam = [AppleHttpNetwork processRequest:urlRequest];
 

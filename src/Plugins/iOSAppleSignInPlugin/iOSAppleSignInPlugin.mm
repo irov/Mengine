@@ -13,12 +13,12 @@
 
 static NSString * const kMengineAppleSignInUserIdKey = @"mengine.apple.signin.user-id";
 
-static NSString * iOSAppleSignInStringFromData(NSData * data) {
-    if (data == nil) {
+static NSString * iOSAppleSignInStringFromData(NSData * _data) {
+    if (_data == nil) {
         return nil;
     }
 
-    return [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+    return [[NSString alloc] initWithData:_data encoding:NSUTF8StringEncoding];
 }
 
 @implementation iOSAppleSignInPlugin
@@ -40,9 +40,9 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    MENGINE_UNUSED( application );
-    MENGINE_UNUSED( launchOptions );
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _launchOptions );
 
     [self startObservingCredentialRevocation];
 
@@ -83,10 +83,10 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     return sharedInstance;
 }
 
-- (void)setProvider:(id<iOSAppleSignInProviderInterface>)provider {
-    self.m_provider = provider;
+- (void)setProvider:(id<iOSAppleSignInProviderInterface>)_provider {
+    self.m_provider = _provider;
 
-    if (provider == nil) {
+    if (_provider == nil) {
         return;
     }
 
@@ -101,10 +101,10 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     return self.m_provider;
 }
 
-- (BOOL)loginWithEmail:(BOOL)requestEmail
-              fullName:(BOOL)requestFullName
-                 state:(NSString *)state
-                 nonce:(NSString *)nonce {
+- (BOOL)loginWithEmail:(BOOL)_requestEmail
+              fullName:(BOOL)_requestFullName
+                 state:(NSString *)_state
+                 nonce:(NSString *)_nonce {
     if ([NSThread isMainThread] == NO) {
         IOS_LOGGER_ERROR( @"Apple Sign In login must be called on the main thread" );
 
@@ -121,11 +121,11 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     ASAuthorizationAppleIDRequest * request = [appleIDProvider createRequest];
     NSMutableArray<ASAuthorizationScope> * requestedScopes = [NSMutableArray arrayWithCapacity:2];
 
-    if (requestEmail == YES) {
+    if (_requestEmail == YES) {
         [requestedScopes addObject:ASAuthorizationScopeEmail];
     }
 
-    if (requestFullName == YES) {
+    if (_requestFullName == YES) {
         [requestedScopes addObject:ASAuthorizationScopeFullName];
     }
 
@@ -137,12 +137,12 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
         request.user = storedUserId;
     }
 
-    if (state.length != 0) {
-        request.state = state;
+    if (_state.length != 0) {
+        request.state = _state;
     }
 
-    if (nonce.length != 0) {
-        request.nonce = nonce;
+    if (_nonce.length != 0) {
+        request.nonce = _nonce;
     }
 
     ASAuthorizationController * authorizationController = [[ASAuthorizationController alloc] initWithAuthorizationRequests:@[request]];
@@ -164,8 +164,8 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     [AppleKeyChain removeKey:kMengineAppleSignInUserIdKey];
 }
 
-- (BOOL)checkCredentialState:(NSString *)userId {
-    NSString * resolvedUserId = userId;
+- (BOOL)checkCredentialState:(NSString *)_userId {
+    NSString * resolvedUserId = _userId;
 
     if (resolvedUserId.length == 0) {
         resolvedUserId = [self getStoredUserId];
@@ -180,7 +180,7 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     ASAuthorizationAppleIDProvider * appleIDProvider = [[ASAuthorizationAppleIDProvider alloc] init];
     __weak iOSAppleSignInPlugin * weakSelf = self;
 
-    [appleIDProvider getCredentialStateForUserID:resolvedUserId completion:^(ASAuthorizationAppleIDProviderCredentialState credentialState, NSError * error) {
+    [appleIDProvider getCredentialStateForUserID:resolvedUserId completion:^(ASAuthorizationAppleIDProviderCredentialState _credentialState, NSError * _error) {
         [AppleDetail addMainQueueOperation:^{
             iOSAppleSignInPlugin * strongSelf = weakSelf;
 
@@ -190,29 +190,29 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
 
             id<iOSAppleSignInProviderInterface> provider = strongSelf.m_provider;
 
-            if (error != nil && credentialState != ASAuthorizationAppleIDProviderCredentialNotFound) {
-                NSString * errorMessage = [AppleDetail getMessageFromNSError:error];
+            if (_error != nil && _credentialState != ASAuthorizationAppleIDProviderCredentialNotFound) {
+                NSString * errorMessage = [AppleDetail getMessageFromNSError:_error];
 
                 IOS_LOGGER_ERROR( @"Apple Sign In credential state error: %@", errorMessage );
 
                 if (provider != nil) {
-                    [provider onAppleSignInCredentialStateError:resolvedUserId code:error.code message:errorMessage];
+                    [provider onAppleSignInCredentialStateError:resolvedUserId code:_error.code message:errorMessage];
                 }
 
                 return;
             }
 
-            if (error != nil) {
-                IOS_LOGGER_WARNING( @"Apple Sign In credential was not found: %@", [AppleDetail getMessageFromNSError:error] );
+            if (_error != nil) {
+                IOS_LOGGER_WARNING( @"Apple Sign In credential was not found: %@", [AppleDetail getMessageFromNSError:_error] );
             }
 
-            iOSAppleSignInCredentialState state = (iOSAppleSignInCredentialState)credentialState;
+            iOSAppleSignInCredentialState state = (iOSAppleSignInCredentialState)_credentialState;
 
             if (provider != nil) {
                 [provider onAppleSignInCredentialState:resolvedUserId state:state];
             }
 
-            if (credentialState == ASAuthorizationAppleIDProviderCredentialRevoked) {
+            if (_credentialState == ASAuthorizationAppleIDProviderCredentialRevoked) {
                 NSString * storedUserId = [strongSelf getStoredUserId];
 
                 if ([storedUserId isEqualToString:resolvedUserId] == YES) {
@@ -222,7 +222,7 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
                 if (provider != nil) {
                     [provider onAppleSignInCredentialRevoked:resolvedUserId];
                 }
-            } else if (credentialState == ASAuthorizationAppleIDProviderCredentialNotFound) {
+            } else if (_credentialState == ASAuthorizationAppleIDProviderCredentialNotFound) {
                 NSString * storedUserId = [strongSelf getStoredUserId];
 
                 if ([storedUserId isEqualToString:resolvedUserId] == YES) {
@@ -235,28 +235,28 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     return YES;
 }
 
-- (BOOL)showButtonWithType:(iOSAppleSignInButtonType)type
-                      style:(iOSAppleSignInButtonStyle)style
-                          x:(CGFloat)x
-                          y:(CGFloat)y
-                      width:(CGFloat)width
-                     height:(CGFloat)height
-               cornerRadius:(CGFloat)cornerRadius {
+- (BOOL)showButtonWithType:(iOSAppleSignInButtonType)_type
+                      style:(iOSAppleSignInButtonStyle)_style
+                          x:(CGFloat)_x
+                          y:(CGFloat)_y
+                      width:(CGFloat)_width
+                     height:(CGFloat)_height
+               cornerRadius:(CGFloat)_cornerRadius {
     if ([NSThread isMainThread] == NO) {
         IOS_LOGGER_ERROR( @"Apple Sign In button must be shown on the main thread" );
 
         return NO;
     }
 
-    if (width <= 0.0 || height <= 0.0) {
-        IOS_LOGGER_ERROR( @"Apple Sign In button has invalid size: [%lf, %lf]", (double)width, (double)height );
+    if (_width <= 0.0 || _height <= 0.0) {
+        IOS_LOGGER_ERROR( @"Apple Sign In button has invalid size: [%lf, %lf]", (double)_width, (double)_height );
 
         return NO;
     }
 
     ASAuthorizationAppleIDButtonType authorizationButtonType;
 
-    switch (type) {
+    switch (_type) {
     case iOSAppleSignInButtonTypeSignIn:
         authorizationButtonType = ASAuthorizationAppleIDButtonTypeSignIn;
         break;
@@ -267,13 +267,13 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
         authorizationButtonType = ASAuthorizationAppleIDButtonTypeSignUp;
         break;
     default:
-        IOS_LOGGER_ERROR( @"Apple Sign In button has invalid type: %ld", (long)type );
+        IOS_LOGGER_ERROR( @"Apple Sign In button has invalid type: %ld", (long)_type );
         return NO;
     }
 
     ASAuthorizationAppleIDButtonStyle authorizationButtonStyle;
 
-    switch (style) {
+    switch (_style) {
     case iOSAppleSignInButtonStyleWhite:
         authorizationButtonStyle = ASAuthorizationAppleIDButtonStyleWhite;
         break;
@@ -284,7 +284,7 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
         authorizationButtonStyle = ASAuthorizationAppleIDButtonStyleBlack;
         break;
     default:
-        IOS_LOGGER_ERROR( @"Apple Sign In button has invalid style: %ld", (long)style );
+        IOS_LOGGER_ERROR( @"Apple Sign In button has invalid style: %ld", (long)_style );
         return NO;
     }
 
@@ -299,8 +299,8 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     [self hideButton];
 
     ASAuthorizationAppleIDButton * authorizationButton = [ASAuthorizationAppleIDButton buttonWithType:authorizationButtonType style:authorizationButtonStyle];
-    authorizationButton.frame = CGRectMake( x, y, width, height );
-    authorizationButton.cornerRadius = MAX( 0.0, MIN( cornerRadius, height * 0.5 ) );
+    authorizationButton.frame = CGRectMake( _x, _y, _width, _height );
+    authorizationButton.cornerRadius = MAX( 0.0, MIN( _cornerRadius, _height * 0.5 ) );
     authorizationButton.accessibilityIdentifier = @"MengineAppleSignInButton";
     [authorizationButton addTarget:self action:@selector(handleAuthorizationButtonPress:) forControlEvents:UIControlEventTouchUpInside];
 
@@ -327,18 +327,18 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
 
 #pragma mark - ASAuthorizationControllerDelegate
 
-- (void)authorizationController:(ASAuthorizationController *)controller didCompleteWithAuthorization:(ASAuthorization *)authorization {
-    if (controller == self.m_authorizationController) {
+- (void)authorizationController:(ASAuthorizationController *)_controller didCompleteWithAuthorization:(ASAuthorization *)_authorization {
+    if (_controller == self.m_authorizationController) {
         self.m_authorizationController = nil;
     }
 
-    if ([authorization.credential isKindOfClass:[ASAuthorizationAppleIDCredential class]] == NO) {
+    if ([_authorization.credential isKindOfClass:[ASAuthorizationAppleIDCredential class]] == NO) {
         [self notifyAuthorizationError:ASAuthorizationErrorInvalidResponse message:@"Apple Sign In returned an unexpected credential type"];
 
         return;
     }
 
-    ASAuthorizationAppleIDCredential * credential = (ASAuthorizationAppleIDCredential *)authorization.credential;
+    ASAuthorizationAppleIDCredential * credential = (ASAuthorizationAppleIDCredential *)_authorization.credential;
     NSString * identityToken = iOSAppleSignInStringFromData( credential.identityToken );
 
     if (identityToken.length == 0) {
@@ -409,14 +409,14 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     }
 }
 
-- (void)authorizationController:(ASAuthorizationController *)controller didCompleteWithError:(NSError *)error {
-    if (controller == self.m_authorizationController) {
+- (void)authorizationController:(ASAuthorizationController *)_controller didCompleteWithError:(NSError *)_error {
+    if (_controller == self.m_authorizationController) {
         self.m_authorizationController = nil;
     }
 
     id<iOSAppleSignInProviderInterface> provider = self.m_provider;
 
-    if ([error.domain isEqualToString:ASAuthorizationErrorDomain] == YES && error.code == ASAuthorizationErrorCanceled) {
+    if ([_error.domain isEqualToString:ASAuthorizationErrorDomain] == YES && _error.code == ASAuthorizationErrorCanceled) {
         IOS_LOGGER_MESSAGE( @"Apple Sign In authorization canceled" );
 
         if (provider != nil) {
@@ -428,35 +428,35 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
         return;
     }
 
-    NSString * errorMessage = [AppleDetail getMessageFromNSError:error];
+    NSString * errorMessage = [AppleDetail getMessageFromNSError:_error];
 
     IOS_LOGGER_ERROR( @"Apple Sign In authorization error: %@", errorMessage );
 
     if (provider != nil) {
         [AppleDetail addMainQueueOperation:^{
-            [provider onAppleSignInError:error.code message:errorMessage];
+            [provider onAppleSignInError:_error.code message:errorMessage];
         }];
     }
 }
 
 #pragma mark - ASAuthorizationControllerPresentationContextProviding
 
-- (ASPresentationAnchor)presentationAnchorForAuthorizationController:(ASAuthorizationController *)controller {
-    MENGINE_UNUSED( controller );
+- (ASPresentationAnchor)presentationAnchorForAuthorizationController:(ASAuthorizationController *)_controller {
+    MENGINE_UNUSED( _controller );
 
     return [iOSDetail getRootWindow];
 }
 
 #pragma mark - Private
 
-- (void)notifyAuthorizationError:(NSInteger)code message:(NSString *)message {
-    IOS_LOGGER_ERROR( @"Apple Sign In authorization error: %@", message );
+- (void)notifyAuthorizationError:(NSInteger)_code message:(NSString *)_message {
+    IOS_LOGGER_ERROR( @"Apple Sign In authorization error: %@", _message );
 
     id<iOSAppleSignInProviderInterface> provider = self.m_provider;
 
     if (provider != nil) {
         [AppleDetail addMainQueueOperation:^{
-            [provider onAppleSignInError:code message:message];
+            [provider onAppleSignInError:_code message:_message];
         }];
     }
 }
@@ -486,8 +486,8 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     self.m_observingCredentialRevocation = NO;
 }
 
-- (void)handleCredentialRevokedNotification:(NSNotification *)notification {
-    MENGINE_UNUSED( notification );
+- (void)handleCredentialRevokedNotification:(NSNotification *)_notification {
+    MENGINE_UNUSED( _notification );
 
     NSString * userId = [self getStoredUserId];
 
@@ -500,8 +500,8 @@ static NSString * iOSAppleSignInStringFromData(NSData * data) {
     [self checkCredentialState:userId];
 }
 
-- (void)handleAuthorizationButtonPress:(ASAuthorizationAppleIDButton *)button {
-    MENGINE_UNUSED( button );
+- (void)handleAuthorizationButtonPress:(ASAuthorizationAppleIDButton *)_button {
+    MENGINE_UNUSED( _button );
 
     [self loginWithEmail:YES fullName:YES state:nil nonce:nil];
 }

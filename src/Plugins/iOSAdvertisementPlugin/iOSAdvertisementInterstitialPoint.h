@@ -6,7 +6,7 @@
 
 @interface iOSAdvertisementInterstitialPoint : iOSAdvertisementBasePoint
 
-- (instancetype)initWithName:(NSString *)name withJson:(NSDictionary *)json;
+- (instancetype)initWithName:(NSString *)_name withJson:(NSDictionary *)_json;
 
 - (BOOL)canYouShowAd;
 

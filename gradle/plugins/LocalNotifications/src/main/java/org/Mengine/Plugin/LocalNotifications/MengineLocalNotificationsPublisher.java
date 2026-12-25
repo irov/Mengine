@@ -13,16 +13,16 @@ public class MengineLocalNotificationsPublisher extends BroadcastReceiver {
     public static final String NOTIFICATION = "notification";
 
     @Override
-    public void onReceive(Context context, Intent intent) {
-        NotificationManager notificationManager = context.getSystemService(NotificationManager.class);
+    public void onReceive(Context _context, Intent _intent) {
+        NotificationManager notificationManager = _context.getSystemService(NotificationManager.class);
 
         if (notificationManager == null) {
             return;
         }
 
-        Notification notification = MengineUtils.getParcelableExtra(intent, NOTIFICATION);
+        Notification notification = MengineUtils.getParcelableExtra(_intent, NOTIFICATION);
 
-        int id = intent.getIntExtra(NOTIFICATION_ID, 0);
+        int id = _intent.getIntExtra(NOTIFICATION_ID, 0);
         notificationManager.notify(MengineLocalNotificationsPlugin.NOTIFICATION_TAG, id, notification);
     }
 }

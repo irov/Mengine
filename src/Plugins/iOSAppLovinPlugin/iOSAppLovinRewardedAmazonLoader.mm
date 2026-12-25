@@ -4,14 +4,14 @@
 
 @implementation iOSAppLovinRewardedAmazonLoader
 
-- (instancetype _Nonnull) initWithSlotId:(NSString * _Nonnull) amazonAdSlotId rewardedAd:(MARewardedAd *_Nonnull) rewardedAd {
+- (instancetype _Nonnull) initWithSlotId:(NSString * _Nonnull) _amazonAdSlotId rewardedAd:(MARewardedAd *_Nonnull) _rewardedAd {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_rewardedAd = rewardedAd;
+    self.m_rewardedAd = _rewardedAd;
 
     DTBAdLoader *adLoader = [[DTBAdLoader alloc] init];
 
@@ -19,7 +19,7 @@
     [adLoader setAdSizes: @[
         [[DTBAdSize alloc] initVideoAdSizeWithPlayerWidth: UIScreen.mainScreen.bounds.size.width
                                                    height: UIScreen.mainScreen.bounds.size.height
-                                              andSlotUUID: amazonAdSlotId]
+                                              andSlotUUID: _amazonAdSlotId]
     ]];
 
     [adLoader loadAd: self];
@@ -29,13 +29,13 @@
 
 #pragma mark - DTBAdCallback Protocol
 
-- (void) onFailure:(DTBAdError) error dtbAdErrorInfo:(DTBAdErrorInfo *) errorInfo {
-    [self.m_rewardedAd setLocalExtraParameterForKey: @"amazon_ad_error" value: errorInfo];
+- (void) onFailure:(DTBAdError) _error dtbAdErrorInfo:(DTBAdErrorInfo *) _errorInfo {
+    [self.m_rewardedAd setLocalExtraParameterForKey: @"amazon_ad_error" value: _errorInfo];
     [self.m_rewardedAd loadAd];
 }
 
-- (void) onSuccess:(DTBAdResponse *) adResponse {
-    [self.m_rewardedAd setLocalExtraParameterForKey: @"amazon_ad_response" value: adResponse];
+- (void) onSuccess:(DTBAdResponse *) _adResponse {
+    [self.m_rewardedAd setLocalExtraParameterForKey: @"amazon_ad_response" value: _adResponse];
     [self.m_rewardedAd loadAd];
 }
 

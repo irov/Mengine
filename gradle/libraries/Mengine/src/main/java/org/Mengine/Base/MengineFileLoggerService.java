@@ -50,9 +50,9 @@ public class MengineFileLoggerService extends MengineService implements MengineL
         }
     }
 
-    private static void copyFile(File source, File dest) throws IOException {
-        try (FileInputStream sourceStream = new FileInputStream(source);
-             FileOutputStream destStream = new FileOutputStream(dest);
+    private static void copyFile(File _source, File _dest) throws IOException {
+        try (FileInputStream sourceStream = new FileInputStream(_source);
+             FileOutputStream destStream = new FileOutputStream(_dest);
              FileChannel sourceChannel = sourceStream.getChannel();
              FileChannel destChannel = destStream.getChannel()) {
             long size = sourceChannel.size();
@@ -70,7 +70,7 @@ public class MengineFileLoggerService extends MengineService implements MengineL
         }
     }
 
-    private File openOldLogFile(@NonNull Context context) {
+    private File openOldLogFile(@NonNull Context _context) {
         String previousLogFilePath = MenginePreferences.getPreferenceString(PREFERENCE_LOG_FILE_PATH, null);
 
         if (previousLogFilePath == null) {
@@ -87,7 +87,7 @@ public class MengineFileLoggerService extends MengineService implements MengineL
             return null;
         }
 
-        File oldLogFile = MengineUtils.createTempFile(context, "mng_old_log_", ".log");
+        File oldLogFile = MengineUtils.createTempFile(_context, "mng_old_log_", ".log");
 
         if (oldLogFile == null) {
             this.logWarning("invalid create old log file");
@@ -108,8 +108,8 @@ public class MengineFileLoggerService extends MengineService implements MengineL
         return oldLogFile;
     }
 
-    private File openLogFile(@NonNull Context context) {
-        File logFile = MengineUtils.createTempFile(context, "mng_log_", ".log");
+    private File openLogFile(@NonNull Context _context) {
+        File logFile = MengineUtils.createTempFile(_context, "mng_log_", ".log");
 
         if (logFile == null) {
             this.logWarning("invalid create log file");
@@ -125,12 +125,12 @@ public class MengineFileLoggerService extends MengineService implements MengineL
     }
 
     @Override
-    public synchronized void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
-        if (isMainProcess == false) {
+    public synchronized void onAppInit(@NonNull MengineApplication _application, boolean _isMainProcess) throws MengineServiceInvalidInitializeException {
+        if (_isMainProcess == false) {
             return;
         }
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
         m_oldLogFile = this.openOldLogFile(context);
 
@@ -148,8 +148,8 @@ public class MengineFileLoggerService extends MengineService implements MengineL
     }
 
     @Override
-    public synchronized void onAppFinalize(@NonNull MengineApplication application) {
-        super.onAppFinalize(application);
+    public synchronized void onAppFinalize(@NonNull MengineApplication _application) {
+        super.onAppFinalize(_application);
 
         if (m_writer != null) {
             try {
@@ -166,17 +166,17 @@ public class MengineFileLoggerService extends MengineService implements MengineL
     }
 
     @Override
-    public void onPause(@NonNull MengineActivity activity) {
+    public void onPause(@NonNull MengineActivity _activity) {
         this.flushLogFile();
     }
 
-    private synchronized void writeLine(String line) {
+    private synchronized void writeLine(String _line) {
         if (m_writer == null) {
             return;
         }
 
         try {
-            m_writer.write(line);
+            m_writer.write(_line);
             String lineSeparator = System.lineSeparator();
             m_writer.write(lineSeparator);
         } catch (IOException ignored) {
@@ -196,8 +196,8 @@ public class MengineFileLoggerService extends MengineService implements MengineL
     }
 
     @Override
-    public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
-        if (message.MESSAGE_SOURCE != MengineLoggerMessageSource.MengineLoggerMessageSource_Java) {
+    public void onMengineLog(@NonNull MengineApplication _application, @NonNull MengineParamLoggerMessage _message) {
+        if (_message.MESSAGE_SOURCE != MengineLoggerMessageSource.MengineLoggerMessageSource_Java) {
             return;
         }
 
@@ -205,21 +205,21 @@ public class MengineFileLoggerService extends MengineService implements MengineL
 
         String line = String.format(Locale.US, "%s [%s] |%s| %s"
             , timestamp
-            , message.MESSAGE_CATEGORY
-            , message.MESSAGE_THREAD
-            , message.MESSAGE_DATA);
+            , _message.MESSAGE_CATEGORY
+            , _message.MESSAGE_THREAD
+            , _message.MESSAGE_DATA);
 
         this.writeLine(line);
     }
 
     @Override
-    public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
+    public void onMengineException(@NonNull MengineApplication _application, @NonNull MengineParamLoggerException _exception) {
         String timestamp = MengineFileLoggerService.makeTimestamp();
 
         String line = String.format(Locale.US, "%s [EXCEPTION] %s: %s"
             , timestamp
-            , exception.EXCEPTION_CATEGORY
-            , exception.EXCEPTION_THROWABLE);
+            , _exception.EXCEPTION_CATEGORY
+            , _exception.EXCEPTION_THROWABLE);
 
         this.writeLine(line);
     }

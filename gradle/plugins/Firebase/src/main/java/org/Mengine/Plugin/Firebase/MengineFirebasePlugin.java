@@ -13,8 +13,8 @@ public class MengineFirebasePlugin extends MengineService implements MengineList
     public static final String SERVICE_NAME = "Firebase";
 
     @Override
-    public void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
-        FirebaseApp firebaseApp = FirebaseApp.initializeApp(application);
+    public void onAppInit(@NonNull MengineApplication _application, boolean _isMainProcess) throws MengineServiceInvalidInitializeException {
+        FirebaseApp firebaseApp = FirebaseApp.initializeApp(_application);
 
         if (firebaseApp == null) {
             this.invalidInitialize("failed to initialize FirebaseApp");

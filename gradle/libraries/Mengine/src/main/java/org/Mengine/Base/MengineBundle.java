@@ -18,8 +18,8 @@ public final class MengineBundle {
         this(new JSONObject());
     }
 
-    MengineBundle(@NonNull JSONObject values) {
-        m_values = values;
+    MengineBundle(@NonNull JSONObject _values) {
+        m_values = _values;
     }
 
     @NonNull
@@ -27,8 +27,8 @@ public final class MengineBundle {
         return m_values;
     }
 
-    public boolean containsKey(@NonNull String name) {
-        if (m_values.has(name) == false) {
+    public boolean containsKey(@NonNull String _name) {
+        if (m_values.has(_name) == false) {
             return false;
         }
 
@@ -43,8 +43,8 @@ public final class MengineBundle {
     }
 
     @Nullable
-    Object getValue(@NonNull String name) {
-        Object value = m_values.opt(name);
+    Object getValue(@NonNull String _name) {
+        Object value = m_values.opt(_name);
 
         if (value == JSONObject.NULL) {
             return null;
@@ -53,20 +53,20 @@ public final class MengineBundle {
         return value;
     }
 
-    private void putValue(@NonNull String name, @Nullable Object value) {
+    private void putValue(@NonNull String _name, @Nullable Object _value) {
         try {
-            m_values.put(name, value);
+            m_values.put(_name, _value);
         } catch (final JSONException e) {
-            MengineLog.logException(TAG, e, Map.of("key", name));
+            MengineLog.logException(TAG, e, Map.of("key", _name));
         }
     }
 
-    void putAll(@NonNull JSONObject values) {
-        Iterator<String> keys = values.keys();
+    void putAll(@NonNull JSONObject _values) {
+        Iterator<String> keys = _values.keys();
 
         while (keys.hasNext() == true) {
             String key = keys.next();
-            Object value = values.opt(key);
+            Object value = _values.opt(key);
 
             if (value == JSONObject.NULL) {
                 continue;
@@ -76,68 +76,68 @@ public final class MengineBundle {
         }
     }
 
-    public void putBoolean(@NonNull String name, boolean value) {
-        this.putValue(name, value);
+    public void putBoolean(@NonNull String _name, boolean _value) {
+        this.putValue(_name, _value);
     }
 
-    public boolean getBoolean(@NonNull String name, boolean defaultValue) {
-        Object value = m_values.opt(name);
+    public boolean getBoolean(@NonNull String _name, boolean _defaultValue) {
+        Object value = m_values.opt(_name);
 
         if (value instanceof Boolean booleanValue) {
             return booleanValue;
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    public void putInt(@NonNull String name, int value) {
-        this.putValue(name, value);
+    public void putInt(@NonNull String _name, int _value) {
+        this.putValue(_name, _value);
     }
 
-    public int getInt(@NonNull String name, int defaultValue) {
-        long value = this.getLong(name, defaultValue);
+    public int getInt(@NonNull String _name, int _defaultValue) {
+        long value = this.getLong(_name, _defaultValue);
 
         if (value < Integer.MIN_VALUE) {
-            return defaultValue;
+            return _defaultValue;
         }
 
         if (value > Integer.MAX_VALUE) {
-            return defaultValue;
+            return _defaultValue;
         }
 
         return (int)value;
     }
 
-    public void putLong(@NonNull String name, long value) {
-        this.putValue(name, value);
+    public void putLong(@NonNull String _name, long _value) {
+        this.putValue(_name, _value);
     }
 
-    public long getLong(@NonNull String name, long defaultValue) {
-        Object value = m_values.opt(name);
-        long longValue = MengineBundle.getLongValue(value, defaultValue);
+    public long getLong(@NonNull String _name, long _defaultValue) {
+        Object value = m_values.opt(_name);
+        long longValue = MengineBundle.getLongValue(value, _defaultValue);
 
         return longValue;
     }
 
-    static long getLongValue(@Nullable Object value, long defaultValue) {
-        if (value instanceof Long longValue) {
+    static long getLongValue(@Nullable Object _value, long _defaultValue) {
+        if (_value instanceof Long longValue) {
             return longValue;
         }
 
         // JSON numbers in the int range are parsed as Integer.
-        if (value instanceof Integer integerValue) {
+        if (_value instanceof Integer integerValue) {
             return integerValue;
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    public void putDouble(@NonNull String name, double value) {
-        this.putValue(name, value);
+    public void putDouble(@NonNull String _name, double _value) {
+        this.putValue(_name, _value);
     }
 
-    public double getDouble(@NonNull String name, double defaultValue) {
-        Object value = m_values.opt(name);
+    public double getDouble(@NonNull String _name, double _defaultValue) {
+        Object value = m_values.opt(_name);
 
         if (value instanceof Number number) {
             double doubleValue = number.doubleValue();
@@ -145,31 +145,31 @@ public final class MengineBundle {
             return doubleValue;
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    public void putString(@NonNull String name, @Nullable String value) {
-        this.putValue(name, value);
+    public void putString(@NonNull String _name, @Nullable String _value) {
+        this.putValue(_name, _value);
     }
 
     @Nullable
-    public String getString(@NonNull String name, @Nullable String defaultValue) {
-        Object value = m_values.opt(name);
+    public String getString(@NonNull String _name, @Nullable String _defaultValue) {
+        Object value = m_values.opt(_name);
 
         if (value instanceof String stringValue) {
             return stringValue;
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    public void putBundle(@NonNull String name, @NonNull MengineBundle value) {
-        this.putValue(name, value.m_values);
+    public void putBundle(@NonNull String _name, @NonNull MengineBundle _value) {
+        this.putValue(_name, _value.m_values);
     }
 
     @Nullable
-    public MengineBundle getBundle(@NonNull String name) {
-        JSONObject values = m_values.optJSONObject(name);
+    public MengineBundle getBundle(@NonNull String _name) {
+        JSONObject values = m_values.optJSONObject(_name);
 
         if (values == null) {
             return null;

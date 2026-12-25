@@ -15,7 +15,7 @@
 
 - (BOOL)hasSupportedCMP;
 - (BOOL)isConsentFlowUserGeographyGDPR;
-- (BOOL)loadAndShowCMPFlow:(id<iOSAppLovinConsentFlowProviderInterface>)provider;
+- (BOOL)loadAndShowCMPFlow:(id<iOSAppLovinConsentFlowProviderInterface>)_provider;
 - (void)showMediationDebugger;
 
 @end

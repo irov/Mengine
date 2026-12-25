@@ -10,10 +10,10 @@ public class MengineClipboard extends View implements ClipboardManager.OnPrimary
 
     protected ClipboardManager m_cm;
 
-    public MengineClipboard(Context context) {
-        super(context);
+    public MengineClipboard(Context _context) {
+        super(_context);
 
-        ClipboardManager cm = context.getSystemService(ClipboardManager.class);
+        ClipboardManager cm = _context.getSystemService(ClipboardManager.class);
 
         m_cm = cm;
 
@@ -77,10 +77,10 @@ public class MengineClipboard extends View implements ClipboardManager.OnPrimary
         return text_str;
     }
 
-    public void setText(String text) {
+    public void setText(String _text) {
         if (m_cm == null) {
             MengineLog.logWarning(TAG, "invalid setup clipboard text: %s [CLIPBOARD_SERVICE is null]"
-                , text
+                , _text
             );
 
             return;
@@ -88,13 +88,13 @@ public class MengineClipboard extends View implements ClipboardManager.OnPrimary
 
         m_cm.removePrimaryClipChangedListener(this);
 
-        ClipData clip = ClipData.newPlainText(null, text);
+        ClipData clip = ClipData.newPlainText(null, _text);
         m_cm.setPrimaryClip(clip);
 
         m_cm.addPrimaryClipChangedListener(this);
 
         MengineLog.logMessage(TAG, "setup clipboard text: %s"
-            , text
+            , _text
         );
     }
 

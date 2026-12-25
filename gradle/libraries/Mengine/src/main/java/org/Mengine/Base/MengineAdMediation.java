@@ -8,8 +8,8 @@ public class MengineAdMediation {
 
     private final String m_name;
 
-    MengineAdMediation(@NonNull String name) {
-        m_name = name;
+    MengineAdMediation(@NonNull String _name) {
+        m_name = _name;
     }
 
     public String getName() {

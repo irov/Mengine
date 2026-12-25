@@ -69,7 +69,7 @@ extern "C"
         delete application;
     }
     //////////////////////////////////////////////////////////////////////////
-    JNIEXPORT jint JNICALL MENGINE_JAVA_FUNCTION_INTERFACE( MENGINE_JAVA_PREFIX, MengineWebViewService, unprotectAsset_1 )( JNIEnv * _env, jclass, jbyteArray _data )
+    JNIEXPORT jint JNICALL MENGINE_JAVA_FUNCTION_INTERFACE( MENGINE_JAVA_PREFIX, MengineWebViewService, unprotectAsset )( JNIEnv * _env, jclass, jbyteArray _data )
     {
         jsize length = _env->GetArrayLength( _data );
 

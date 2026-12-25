@@ -12,19 +12,19 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
 final class MengineGoogleGameSocialDeleteSavedGame extends MengineGoogleGameSocialSavedGameOperation {
-    MengineGoogleGameSocialDeleteSavedGame(MengineGoogleGameSocialPlugin plugin, int requestId, String slot, String owner) {
-        super("deleteSavedGame", plugin, requestId, slot, owner, false);
+    MengineGoogleGameSocialDeleteSavedGame(MengineGoogleGameSocialPlugin _plugin, int _requestId, String _slot, String _owner) {
+        super("deleteSavedGame", _plugin, _requestId, _slot, _owner, false);
     }
 
     @Override
-    protected Result execute(String player) throws ExecutionException, InterruptedException, IOException {
+    protected Result execute(String _player) throws ExecutionException, InterruptedException, IOException {
         Map<String, SnapshotMetadata> unique = new HashMap<>();
 
         try (OpenedSnapshots opened = this.openSnapshots(false)) {
             List<Snapshot> snapshots = opened.getCopies();
 
             if (snapshots.isEmpty() == true) {
-                Result missing = new Result(ESavedGameStatus.OK, player);
+                Result missing = new Result(ESavedGameStatus.OK, _player);
 
                 return missing;
             }
@@ -41,7 +41,7 @@ final class MengineGoogleGameSocialDeleteSavedGame extends MengineGoogleGameSoci
         SnapshotsClient client = this.getSnapshotsClient();
 
         for (SnapshotMetadata save : unique.values()) {
-            Result accountError = this.checkCurrentPlayer(player);
+            Result accountError = this.checkCurrentPlayer(_player);
 
             if (accountError != null) {
                 return accountError;
@@ -71,7 +71,7 @@ final class MengineGoogleGameSocialDeleteSavedGame extends MengineGoogleGameSoci
             }
         }
 
-        Result deleted = new Result(ESavedGameStatus.OK, player);
+        Result deleted = new Result(ESavedGameStatus.OK, _player);
 
         return deleted;
     }

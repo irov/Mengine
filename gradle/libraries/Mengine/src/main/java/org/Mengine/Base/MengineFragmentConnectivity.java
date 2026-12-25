@@ -9,7 +9,7 @@ public class MengineFragmentConnectivity extends MengineFragment<MengineListener
         INSTANCE = this;
     }
 
-    public void connectivityChanged(boolean available) {
-        this.propagate(MengineListenerConnectivity::onMengineConnectivityChanged, available);
+    public void connectivityChanged(boolean _available) {
+        this.propagate(MengineListenerConnectivity::onMengineConnectivityChanged, _available);
     }
 }

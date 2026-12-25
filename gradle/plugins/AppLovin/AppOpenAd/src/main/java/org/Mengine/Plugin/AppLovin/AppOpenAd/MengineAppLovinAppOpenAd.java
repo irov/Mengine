@@ -36,29 +36,29 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
 
     protected MaxAppOpenAd m_appOpenAd;
 
-    public MengineAppLovinAppOpenAd(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull String adUnitId) throws MengineServiceInvalidInitializeException {
-        super(adService, plugin, MaxAdFormat.APP_OPEN, adUnitId);
+    public MengineAppLovinAppOpenAd(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull String _adUnitId) throws MengineServiceInvalidInitializeException {
+        super(_adService, _plugin, MaxAdFormat.APP_OPEN, _adUnitId);
 
-        String MengineAppLovinPlugin_AppOpen_Placement = plugin.getResourceString(METADATA_APPOPEN_PLACEMENT);
+        String MengineAppLovinPlugin_AppOpen_Placement = _plugin.getResourceString(METADATA_APPOPEN_PLACEMENT);
 
         m_placement = MengineAppLovinPlugin_AppOpen_Placement;
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildAppOpenAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_appopen_" + event)
+    protected MengineAnalyticsEventBuilderInterface buildAppOpenAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_appopen_" + _event)
             .addParameterString("placement", m_placement)
             ;
 
         return builder;
     }
 
-    protected void setAppOpenState(@NonNull String state) {
-        this.setState("applovin.appopen.state." + m_adUnitId, state);
+    protected void setAppOpenState(@NonNull String _state) {
+        this.setState("applovin.appopen.state." + m_adUnitId, _state);
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         MaxAppOpenAd appOpenAd = new MaxAppOpenAd(m_adUnitId);
 
@@ -74,14 +74,14 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
 
         this.setAppOpenState("init");
 
-        this.firstLoadAd((mediation, callback) -> {
-            mediation.loadMediatorAppOpen(activity, m_plugin, m_appOpenAd, callback);
+        this.firstLoadAd((_mediation, _callback) -> {
+            _mediation.loadMediatorAppOpen(_activity, m_plugin, m_appOpenAd, _callback);
         });
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         if (m_appOpenAd != null) {
             m_appOpenAd.setListener(null);
@@ -96,7 +96,7 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public boolean canYouShowAppOpen(String placement) {
+    public boolean canYouShowAppOpen(String _placement) {
         if (m_appOpenAd == null) {
             return false;
         }
@@ -107,7 +107,7 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
 
         boolean ready = m_appOpenAd.isReady();
 
-        this.log("canYouShowAppOpen", Map.of("placement", placement, "ready", ready));
+        this.log("canYouShowAppOpen", Map.of("placement", _placement, "ready", ready));
 
         if (ready == false) {
             this.buildAppOpenAdEvent("show")
@@ -121,7 +121,7 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public boolean showAppOpen(String placement) {
+    public boolean showAppOpen(String _placement) {
         if (m_appOpenAd == null) {
             return false;
         }
@@ -132,7 +132,7 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
 
         boolean ready = m_appOpenAd.isReady();
 
-        this.log("showAppOpen", Map.of("placement", placement, "ready", ready));
+        this.log("showAppOpen", Map.of("placement", _placement, "ready", ready));
 
         this.buildAppOpenAdEvent("show")
             .addParameterBoolean("ready", ready)
@@ -142,7 +142,7 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
             return false;
         }
 
-        m_appOpenAd.showAd(placement);
+        m_appOpenAd.showAd(_placement);
 
         return true;
     }
@@ -182,7 +182,7 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public void onAdRequestStarted(@NonNull String adUnitId) {
+    public void onAdRequestStarted(@NonNull String _adUnitId) {
         this.log("onAdRequestStarted");
 
         this.buildAppOpenAdEvent("started")
@@ -192,42 +192,42 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public void onAdLoaded(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdLoaded", ad);
+    public void onAdLoaded(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdLoaded", _ad);
 
         this.buildAppOpenAdEvent("loaded")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setAppOpenState("loaded." + ad.getNetworkName());
+        this.setAppOpenState("loaded." + _ad.getNetworkName());
 
         m_requestAttempt = 0;
     }
 
     @Override
-    public void onAdDisplayed(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdDisplayed", ad);
+    public void onAdDisplayed(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdDisplayed", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildAppOpenAdEvent("displayed")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setAppOpenState("displayed." + placement + "." + ad.getNetworkName());
+        this.setAppOpenState("displayed." + placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdHidden(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdHidden", ad);
+    public void onAdHidden(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdHidden", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildAppOpenAdEvent("hidden")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setAppOpenState("hidden." + placement + "." + ad.getNetworkName());
+        this.setAppOpenState("hidden." + placement + "." + _ad.getNetworkName());
 
         MengineUtils.performOnMainThread(() -> {
             MengineAdResponseInterface adResponse = m_adService.getAdResponse();
@@ -239,26 +239,26 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public void onAdClicked(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdClicked", ad);
+    public void onAdClicked(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdClicked", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildAppOpenAdEvent("clicked")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setAppOpenState("clicked." + placement + "." + ad.getNetworkName());
+        this.setAppOpenState("clicked." + placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdLoadFailed(@NonNull String adUnitId, @NonNull MaxError error) {
-        this.logMaxError("onAdLoadFailed", error);
+    public void onAdLoadFailed(@NonNull String _adUnitId, @NonNull MaxError _error) {
+        this.logMaxError("onAdLoadFailed", _error);
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildAppOpenAdEvent("load_failed")
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
@@ -268,20 +268,20 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public void onAdDisplayFailed(@NonNull MaxAd ad, @NonNull MaxError error) {
-        this.logMaxError("onAdDisplayFailed", error);
+    public void onAdDisplayFailed(@NonNull MaxAd _ad, @NonNull MaxError _error) {
+        this.logMaxError("onAdDisplayFailed", _error);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildAppOpenAdEvent("display_failed")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
-        this.setAppOpenState("display_failed." + placement + "." + ad.getNetworkName() + "." + errorCode);
+        this.setAppOpenState("display_failed." + placement + "." + _ad.getNetworkName() + "." + errorCode);
 
         MengineUtils.performOnMainThread(() -> {
             MengineAdResponseInterface adResponse = m_adService.getAdResponse();
@@ -293,24 +293,24 @@ public class MengineAppLovinAppOpenAd extends MengineAppLovinBase implements Men
     }
 
     @Override
-    public void onAdRevenuePaid(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdRevenuePaid", ad);
+    public void onAdRevenuePaid(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdRevenuePaid", _ad);
 
-        this.revenuePaid(ad);
+        this.revenuePaid(_ad);
     }
 
     @Override
-    public void onExpiredAdReloaded(@NonNull MaxAd adOld, @NonNull MaxAd adNew) {
-        this.logMaxAd("onExpiredAdReloaded", adOld);
+    public void onExpiredAdReloaded(@NonNull MaxAd _adOld, @NonNull MaxAd _adNew) {
+        this.logMaxAd("onExpiredAdReloaded", _adOld);
 
         this.buildAppOpenAdEvent("expired_reloaded")
-            .addParameterJSON("old_ad", this.getMAAdParams(adOld))
-            .addParameterJSON("new_ad", this.getMAAdParams(adNew))
+            .addParameterJSON("old_ad", this.getMAAdParams(_adOld))
+            .addParameterJSON("new_ad", this.getMAAdParams(_adNew))
             .log();
     }
 
     @Override
-    public void onCreativeIdGenerated(@NonNull String creativeId, @NonNull MaxAd ad) {
+    public void onCreativeIdGenerated(@NonNull String _creativeId, @NonNull MaxAd _ad) {
         //ToDo
     }
 }

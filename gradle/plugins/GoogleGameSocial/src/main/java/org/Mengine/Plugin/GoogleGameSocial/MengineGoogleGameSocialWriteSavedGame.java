@@ -22,22 +22,22 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
     private final String m_expectedFingerprint;
     private final String m_payload;
 
-    MengineGoogleGameSocialWriteSavedGame(MengineGoogleGameSocialPlugin plugin, int requestId, String slot, String owner, String expectedFingerprint, String payload) {
-        super("writeSavedGame", plugin, requestId, slot, owner, false);
+    MengineGoogleGameSocialWriteSavedGame(MengineGoogleGameSocialPlugin _plugin, int _requestId, String _slot, String _owner, String _expectedFingerprint, String _payload) {
+        super("writeSavedGame", _plugin, _requestId, _slot, _owner, false);
 
-        m_expectedFingerprint = expectedFingerprint;
-        m_payload = payload;
+        m_expectedFingerprint = _expectedFingerprint;
+        m_payload = _payload;
     }
 
     @Override
-    protected Result execute(String player) throws ExecutionException, InterruptedException, IOException, NoSuchAlgorithmException {
+    protected Result execute(String _player) throws ExecutionException, InterruptedException, IOException, NoSuchAlgorithmException {
         boolean create = m_expectedFingerprint.isEmpty();
 
         try (OpenedSnapshots opened = this.openSnapshots(create)) {
             List<Snapshot> snapshots = opened.getCopies();
 
             if (snapshots.isEmpty() == true) {
-                Result missing = new Result(ESavedGameStatus.CHANGED, player);
+                Result missing = new Result(ESavedGameStatus.CHANGED, _player);
 
                 return missing;
             }
@@ -46,12 +46,12 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
             String fingerprint = MengineGoogleGameSocialSavedGameOperation.getFingerprint(current);
 
             if (m_expectedFingerprint.equals(fingerprint) == false) {
-                Result changed = new Result(ESavedGameStatus.CHANGED, player);
+                Result changed = new Result(ESavedGameStatus.CHANGED, _player);
 
                 return changed;
             }
 
-            Result accountError = this.checkCurrentPlayer(player);
+            Result accountError = this.checkCurrentPlayer(_player);
 
             if (accountError != null) {
                 return accountError;
@@ -59,15 +59,15 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
 
             SnapshotConflict conflict = opened.getConflict();
             Snapshot snapshot = snapshots.get(0);
-            Result saved = this.write(player, snapshot, conflict);
+            Result saved = this.write(_player, snapshot, conflict);
 
             return saved;
         }
     }
 
-    private Result write(String player, Snapshot snapshot, @Nullable SnapshotConflict conflict) throws ExecutionException, InterruptedException, IOException {
+    private Result write(String _player, Snapshot _snapshot, @Nullable SnapshotConflict _conflict) throws ExecutionException, InterruptedException, IOException {
         SnapshotsClient client = this.getSnapshotsClient();
-        SnapshotContents contents = conflict == null ? snapshot.getSnapshotContents() : conflict.getResolutionSnapshotContents();
+        SnapshotContents contents = _conflict == null ? _snapshot.getSnapshotContents() : _conflict.getResolutionSnapshotContents();
 
         MengineGoogleGameSocialSavedGameOperation.checkContents(contents);
 
@@ -79,23 +79,23 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
             return failure;
         }
 
-        if (conflict == null) {
+        if (_conflict == null) {
             SnapshotMetadata committed = this.awaitTask(() -> {
-                Task<SnapshotMetadata> committing = client.commitAndClose(snapshot, SnapshotMetadataChange.EMPTY_CHANGE);
+                Task<SnapshotMetadata> committing = client.commitAndClose(_snapshot, SnapshotMetadataChange.EMPTY_CHANGE);
 
                 return committing;
             });
 
             MengineGoogleGameSocialSavedGameOperation.checkMetadata(committed);
 
-            Result saved = new Result(ESavedGameStatus.OK, player);
+            Result saved = new Result(ESavedGameStatus.OK, _player);
 
             return saved;
         }
 
-        SnapshotMetadata metadata = snapshot.getMetadata();
+        SnapshotMetadata metadata = _snapshot.getMetadata();
         String snapshotId = metadata.getSnapshotId();
-        String conflictId = conflict.getConflictId();
+        String conflictId = _conflict.getConflictId();
 
         DataOrConflict<Snapshot> resolved = this.awaitTask(() -> {
             Task<DataOrConflict<Snapshot>> resolving = client.resolveConflict(conflictId, snapshotId, SnapshotMetadataChange.EMPTY_CHANGE, contents);
@@ -105,7 +105,7 @@ final class MengineGoogleGameSocialWriteSavedGame extends MengineGoogleGameSocia
 
         try (OpenedSnapshots opened = new OpenedSnapshots(resolved)) {
             ESavedGameStatus status = opened.getConflict() == null ? ESavedGameStatus.OK : ESavedGameStatus.CHANGED;
-            Result saved = new Result(status, player);
+            Result saved = new Result(status, _player);
 
             return saved;
         }

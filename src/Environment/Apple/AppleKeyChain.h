@@ -4,29 +4,29 @@
 
 @interface AppleKeyChain : NSObject
 
-+ (BOOL)setDataForKey:(NSString *)key data:(NSData *)data;
-+ (NSData *)getDataForKey:(NSString *)key;
++ (BOOL)setDataForKey:(NSString *)_key data:(NSData *)_data;
++ (NSData *)getDataForKey:(NSString *)_key;
 
-+ (BOOL)setStringForKey:(NSString *)key value:(NSString *)value;
-+ (NSString *)getStringForKey:(NSString *)key defaultValue:(NSString *)defaultValue;
++ (BOOL)setStringForKey:(NSString *)_key value:(NSString *)_value;
++ (NSString *)getStringForKey:(NSString *)_key defaultValue:(NSString *)_defaultValue;
 
-+ (BOOL)setBooleanForKey:(NSString *)key value:(BOOL)value;
-+ (BOOL)getBooleanForKey:(NSString *)key defaultValue:(BOOL)defaultValue;
++ (BOOL)setBooleanForKey:(NSString *)_key value:(BOOL)_value;
++ (BOOL)getBooleanForKey:(NSString *)_key defaultValue:(BOOL)_defaultValue;
 
-+ (BOOL)setIntegerForKey:(NSString *)key value:(NSInteger)value;
-+ (NSInteger)getIntegerForKey:(NSString *)key defaultValue:(NSInteger)defaultValue;
++ (BOOL)setIntegerForKey:(NSString *)_key value:(NSInteger)_value;
++ (NSInteger)getIntegerForKey:(NSString *)_key defaultValue:(NSInteger)_defaultValue;
 
-+ (BOOL)setDoubleForKey:(NSString *)key value:(double)value;
-+ (double)getDoubleForKey:(NSString *)key defaultValue:(double)defaultValue;
++ (BOOL)setDoubleForKey:(NSString *)_key value:(double)_value;
++ (double)getDoubleForKey:(NSString *)_key defaultValue:(double)_defaultValue;
 
-+ (BOOL)setTimeIntervalForKey:(NSString *)key value:(NSTimeInterval)value;
-+ (NSTimeInterval)getTimeIntervalForKey:(NSString *)key defaultValue:(NSTimeInterval)defaultValue;
++ (BOOL)setTimeIntervalForKey:(NSString *)_key value:(NSTimeInterval)_value;
++ (NSTimeInterval)getTimeIntervalForKey:(NSString *)_key defaultValue:(NSTimeInterval)_defaultValue;
 
-+ (BOOL)setSetForKey:(NSString *)key value:(NSSet *)value;
-+ (NSSet *)getSetForKey:(NSString *)key;
++ (BOOL)setSetForKey:(NSString *)_key value:(NSSet *)_value;
++ (NSSet *)getSetForKey:(NSString *)_key;
 
-+ (BOOL)hasKey:(NSString *)key;
-+ (BOOL)removeKey:(NSString *)key;
++ (BOOL)hasKey:(NSString *)_key;
++ (BOOL)removeKey:(NSString *)_key;
 
 + (BOOL)clear;
 

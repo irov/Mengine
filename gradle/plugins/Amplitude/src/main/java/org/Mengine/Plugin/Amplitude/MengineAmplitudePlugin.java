@@ -44,8 +44,8 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
     private volatile boolean m_analyticsAllowed;
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
         if (tcParam.isPending() == true) {
             this.logInfo("start postponed: transparency consent pending");
@@ -53,13 +53,13 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
             return;
         }
 
-        this.onMengineTransparencyConsent(application, tcParam);
+        this.onMengineTransparencyConsent(_application, tcParam);
     }
 
-    private void startAmplitude(@NonNull MengineApplication application) {
+    private void startAmplitude(@NonNull MengineApplication _application) {
         String MengineAmplitudePlugin_ApiKey = this.getResourceString(METADATA_API_KEY);
 
-        ConfigurationBuilder configurationBuilder = new ConfigurationBuilder(MengineAmplitudePlugin_ApiKey, application);
+        ConfigurationBuilder configurationBuilder = new ConfigurationBuilder(MengineAmplitudePlugin_ApiKey, _application);
         Set<AutocaptureOption> autocaptureOptions = configurationBuilder.getAutocapture();
         autocaptureOptions.add(AutocaptureOption.SESSIONS);
         autocaptureOptions.add(AutocaptureOption.APP_LIFECYCLES);
@@ -71,14 +71,14 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
 
         Identify identify = new Identify();
 
-        String installId = application.getInstallId();
-        long installTimestamp = application.getInstallTimestamp();
-        String installVersion = application.getInstallVersion();
-        long installRND = application.getInstallRND();
-        long sessionIndex = application.getSessionIndex();
-        long sessionTimestamp = application.getSessionTimestamp();
+        String installId = _application.getInstallId();
+        long installTimestamp = _application.getInstallTimestamp();
+        String installVersion = _application.getInstallVersion();
+        long installRND = _application.getInstallRND();
+        long sessionIndex = _application.getSessionIndex();
+        long sessionTimestamp = _application.getSessionTimestamp();
 
-        boolean is_publish = application.isBuildPublish();
+        boolean is_publish = _application.isBuildPublish();
 
         identify.set("is_publish", is_publish);
         identify.set("is_debug", BuildConfig.DEBUG);
@@ -89,8 +89,8 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
         identify.set("session_index", sessionIndex);
         identify.set("session_timestamp", sessionTimestamp);
 
-        String acquisitionNetwork = application.getAcquisitionNetwork();
-        String acquisitionCampaign = application.getAcquisitionCampaign();
+        String acquisitionNetwork = _application.getAcquisitionNetwork();
+        String acquisitionCampaign = _application.getAcquisitionCampaign();
 
         identify.set("acquisition_network", acquisitionNetwork);
         identify.set("acquisition_campaign", acquisitionCampaign);
@@ -102,7 +102,7 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
 
         amplitude.identify(identify);
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
 
         if (userId != null) {
             amplitude.setUserId(userId);
@@ -131,8 +131,8 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean analyticsAllowed = tcParam.getConsentAnalyticsWithTCF();
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean analyticsAllowed = _tcParam.getConsentAnalyticsWithTCF();
 
         this.logInfo("consent ANALYTICS_STORAGE: %s"
             , analyticsAllowed
@@ -151,7 +151,7 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
         }
 
         if (amplitude == null) {
-            this.startAmplitude(application);
+            this.startAmplitude(_application);
         } else {
             amplitude.setOptOut(false);
         }
@@ -160,7 +160,7 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         Amplitude amplitude = this.getAmplitudeForAnalytics();
 
         m_analyticsAllowed = false;
@@ -174,16 +174,16 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         if (m_amplitude == null) {
             return;
         }
 
-        m_amplitude.setUserId(newUserId);
+        m_amplitude.setUserId(_newUserId);
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         if (m_amplitude == null) {
             return;
         }
@@ -192,26 +192,26 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
+    public void onMengineAnalyticsEvent(@NonNull MengineApplication _application, @NonNull MengineParamAnalyticsEvent _param) {
         Amplitude amplitude = this.getAmplitudeForAnalytics();
 
         if (amplitude == null) {
             return;
         }
 
-        if (param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
+        if (_param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
             return;
         }
 
         Map<String, Object> total = new HashMap<>();
-        total.putAll(param.ANALYTICS_BASES);
-        total.putAll(param.ANALYTICS_PARAMETERS);
+        total.putAll(_param.ANALYTICS_BASES);
+        total.putAll(_param.ANALYTICS_PARAMETERS);
 
-        amplitude.track(param.ANALYTICS_NAME, total);
+        amplitude.track(_param.ANALYTICS_NAME, total);
     }
 
     @Override
-    public void onMengineAnalyticsScreenView(@NonNull MengineApplication application, @NonNull String screenType, @NonNull String screenName) {
+    public void onMengineAnalyticsScreenView(@NonNull MengineApplication _application, @NonNull String _screenType, @NonNull String _screenName) {
         Amplitude amplitude = this.getAmplitudeForAnalytics();
 
         if (amplitude == null) {
@@ -219,14 +219,14 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
         }
 
         Map<String, Object> eventProperties = new HashMap<>();
-        eventProperties.put("screen_type", screenType);
-        eventProperties.put("screen_name", screenName);
+        eventProperties.put("screen_type", _screenType);
+        eventProperties.put("screen_name", _screenName);
 
         amplitude.track("screen_view", eventProperties);
     }
 
     @Override
-    public void onMengineAnalyticsFlush(@NonNull MengineApplication application) {
+    public void onMengineAnalyticsFlush(@NonNull MengineApplication _application) {
         Amplitude amplitude = this.getAmplitudeForAnalytics();
 
         if (amplitude == null) {
@@ -237,7 +237,7 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
     }
 
     @Override
-    public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+    public void onMengineAdRevenue(@NonNull MengineApplication _application, @NonNull MengineParamAdRevenue _revenue) {
         Amplitude amplitude = this.getAmplitudeForAnalytics();
 
         if (amplitude == null) {
@@ -245,15 +245,15 @@ public class MengineAmplitudePlugin extends MengineService implements MengineLis
         }
 
         Revenue r = new Revenue();
-        r.setCurrency(revenue.ADREVENUE_REVENUE_CURRENCY);
-        r.setPrice(revenue.ADREVENUE_REVENUE_VALUE);
-        r.setRevenueType(revenue.ADREVENUE_FORMAT.getName());
+        r.setCurrency(_revenue.ADREVENUE_REVENUE_CURRENCY);
+        r.setPrice(_revenue.ADREVENUE_REVENUE_VALUE);
+        r.setRevenueType(_revenue.ADREVENUE_FORMAT.getName());
 
         Map<String, Object> properties = new HashMap<>();
-        properties.put("ad_mediation", revenue.ADREVENUE_MEDIATION.getName());
-        properties.put("ad_unit_id", revenue.ADREVENUE_ADUNITID);
-        properties.put("placement", revenue.ADREVENUE_PLACEMENT);
-        properties.put("network", revenue.ADREVENUE_NETWORK);
+        properties.put("ad_mediation", _revenue.ADREVENUE_MEDIATION.getName());
+        properties.put("ad_unit_id", _revenue.ADREVENUE_ADUNITID);
+        properties.put("placement", _revenue.ADREVENUE_PLACEMENT);
+        properties.put("network", _revenue.ADREVENUE_NETWORK);
 
         r.setProperties(properties);
 

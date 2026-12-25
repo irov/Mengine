@@ -13,11 +13,11 @@ final class MengineGooglePlayBillingRestorePurchases extends MengineOperation<Ru
     private final BillingClient m_client;
     private final String m_accountToken;
 
-    MengineGooglePlayBillingRestorePurchases(@NonNull BillingClient client, @Nullable String accountToken) {
+    MengineGooglePlayBillingRestorePurchases(@NonNull BillingClient _client, @Nullable String _accountToken) {
         super("restorePurchases");
 
-        m_client = client;
-        m_accountToken = accountToken;
+        m_client = _client;
+        m_accountToken = _accountToken;
     }
 
     @NonNull
@@ -25,12 +25,12 @@ final class MengineGooglePlayBillingRestorePurchases extends MengineOperation<Ru
         return m_client;
     }
 
-    boolean isRequest(@NonNull BillingClient client, @Nullable String accountToken) {
-        if (m_client != client) {
+    boolean isRequest(@NonNull BillingClient _client, @Nullable String _accountToken) {
+        if (m_client != _client) {
             return false;
         }
 
-        if (Objects.equals(m_accountToken, accountToken) == false) {
+        if (Objects.equals(m_accountToken, _accountToken) == false) {
             return false;
         }
 
@@ -38,7 +38,7 @@ final class MengineGooglePlayBillingRestorePurchases extends MengineOperation<Ru
     }
 
     @Override
-    protected void onComplete(@NonNull Runnable completion) {
-        completion.run();
+    protected void onComplete(@NonNull Runnable _completion) {
+        _completion.run();
     }
 }

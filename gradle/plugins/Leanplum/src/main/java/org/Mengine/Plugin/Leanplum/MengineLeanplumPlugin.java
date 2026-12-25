@@ -28,7 +28,7 @@ public class MengineLeanplumPlugin extends MengineService implements MengineList
     private boolean m_started = false;
 
     @Override
-    public void onAppCreate(MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(MengineApplication _application) throws MengineServiceInvalidInitializeException {
         String AppId = this.getResourceString(METADATA_APP_ID);
         String DevKey = this.getResourceString(METADATA_DEV_KEY);
         String ProdKey = this.getResourceString(METADATA_PROD_KEY);
@@ -56,10 +56,10 @@ public class MengineLeanplumPlugin extends MengineService implements MengineList
             , Environment
         );
 
-        Leanplum.setApplicationContext(application);
-        Parser.parseVariables(application);
+        Leanplum.setApplicationContext(_application);
+        Parser.parseVariables(_application);
 
-        LeanplumActivityHelper.enableLifecycleCallbacks(application);
+        LeanplumActivityHelper.enableLifecycleCallbacks(_application);
 
         if (BuildConfig.DEBUG == true) {
             Leanplum.setLogLevel(Log.Level.DEBUG);
@@ -68,7 +68,7 @@ public class MengineLeanplumPlugin extends MengineService implements MengineList
             Leanplum.setAppIdForProductionMode(AppId, ProdKey);
         }
 
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
         if (tcParam.isPending() == true) {
             this.logInfo("start postponed: transparency consent pending");
@@ -76,12 +76,12 @@ public class MengineLeanplumPlugin extends MengineService implements MengineList
             return;
         }
 
-        this.onMengineTransparencyConsent(application, tcParam);
+        this.onMengineTransparencyConsent(_application, tcParam);
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean ANALYTICS_STORAGE = tcParam.getConsentAnalyticsWithTCF();
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean ANALYTICS_STORAGE = _tcParam.getConsentAnalyticsWithTCF();
 
         this.logInfo("consent ANALYTICS_STORAGE: %s"
             , ANALYTICS_STORAGE
@@ -101,21 +101,21 @@ public class MengineLeanplumPlugin extends MengineService implements MengineList
         m_started = true;
 
         // The SDK ignores setUserId before the start.
-        String userId = application.getUserId();
-        Leanplum.start(application, userId);
+        String userId = _application.getUserId();
+        Leanplum.start(_application, userId);
     }
 
     @Override
-    public void onMengineChangeUserId(MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(MengineApplication _application, String _oldUserId, String _newUserId) {
         if (m_started == false) {
             return;
         }
 
-        Leanplum.setUserId(newUserId);
+        Leanplum.setUserId(_newUserId);
     }
 
     @Override
-    public void onMengineRemoveUserData(MengineApplication application) {
+    public void onMengineRemoveUserData(MengineApplication _application) {
         if (m_started == false) {
             return;
         }

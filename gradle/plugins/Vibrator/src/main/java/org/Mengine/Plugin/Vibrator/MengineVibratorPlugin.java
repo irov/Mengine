@@ -28,8 +28,8 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
     protected boolean m_mute;
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) {
-        Vibrator vibrator = activity.getSystemService(Vibrator.class);
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) {
+        Vibrator vibrator = _activity.getSystemService(Vibrator.class);
 
         if (vibrator == null || vibrator.hasVibrator() == false) {
             this.logInfo("vibrator not found");
@@ -41,7 +41,7 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public MengineBundle onSave(@NonNull MengineApplication application) {
+    public MengineBundle onSave(@NonNull MengineApplication _application) {
         MengineBundle bundle = new MengineBundle();
 
         bundle.putInt("version", SAVE_VERSION);
@@ -51,15 +51,15 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
-        int version = bundle.getInt("version", 0);
+    public void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
+        int version = _bundle.getInt("version", 0);
 
-        m_mute = bundle.getBoolean("mute", false);
+        m_mute = _bundle.getBoolean("mute", false);
     }
 
-    public void impact(int strength) {
+    public void impact(int _strength) {
         MengineActivity activity = this.getMengineActivity();
-        if (activity == null || m_mute == true || strength < 0 || strength > 2) {
+        if (activity == null || m_mute == true || _strength < 0 || _strength > 2) {
             return;
         }
 
@@ -74,10 +74,10 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
 
             View view = activity.getWindow().getDecorView();
             int feedback;
-            if (strength == 0) {
+            if (_strength == 0) {
                 feedback = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
                     ? HapticFeedbackConstants.SEGMENT_FREQUENT_TICK : HapticFeedbackConstants.CLOCK_TICK;
-            } else if (strength == 1) {
+            } else if (_strength == 1) {
                 feedback = HapticFeedbackConstants.CONTEXT_CLICK;
             } else {
                 feedback = HapticFeedbackConstants.LONG_PRESS;
@@ -88,9 +88,9 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
         });
     }
 
-    public boolean vibrateOneShot(long milliseconds) {
+    public boolean vibrateOneShot(long _milliseconds) {
         this.logInfo("vibrate OneShot milliseconds: %d"
-            , milliseconds
+            , _milliseconds
         );
 
         if (m_vibrator == null) {
@@ -101,16 +101,16 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
             return true;
         }
 
-        VibrationEffect effect = VibrationEffect.createOneShot(milliseconds, VibrationEffect.DEFAULT_AMPLITUDE);
+        VibrationEffect effect = VibrationEffect.createOneShot(_milliseconds, VibrationEffect.DEFAULT_AMPLITUDE);
         m_vibrator.vibrate(effect);
 
         return true;
     }
 
-    public boolean vibrateWaveform(List<Long> timings, int repeat) {
+    public boolean vibrateWaveform(List<Long> _timings, int _repeat) {
         this.logInfo("vibrate Waveform timings: %s repeat: %d"
-            , timings
-            , repeat
+            , _timings
+            , _repeat
         );
 
         if (m_vibrator == null) {
@@ -121,18 +121,18 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
             return false;
         }
 
-        long[] timingsArray = MengineUtils.longArrayFromList(timings);
-        VibrationEffect effect = VibrationEffect.createWaveform(timingsArray, repeat);
+        long[] timingsArray = MengineUtils.longArrayFromList(_timings);
+        VibrationEffect effect = VibrationEffect.createWaveform(timingsArray, _repeat);
         m_vibrator.vibrate(effect);
 
         return true;
     }
 
-    public boolean vibrateWaveformAmplitudes(List<Long> timings, List<Integer> amplitudes, int repeat) {
+    public boolean vibrateWaveformAmplitudes(List<Long> _timings, List<Integer> _amplitudes, int _repeat) {
         this.logInfo("vibrate Waveform timings: %s amplitudes: %s repeat: %d"
-            , timings
-            , amplitudes
-            , repeat
+            , _timings
+            , _amplitudes
+            , _repeat
         );
 
         if (m_vibrator == null) {
@@ -143,20 +143,20 @@ public class MengineVibratorPlugin extends MengineService implements MengineList
             return false;
         }
 
-        long[] timingsArray = MengineUtils.longArrayFromList(timings);
-        int[] amplitudesArray = MengineUtils.intArrayFromList(amplitudes);
-        VibrationEffect effect = VibrationEffect.createWaveform(timingsArray, amplitudesArray, repeat);
+        long[] timingsArray = MengineUtils.longArrayFromList(_timings);
+        int[] amplitudesArray = MengineUtils.intArrayFromList(_amplitudes);
+        VibrationEffect effect = VibrationEffect.createWaveform(timingsArray, amplitudesArray, _repeat);
         m_vibrator.vibrate(effect);
 
         return true;
     }
 
-    public void mute(boolean mute) {
+    public void mute(boolean _mute) {
         this.logInfo("mute: %s"
-            , mute ? "true" : "false"
+            , _mute ? "true" : "false"
         );
 
-        m_mute = mute;
+        m_mute = _mute;
     }
 
     public boolean isMute() {

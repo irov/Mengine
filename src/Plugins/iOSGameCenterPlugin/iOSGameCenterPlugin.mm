@@ -48,8 +48,8 @@
     return sharedInstance;
 }
 
-- (void)connect:(id<iOSGameCenterConnectCallbackInterface>)callback {
-    m_connectCallback = callback;
+- (void)connect:(id<iOSGameCenterConnectCallbackInterface>)_callback {
+    m_connectCallback = _callback;
 
     __block BOOL authenticationCompleted = NO;
 
@@ -70,7 +70,7 @@
             );
 
             [AppleDetail addMainQueueOperation:^{
-                [callback oniOSGameCenterAuthenticate:NO];
+                [_callback oniOSGameCenterAuthenticate:NO];
             }];
 
             return;
@@ -82,7 +82,7 @@
             self.m_gameCenterAuthenticate = true;
 
             [AppleDetail addMainQueueOperation:^{
-                [callback oniOSGameCenterAuthenticate:YES];
+                [_callback oniOSGameCenterAuthenticate:YES];
             }];
         }
 
@@ -91,7 +91,7 @@
         [self.m_achievementsComplete removeAllObjects];
 
         [AppleDetail addMainQueueOperation:^{
-            [callback oniOSGameCenterSynchronize:NO];
+            [_callback oniOSGameCenterSynchronize:NO];
         }];
 
         [self loadCompletedAchievements:^(NSError * _error, NSArray * _completedAchievements) {
@@ -103,7 +103,7 @@
                 );
 
                 [AppleDetail addMainQueueOperation:^{
-                    [callback oniOSGameCenterSynchronize:NO];
+                    [_callback oniOSGameCenterSynchronize:NO];
                 }];
 
                 return;
@@ -121,9 +121,9 @@
 
             self.m_achievementsSynchronization = true;
 
-            if (callback != nil) {
+            if (_callback != nil) {
                 [AppleDetail addMainQueueOperation:^{
-                    [callback oniOSGameCenterSynchronize:YES];
+                    [_callback oniOSGameCenterSynchronize:YES];
                 }];
             }
         }] ;
@@ -138,7 +138,7 @@
     return self.m_achievementsSynchronization;
 }
 
-- (BOOL)requestIdentityVerificationSignature:(void(^)(NSError *, NSString *, NSURL *, NSData *, NSData *, uint64_t))handler {
+- (BOOL)requestIdentityVerificationSignature:(void(^)(NSError *, NSString *, NSURL *, NSData *, NSData *, uint64_t))_handler {
     GKLocalPlayer * localPlayer = [GKLocalPlayer localPlayer];
 
     if (localPlayer.isAuthenticated == NO) {
@@ -147,56 +147,56 @@
         return NO;
     }
 
-    [localPlayer fetchItemsForIdentityVerificationSignature:^(NSURL * publicKeyURL, NSData * signature, NSData * salt, uint64_t timestamp, NSError * error) {
+    [localPlayer fetchItemsForIdentityVerificationSignature:^(NSURL * _publicKeyURL, NSData * _signature, NSData * _salt, uint64_t _timestamp, NSError * _error) {
         NSString * playerId = localPlayer.teamPlayerID;
 
         [AppleDetail addMainQueueOperation:^{
-            handler( error, playerId, publicKeyURL, signature, salt, timestamp );
+            _handler( _error, playerId, _publicKeyURL, _signature, _salt, _timestamp );
         }];
     }];
 
     return YES;
 }
 
-- (BOOL)reportAchievement:(NSString *)identifier percent:(double)percent response:(void(^)(BOOL))handler {
+- (BOOL)reportAchievement:(NSString *)_identifier percent:(double)_percent response:(void(^)(BOOL))_handler {
     IOS_LOGGER_MESSAGE( @"report achievement: '%@' [%lf]"
-        , identifier
-        , percent
+        , _identifier
+        , _percent
     );
 
-    BOOL result = [self reportAchievementIdentifier:identifier percentComplete:percent withBanner:YES response:^(NSError * _error) {
+    BOOL result = [self reportAchievementIdentifier:_identifier percentComplete:_percent withBanner:YES response:^(NSError * _error) {
         if (_error != nil) {
             IOS_LOGGER_ERROR( @"response achievement '%@' percent: %lf error: %@"
-               , identifier
-               , percent
+               , _identifier
+               , _percent
                , [AppleDetail getMessageFromNSError:_error]
             );
 
             [AppleDetail addMainQueueOperation:^{
-                handler( NO );
+                _handler( NO );
             }];
 
             return;
         }
 
         IOS_LOGGER_MESSAGE( @"response achievement '%@' percent: %lf success"
-            , identifier
-            , percent
+            , _identifier
+            , _percent
         );
 
-        if (percent >= 100.0) {
-            [self.m_achievementsComplete addObject:identifier];
+        if (_percent >= 100.0) {
+            [self.m_achievementsComplete addObject:_identifier];
         }
 
         [AppleDetail addMainQueueOperation:^{
-            handler( YES );
+            _handler( YES );
         }];
     }];
 
     if (result == NO) {
         IOS_LOGGER_ERROR( @"invalid report achievement '%@' percent: %lf"
-           , identifier
-           , percent
+           , _identifier
+           , _percent
         );
 
         return NO;
@@ -205,8 +205,8 @@
     return YES;
 }
 
-- (BOOL)checkAchievement:(NSString *)identifier {
-    if ([self.m_achievementsComplete containsObject:identifier] == NO) {
+- (BOOL)checkAchievement:(NSString *)_identifier {
+    if ([self.m_achievementsComplete containsObject:_identifier] == NO) {
         return NO;
     }
 
@@ -229,7 +229,7 @@
     return result;
 }
 
-- (BOOL)login:(void(^)(NSError *))handler {
+- (BOOL)login:(void(^)(NSError *))_handler {
     m_authenticationPending = YES;
 
     [[GKLocalPlayer localPlayer] setAuthenticateHandler:^(UIViewController * _controller, NSError * _error) {
@@ -239,7 +239,7 @@
             [AppleDetail addMainQueueOperation:^{
                 [self onSavedGameAuthentication:nil authenticated:NO];
 
-                handler( _error );
+                _handler( _error );
             }];
 
             return;
@@ -256,7 +256,7 @@
                 return;
             }
 
-            handler( nil );
+            _handler( nil );
         }];
     }];
 
@@ -374,23 +374,23 @@
     }
 }
 
-- (BOOL)loadCompletedAchievements:(void(^)(NSError *, NSArray *))handler {
+- (BOOL)loadCompletedAchievements:(void(^)(NSError *, NSArray *))_handler {
     if (self.m_authenticateSuccess == NO) {
         return NO;
     }
 
-    [GKAchievement loadAchievementsWithCompletionHandler:^(NSArray<GKAchievement *> * achievements, NSError * error) {
-        if (error != nil) {
+    [GKAchievement loadAchievementsWithCompletionHandler:^(NSArray<GKAchievement *> * _achievements, NSError * _error) {
+        if (_error != nil) {
             [AppleDetail addMainQueueOperation:^{
-                handler( error, nil );
+                _handler( _error, nil );
             }];
 
             return;
         }
 
-        if (achievements != nil) {
+        if (_achievements != nil) {
             [AppleDetail addMainQueueOperation:^{
-                handler( nil, nil );
+                _handler( nil, nil );
             }];
 
             return;
@@ -398,21 +398,21 @@
 
         NSMutableArray * cmpAch = [[NSMutableArray alloc] init];
 
-        for (GKAchievement * ach in achievements) {
+        for (GKAchievement * ach in _achievements) {
             if ([ach isCompleted] == YES) {
                 [cmpAch addObject:[ach identifier]];
             }
         }
 
         [AppleDetail addMainQueueOperation:^{
-            handler( nil, cmpAch );
+            _handler( nil, cmpAch );
         }];
     }];
 
     return YES;
 }
 
-- (BOOL)resetAchievements:(void(^)(NSError * error))handler {
+- (BOOL)resetAchievements:(void(^)(NSError * _error))_handler {
     IOS_LOGGER_MESSAGE( @"try reset achievemnts" );
 
     if (self.m_authenticateSuccess == NO) {
@@ -421,14 +421,14 @@
         return NO;
     }
 
-    [GKAchievement resetAchievementsWithCompletionHandler:^(NSError * error) {
-        if (error != nil) {
+    [GKAchievement resetAchievementsWithCompletionHandler:^(NSError * _error) {
+        if (_error != nil) {
             IOS_LOGGER_ERROR( @"reset achievemnts error: '%@'"
-                , [AppleDetail getMessageFromNSError:error]
+                , [AppleDetail getMessageFromNSError:_error]
             );
 
             [AppleDetail addMainQueueOperation:^{
-                handler( error );
+                _handler( _error );
             }];
 
             return;
@@ -437,23 +437,23 @@
         IOS_LOGGER_MESSAGE( @"reset achievement success" );
 
         [AppleDetail addMainQueueOperation:^{
-            handler( nil );
+            _handler( nil );
         }];
     }];
 
     return YES;
 }
 
-- (BOOL)reportScore:(NSString *)identifier score:(int64_t)score response:(void(^)(NSError *))handler {
+- (BOOL)reportScore:(NSString *)_identifier score:(int64_t)_score response:(void(^)(NSError *))_handler {
     IOS_LOGGER_MESSAGE( @"report score: '%@' value: %lld"
-        , identifier
-        , score
+        , _identifier
+        , _score
     );
 
 	if (self.m_authenticateSuccess == NO) {
         IOS_LOGGER_ERROR( @"invalid report score '%@' value: %lld [not authenticated]"
-           , identifier
-           , score
+           , _identifier
+           , _score
         );
 
         return NO;
@@ -461,8 +461,8 @@
 
     if ([GKLocalPlayer localPlayer].isAuthenticated == NO) {
         IOS_LOGGER_ERROR( @"invalid report score '%@' value: %lld [local player not authenticated]"
-            , identifier
-            , score
+            , _identifier
+            , _score
         );
 
         return NO;
@@ -470,49 +470,49 @@
 
     GKPlayer * player = [GKLocalPlayer localPlayer];
 
-    [GKLeaderboard submitScore:score
+    [GKLeaderboard submitScore:_score
                        context:0
                         player:player
-                leaderboardIDs:@[identifier]
-             completionHandler:^(NSError * _Nullable error) {
-        if (error != nil) {
+                leaderboardIDs:@[_identifier]
+             completionHandler:^(NSError * _Nullable _error) {
+        if (_error != nil) {
             IOS_LOGGER_ERROR(@"response score '%@' value: %lld error: %@"
-                , identifier
-                , score
-                , [AppleDetail getMessageFromNSError:error]);
+                , _identifier
+                , _score
+                , [AppleDetail getMessageFromNSError:_error]);
 
             [AppleDetail addMainQueueOperation:^{
-                handler(error);
+                _handler(_error);
             }];
 
             return;
         }
 
         IOS_LOGGER_MESSAGE( @"response score '%@' value: %lld successful"
-            , identifier
-            , score
+            , _identifier
+            , _score
         );
 
         [AppleDetail addMainQueueOperation:^{
-            handler(nil);
+            _handler(nil);
         }];
 	}];
 
     return YES;
 }
 
-- (BOOL)reportAchievementIdentifier:(NSString *)identifier percentComplete:(double)percent withBanner:(BOOL)banner response:(void(^)(NSError *))handler {
+- (BOOL)reportAchievementIdentifier:(NSString *)_identifier percentComplete:(double)_percent withBanner:(BOOL)_banner response:(void(^)(NSError *))_handler {
     if (self.m_authenticateSuccess == NO) {
         return NO;
     }
 
-    GKAchievement * achievement = [[GKAchievement alloc] initWithIdentifier:identifier];
-    [achievement setShowsCompletionBanner:banner];
-    [achievement setPercentComplete: percent];
+    GKAchievement * achievement = [[GKAchievement alloc] initWithIdentifier:_identifier];
+    [achievement setShowsCompletionBanner:_banner];
+    [achievement setPercentComplete: _percent];
 
-    [GKAchievement reportAchievements:@[achievement] withCompletionHandler:^(NSError * error) {
+    [GKAchievement reportAchievements:@[achievement] withCompletionHandler:^(NSError * _error) {
         [AppleDetail addMainQueueOperation:^{
-            handler(error);
+            _handler(_error);
         }];
     }];
 
@@ -550,7 +550,7 @@
     [[GKLocalPlayer localPlayer] setAuthenticateHandler:nil];
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     //ToDo
 
     return YES;
@@ -558,8 +558,8 @@
 
 #pragma mark GKGameCenterControllerDelegate
 
-- (void)gameCenterViewControllerDidFinish:(GKGameCenterViewController *)gameCenterViewController {
-    [gameCenterViewController dismissViewControllerAnimated:YES completion:^{
+- (void)gameCenterViewControllerDidFinish:(GKGameCenterViewController *)_gameCenterViewController {
+    [_gameCenterViewController dismissViewControllerAnimated:YES completion:^{
         IOS_LOGGER_MESSAGE( @"game center view controller dismissed" );
 
         //ToDo

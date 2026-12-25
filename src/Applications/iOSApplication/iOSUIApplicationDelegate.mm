@@ -31,12 +31,12 @@
 @property (nonatomic, assign) void * m_application;
 @property (nonatomic, strong) AppleGameControllerInput * m_gameControllerInput;
 
-- (void)scheduleLaunchIfReady_;
-- (void)postFinishLaunch_;
+- (void)scheduleLaunchIfReady;
+- (void)postFinishLaunch;
 
 - (void)startEngineLoop;
 - (void)stopEngineLoop;
-- (void)engineFrame:(CADisplayLink *)displayLink;
+- (void)engineFrame:(CADisplayLink *)_displayLink;
 - (void)finishApplication;
 
 @end
@@ -68,7 +68,7 @@
 - (void)onApplicationDidFinishLaunching {
     self.m_launchPending = YES;
 
-    [self scheduleLaunchIfReady_];
+    [self scheduleLaunchIfReady];
 }
 
 - (void)connectWindow:(UIWindow *)_window {
@@ -78,10 +78,10 @@
     _window.rootViewController = viewController;
     self.window = _window;
 
-    [self scheduleLaunchIfReady_];
+    [self scheduleLaunchIfReady];
 }
 
-- (void)scheduleLaunchIfReady_ {
+- (void)scheduleLaunchIfReady {
     if (self.m_launchPending == NO) {
         return;
     }
@@ -92,7 +92,7 @@
 
     self.m_launchPending = NO;
 
-    [self performSelector:@selector(postFinishLaunch_) withObject:nil afterDelay:0.0];
+    [self performSelector:@selector(postFinishLaunch) withObject:nil afterDelay:0.0];
 }
 
 - (Mengine::iOSPlatformServiceExtensionInterface *)getPlatformExtension {
@@ -189,7 +189,7 @@
     return configuration;
 }
 
-- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken API_AVAILABLE(ios(3.0)) {
+- (void)application:(UIApplication *)_application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)_deviceToken API_AVAILABLE(ios(3.0)) {
     [AppleLog withFormat:@"Mengine application didRegisterForRemoteNotificationsWithDeviceToken"];
 
     NSArray<iOSPluginInterface> * plugins = [self getPlugins];
@@ -200,20 +200,20 @@
                 continue;
             }
 
-            [plugin application:application didRegisterForRemoteNotificationsWithDeviceToken:deviceToken];
+            [plugin application:_application didRegisterForRemoteNotificationsWithDeviceToken:_deviceToken];
         }
     }
 }
 
-- (void)dispatchRemoteNotification_:(NSDictionary *)userInfo toPlugin:(id<iOSPluginInterface>)plugin {
-    if ([plugin respondsToSelector:@selector(handleRemoteNotification:opened:)] == NO) {
+- (void)dispatchRemoteNotification:(NSDictionary *)_userInfo toPlugin:(id<iOSPluginInterface>)_plugin {
+    if ([_plugin respondsToSelector:@selector(handleRemoteNotification:opened:)] == NO) {
         return;
     }
 
-    [plugin handleRemoteNotification:userInfo opened:NO];
+    [_plugin handleRemoteNotification:_userInfo opened:NO];
 }
 
-- (void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult result))completionHandler API_AVAILABLE(ios(7.0)) {
+- (void)application:(UIApplication *)_application didReceiveRemoteNotification:(NSDictionary *)_userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult _result))_completionHandler API_AVAILABLE(ios(7.0)) {
     [AppleLog withFormat:@"Mengine application didReceiveRemoteNotification"];
 
     BOOL handled = NO;
@@ -222,20 +222,20 @@
 
     @autoreleasepool {
         for (id plugin in plugins) {
-            [self dispatchRemoteNotification_:userInfo toPlugin:plugin];
+            [self dispatchRemoteNotification:_userInfo toPlugin:plugin];
 
             if ([plugin respondsToSelector:@selector(application: didReceiveRemoteNotification: fetchCompletionHandler:)] == NO) {
                 continue;
             }
 
-            [plugin application:application didReceiveRemoteNotification:userInfo fetchCompletionHandler:completionHandler];
+            [plugin application:_application didReceiveRemoteNotification:_userInfo fetchCompletionHandler:_completionHandler];
 
             handled = YES;
         }
     }
 
     if (handled == NO) {
-        completionHandler( UIBackgroundFetchResultNoData );
+        _completionHandler( UIBackgroundFetchResultNoData );
     }
 }
 
@@ -262,7 +262,7 @@
     self.m_prevTimestamp = 0.0;
 }
 
-- (void)engineFrame:(CADisplayLink *)displayLink {
+- (void)engineFrame:(CADisplayLink *)_displayLink {
     if (self.m_application == nullptr) {
         [self stopEngineLoop];
 
@@ -289,10 +289,10 @@
     }
 
     CFTimeInterval frameTime = (self.m_prevTimestamp > 0.0)
-        ? ((displayLink.timestamp - self.m_prevTimestamp) * 1000.0)
-        : (displayLink.duration * 1000.0);
+        ? ((_displayLink.timestamp - self.m_prevTimestamp) * 1000.0)
+        : (_displayLink.duration * 1000.0);
 
-    self.m_prevTimestamp = displayLink.timestamp;
+    self.m_prevTimestamp = _displayLink.timestamp;
 
     float frameTimeF = (float)frameTime;
 
@@ -325,22 +325,22 @@
 
     Mengine::iOSApplication * application = static_cast<Mengine::iOSApplication *>(self.m_application);
 
-    [self forEachPluginWithSelector:@selector(onLoopEnd) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onLoopEnd];
+    [self forEachPluginWithSelector:@selector(onLoopEnd) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onLoopEnd];
     }];
 
-    [self forEachPluginWithSelector:@selector(onStopBegin) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onStopBegin];
+    [self forEachPluginWithSelector:@selector(onStopBegin) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onStopBegin];
     }];
 
     application->stop();
 
-    [self forEachPluginWithSelector:@selector(onStopEnd) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onStopEnd];
+    [self forEachPluginWithSelector:@selector(onStopEnd) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onStopEnd];
     }];
 
-    [self forEachPluginWithSelector:@selector(onFinalize) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onFinalize];
+    [self forEachPluginWithSelector:@selector(onFinalize) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onFinalize];
     }];
 
     application->finalize();
@@ -352,14 +352,14 @@
     ::exit( EXIT_SUCCESS );
 }
 
-- (void)postFinishLaunch_ {
+- (void)postFinishLaunch {
     Mengine::iOSApplication * application = new Mengine::iOSApplication();
     self.m_application = application;
 
     NSArray<NSString *> * arguments = [[NSProcessInfo processInfo] arguments];
 
-    [self forEachPluginWithSelector:@selector(onBootstrapBegin:) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onBootstrapBegin:arguments];
+    [self forEachPluginWithSelector:@selector(onBootstrapBegin:) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onBootstrapBegin:arguments];
     }];
 
     if (application->bootstrap( arguments ) == false) {
@@ -391,19 +391,19 @@
         }
     }
 
-    [self forEachPluginWithSelector:@selector(onBootstrapEnd) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onBootstrapEnd];
+    [self forEachPluginWithSelector:@selector(onBootstrapEnd) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onBootstrapEnd];
     }];
 
-    [self forEachPluginWithSelector:@selector(onRunBegin) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onRunBegin];
+    [self forEachPluginWithSelector:@selector(onRunBegin) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onRunBegin];
     }];
 
     if (application->run() == false) {
         [AppleLog withFormat:@"🔴 [ERROR] Mengine application run [Failed]"];
 
-        [self forEachPluginWithSelector:@selector(onFinalize) block:^(id<iOSPluginInterface> plugin) {
-            [plugin onFinalize];
+        [self forEachPluginWithSelector:@selector(onFinalize) block:^(id<iOSPluginInterface> _plugin) {
+            [_plugin onFinalize];
         }];
 
         application->finalize();
@@ -424,12 +424,12 @@
     self.m_gameControllerInput = [[AppleGameControllerInput alloc] init];
     [self.m_gameControllerInput start];
 
-    [self forEachPluginWithSelector:@selector(onRunEnd) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onRunEnd];
+    [self forEachPluginWithSelector:@selector(onRunEnd) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onRunEnd];
     }];
 
-    [self forEachPluginWithSelector:@selector(onLoopBegin) block:^(id<iOSPluginInterface> plugin) {
-        [plugin onLoopBegin];
+    [self forEachPluginWithSelector:@selector(onLoopBegin) block:^(id<iOSPluginInterface> _plugin) {
+        [_plugin onLoopBegin];
     }];
 
     [self startEngineLoop];

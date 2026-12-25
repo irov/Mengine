@@ -27,13 +27,13 @@ typedef NS_ENUM(NSInteger, iOSAppleSignInButtonStyle) {
 // identityToken and authorizationCode are short-lived and must be sent to the
 // backend immediately. Email and name components are normally returned only
 // on the first authorization for a user.
-- (void)onAppleSignInSuccess:(NSDictionary<NSString *, id> *)credential;
+- (void)onAppleSignInSuccess:(NSDictionary<NSString *, id> *)_credential;
 - (void)onAppleSignInCancel;
-- (void)onAppleSignInError:(NSInteger)code message:(NSString *)errorMessage;
+- (void)onAppleSignInError:(NSInteger)_code message:(NSString *)_errorMessage;
 
-- (void)onAppleSignInCredentialState:(NSString *)userId state:(iOSAppleSignInCredentialState)state;
-- (void)onAppleSignInCredentialStateError:(NSString *)userId code:(NSInteger)code message:(NSString *)errorMessage;
-- (void)onAppleSignInCredentialRevoked:(NSString *)userId;
+- (void)onAppleSignInCredentialState:(NSString *)_userId state:(iOSAppleSignInCredentialState)_state;
+- (void)onAppleSignInCredentialStateError:(NSString *)_userId code:(NSInteger)_code message:(NSString *)_errorMessage;
+- (void)onAppleSignInCredentialRevoked:(NSString *)_userId;
 
 @end
 
@@ -41,26 +41,26 @@ typedef NS_ENUM(NSInteger, iOSAppleSignInButtonStyle) {
 
 + (instancetype)sharedInstance;
 
-- (void)setProvider:(id<iOSAppleSignInProviderInterface>)provider;
+- (void)setProvider:(id<iOSAppleSignInProviderInterface>)_provider;
 - (id<iOSAppleSignInProviderInterface>)getProvider;
 
-- (BOOL)loginWithEmail:(BOOL)requestEmail
-              fullName:(BOOL)requestFullName
-                 state:(NSString *)state
-                 nonce:(NSString *)nonce;
+- (BOOL)loginWithEmail:(BOOL)_requestEmail
+              fullName:(BOOL)_requestFullName
+                 state:(NSString *)_state
+                 nonce:(NSString *)_nonce;
 
 - (NSString *)getStoredUserId;
 - (void)clearStoredCredential;
-- (BOOL)checkCredentialState:(NSString *)userId;
+- (BOOL)checkCredentialState:(NSString *)_userId;
 
 // The button frame uses UIKit points relative to the root view.
-- (BOOL)showButtonWithType:(iOSAppleSignInButtonType)type
-                      style:(iOSAppleSignInButtonStyle)style
-                          x:(CGFloat)x
-                          y:(CGFloat)y
-                      width:(CGFloat)width
-                     height:(CGFloat)height
-               cornerRadius:(CGFloat)cornerRadius;
+- (BOOL)showButtonWithType:(iOSAppleSignInButtonType)_type
+                      style:(iOSAppleSignInButtonStyle)_style
+                          x:(CGFloat)_x
+                          y:(CGFloat)_y
+                      width:(CGFloat)_width
+                     height:(CGFloat)_height
+               cornerRadius:(CGFloat)_cornerRadius;
 - (void)hideButton;
 - (BOOL)isButtonVisible;
 

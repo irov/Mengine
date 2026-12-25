@@ -9,14 +9,14 @@
 
 + (instancetype _Nonnull)sharedInstance;
 
-- (BOOL)didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions;
+- (BOOL)didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)_launchOptions;
 
 - (iOSTransparencyConsentParam * _Nonnull)getTransparencyConsent;
 - (BOOL)hasTransparencyConsentProvider;
-- (void)updateCachedTransparencyConsent:(iOSTransparencyConsentState)state;
-- (void)updateTransparencyConsent:(iOSTransparencyConsentState)state;
+- (void)updateCachedTransparencyConsent:(iOSTransparencyConsentState)_state;
+- (void)updateTransparencyConsent:(iOSTransparencyConsentState)_state;
 
-- (void)setUserId:(NSString * _Nonnull)userId;
+- (void)setUserId:(NSString * _Nonnull)_userId;
 - (void)removeUserData;
 - (BOOL)removeUserDataForAccountDeletion;
 - (BOOL)hasAccountDeletionRestart;

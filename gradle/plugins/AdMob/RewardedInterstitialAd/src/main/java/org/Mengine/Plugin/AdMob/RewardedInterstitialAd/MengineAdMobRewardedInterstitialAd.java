@@ -32,23 +32,23 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
     private LoadCallback m_loadCallback;
     private volatile RewardedInterstitialAd m_rewardedInterstitialAd;
 
-    public MengineAdMobRewardedInterstitialAd(@NonNull MengineAdService adService, @NonNull MengineAdMobPluginInterface plugin, @NonNull String adUnitId) {
-        super(adService, plugin, MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, adUnitId);
+    public MengineAdMobRewardedInterstitialAd(@NonNull MengineAdService _adService, @NonNull MengineAdMobPluginInterface _plugin, @NonNull String _adUnitId) {
+        super(_adService, _plugin, MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, _adUnitId);
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildRewardedInterstitialAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_admob_rewarded_int_" + event);
+    protected MengineAnalyticsEventBuilderInterface buildRewardedInterstitialAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_admob_rewarded_int_" + _event);
 
         return builder;
     }
 
-    protected void setRewardedInterstitialState(@NonNull String state) {
-        this.setState("admob.rewarded_interstitial.state." + m_adUnitId, state);
+    protected void setRewardedInterstitialState(@NonNull String _state) {
+        this.setState("admob.rewarded_interstitial.state." + m_adUnitId, _state);
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         m_loadCallback = new LoadCallback(this);
 
@@ -60,8 +60,8 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         if (m_loadCallback != null) {
             m_loadCallback.destroy();
@@ -120,22 +120,22 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
         }
     }
 
-    private void handleAdLoaded(@NonNull RewardedInterstitialAd rewardedAd) {
+    private void handleAdLoaded(@NonNull RewardedInterstitialAd _rewardedAd) {
         this.destroyRewardedInterstitialAd();
 
-        m_rewardedInterstitialAd = rewardedAd;
+        m_rewardedInterstitialAd = _rewardedAd;
 
         m_rewardedInterstitialAd.setAdEventCallback(new RewardedInterstitialAdEventCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
                 MengineAdMobRewardedInterstitialAd.this.performOnMainThread(() -> {
-                    if (m_rewardedInterstitialAd != rewardedAd) {
+                    if (m_rewardedInterstitialAd != _rewardedAd) {
                         return;
                     }
 
                     m_rewardedInterstitialAd = null;
 
-                    rewardedAd.destroy();
+                    _rewardedAd.destroy();
 
                     MengineAdMobRewardedInterstitialAd.this.log("onAdDismissedFullScreenContent");
 
@@ -151,22 +151,22 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
             }
 
             @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError adError) {
+            public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError _adError) {
                 MengineAdMobRewardedInterstitialAd.this.performOnMainThread(() -> {
-                    if (m_rewardedInterstitialAd != rewardedAd) {
+                    if (m_rewardedInterstitialAd != _rewardedAd) {
                         return;
                     }
 
                     m_rewardedInterstitialAd = null;
 
-                    rewardedAd.destroy();
+                    _rewardedAd.destroy();
 
-                    MengineAdMobRewardedInterstitialAd.this.logAdError("onAdFailedToShowFullScreenContent", adError);
+                    MengineAdMobRewardedInterstitialAd.this.logAdError("onAdFailedToShowFullScreenContent", _adError);
 
-                    int errorCode = adError.getCode().getValue();
+                    int errorCode = _adError.getCode().getValue();
 
                     MengineAdMobRewardedInterstitialAd.this.buildRewardedInterstitialAdEvent("show_failed")
-                        .addParameterJSON("error", MengineAdMobRewardedInterstitialAd.this.getAdErrorParams(adError))
+                        .addParameterJSON("error", MengineAdMobRewardedInterstitialAd.this.getAdErrorParams(_adError))
                         .addParameterLong("error_code", errorCode)
                         .log();
 
@@ -209,12 +209,12 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
             }
 
             @Override
-            public void onAdPaid(@NonNull AdValue adValue) {
+            public void onAdPaid(@NonNull AdValue _adValue) {
                 String placement = m_fullscreenAdShow.getPlacement();
 
                 MengineAdMobRewardedInterstitialAd.this.log("onPaidEvent");
 
-                long valueMicros = adValue.getValueMicros();
+                long valueMicros = _adValue.getValueMicros();
                 double value = valueMicros / 1000000.0;
 
                 MengineAdMobRewardedInterstitialAd.this.revenuePaid(MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, placement, value);
@@ -231,15 +231,15 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
         m_requestAttempt = 0;
     }
 
-    private void handleAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+    private void handleAdFailedToLoad(@NonNull LoadAdError _loadAdError) {
         this.destroyRewardedInterstitialAd();
 
-        this.logLoadAdError("onAdFailedToLoad", loadAdError);
+        this.logLoadAdError("onAdFailedToLoad", _loadAdError);
 
-        int errorCode = loadAdError.getCode().getValue();
+        int errorCode = _loadAdError.getCode().getValue();
 
         this.buildRewardedInterstitialAdEvent("load_failed")
-            .addParameterJSON("error", this.getLoadAdErrorParams(loadAdError))
+            .addParameterJSON("error", this.getLoadAdErrorParams(_loadAdError))
             .addParameterLong("error_code", errorCode)
             .log();
 
@@ -248,7 +248,7 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
         this.retryLoadAd();
     }
 
-    public boolean canYouShowRewardedInterstitial(String placement) {
+    public boolean canYouShowRewardedInterstitial(String _placement) {
         if (MengineNetwork.isNetworkAvailable() == false) {
             return false;
         }
@@ -259,11 +259,11 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
             ready = false;
         }
 
-        this.log("canYouShowRewardedInterstitial", Map.of("placement", placement, "ready", ready));
+        this.log("canYouShowRewardedInterstitial", Map.of("placement", _placement, "ready", ready));
 
         if (ready == false) {
             this.buildRewardedInterstitialAdEvent("show")
-                .addParameterString("placement", placement)
+                .addParameterString("placement", _placement)
                 .addParameterBoolean("ready", false)
                 .log();
 
@@ -273,7 +273,7 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
         return true;
     }
 
-    public boolean showRewardedInterstitial(@NonNull MengineActivity activity, @NonNull String placement) {
+    public boolean showRewardedInterstitial(@NonNull MengineActivity _activity, @NonNull String _placement) {
         if (MengineNetwork.isNetworkAvailable() == false) {
             return false;
         }
@@ -285,10 +285,10 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
             ready = false;
         }
 
-        this.log("showRewardedInterstitial", Map.of("placement", placement, "ready", ready));
+        this.log("showRewardedInterstitial", Map.of("placement", _placement, "ready", ready));
 
         this.buildRewardedInterstitialAdEvent("show")
-            .addParameterString("placement", placement)
+            .addParameterString("placement", _placement)
             .addParameterBoolean("ready", ready)
             .log();
 
@@ -296,24 +296,24 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
             return false;
         }
 
-        boolean scheduled = m_fullscreenAdShow.show(activity, placement, () -> {
+        boolean scheduled = m_fullscreenAdShow.show(_activity, _placement, () -> {
             return m_rewardedInterstitialAd == showAd;
         }, () -> {
-            showAd.show(activity, rewardItem -> {
-                String rewardType = rewardItem.getType();
-                int rewardAmount = rewardItem.getAmount();
+            showAd.show(_activity, _rewardItem -> {
+                String rewardType = _rewardItem.getType();
+                int rewardAmount = _rewardItem.getAmount();
 
                 MengineAdMobRewardedInterstitialAd.this.log("onUserEarnedReward");
 
                 MengineAdMobRewardedInterstitialAd.this.buildRewardedInterstitialAdEvent("user_rewarded")
-                    .addParameterString("placement", placement)
+                    .addParameterString("placement", _placement)
                     .addParameterString("reward_type", rewardType)
                     .addParameterLong("reward_amount", rewardAmount)
                     .log();
 
                 MengineAdResponseInterface adResponse = m_adService.getAdResponse();
 
-                adResponse.onAdUserRewarded(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, placement, rewardType, rewardAmount);
+                adResponse.onAdUserRewarded(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, _placement, rewardType, rewardAmount);
             });
         });
 
@@ -336,8 +336,8 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
     private static class LoadCallback implements AdLoadCallback<RewardedInterstitialAd> {
         private MengineAdMobRewardedInterstitialAd m_ad;
 
-        public LoadCallback(@NonNull MengineAdMobRewardedInterstitialAd ad) {
-            m_ad = ad;
+        public LoadCallback(@NonNull MengineAdMobRewardedInterstitialAd _ad) {
+            m_ad = _ad;
         }
 
         public void destroy() {
@@ -345,26 +345,26 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
         }
 
         @Override
-        public void onAdLoaded(@NonNull RewardedInterstitialAd ad) {
+        public void onAdLoaded(@NonNull RewardedInterstitialAd _ad) {
             MengineUtils.performOnMainThread(() -> {
                 if (m_ad == null) {
-                    ad.destroy();
+                    _ad.destroy();
 
                     return;
                 }
 
-                m_ad.handleAdLoaded(ad);
+                m_ad.handleAdLoaded(_ad);
             });
         }
 
         @Override
-        public void onAdFailedToLoad(@NonNull LoadAdError error) {
+        public void onAdFailedToLoad(@NonNull LoadAdError _error) {
             MengineUtils.performOnMainThread(() -> {
                 if (m_ad == null) {
                     return;
                 }
 
-                m_ad.handleAdFailedToLoad(error);
+                m_ad.handleAdFailedToLoad(_error);
             });
         }
     }

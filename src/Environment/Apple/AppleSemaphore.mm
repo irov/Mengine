@@ -2,15 +2,15 @@
 
 @implementation AppleSemaphore
 
-- (instancetype)initWithActivated:(BOOL)activated value:(id)value {
+- (instancetype)initWithActivated:(BOOL)_activated value:(id)_value {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_activated = activated;
-    self.m_value = value;
+    self.m_activated = _activated;
+    self.m_value = _value;
     self.m_listeners = [NSMutableArray array];
 
     return self;
@@ -24,8 +24,8 @@
     return self.m_value;
 }
 
-- (NSMutableArray<AppleSemaphoreListenerNSProxy *> *)activate:(id)value {
-    self.m_value = value;
+- (NSMutableArray<AppleSemaphoreListenerNSProxy *> *)activate:(id)_value {
+    self.m_value = _value;
     self.m_activated = YES;
     
     NSMutableArray<AppleSemaphoreListenerNSProxy*> * listeners = self.m_listeners;
@@ -35,8 +35,8 @@
     return listeners;
 }
 
-- (void)addListener:(AppleSemaphoreListenerNSProxy *)listener {
-    [self.m_listeners addObject:listener];
+- (void)addListener:(AppleSemaphoreListenerNSProxy *)_listener {
+    [self.m_listeners addObject:_listener];
 }
 
 @end

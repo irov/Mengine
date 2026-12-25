@@ -8,25 +8,25 @@ import java.util.List;
 public class MenginePerformanceTrace {
     private final List<MenginePerformanceTraceProvider> m_providers = new ArrayList<>();
 
-    public void addProvider(@NonNull MenginePerformanceTraceProvider provider) {
-        m_providers.add(provider);
+    public void addProvider(@NonNull MenginePerformanceTraceProvider _provider) {
+        m_providers.add(_provider);
     }
 
-    public void incrementMetric(@NonNull String name, long value) {
+    public void incrementMetric(@NonNull String _name, long _value) {
         for (MenginePerformanceTraceProvider provider : m_providers) {
-            provider.incrementMetric(name, value);
+            provider.incrementMetric(_name, _value);
         }
     }
 
-    public void putMetric(@NonNull String name, long value) {
+    public void putMetric(@NonNull String _name, long _value) {
         for (MenginePerformanceTraceProvider provider : m_providers) {
-            provider.putMetric(name, value);
+            provider.putMetric(_name, _value);
         }
     }
 
-    public void putAttribute(@NonNull String name, @NonNull String value) {
+    public void putAttribute(@NonNull String _name, @NonNull String _value) {
         for (MenginePerformanceTraceProvider provider : m_providers) {
-            provider.putAttribute(name, value);
+            provider.putAttribute(_name, _value);
         }
     }
 

@@ -16,8 +16,8 @@
 
 @implementation iOSAdMobInterstitialDelegate
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement {
-    self = [super initWithAdUnitIdentifier:adUnitId adFormat:@"interstitial" advertisement:advertisement];
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement {
+    self = [super initWithAdUnitIdentifier:_adUnitId adFormat:@"interstitial" advertisement:_advertisement];
 
     if (self == nil) {
         return nil;
@@ -44,18 +44,18 @@
     }
 }
 
-- (void) eventInterstitial:(NSString * _Nonnull) eventName params:(NSDictionary<NSString *, id> * _Nullable) params {
-    [self event:[@"mng_admob_interstitial_" stringByAppendingString:eventName] params:params];
+- (void) eventInterstitial:(NSString * _Nonnull) _eventName params:(NSDictionary<NSString *, id> * _Nullable) _params {
+    [self event:[@"mng_admob_interstitial_" stringByAppendingString:_eventName] params:_params];
 }
 
-- (BOOL) canYouShow:(NSString * _Nonnull)placement {
+- (BOOL) canYouShow:(NSString * _Nonnull)_placement {
     BOOL ready = (self.m_interstitialAd != nil);
 
-    [self log:@"canYouShow" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"canYouShow" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     if (ready == NO) {
         [self eventInterstitial:@"show" params:@{
-            @"placement": placement,
+            @"placement": _placement,
             @"ready": @(NO)
         }];
 
@@ -65,13 +65,13 @@
     return YES;
 }
 
-- (BOOL) show:(NSString * _Nonnull)placement {
+- (BOOL) show:(NSString * _Nonnull)_placement {
     BOOL ready = (self.m_interstitialAd != nil);
 
-    [self log:@"show" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"show" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     [self eventInterstitial:@"show" params:@{
-        @"placement": placement,
+        @"placement": _placement,
         @"ready": @(ready)
     }];
 
@@ -79,7 +79,7 @@
         return NO;
     }
 
-    self.m_placement = placement;
+    self.m_placement = _placement;
 
     self.m_showing = YES;
 
@@ -111,19 +111,19 @@
 
     [GADInterstitialAd loadWithAdUnitID:self.m_adUnitId
                                 request:request
-                      completionHandler:^(GADInterstitialAd * _Nullable interstitialAd, NSError * _Nullable error) {
+                      completionHandler:^(GADInterstitialAd * _Nullable _interstitialAd, NSError * _Nullable _error) {
         __strong iOSAdMobInterstitialDelegate * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
             return;
         }
 
-        if (error != nil) {
-            [strongSelf log:@"loadWithAdUnitID:completionHandler" withError:error];
+        if (_error != nil) {
+            [strongSelf log:@"loadWithAdUnitID:completionHandler" withError:_error];
 
             [strongSelf eventInterstitial:@"load_failed" params:@{
-                @"error": [strongSelf getGADAdErrorParams:error],
-                @"error_code": @(error.code)
+                @"error": [strongSelf getGADAdErrorParams:_error],
+                @"error_code": @(_error.code)
             }];
 
             [strongSelf retryLoadAd];
@@ -131,17 +131,17 @@
             return;
         }
 
-        if (interstitialAd == nil) {
+        if (_interstitialAd == nil) {
             return;
         }
 
-        interstitialAd.fullScreenContentDelegate = strongSelf;
-        strongSelf.m_interstitialAd = interstitialAd;
+        _interstitialAd.fullScreenContentDelegate = strongSelf;
+        strongSelf.m_interstitialAd = _interstitialAd;
 
-        [strongSelf log:@"loadWithAdUnitID:completionHandler" withParams:[strongSelf getGADResponseInfoParams:interstitialAd.responseInfo]];
+        [strongSelf log:@"loadWithAdUnitID:completionHandler" withParams:[strongSelf getGADResponseInfoParams:_interstitialAd.responseInfo]];
 
         [strongSelf eventInterstitial:@"loaded" params:@{
-            @"response": [strongSelf getGADResponseInfoParams:interstitialAd.responseInfo]
+            @"response": [strongSelf getGADResponseInfoParams:_interstitialAd.responseInfo]
         }];
 
         strongSelf.m_requestAttempt = 0;
@@ -173,7 +173,7 @@
     [callback oniOSAdvertisementRevenuePaid:placement withRevenue:revenue];
 }
 
-- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adWillPresentFullScreenContent"];
 
     [self eventInterstitial:@"will_present" params:@{}];
@@ -181,18 +181,18 @@
     [self setAdFreeze:YES];
 }
 
-- (void)adWillDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adWillDismissFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adWillDismissFullScreenContent"];
 
     [self eventInterstitial:@"will_dismiss" params:@{}];
 }
 
-- (void)ad:(id<GADFullScreenPresentingAd>)ad didFailToPresentFullScreenContentWithError:(NSError *)error {
-    [self log:@"ad:didFailToPresentFullScreenContentWithError" withError:error];
+- (void)ad:(id<GADFullScreenPresentingAd>)_ad didFailToPresentFullScreenContentWithError:(NSError *)_error {
+    [self log:@"ad:didFailToPresentFullScreenContentWithError" withError:_error];
 
     [self eventInterstitial:@"present_failed" params:@{
-        @"error": [self getGADAdErrorParams:error],
-        @"error_code": @(error.code)
+        @"error": [self getGADAdErrorParams:_error],
+        @"error_code": @(_error.code)
     }];
 
     [self setAdFreeze:NO];
@@ -204,7 +204,7 @@
     id<iOSAdvertisementCallbackInterface> callback = [[iOSAdMobPlugin sharedInstance] getAdvertisementInterstitialCallback];
 
     if (callback != nil) {
-        [callback oniOSAdvertisementShowFailed:self.m_placement withError:error.code];
+        [callback oniOSAdvertisementShowFailed:self.m_placement withError:_error.code];
     }
 
     self.m_placement = nil;
@@ -212,7 +212,7 @@
     [self loadAd];
 }
 
-- (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adDidDismissFullScreenContent"];
 
     [self eventInterstitial:@"dismissed" params:@{}];
@@ -234,13 +234,13 @@
     [self loadAd];
 }
 
-- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adDidRecordImpression"];
 
     [self eventInterstitial:@"impression" params:@{}];
 }
 
-- (void)adDidRecordClick:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidRecordClick:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"adDidRecordClick"];
 
     [self eventInterstitial:@"clicked" params:@{}];

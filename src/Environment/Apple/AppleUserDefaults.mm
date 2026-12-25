@@ -4,126 +4,126 @@
 
 @implementation AppleUserDefaults
 
-+ (BOOL)setStringForKey:(NSString *)key value:(NSString *)value {
++ (BOOL)setStringForKey:(NSString *)_key value:(NSString *)_value {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
         return NO;
     }
     
-    [defaults setObject:value forKey:key];
+    [defaults setObject:_value forKey:_key];
     [defaults synchronize];
     
     return YES;
 }
 
-+ (NSString *)getStringForKey:(NSString *)key defaultValue:(NSString *)defaultValue {
++ (NSString *)getStringForKey:(NSString *)_key defaultValue:(NSString *)_defaultValue {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
-        return defaultValue;
+        return _defaultValue;
     }
     
-    if ([defaults objectForKey:key] == nil) {
-        return defaultValue;
+    if ([defaults objectForKey:_key] == nil) {
+        return _defaultValue;
     }
     
-    NSString * value = [defaults stringForKey:key];
+    NSString * value = [defaults stringForKey:_key];
     
     return value;
 }
 
-+ (BOOL)setBooleanForKey:(NSString *)key value:(BOOL)value {
++ (BOOL)setBooleanForKey:(NSString *)_key value:(BOOL)_value {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
         return NO;
     }
     
-    [defaults setBool:value forKey:key];
+    [defaults setBool:_value forKey:_key];
     [defaults synchronize];
     
     return YES;
 }
 
-+ (BOOL)getBooleanForKey:(NSString *)key defaultValue:(BOOL)defaultValue {
++ (BOOL)getBooleanForKey:(NSString *)_key defaultValue:(BOOL)_defaultValue {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
-        return defaultValue;
+        return _defaultValue;
     }
     
-    if ([defaults objectForKey:key] == nil) {
-        return defaultValue;
+    if ([defaults objectForKey:_key] == nil) {
+        return _defaultValue;
     }
     
-    BOOL value = [defaults boolForKey:key];
+    BOOL value = [defaults boolForKey:_key];
     
     return value;
 }
 
-+ (BOOL)setIntegerForKey:(NSString *)key value:(NSInteger)value {
++ (BOOL)setIntegerForKey:(NSString *)_key value:(NSInteger)_value {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
         return NO;
     }
     
-    [defaults setInteger:value forKey:key];
+    [defaults setInteger:_value forKey:_key];
     [defaults synchronize];
     
     return YES;
 }
 
-+ (NSInteger)getIntegerForKey:(NSString *)key defaultValue:(NSInteger)defaultValue {
++ (NSInteger)getIntegerForKey:(NSString *)_key defaultValue:(NSInteger)_defaultValue {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
-        return defaultValue;
+        return _defaultValue;
     }
     
-    if ([defaults objectForKey:key] == nil) {
-        return defaultValue;
+    if ([defaults objectForKey:_key] == nil) {
+        return _defaultValue;
     }
     
-    NSInteger value = [defaults integerForKey:key];
+    NSInteger value = [defaults integerForKey:_key];
     
     return value;
 }
 
-+ (BOOL)addIntegerForKey:(NSString *)key value:(NSInteger)value {
-    NSInteger currentValue = [self getIntegerForKey:key defaultValue:0];
-    NSInteger newValue = (NSInteger)((NSUInteger)currentValue + (NSUInteger)value);
++ (BOOL)addIntegerForKey:(NSString *)_key value:(NSInteger)_value {
+    NSInteger currentValue = [self getIntegerForKey:_key defaultValue:0];
+    NSInteger newValue = (NSInteger)((NSUInteger)currentValue + (NSUInteger)_value);
 
-    if ([self setIntegerForKey:key value:newValue] == NO) {
+    if ([self setIntegerForKey:_key value:newValue] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-+ (BOOL)hasKey:(NSString *)key {
++ (BOOL)hasKey:(NSString *)_key {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
         return NO;
     }
     
-    if ([defaults objectForKey:key] == nil) {
+    if ([defaults objectForKey:_key] == nil) {
         return NO;
     }
     
     return YES;
 }
 
-+ (BOOL)removeKey:(NSString *)key {
++ (BOOL)removeKey:(NSString *)_key {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
     
     if (defaults == nil) {
         return NO;
     }
 
-    [defaults removeObjectForKey:key];
+    [defaults removeObjectForKey:_key];
     [defaults synchronize];
     
     return YES;

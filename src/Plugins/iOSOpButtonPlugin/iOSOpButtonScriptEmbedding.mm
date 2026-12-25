@@ -50,8 +50,8 @@ namespace Mengine
             pybind::callable callback = _cb;
             pybind::args args = _args;
 
-            if( [iOSOpButtonPlugin.sharedInstance setCommandTab:_tab layout:_layout handler:^(NSString * identifier, id value) {
-                callback.call_args( identifier, value, args );
+            if( [iOSOpButtonPlugin.sharedInstance setCommandTab:_tab layout:_layout handler:^(NSString * _identifier, id _value) {
+                callback.call_args( _identifier, _value, args );
             }] == NO )
             {
                 return false;

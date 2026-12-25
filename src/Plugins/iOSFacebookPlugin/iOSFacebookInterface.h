@@ -4,17 +4,17 @@
 
 @protocol iOSFacebookProviderInterface <NSObject>
 
-- (void)onFacebookLoginSuccess:(NSDictionary<NSString *, NSString *> *)params;
+- (void)onFacebookLoginSuccess:(NSDictionary<NSString *, NSString *> *)_params;
 - (void)onFacebookLoginCancel;
 
-- (void)onFacebookError:(NSInteger)code message:(NSString *)errorMessage;
+- (void)onFacebookError:(NSInteger)_code message:(NSString *)_errorMessage;
 
-- (void)onFacebookShareSuccess:(NSString *)postId;
+- (void)onFacebookShareSuccess:(NSString *)_postId;
 - (void)onFacebookShareCancel;
-- (void)onFacebookShareError:(NSInteger)code message:(NSString *)errorMessage;
+- (void)onFacebookShareError:(NSInteger)_code message:(NSString *)_errorMessage;
 
-- (void)onFacebookProfilePictureLinkGetSuccess:(NSString *)userId pictureURL:(NSString *)pictureURL;
-- (void)onFacebookProfilePictureLinkGetError:(NSInteger)code message:(NSString *)errorMessage;
+- (void)onFacebookProfilePictureLinkGetSuccess:(NSString *)_userId pictureURL:(NSString *)_pictureURL;
+- (void)onFacebookProfilePictureLinkGetError:(NSInteger)_code message:(NSString *)_errorMessage;
 
 @end
 
@@ -22,16 +22,16 @@
 
 + (instancetype)sharedInstance;
 
-- (void)setProvider:(id<iOSFacebookProviderInterface>)provider;
+- (void)setProvider:(id<iOSFacebookProviderInterface>)_provider;
 - (id<iOSFacebookProviderInterface>)getProvider;
 
-- (BOOL)login:(NSArray<NSString *> *)permissions;
+- (BOOL)login:(NSArray<NSString *> *)_permissions;
 - (void)logout;
 - (BOOL)isLoggedIn;
 - (NSString *)getAccessToken;
 - (NSString *)getUserId;
 - (NSDictionary<NSString *, NSString *> *)getUser;
-- (void)shareLink:(NSString *)link picture:(NSString *)picture;
+- (void)shareLink:(NSString *)_link picture:(NSString *)_picture;
 - (void)getProfilePictureLink;
 
 @end

@@ -50,14 +50,14 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AppleSentryNotificationObserver::notifyCreateApplication_()
     {
-        [SentrySDK configureScope:^(SentryScope * _Nonnull scope) {
+        [SentrySDK configureScope:^(SentryScope * _Nonnull _scope) {
             NSString * bundleIdentifier = [AppleBundle getIdentifier];
 
             LOGGER_INFO_PROTECTED( "sentry", "sentry set extra [Application: %s]"
                 , [bundleIdentifier UTF8String]
             );
 
-            [scope setExtraValue:bundleIdentifier forKey:@"Application"];
+            [_scope setExtraValue:bundleIdentifier forKey:@"Application"];
 
             if( SERVICE_IS_INITIALIZE( ApplicationInterface ) == true )
             {
@@ -69,7 +69,7 @@ namespace Mengine
                     , companyName
                 );
 
-                [scope setExtraValue:@(companyName) forKey:@"Company"];
+                [_scope setExtraValue:@(companyName) forKey:@"Company"];
 
                 Char projectName[MENGINE_APPLICATION_PROJECT_MAXNAME + 1] = {'\0'};
                 APPLICATION_SERVICE()
@@ -79,7 +79,7 @@ namespace Mengine
                     , projectName
                 );
 
-                [scope setExtraValue:@(projectName) forKey:@"Project"];
+                [_scope setExtraValue:@(projectName) forKey:@"Project"];
 
                 uint32_t projectVersion = APPLICATION_SERVICE()
                     ->getProjectVersion();
@@ -88,7 +88,7 @@ namespace Mengine
                     , projectVersion
                 );
 
-                [scope setExtraValue:@(projectVersion) forKey:@"Version"];
+                [_scope setExtraValue:@(projectVersion) forKey:@"Version"];
             }
 
 #ifdef MENGINE_DEBUG
@@ -102,7 +102,7 @@ namespace Mengine
                     , userName
                 );
 
-                [scope setExtraValue:@(userName) forKey:@"User"];
+                [_scope setExtraValue:@(userName) forKey:@"User"];
             }
 #endif
 
@@ -112,7 +112,7 @@ namespace Mengine
                 , debugMode
             );
 
-            [scope setExtraValue:@(debugMode) forKey:@"Debug"];
+            [_scope setExtraValue:@(debugMode) forKey:@"Debug"];
 
             bool developmentMode = Helper::isDevelopmentMode();
 
@@ -120,7 +120,7 @@ namespace Mengine
                 , developmentMode
             );
 
-            [scope setExtraValue:@(developmentMode) forKey:@"Development"];
+            [_scope setExtraValue:@(developmentMode) forKey:@"Development"];
 
             bool masterMode = Helper::isMasterRelease();
 
@@ -128,7 +128,7 @@ namespace Mengine
                 , masterMode
             );
 
-            [scope setExtraValue:@(masterMode) forKey:@"Master"];
+            [_scope setExtraValue:@(masterMode) forKey:@"Master"];
 
             bool publishMode = Helper::isBuildPublish();
 
@@ -136,7 +136,7 @@ namespace Mengine
                 , publishMode
             );
 
-            [scope setExtraValue:@(publishMode) forKey:@"Publish"];
+            [_scope setExtraValue:@(publishMode) forKey:@"Publish"];
 
             const Char * engineGitSHA1 = Helper::getEngineGitSHA1();
 
@@ -144,7 +144,7 @@ namespace Mengine
                 , engineGitSHA1
             );
 
-            [scope setExtraValue:@(engineGitSHA1) forKey:@"Engine Commit"];
+            [_scope setExtraValue:@(engineGitSHA1) forKey:@"Engine Commit"];
 
             const Char * buildDate = Helper::getBuildDate();
 
@@ -152,7 +152,7 @@ namespace Mengine
                 , buildDate
             );
 
-            [scope setExtraValue:@(buildDate) forKey:@"Build Date"];
+            [_scope setExtraValue:@(buildDate) forKey:@"Build Date"];
 
             const Char * buildUsername = Helper::getBuildUsername();
 
@@ -160,7 +160,7 @@ namespace Mengine
                 , buildUsername
             );
 
-            [scope setExtraValue:@(buildUsername) forKey:@"Build Username"];
+            [_scope setExtraValue:@(buildUsername) forKey:@"Build Username"];
 
             Timestamp timestamp = Helper::getSystemTimestamp();
 
@@ -168,9 +168,9 @@ namespace Mengine
             Char logDate[logDateCapacity + 1] = {'\0'};
             Helper::makeLoggerShortDate( timestamp, "%02u:%02u:%02u:%04u", logDate, 0, logDateCapacity );
 
-            [scope setExtraValue:@(logDate) forKey:@"Log Date"];
+            [_scope setExtraValue:@(logDate) forKey:@"Log Date"];
 
-            [scope setExtraValue:@NO forKey:@"Engine Stop"];
+            [_scope setExtraValue:@NO forKey:@"Engine Stop"];
         }];
     }
     //////////////////////////////////////////////////////////////////////////
@@ -183,11 +183,11 @@ namespace Mengine
             return;
         }
 
-        [SentrySDK configureScope:^(SentryScope * _Nonnull scope) {
-            [scope setExtraValue:@(_test) forKey:@"Assertion Test"];
-            [scope setExtraValue:@(_file) forKey:@"Assertion File"];
-            [scope setExtraValue:@(_line) forKey:@"Assertion Line"];
-            [scope setExtraValue:@(_function) forKey:@"Assertion Function"];
+        [SentrySDK configureScope:^(SentryScope * _Nonnull _scope) {
+            [_scope setExtraValue:@(_test) forKey:@"Assertion Test"];
+            [_scope setExtraValue:@(_file) forKey:@"Assertion File"];
+            [_scope setExtraValue:@(_line) forKey:@"Assertion Line"];
+            [_scope setExtraValue:@(_function) forKey:@"Assertion Function"];
         }];
 
         NSError * error = [NSError errorWithDomain:@(_message) code:0 userInfo:nil];
@@ -198,11 +198,11 @@ namespace Mengine
     {
         MENGINE_UNUSED( _category );
 
-        [SentrySDK configureScope:^(SentryScope * _Nonnull scope) {
-            [scope setExtraValue:@(_level) forKey:@"Error Level"];
-            [scope setExtraValue:@(_file) forKey:@"Error File"];
-            [scope setExtraValue:@(_line) forKey:@"Error Line"];
-            [scope setExtraValue:@(_function) forKey:@"Error Function"];
+        [SentrySDK configureScope:^(SentryScope * _Nonnull _scope) {
+            [_scope setExtraValue:@(_level) forKey:@"Error Level"];
+            [_scope setExtraValue:@(_file) forKey:@"Error File"];
+            [_scope setExtraValue:@(_line) forKey:@"Error Line"];
+            [_scope setExtraValue:@(_function) forKey:@"Error Function"];
         }];
 
         NSError * error = [NSError errorWithDomain:@(_message) code:0 userInfo:nil];
@@ -211,8 +211,8 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AppleSentryNotificationObserver::notifyEngineStop_()
     {
-        [SentrySDK configureScope:^(SentryScope * _Nonnull scope) {
-            [scope setExtraValue:@YES forKey:@"Engine Stop"];
+        [SentrySDK configureScope:^(SentryScope * _Nonnull _scope) {
+            [_scope setExtraValue:@YES forKey:@"Engine Stop"];
         }];
     }
     //////////////////////////////////////////////////////////////////////////

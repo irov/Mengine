@@ -1144,10 +1144,10 @@ namespace Mengine
 
             [alert addButtonWithTitle:@"OK"];
 
-            [alert beginSheetModalForWindow:window completionHandler:^(NSModalResponse returnCode) {
-                if (returnCode != NSAlertFirstButtonReturn) {
+            [alert beginSheetModalForWindow:window completionHandler:^(NSModalResponse _returnCode) {
+                if (_returnCode != NSAlertFirstButtonReturn) {
                     LOGGER_ERROR( "system dialog returned invalid response [%ld]"
-                        , (long)returnCode
+                        , (long)_returnCode
                     );
 
                     return;

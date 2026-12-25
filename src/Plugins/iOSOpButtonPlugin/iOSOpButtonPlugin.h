@@ -12,8 +12,8 @@
 
 + (instancetype)sharedInstance;
 
-- (BOOL)addCommandButton:(NSString *)tabName identifier:(NSString *)identifier title:(NSString *)title handler:(void (^)(void))handler;
-- (BOOL)setCommandTab:(NSString *)tabName layout:(NSString *)layout handler:(void (^)(NSString *, id))handler;
-- (void)removeCommandTab:(NSString *)tabName;
+- (BOOL)addCommandButton:(NSString *)_tabName identifier:(NSString *)_identifier title:(NSString *)_title handler:(void (^)(void))_handler;
+- (BOOL)setCommandTab:(NSString *)_tabName layout:(NSString *)_layout handler:(void (^)(NSString *, id))_handler;
+- (void)removeCommandTab:(NSString *)_tabName;
 
 @end

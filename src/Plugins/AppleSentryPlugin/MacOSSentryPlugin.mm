@@ -74,8 +74,8 @@
         return YES;
     }
 
-    [SentrySDK startWithConfigureOptions:^(SentryOptions * options) {
-        [AppleSentry configureOptions:options dsn:dsn];
+    [SentrySDK startWithConfigureOptions:^(SentryOptions * _options) {
+        [AppleSentry configureOptions:_options dsn:dsn];
     }];
 
     if (m_notificationObserver == nullptr) {

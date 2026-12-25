@@ -45,7 +45,7 @@
     return self;
 }
 
-- (void)performProvider:(void (^)(id<iOSStoreKitProviderInterface> provider))block {
+- (void)performProvider:(void (^)(id<iOSStoreKitProviderInterface> _provider))_block {
     id<iOSStoreKitProviderInterface> provider = self.m_provider;
 
     if (provider == nil) {
@@ -67,15 +67,15 @@
             return;
         }
 
-        block(currentProvider);
+        _block(currentProvider);
     }];
 }
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    MENGINE_UNUSED( application );
-    MENGINE_UNUSED( launchOptions );
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _launchOptions );
 
     return YES;
 }
@@ -100,14 +100,14 @@
 
 #pragma mark - iOSStoreKitInterface
 
-- (void)setProvider:(id<iOSStoreKitProviderInterface>)provider {
-    if (self.m_provider == provider) {
+- (void)setProvider:(id<iOSStoreKitProviderInterface>)_provider {
+    if (self.m_provider == _provider) {
         return;
     }
 
-    self.m_provider = provider;
+    self.m_provider = _provider;
 
-    if (provider == nil) {
+    if (_provider == nil) {
         [self.m_service stop];
 
         return;
@@ -128,29 +128,29 @@
     return YES;
 }
 
-- (void)requestProducts:(NSArray<NSString *> *)consumableIdentifiers nonConsumableIdentifiers:(NSArray<NSString *> *)nonConsumableIdentifiers {
+- (void)requestProducts:(NSArray<NSString *> *)_consumableIdentifiers nonConsumableIdentifiers:(NSArray<NSString *> *)_nonConsumableIdentifiers {
     IOS_LOGGER_MESSAGE( @"request products: %@ %@"
-        , consumableIdentifiers
-        , nonConsumableIdentifiers
+        , _consumableIdentifiers
+        , _nonConsumableIdentifiers
     );
 
-    [self.m_service requestProducts:consumableIdentifiers nonConsumableIdentifiers:nonConsumableIdentifiers];
+    [self.m_service requestProducts:_consumableIdentifiers nonConsumableIdentifiers:_nonConsumableIdentifiers];
 }
 
-- (BOOL)purchaseProduct:(NSString *)productIdentifier accountToken:(NSString *)accountToken {
+- (BOOL)purchaseProduct:(NSString *)_productIdentifier accountToken:(NSString *)_accountToken {
     IOS_LOGGER_MESSAGE( @"purchaseProduct: %@"
-        , productIdentifier
+        , _productIdentifier
     );
 
-    if ([self.m_service purchase:productIdentifier accountToken:accountToken] == NO) {
+    if ([self.m_service purchase:_productIdentifier accountToken:_accountToken] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (void)completeTransactionDelivery:(NSString *)transactionIdentifier successful:(BOOL)successful {
-    [self.m_service completeTransactionDelivery:transactionIdentifier successful:successful];
+- (void)completeTransactionDelivery:(NSString *)_transactionIdentifier successful:(BOOL)_successful {
+    [self.m_service completeTransactionDelivery:_transactionIdentifier successful:_successful];
 }
 
 - (void)restorePurchases {
@@ -159,16 +159,16 @@
     [self.m_service restorePurchases];
 }
 
-- (BOOL)isOwnedProduct:(NSString *)productIdentifier {
-    if ([[iOSStoreKitEntitlements sharedInstance] isPurchased:productIdentifier] == NO) {
+- (BOOL)isOwnedProduct:(NSString *)_productIdentifier {
+    if ([[iOSStoreKitEntitlements sharedInstance] isPurchased:_productIdentifier] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (void)querySubscriptionStatus:(NSString *)productIdentifier {
-    [self.m_service querySubscriptionStatus:productIdentifier];
+- (void)querySubscriptionStatus:(NSString *)_productIdentifier {
+    [self.m_service querySubscriptionStatus:_productIdentifier];
 }
 
 - (BOOL)showManageSubscriptions {
@@ -181,110 +181,110 @@
 
 #pragma mark - MengineStoreKitServiceDelegate
 
-- (void)storeKitProductsResponse:(NSArray<NSDictionary *> *)products invalidIdentifiers:(NSArray<NSString *> *)invalidIdentifiers {
+- (void)storeKitProductsResponse:(NSArray<NSDictionary *> *)_products invalidIdentifiers:(NSArray<NSString *> *)_invalidIdentifiers {
     IOS_LOGGER_MESSAGE( @"products response count: %lu"
-        , (unsigned long)products.count
+        , (unsigned long)_products.count
     );
 
-    if (invalidIdentifiers.count != 0) {
+    if (_invalidIdentifiers.count != 0) {
         IOS_LOGGER_WARNING( @"StoreKit rejected product identifiers: %@"
-            , invalidIdentifiers
+            , _invalidIdentifiers
         );
     }
 
-    if (products.count == 0) {
+    if (_products.count == 0) {
         IOS_LOGGER_WARNING( @"StoreKit returned an empty catalog. Check Product IDs, storefront availability and Paid Apps agreement in App Store Connect." );
     }
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitProductsResponse:products];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitProductsResponse:_products];
     }];
 }
 
-- (void)storeKitProductsFailed:(NSString *)error {
+- (void)storeKitProductsFailed:(NSString *)_error {
     IOS_LOGGER_ERROR( @"products request failed: %@"
-        , error
+        , _error
     );
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitProductsFailed];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitProductsFailed];
     }];
 }
 
-- (void)storeKitTransaction:(NSDictionary *)transaction {
+- (void)storeKitTransaction:(NSDictionary *)_transaction {
     IOS_LOGGER_MESSAGE( @"transaction: %@ product: %@"
-        , transaction[@"transactionId"]
-        , transaction[@"productId"]
+        , _transaction[@"transactionId"]
+        , _transaction[@"productId"]
     );
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitTransaction:transaction];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitTransaction:_transaction];
     }];
 }
 
-- (void)storeKitTransactionFinished:(NSString *)productIdentifier transactionIdentifier:(NSString *)transactionIdentifier {
+- (void)storeKitTransactionFinished:(NSString *)_productIdentifier transactionIdentifier:(NSString *)_transactionIdentifier {
     IOS_LOGGER_MESSAGE( @"finished transaction: %@ product: %@"
-        , transactionIdentifier
-        , productIdentifier
+        , _transactionIdentifier
+        , _productIdentifier
     );
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitTransactionFinished:productIdentifier transactionIdentifier:transactionIdentifier];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitTransactionFinished:_productIdentifier transactionIdentifier:_transactionIdentifier];
     }];
 }
 
-- (void)storeKitRestoreResult:(NSArray<NSDictionary *> *)transactions error:(NSString *)error {
-    if (error != nil) {
+- (void)storeKitRestoreResult:(NSArray<NSDictionary *> *)_transactions error:(NSString *)_error {
+    if (_error != nil) {
         IOS_LOGGER_ERROR( @"restore purchases failed: %@"
-            , error
+            , _error
         );
     } else {
         IOS_LOGGER_MESSAGE( @"restore purchases finished" );
     }
 
-    BOOL successful = error == nil;
+    BOOL successful = _error == nil;
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitRestoreResult:transactions successful:successful];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitRestoreResult:_transactions successful:successful];
     }];
 }
 
-- (void)storeKitPurchaseCancelled:(NSString *)productIdentifier {
+- (void)storeKitPurchaseCancelled:(NSString *)_productIdentifier {
     IOS_LOGGER_MESSAGE( @"purchase cancelled: %@"
-        , productIdentifier
+        , _productIdentifier
     );
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitPurchaseCancelled:productIdentifier];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitPurchaseCancelled:_productIdentifier];
     }];
 }
 
-- (void)storeKitPurchasePending:(NSString *)productIdentifier {
+- (void)storeKitPurchasePending:(NSString *)_productIdentifier {
     IOS_LOGGER_MESSAGE( @"purchase pending: %@"
-        , productIdentifier
+        , _productIdentifier
     );
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitPurchasePending:productIdentifier];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitPurchasePending:_productIdentifier];
     }];
 }
 
-- (void)storeKitPurchaseFailed:(NSString *)productIdentifier error:(NSString *)error {
+- (void)storeKitPurchaseFailed:(NSString *)_productIdentifier error:(NSString *)_error {
     IOS_LOGGER_ERROR( @"purchase failed: %@ error: %@"
-        , productIdentifier
-        , error
+        , _productIdentifier
+        , _error
     );
 
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitPurchaseFailed:productIdentifier];
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitPurchaseFailed:_productIdentifier];
     }];
 }
 
-- (void)storeKitEntitlements:(NSDictionary<NSString *, NSNumber *> *)entitlements {
+- (void)storeKitEntitlements:(NSDictionary<NSString *, NSNumber *> *)_entitlements {
     iOSStoreKitEntitlements * storage = [iOSStoreKitEntitlements sharedInstance];
 
-    for (NSString * productIdentifier in entitlements) {
-        BOOL owned = [entitlements[productIdentifier] boolValue];
+    for (NSString * productIdentifier in _entitlements) {
+        BOOL owned = [_entitlements[productIdentifier] boolValue];
 
         if (owned == YES) {
             [storage add:productIdentifier];
@@ -292,15 +292,15 @@
             [storage remove:productIdentifier];
         }
 
-        [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-            [provider onStoreKitEntitlementChanged:productIdentifier owned:owned];
+        [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+            [_provider onStoreKitEntitlementChanged:productIdentifier owned:owned];
         }];
     }
 }
 
-- (void)storeKitSubscriptionStatus:(NSString *)productIdentifier status:(NSDictionary *)status {
-    [self performProvider:^(id<iOSStoreKitProviderInterface> provider) {
-        [provider onStoreKitSubscriptionStatus:productIdentifier status:status];
+- (void)storeKitSubscriptionStatus:(NSString *)_productIdentifier status:(NSDictionary *)_status {
+    [self performProvider:^(id<iOSStoreKitProviderInterface> _provider) {
+        [_provider onStoreKitSubscriptionStatus:_productIdentifier status:_status];
     }];
 }
 

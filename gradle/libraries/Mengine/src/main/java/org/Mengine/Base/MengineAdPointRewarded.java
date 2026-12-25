@@ -15,28 +15,28 @@ public class MengineAdPointRewarded extends MengineAdPointBase {
 
     protected MengineAdFrequency m_frequency;
 
-    MengineAdPointRewarded(@NonNull String name, @NonNull JSONObject values) {
-        super(name, values);
+    MengineAdPointRewarded(@NonNull String _name, @NonNull JSONObject _values) {
+        super(_name, _values);
 
-        m_showLimit = this.parseAdPointInteger(values, "trigger_show_limit", false, DEFAULT_SHOW_LIMIT, -1, null);
-        m_showTimeout = this.parseAdPointTime(values, "trigger_show_timeout", false, DEFAULT_SHOW_TIMEOUT, 1L, null);
+        m_showLimit = this.parseAdPointInteger(_values, "trigger_show_limit", false, DEFAULT_SHOW_LIMIT, -1, null);
+        m_showTimeout = this.parseAdPointTime(_values, "trigger_show_timeout", false, DEFAULT_SHOW_TIMEOUT, 1L, null);
     }
 
-    public void setFrequency(@NonNull MengineAdFrequency frequency) {
-        m_frequency = frequency;
+    public void setFrequency(@NonNull MengineAdFrequency _frequency) {
+        m_frequency = _frequency;
     }
 
     public MengineAdFrequency getFrequency() {
         return m_frequency;
     }
 
-    public boolean canOfferAd(@NonNull MengineApplication application) {
+    public boolean canOfferAd(@NonNull MengineApplication _application) {
         if (BuildConfig.DEBUG == true) {
-            if (MengineUtils.hasOption(application, "adservice.always_rewarded_point") == true) {
+            if (MengineUtils.hasOption(_application, "adservice.always_rewarded_point") == true) {
                 return true;
             }
 
-            if (MengineUtils.hasOption(application, "adservice.always_rewarded_point." + m_name) == true) {
+            if (MengineUtils.hasOption(_application, "adservice.always_rewarded_point." + m_name) == true) {
                 return true;
             }
         }
@@ -50,13 +50,13 @@ public class MengineAdPointRewarded extends MengineAdPointBase {
         return hasQuota;
     }
 
-    public boolean canYouShowAd(@NonNull MengineApplication application) {
+    public boolean canYouShowAd(@NonNull MengineApplication _application) {
         if (BuildConfig.DEBUG == true) {
-            if (MengineUtils.hasOption(application, "adservice.always_rewarded_point") == true) {
+            if (MengineUtils.hasOption(_application, "adservice.always_rewarded_point") == true) {
                 return true;
             }
 
-            if (MengineUtils.hasOption(application, "adservice.always_rewarded_point." + m_name) == true) {
+            if (MengineUtils.hasOption(_application, "adservice.always_rewarded_point." + m_name) == true) {
                 return true;
             }
         }

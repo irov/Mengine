@@ -6,6 +6,6 @@
 
 @protocol iOSPluginAdRevenueDelegateInterface <NSObject>
 
-- (void)onAdRevenue:(iOSAdRevenueParam *)revenue;
+- (void)onAdRevenue:(iOSAdRevenueParam *)_revenue;
 
 @end

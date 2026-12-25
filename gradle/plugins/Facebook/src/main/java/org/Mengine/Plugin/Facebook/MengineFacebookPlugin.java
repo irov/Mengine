@@ -70,26 +70,26 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
     private volatile boolean m_attributionAllowed;
 
-    private void activateAppEvents(@NonNull MengineApplication application) {
+    private void activateAppEvents(@NonNull MengineApplication _application) {
         if (m_appEventsActivated == true) {
             return;
         }
 
         try {
-            AppEventsLogger.activateApp(application);
+            AppEventsLogger.activateApp(_application);
             m_appEventsActivated = true;
         } catch (final Exception e) {
             this.logException(e, Map.of());
         }
     }
 
-    private void updateTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean attributionAllowed = tcParam.getConsentAttribution();
+    private void updateTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean attributionAllowed = _tcParam.getConsentAttribution();
 
         FacebookSdk.setAdvertiserIDCollectionEnabled(attributionAllowed);
         FacebookSdk.setAutoLogAppEventsEnabled(attributionAllowed);
 
-        boolean CCPADoNotSell = tcParam.isCCPADoNotSell();
+        boolean CCPADoNotSell = _tcParam.isCCPADoNotSell();
 
         if (CCPADoNotSell == true) {
             FacebookSdk.setDataProcessingOptions(new String[] { "LDU" }, 0, 0);
@@ -104,12 +104,12 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             return;
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
         if (userId != null) {
             AppEventsLogger.setUserID(userId);
         }
 
-        this.activateAppEvents(application);
+        this.activateAppEvents(_application);
 
         if (m_pushToken != null) {
             AppEventsLogger.setPushNotificationsRegistrationId(m_pushToken);
@@ -118,23 +118,23 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         m_attributionAllowed = true;
     }
 
-    private void updatePushToken(String token) {
-        m_pushToken = token;
+    private void updatePushToken(String _token) {
+        m_pushToken = _token;
 
         if (m_attributionAllowed == false) {
             return;
         }
 
-        AppEventsLogger.setPushNotificationsRegistrationId(token);
+        AppEventsLogger.setPushNotificationsRegistrationId(_token);
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         this.logInfo("Facebook SDK version: %s", FacebookSdk.getSdkVersion());
 
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
-        this.updateTransparencyConsent(application, tcParam);
+        this.updateTransparencyConsent(_application, tcParam);
 
         if (BuildConfig.DEBUG == true) {
             FacebookSdk.setIsDebugEnabled(true);
@@ -143,12 +143,12 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             FacebookSdk.addLoggingBehavior(LoggingBehavior.DEVELOPER_ERRORS);
         }
 
-        AppEventsLogger logger = AppEventsLogger.newLogger(application);
+        AppEventsLogger logger = AppEventsLogger.newLogger(_application);
         m_logger = logger;
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         if (m_logger != null) {
             if (m_attributionAllowed == true) {
                 m_logger.flush();
@@ -162,14 +162,14 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
-        LoginManager.getInstance().retrieveLoginStatus(activity, new LoginStatusCallback() {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
+        LoginManager.getInstance().retrieveLoginStatus(_activity, new LoginStatusCallback() {
             @Override
-            public void onCompleted(@NonNull AccessToken accessToken) {
+            public void onCompleted(@NonNull AccessToken _accessToken) {
                 MengineFacebookPlugin.this.logInfo("retrieve login [onCompleted] application: %s user: %s token: %s"
-                    , accessToken.getApplicationId()
-                    , accessToken.getUserId()
-                    , MengineUtils.getRedactedValue(accessToken.getToken())
+                    , _accessToken.getApplicationId()
+                    , _accessToken.getUserId()
+                    , MengineUtils.getRedactedValue(_accessToken.getToken())
                 );
 
                 MengineFacebookPlugin.this.activateSemaphore("FacebookRetrieveLoginCompleted");
@@ -181,21 +181,21 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             }
 
             @Override
-            public void onError(@NonNull Exception e) {
-                MengineFacebookPlugin.this.logException(e, Map.of());
+            public void onError(@NonNull Exception _e) {
+                MengineFacebookPlugin.this.logException(_e, Map.of());
             }
         });
 
         m_accessTokenTracker = new AccessTokenTracker() {
             @Override
-            protected void onCurrentAccessTokenChanged(AccessToken oldToken, AccessToken newToken) {
+            protected void onCurrentAccessTokenChanged(AccessToken _oldToken, AccessToken _newToken) {
                 MengineFacebookPlugin.this.logInfo("onCurrentAccessTokenChanged old token: %s new token: %s"
-                    , oldToken != null ? MengineUtils.getRedactedValue(oldToken.getToken()) : "[null]"
-                    , newToken != null ? MengineUtils.getRedactedValue(newToken.getToken()) : "[null]"
+                    , _oldToken != null ? MengineUtils.getRedactedValue(_oldToken.getToken()) : "[null]"
+                    , _newToken != null ? MengineUtils.getRedactedValue(_newToken.getToken()) : "[null]"
                 );
 
-                String oldTokenString = oldToken != null ? oldToken.getToken() : "";
-                String newTokenString = newToken != null ? newToken.getToken() : "";
+                String oldTokenString = _oldToken != null ? _oldToken.getToken() : "";
+                String newTokenString = _newToken != null ? _newToken.getToken() : "";
 
                 MengineFacebookPlugin.this.nativeCall("onFacebookCurrentAccessTokenChanged", oldTokenString, newTokenString);
             }
@@ -205,10 +205,10 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
         m_profileTracker = new ProfileTracker() {
             @Override
-            protected void onCurrentProfileChanged(Profile oldProfile, Profile newProfile) {
+            protected void onCurrentProfileChanged(Profile _oldProfile, Profile _newProfile) {
                 MengineFacebookPlugin.this.logInfo("onCurrentProfileChanged old profile: %s new profile: %s"
-                    , oldProfile != null ? oldProfile.getId() : "null"
-                    , newProfile != null ? newProfile.getId() : "null"
+                    , _oldProfile != null ? _oldProfile.getId() : "null"
+                    , _newProfile != null ? _newProfile.getId() : "null"
                 );
 
                 MengineFacebookPlugin.this.nativeCall("onFacebookCurrentProfileChanged");
@@ -221,10 +221,10 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
         LoginManager.getInstance().registerCallback(m_facebookCallbackManager, new FacebookCallback<>() {
             @Override
-            public void onSuccess(LoginResult loginResult) {
+            public void onSuccess(LoginResult _loginResult) {
                 Profile.fetchProfileForCurrentAccessToken();
 
-                AccessToken accessToken = loginResult.getAccessToken();
+                AccessToken accessToken = _loginResult.getAccessToken();
 
                 MengineFacebookPlugin.this.logInfo("login [onSuccess] application: %s user: %s token: %s"
                     , accessToken.getApplicationId()
@@ -245,18 +245,18 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             }
 
             @Override
-            public void onError(@NonNull FacebookException e) {
-                MengineFacebookPlugin.this.logException(e, Map.of());
+            public void onError(@NonNull FacebookException _e) {
+                MengineFacebookPlugin.this.logException(_e, Map.of());
 
                 AccessToken.setCurrentAccessToken(null);
 
-                MengineFacebookPlugin.this.nativeCall("onFacebookLoginError", ERROR_CODE_UNKNOWN, e);
+                MengineFacebookPlugin.this.nativeCall("onFacebookLoginError", ERROR_CODE_UNKNOWN, _e);
             }
         });
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         if (m_accessTokenTracker != null) {
             m_accessTokenTracker.stopTracking();
             m_accessTokenTracker = null;
@@ -274,23 +274,23 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onActivityResultBefore(@NonNull MengineActivity activity, int requestCode, int resultCode, Intent data) {
+    public void onActivityResultBefore(@NonNull MengineActivity _activity, int _requestCode, int _resultCode, Intent _data) {
         if (m_facebookCallbackManager != null) {
-            m_facebookCallbackManager.onActivityResult(requestCode, resultCode, data);
+            m_facebookCallbackManager.onActivityResult(_requestCode, _resultCode, _data);
         }
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         if (m_attributionAllowed == false) {
             return;
         }
 
-        AppEventsLogger.setUserID(newUserId);
+        AppEventsLogger.setUserID(_newUserId);
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         LoginManager.getInstance().logOut();
 
         AccessToken.setCurrentAccessToken(null);
@@ -302,31 +302,31 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onMengineChangePushToken(@NonNull MengineApplication application, String token) {
-        this.updatePushToken(token);
+    public void onMengineChangePushToken(@NonNull MengineApplication _application, String _token) {
+        this.updatePushToken(_token);
     }
 
-    private void updateBundle(@NonNull Bundle bundle, @NonNull Map<String, Object> parameters) {
-        for (Map.Entry<String, Object> entry : parameters.entrySet()) {
+    private void updateBundle(@NonNull Bundle _bundle, @NonNull Map<String, Object> _parameters) {
+        for (Map.Entry<String, Object> entry : _parameters.entrySet()) {
             String name = entry.getKey();
             Object value = entry.getValue();
 
             if (value == null) {
-                bundle.putString(name, null);
+                _bundle.putString(name, null);
             } else if (value instanceof Boolean) {
                 if ((Boolean)value == true) {
-                    bundle.putLong(name, 1);
+                    _bundle.putLong(name, 1);
                 } else {
-                    bundle.putLong(name, 0);
+                    _bundle.putLong(name, 0);
                 }
             } else if (value instanceof Integer) {
-                bundle.putInt(name, (Integer)value);
+                _bundle.putInt(name, (Integer)value);
             } else if (value instanceof Long) {
-                bundle.putLong(name, (Long)value);
+                _bundle.putLong(name, (Long)value);
             } else if (value instanceof Double) {
-                bundle.putDouble(name, (Double)value);
+                _bundle.putDouble(name, (Double)value);
             } else if (value instanceof String) {
-                bundle.putString(name, (String)value);
+                _bundle.putString(name, (String)value);
             } else {
                 this.logError("[ERROR] unsupported parameter: %s class: %s"
                     , value
@@ -337,7 +337,7 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
+    public void onMengineAnalyticsEvent(@NonNull MengineApplication _application, @NonNull MengineParamAnalyticsEvent _param) {
         if (m_attributionAllowed == false) {
             return;
         }
@@ -348,20 +348,20 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             return;
         }
 
-        if (param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
+        if (_param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
             return;
         }
 
         Bundle bundle = new Bundle();
 
-        this.updateBundle(bundle, param.ANALYTICS_BASES);
-        this.updateBundle(bundle, param.ANALYTICS_PARAMETERS);
+        this.updateBundle(bundle, _param.ANALYTICS_BASES);
+        this.updateBundle(bundle, _param.ANALYTICS_PARAMETERS);
 
-        logger.logEvent(param.ANALYTICS_NAME, bundle);
+        logger.logEvent(_param.ANALYTICS_NAME, bundle);
     }
 
     @Override
-    public void onMengineAnalyticsFlush(@NonNull MengineApplication application) {
+    public void onMengineAnalyticsFlush(@NonNull MengineApplication _application) {
         if (m_attributionAllowed == false) {
             return;
         }
@@ -376,8 +376,8 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     }
 
     @Override
-    public void onMengineRemoteMessageNewToken(@NonNull MengineApplication application, String token) {
-        this.updatePushToken(token);
+    public void onMengineRemoteMessageNewToken(@NonNull MengineApplication _application, String _token) {
+        this.updatePushToken(_token);
     }
 
     public boolean isLoggedIn() {
@@ -410,7 +410,7 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         return token;
     }
     
-    public void performLogin(List<String> permissions) {
+    public void performLogin(List<String> _permissions) {
         MengineActivity activity = this.getMengineActivity();
 
         if (activity == null) {
@@ -422,25 +422,25 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         }
 
         this.logInfo("performLogin permissions: %s"
-            , permissions
+            , _permissions
         );
 
-        LoginManager.getInstance().logInWithReadPermissions(activity, m_facebookCallbackManager, permissions);
+        LoginManager.getInstance().logInWithReadPermissions(activity, m_facebookCallbackManager, _permissions);
     }
 
-    private boolean checkValidAccessToken(AccessToken accessToken, String errorMethod) {
-        if (accessToken == null) {
+    private boolean checkValidAccessToken(AccessToken _accessToken, String _errorMethod) {
+        if (_accessToken == null) {
             this.logInfo("is not logged in");
 
-            this.nativeCall(errorMethod, ERROR_CODE_LOGGED_OUT, new RuntimeException("is not logged in"));
+            this.nativeCall(_errorMethod, ERROR_CODE_LOGGED_OUT, new RuntimeException("is not logged in"));
 
             return false;
         }
 
-        if (accessToken.isExpired() == true) {
+        if (_accessToken.isExpired() == true) {
             this.logInfo("is expired");
 
-            this.nativeCall(errorMethod, ERROR_CODE_EXPIRED, new RuntimeException("is expired"));
+            this.nativeCall(_errorMethod, ERROR_CODE_EXPIRED, new RuntimeException("is expired"));
 
             return false;
         }
@@ -460,10 +460,10 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         this.buildEvent("mng_fb_logout")
             .log();
 
-        GraphRequest request = new GraphRequest(accessToken, "/me/permissions/", null, HttpMethod.DELETE, graphResponse -> {
+        GraphRequest request = new GraphRequest(accessToken, "/me/permissions/", null, HttpMethod.DELETE, _graphResponse -> {
             this.logInfo("GraphRequest DELETE onCompleted");
 
-            if (graphResponse == null) {
+            if (_graphResponse == null) {
                 this.logError("[ERROR] GraphRequest DELETE returned null response");
 
                 this.nativeCall("onFacebookLogoutError", ERROR_CODE_UNKNOWN, new RuntimeException("null response"));
@@ -471,7 +471,7 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
                 return;
             }
 
-            FacebookRequestError responseError = graphResponse.getError();
+            FacebookRequestError responseError = _graphResponse.getError();
 
             if (responseError != null) {
                 int errorCode = responseError.getErrorCode();
@@ -506,8 +506,8 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             return;
         }
 
-        GraphRequest request = GraphRequest.newMeRequest(accessToken, (object, response) -> {
-            if (response == null) {
+        GraphRequest request = GraphRequest.newMeRequest(accessToken, (_object, _response) -> {
+            if (_response == null) {
                 this.logError("[ERROR] GraphRequest newMeRequest returned null response");
 
                 this.nativeCall("onFacebookUserFetchError", ERROR_CODE_UNKNOWN, new RuntimeException("null response"));
@@ -516,11 +516,11 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             }
 
             this.logInfo("GraphRequest new Me request completed object: %s response: %s"
-                , object
-                , response.getRawResponse()
+                , _object
+                , _response.getRawResponse()
             );
 
-            FacebookRequestError responseError = response.getError();
+            FacebookRequestError responseError = _response.getError();
 
             if (responseError != null) {
                 int errorCode = responseError.getErrorCode();
@@ -538,7 +538,7 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
                 return;
             }
 
-            String objectString = object != null ? MengineUtils.jsonStringFromJSONObject(object) : "";
+            String objectString = _object != null ? MengineUtils.jsonStringFromJSONObject(_object) : "";
 
             if (objectString == null) {
                 this.nativeCall("onFacebookUserFetchError", ERROR_CODE_UNKNOWN, new IllegalStateException("Cannot serialize Facebook user"));
@@ -546,7 +546,7 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
                 return;
             }
 
-            String responseString = response.toString();
+            String responseString = _response.toString();
 
             this.nativeCall("onFacebookUserFetchSuccess", objectString, responseString);
         });
@@ -557,11 +557,11 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         request.executeAsync();
     }
     
-    public void shareLink(String link, String hashtag, String quote) {
+    public void shareLink(String _link, String _hashtag, String _quote) {
         this.logInfo("shareLink link: %s hashtag: %s quote: %s"
-            , link
-            , hashtag
-            , quote
+            , _link
+            , _hashtag
+            , _quote
         );
 
         MengineActivity activity = this.getMengineActivity();
@@ -583,26 +583,26 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         }
 
         this.buildEvent("mng_fb_share_link")
-            .addParameterString("url", link)
-            .addParameterString("hashtag", hashtag)
-            .addParameterString("quote", quote)
+            .addParameterString("url", _link)
+            .addParameterString("hashtag", _hashtag)
+            .addParameterString("quote", _quote)
             .log();
 
         ShareDialog shareDialog = new ShareDialog(activity);
 
         shareDialog.registerCallback(m_facebookCallbackManager, new FacebookCallback<>() {
             @Override
-            public void onSuccess(Sharer.Result result) {
-                String postId = result.getPostId() != null ? result.getPostId() : "";
+            public void onSuccess(Sharer.Result _result) {
+                String postId = _result.getPostId() != null ? _result.getPostId() : "";
 
                 MengineFacebookPlugin.this.logInfo("shareLink success postId: %s"
                     , postId
                 );
 
                 MengineFacebookPlugin.this.buildEvent("mng_fb_share_link_success")
-                    .addParameterString("url", link)
-                    .addParameterString("hashtag", hashtag)
-                    .addParameterString("quote", quote)
+                    .addParameterString("url", _link)
+                    .addParameterString("hashtag", _hashtag)
+                    .addParameterString("quote", _quote)
                     .addParameterString("postId", postId)
                     .log();
 
@@ -614,53 +614,53 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
                 MengineFacebookPlugin.this.logInfo("shareLink cancel");
 
                 MengineFacebookPlugin.this.buildEvent("mng_fb_share_link_cancel")
-                    .addParameterString("url", link)
-                    .addParameterString("hashtag", hashtag)
-                    .addParameterString("quote", quote)
+                    .addParameterString("url", _link)
+                    .addParameterString("hashtag", _hashtag)
+                    .addParameterString("quote", _quote)
                     .log();
 
                 MengineFacebookPlugin.this.nativeCall("onFacebookShareCancel");
             }
 
             @Override
-            public void onError(@NonNull FacebookException e) {
-                MengineFacebookPlugin.this.logException(e, Map.of(
-                    "url", link,
-                    "hashtag", hashtag,
-                    "quote", quote
+            public void onError(@NonNull FacebookException _e) {
+                MengineFacebookPlugin.this.logException(_e, Map.of(
+                    "url", _link,
+                    "hashtag", _hashtag,
+                    "quote", _quote
                 ));
 
                 MengineFacebookPlugin.this.buildEvent("mng_fb_share_link_error")
-                    .addParameterString("url", link)
-                    .addParameterString("hashtag", hashtag)
-                    .addParameterString("quote", quote)
-                    .addParameterException("exception", e)
+                    .addParameterString("url", _link)
+                    .addParameterString("hashtag", _hashtag)
+                    .addParameterString("quote", _quote)
+                    .addParameterException("exception", _e)
                     .log();
 
-                MengineFacebookPlugin.this.nativeCall("onFacebookShareError", ERROR_CODE_UNKNOWN, e);
+                MengineFacebookPlugin.this.nativeCall("onFacebookShareError", ERROR_CODE_UNKNOWN, _e);
             }
         });
 
-        Uri contentUrl = Uri.parse(link);
+        Uri contentUrl = Uri.parse(_link);
 
         ShareHashtag shareHashtag = new ShareHashtag.Builder()
-            .setHashtag(hashtag)
+            .setHashtag(_hashtag)
             .build();
 
         ShareLinkContent linkContent = new ShareLinkContent.Builder()
             .setContentUrl(contentUrl)
             .setShareHashtag(shareHashtag)
-            .setQuote(quote)
+            .setQuote(_quote)
             .build();
 
         shareDialog.show(linkContent);
     }
 
-    protected void getProfileUserPictureLinkWithAccessToken(AccessToken accessToken, final String user_id, final String typeParameter) {
-        String graphPath = "/" + user_id + "/picture";
+    protected void getProfileUserPictureLinkWithAccessToken(AccessToken _accessToken, final String _userId, final String _typeParameter) {
+        String graphPath = "/" + _userId + "/picture";
 
-        GraphRequest request = GraphRequest.newGraphPathRequest(accessToken, graphPath, response -> {
-            FacebookRequestError error = response.getError();
+        GraphRequest request = GraphRequest.newGraphPathRequest(_accessToken, graphPath, _response -> {
+            FacebookRequestError error = _response.getError();
 
             if (error != null) {
                 String errorMessage = error.getErrorMessage();
@@ -675,12 +675,12 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
                 return;
             }
 
-            JSONObject responseObject = response.getJSONObject();
+            JSONObject responseObject = _response.getJSONObject();
 
             if (responseObject == null) {
                 this.logError("[ERROR] profile user picture link: %s invalid response: %s"
                     , graphPath
-                    , response
+                    , _response
                 );
 
                 this.nativeCall("onFacebookProfilePictureLinkGetError", ERROR_CODE_UNKNOWN, new RuntimeException("invalid response"));
@@ -705,23 +705,23 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             }
 
             this.logInfo("request profile user: %s picture link completed: %s"
-                , user_id
+                , _userId
                 , pictureURL
             );
 
-            this.nativeCall("onFacebookProfilePictureLinkGetSuccess", user_id, pictureURL);
+            this.nativeCall("onFacebookProfilePictureLinkGetSuccess", _userId, pictureURL);
         });
 
         Bundle parameters = new Bundle();
         parameters.putBoolean("redirect", false);
-        parameters.putString("type", typeParameter);
+        parameters.putString("type", _typeParameter);
         request.setParameters(parameters);
         request.executeAsync();
     }
 
-    public void getProfilePictureLink(final String typeParameter) {
+    public void getProfilePictureLink(final String _typeParameter) {
         this.logInfo("getProfilePictureLink typeParameter: %s"
-            , typeParameter
+            , _typeParameter
         );
 
         AccessToken accessToken = AccessToken.getCurrentAccessToken();
@@ -732,16 +732,16 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
         String userId = accessToken.getUserId();
 
-        this.getProfileUserPictureLinkWithAccessToken(accessToken, userId, typeParameter);
+        this.getProfileUserPictureLinkWithAccessToken(accessToken, userId, _typeParameter);
     }
     
-    public void getProfileUserPictureLink(final String user_id, final String typeParameter) {
+    public void getProfileUserPictureLink(final String _userId, final String _typeParameter) {
         this.logInfo("getProfileUserPictureLink user_id: %s typeParameter: %s"
-            , user_id
-            , typeParameter
+            , _userId
+            , _typeParameter
         );
 
-        if (user_id.isEmpty() == true) {
+        if (_userId.isEmpty() == true) {
             this.logWarning("user_id is empty");
 
             this.nativeCall("onFacebookProfilePictureLinkGetError", ERROR_CODE_INVALID_PARAMETER, new RuntimeException("user_id is empty"));
@@ -755,16 +755,16 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             return;
         }
 
-        this.getProfileUserPictureLinkWithAccessToken(accessToken, user_id, typeParameter);
+        this.getProfileUserPictureLinkWithAccessToken(accessToken, _userId, _typeParameter);
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        this.updateTransparencyConsent(application, tcParam);
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        this.updateTransparencyConsent(_application, _tcParam);
     }
 
     @Override
-    public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+    public void onMengineAdRevenue(@NonNull MengineApplication _application, @NonNull MengineParamAdRevenue _revenue) {
         if (m_attributionAllowed == false) {
             return;
         }
@@ -776,9 +776,9 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         }
 
         Bundle params = new Bundle();
-        params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, revenue.ADREVENUE_REVENUE_CURRENCY);
-        params.putString(AppEventsConstants.EVENT_PARAM_AD_TYPE, revenue.ADREVENUE_FORMAT.getName());
+        params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, _revenue.ADREVENUE_REVENUE_CURRENCY);
+        params.putString(AppEventsConstants.EVENT_PARAM_AD_TYPE, _revenue.ADREVENUE_FORMAT.getName());
 
-        logger.logEvent(AppEventsConstants.EVENT_NAME_AD_IMPRESSION, revenue.ADREVENUE_REVENUE_VALUE, params);
+        logger.logEvent(AppEventsConstants.EVENT_NAME_AD_IMPRESSION, _revenue.ADREVENUE_REVENUE_VALUE, params);
     }
 }

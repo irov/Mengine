@@ -56,8 +56,8 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
     private boolean m_activated = false;
 
     @Override
-    public void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+    public void onAppInit(@NonNull MengineApplication _application, boolean _isMainProcess) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
         if (tcParam.isPending() == true) {
             this.logInfo("activation postponed: transparency consent pending");
@@ -65,10 +65,10 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             return;
         }
 
-        this.onMengineTransparencyConsent(application, tcParam);
+        this.onMengineTransparencyConsent(_application, tcParam);
     }
 
-    private void activateAppMetrica(@NonNull MengineApplication application) {
+    private void activateAppMetrica(@NonNull MengineApplication _application) {
         String MengineAppMetricaPlugin_ApiKey = this.getResourceString(METADATA_API_KEY);
 
         this.logInfo("%s: %s"
@@ -76,7 +76,7 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             , MengineUtils.getRedactedValue(MengineAppMetricaPlugin_ApiKey)
         );
 
-        String AppVersion = application.getVersionName();
+        String AppVersion = _application.getVersionName();
 
         boolean MengineAppMetricaPlugin_CrashReporting = this.getResourceBoolean(METADATA_CRASH_REPORTING);
         boolean MengineAppMetricaPlugin_NativeCrashReporting = this.getResourceBoolean(METADATA_NATIVE_CRASH_REPORTING);
@@ -104,17 +104,17 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
 
         AppMetricaConfig config = builder.build();
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
         AppMetrica.activate(context, config);
-        AppMetrica.enableActivityAutoTracking(application);
+        AppMetrica.enableActivityAutoTracking(_application);
 
         m_activated = true;
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean analyticsAllowed = tcParam.getConsentAnalyticsWithTCF();
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean analyticsAllowed = _tcParam.getConsentAnalyticsWithTCF();
 
         this.logInfo("consent ANALYTICS_STORAGE: %s"
             , analyticsAllowed
@@ -133,7 +133,7 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
         if (m_activated == true) {
             AppMetrica.setDataSendingEnabled(true);
         } else {
-            this.activateAppMetrica(application);
+            this.activateAppMetrica(_application);
 
             // The activity is resumed before the player answers, the SDK has missed it.
             MengineActivity activity = MengineActivity.INSTANCE;
@@ -143,33 +143,33 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             }
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
         AppMetrica.setUserProfileID(userId);
 
         m_analyticsAllowed = true;
     }
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         if (m_analyticsAllowed == false) {
             return;
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
         AppMetrica.setUserProfileID(userId);
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         if (m_analyticsAllowed == false) {
             return;
         }
 
-        AppMetrica.setUserProfileID(newUserId);
+        AppMetrica.setUserProfileID(_newUserId);
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         if (m_activated == false) {
             return;
         }
@@ -179,25 +179,25 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
     }
 
     @Override
-    public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
+    public void onMengineAnalyticsEvent(@NonNull MengineApplication _application, @NonNull MengineParamAnalyticsEvent _param) {
         if (m_analyticsAllowed == false) {
             return;
         }
 
-        if (param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
+        if (_param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
             return;
         }
 
         Map<String, Object> params = new HashMap<>();
 
-        params.putAll(param.ANALYTICS_BASES);
-        params.putAll(param.ANALYTICS_PARAMETERS);
+        params.putAll(_param.ANALYTICS_BASES);
+        params.putAll(_param.ANALYTICS_PARAMETERS);
 
-        AppMetrica.reportEvent(param.ANALYTICS_NAME, params);
+        AppMetrica.reportEvent(_param.ANALYTICS_NAME, params);
     }
 
     @Override
-    public void onMengineAnalyticsFlush(@NonNull MengineApplication application) {
+    public void onMengineAnalyticsFlush(@NonNull MengineApplication _application) {
         if (m_analyticsAllowed == false) {
             return;
         }
@@ -205,20 +205,20 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
         AppMetrica.sendEventsBuffer();
     }
 
-    private static AdType getYandexAdType(MengineAdFormat adType) {
-        if (adType == MengineAdFormat.ADFORMAT_BANNER) {
+    private static AdType getYandexAdType(MengineAdFormat _adType) {
+        if (_adType == MengineAdFormat.ADFORMAT_BANNER) {
             return AdType.BANNER;
-        } else if (adType == MengineAdFormat.ADFORMAT_LEADER) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_LEADER) {
             return AdType.BANNER;
-        } else if (adType == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
             return AdType.INTERSTITIAL;
-        } else if (adType == MengineAdFormat.ADFORMAT_REWARDED) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_REWARDED) {
             return AdType.REWARDED;
-        } else if (adType == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
             return AdType.REWARDED;
-        } else if (adType == MengineAdFormat.ADFORMAT_MREC) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_MREC) {
             return AdType.MREC;
-        } else if (adType == MengineAdFormat.ADFORMAT_NATIVE) {
+        } else if (_adType == MengineAdFormat.ADFORMAT_NATIVE) {
             return AdType.NATIVE;
         }
 
@@ -226,20 +226,20 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
     }
 
     @Override
-    public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+    public void onMengineAdRevenue(@NonNull MengineApplication _application, @NonNull MengineParamAdRevenue _revenue) {
         if (m_analyticsAllowed == false) {
             return;
         }
 
-        MengineAdMediation mediation = revenue.ADREVENUE_MEDIATION;
-        String networkName = revenue.ADREVENUE_NETWORK;
-        MengineAdFormat adFormat = revenue.ADREVENUE_FORMAT;
+        MengineAdMediation mediation = _revenue.ADREVENUE_MEDIATION;
+        String networkName = _revenue.ADREVENUE_NETWORK;
+        MengineAdFormat adFormat = _revenue.ADREVENUE_FORMAT;
         AdType YandexAdType = MengineAppMetricaPlugin.getYandexAdType(adFormat);
-        String adUnitId = revenue.ADREVENUE_ADUNITID;
-        String placement = revenue.ADREVENUE_PLACEMENT;
-        double revenueValue = revenue.ADREVENUE_REVENUE_VALUE;
-        String revenuePrecision = revenue.ADREVENUE_REVENUE_PRECISION;
-        String revenueCurrency = revenue.ADREVENUE_REVENUE_CURRENCY;
+        String adUnitId = _revenue.ADREVENUE_ADUNITID;
+        String placement = _revenue.ADREVENUE_PLACEMENT;
+        double revenueValue = _revenue.ADREVENUE_REVENUE_VALUE;
+        String revenuePrecision = _revenue.ADREVENUE_REVENUE_PRECISION;
+        String revenueCurrency = _revenue.ADREVENUE_REVENUE_CURRENCY;
 
         Currency currency = Currency.getInstance(revenueCurrency);
 
@@ -255,7 +255,7 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
     }
 
     @Override
-    public void onMengineCaughtException(@NonNull MengineApplication application, Throwable throwable) {
+    public void onMengineCaughtException(@NonNull MengineApplication _application, Throwable _throwable) {
         if (BuildConfig.DEBUG == true) {
             return;
         }
@@ -264,11 +264,11 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             return;
         }
 
-        AppMetrica.reportError("Exception", throwable);
+        AppMetrica.reportError("Exception", _throwable);
     }
 
     @Override
-    public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
+    public void onMengineLog(@NonNull MengineApplication _application, @NonNull MengineParamLoggerMessage _message) {
         if (BuildConfig.DEBUG == true) {
             return;
         }
@@ -277,16 +277,16 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             return;
         }
 
-        switch (message.MESSAGE_LEVEL) {
+        switch (_message.MESSAGE_LEVEL) {
             case MengineLog.LM_ERROR:
             case MengineLog.LM_FATAL:
-                AppMetrica.reportError(message.MESSAGE_CATEGORY.toString(), message.MESSAGE_DATA);
+                AppMetrica.reportError(_message.MESSAGE_CATEGORY.toString(), _message.MESSAGE_DATA);
                 break;
         }
     }
 
     @Override
-    public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
+    public void onMengineException(@NonNull MengineApplication _application, @NonNull MengineParamLoggerException _exception) {
         if (BuildConfig.DEBUG == true) {
             return;
         }
@@ -295,6 +295,6 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             return;
         }
 
-        AppMetrica.reportUnhandledException(exception.EXCEPTION_THROWABLE);
+        AppMetrica.reportUnhandledException(_exception.EXCEPTION_THROWABLE);
     }
 }

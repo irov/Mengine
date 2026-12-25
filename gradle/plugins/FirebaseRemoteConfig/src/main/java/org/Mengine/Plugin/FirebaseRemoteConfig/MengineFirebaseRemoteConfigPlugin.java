@@ -44,7 +44,7 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
     private volatile boolean m_prefetching = false;
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         FirebaseRemoteConfig remoteConfig = FirebaseRemoteConfig.getInstance();
 
         FirebaseRemoteConfigSettings.Builder configSettingsBuilder = new FirebaseRemoteConfigSettings.Builder();
@@ -59,19 +59,19 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
         FirebaseApp app = FirebaseApp.getInstance();
         RemoteConfigComponent component = app.get(RemoteConfigComponent.class);
 
-        component.registerRolloutsStateSubscriber("firebase", (@NonNull RolloutsState state) -> {
-            this.logInfo("remote config rollouts state changed: %s", state);
+        component.registerRolloutsStateSubscriber("firebase", (@NonNull RolloutsState _state) -> {
+            this.logInfo("remote config rollouts state changed: %s", _state);
         });
 
-        Map<String, String> defaults = DefaultsXmlParser.getDefaultsFromXml(application, R.xml.remote_config_defaults);
+        Map<String, String> defaults = DefaultsXmlParser.getDefaultsFromXml(_application, R.xml.remote_config_defaults);
         this.setRemoteConfigDefaults(defaults);
 
         remoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
-            .addOnCompleteListener(task -> {
-                boolean successful = task.isSuccessful();
+            .addOnCompleteListener(_task -> {
+                boolean successful = _task.isSuccessful();
 
                 if (successful == false) {
-                    Exception e = task.getException();
+                    Exception e = _task.getException();
 
                     this.logWarning("[WARNING] remote config invalid set defaults params: %s"
                         , e != null ? e.getMessage() : "unknown exception"
@@ -85,18 +85,18 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
     }
 
     @Override
-    public void onAppPost(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppPost(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         this.propagateRemoteConfigValues(false);
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         this.fetchAndActivate();
     }
 
-    protected void setRemoteConfigDefaults(Map<String, String> defaults) {
+    protected void setRemoteConfigDefaults(Map<String, String> _defaults) {
         if (BuildConfig.DEBUG == true) {
-            for (Map.Entry<String, String> entry : defaults.entrySet()) {
+            for (Map.Entry<String, String> entry : _defaults.entrySet()) {
                 String key = entry.getKey();
                 String value = entry.getValue();
 
@@ -112,11 +112,11 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
             }
         }
 
-        m_defaults = defaults;
+        m_defaults = _defaults;
     }
 
-    protected void fetchRemoteConfigValues(@NonNull FirebaseRemoteConfig remoteConfig) {
-        Map<String, FirebaseRemoteConfigValue> remoteValues = remoteConfig.getAll();
+    protected void fetchRemoteConfigValues(@NonNull FirebaseRemoteConfig _remoteConfig) {
+        Map<String, FirebaseRemoteConfigValue> remoteValues = _remoteConfig.getAll();
 
         Map<String, JSONObject> configs = new HashMap<>();
         Map<String, Integer> ids = new HashMap<>();
@@ -195,23 +195,23 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
     }
 
     @Nullable
-    public JSONObject getRemoteConfigValue(@NonNull String name) {
-        JSONObject value = MengineFragmentRemoteConfig.INSTANCE.getRemoteConfig(name);
+    public JSONObject getRemoteConfigValue(@NonNull String _name) {
+        JSONObject value = MengineFragmentRemoteConfig.INSTANCE.getRemoteConfig(_name);
 
         return value;
     }
 
-    protected void propagateRemoteConfigValues(boolean updated) {
-        MengineFragmentRemoteConfig.INSTANCE.remoteConfigPropagate(updated);
+    protected void propagateRemoteConfigValues(boolean _updated) {
+        MengineFragmentRemoteConfig.INSTANCE.remoteConfigPropagate(_updated);
     }
 
     @Nullable
-    private static String getUserIdSignal(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        if (tcParam.getConsentAnalyticsWithTCF() == false) {
+    private static String getUserIdSignal(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        if (_tcParam.getConsentAnalyticsWithTCF() == false) {
             return null;
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
 
         if (TextUtils.isEmpty(userId) == true) {
             return null;
@@ -220,18 +220,18 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
         return userId;
     }
 
-    private CustomSignals makeCustomSignals(@NonNull MengineApplication application) {
-        long installTimestamp = application.getInstallTimestamp();
-        long sessionTimestamp = application.getSessionTimestamp();
+    private CustomSignals makeCustomSignals(@NonNull MengineApplication _application) {
+        long installTimestamp = _application.getInstallTimestamp();
+        long sessionTimestamp = _application.getSessionTimestamp();
         long installAgeSeconds = MengineUtils.getTimestampOffsetSeconds(sessionTimestamp, installTimestamp);
 
-        long sessionDateYear = application.getSessionDateYear();
-        long sessionDateMonth = application.getSessionDateMonth();
-        long sessionDateDay = application.getSessionDateDay();
-        long sessionDateHour = application.getSessionDateHour();
-        long sessionDateWeekday = application.getSessionDateWeekday();
-        long sessionRND = application.getSessionRND();
-        long sessionGap = application.getSessionGap();
+        long sessionDateYear = _application.getSessionDateYear();
+        long sessionDateMonth = _application.getSessionDateMonth();
+        long sessionDateDay = _application.getSessionDateDay();
+        long sessionDateHour = _application.getSessionDateHour();
+        long sessionDateWeekday = _application.getSessionDateWeekday();
+        long sessionRND = _application.getSessionRND();
+        long sessionGap = _application.getSessionGap();
 
         CustomSignals.Builder builder = new CustomSignals.Builder()
             .put("session_dateyear", sessionDateYear)
@@ -244,9 +244,9 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
             .put("session_gap", sessionGap)
             .put("install_age", installAgeSeconds);
 
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
-        String userId = MengineFirebaseRemoteConfigPlugin.getUserIdSignal(application, tcParam);
+        String userId = MengineFirebaseRemoteConfigPlugin.getUserIdSignal(_application, tcParam);
 
         builder.put("user_id", userId);
 
@@ -281,42 +281,42 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
         m_prefetching = true;
 
         remoteConfig.setCustomSignals(signals)
-            .continueWithTask(task -> {
-                if (task.isSuccessful() == false) {
+            .continueWithTask(_task -> {
+                if (_task.isSuccessful() == false) {
                     this.logError("[ERROR] remote config invalid set custom signals: %s"
-                        , task.getException()
+                        , _task.getException()
                     );
                 }
 
                 return remoteConfig.fetchAndActivate();
             })
-            .addOnSuccessListener(updated -> {
+            .addOnSuccessListener(_updated -> {
                 m_prefetching = false;
 
                 this.buildEvent("mng_fb_rc_fetch_success")
-                    .addParameterBoolean("updated", updated)
+                    .addParameterBoolean("updated", _updated)
                     .log();
 
                 this.logInfo("remote config success fetch and activate updated: %b"
-                    , updated
+                    , _updated
                 );
 
-                if (updated == false) {
+                if (_updated == false) {
                     return;
                 }
 
                 this.fetchRemoteConfigValues(remoteConfig);
 
                 this.propagateRemoteConfigValues(true);
-            }).addOnFailureListener(e -> {
+            }).addOnFailureListener(_e -> {
                 m_prefetching = false;
 
                 this.buildEvent("mng_fb_rc_fetch_error")
-                    .addParameterException("exception", e)
+                    .addParameterException("exception", _e)
                     .log();
 
                 this.logWarning("[WARNING] remote config invalid fetch and activate params: %s"
-                    , e.getMessage()
+                    , _e.getMessage()
                 );
             }).addOnCanceledListener(() -> {
                 m_prefetching = false;
@@ -329,28 +329,28 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        String userId = MengineFirebaseRemoteConfigPlugin.getUserIdSignal(application, tcParam);
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        String userId = MengineFirebaseRemoteConfigPlugin.getUserIdSignal(_application, _tcParam);
 
         CustomSignals signals = new CustomSignals.Builder()
             .put("user_id", userId)
             .build();
 
         FirebaseRemoteConfig.getInstance().setCustomSignals(signals)
-            .addOnFailureListener(e -> {
+            .addOnFailureListener(_e -> {
                 this.logError("[ERROR] remote config invalid set user id signal: %s"
-                    , e.getMessage()
+                    , _e.getMessage()
                 );
             });
     }
 
     @Override
-    public void onADIDChange(@NonNull MengineApplication application, @NonNull String adid) {
+    public void onADIDChange(@NonNull MengineApplication _application, @NonNull String _adid) {
         //Empty
     }
 
     @Override
-    public void onAcquisitionChange(@NonNull MengineApplication application, @NonNull MengineParamAcquisition acquisition) {
+    public void onAcquisitionChange(@NonNull MengineApplication _application, @NonNull MengineParamAcquisition _acquisition) {
         this.fetchAndActivate();
     }
 }

@@ -29,8 +29,8 @@
     return plugin;
 }
 
-- (void)engineStopped:(CHHapticEngineStoppedReason)reason {
-    IOS_LOGGER_INFO(@"iOSVibrator", @"haptic engine stopped reason=%ld", (long)reason);
+- (void)engineStopped:(CHHapticEngineStoppedReason)_reason {
+    IOS_LOGGER_INFO(@"iOSVibrator", @"haptic engine stopped reason=%ld", (long)_reason);
 
     m_started = NO;
 }
@@ -80,9 +80,9 @@
 
         __weak iOSVibratorPlugin * weakSelf = self;
 
-        engine.stoppedHandler = ^(CHHapticEngineStoppedReason reason) {
+        engine.stoppedHandler = ^(CHHapticEngineStoppedReason _reason) {
             [AppleDetail addMainQueueOperation:^{
-                [weakSelf engineStopped:reason];
+                [weakSelf engineStopped:_reason];
             }];
         };
 
@@ -132,15 +132,15 @@
     }];
 }
 
-- (void)impact:(CGFloat)intensity sharpness:(CGFloat)sharpness {
-    if ((intensity >= 0.0 && intensity <= 1.0) == false) {
-        IOS_LOGGER_ERROR(@"invalid impact intensity %f", (float)intensity);
+- (void)impact:(CGFloat)_intensity sharpness:(CGFloat)_sharpness {
+    if ((_intensity >= 0.0 && _intensity <= 1.0) == false) {
+        IOS_LOGGER_ERROR(@"invalid impact intensity %f", (float)_intensity);
 
         return;
     }
 
-    if ((sharpness >= 0.0 && sharpness <= 1.0) == false) {
-        IOS_LOGGER_ERROR(@"invalid impact sharpness %f", (float)sharpness);
+    if ((_sharpness >= 0.0 && _sharpness <= 1.0) == false) {
+        IOS_LOGGER_ERROR(@"invalid impact sharpness %f", (float)_sharpness);
 
         return;
     }
@@ -153,9 +153,9 @@
         }
 
         CHHapticEventParameter * intensityParameter = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticIntensity
-                                                                                                    value:(float)intensity];
+                                                                                                    value:(float)_intensity];
         CHHapticEventParameter * sharpnessParameter = [[CHHapticEventParameter alloc] initWithParameterID:CHHapticEventParameterIDHapticSharpness
-                                                                                                    value:(float)sharpness];
+                                                                                                    value:(float)_sharpness];
 
         CHHapticEvent * event = [[CHHapticEvent alloc] initWithEventType:CHHapticEventTypeHapticTransient
                                                              parameters:@[intensityParameter, sharpnessParameter]
@@ -184,10 +184,10 @@
     }];
 }
 
-- (void)mute:(BOOL)mute {
-    self.m_mute = mute;
+- (void)mute:(BOOL)_mute {
+    self.m_mute = _mute;
 
-    if (mute == YES) {
+    if (_mute == YES) {
         [AppleDetail addMainQueueOperation:^{
             [self stopEngine];
         }];
@@ -200,7 +200,7 @@
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     return YES;
 }
 
@@ -232,7 +232,7 @@
     m_engine = nil;
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
+- (void)applicationDidEnterBackground:(UIApplication *)_application {
     [self stopEngine];
 }
 

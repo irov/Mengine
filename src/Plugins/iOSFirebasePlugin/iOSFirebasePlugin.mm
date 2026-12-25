@@ -17,7 +17,7 @@
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     @try {
 #if defined(MENGINE_DEBUG)
         [[FIRConfiguration sharedInstance] setLoggerLevel:FIRLoggerLevelWarning];

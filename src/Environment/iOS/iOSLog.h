@@ -6,15 +6,15 @@
 
 @interface iOSLog : NSObject
 
-+ (void)logWithCategory:(NSString * _Nonnull)category
-                  level:(Mengine::ELoggerLevel)level
-                   flag:(uint32_t)flag
-                 filter:(uint32_t)filter
-                  color:(uint32_t)color
-                   file:(NSString * _Nullable)file
-                   line:(int32_t)line
-               function:(NSString * _Nullable)function
-                 format:(NSString * _Nonnull)format, ... NS_FORMAT_FUNCTION(9, 10);
++ (void)logWithCategory:(NSString * _Nonnull)_category
+                  level:(Mengine::ELoggerLevel)_level
+                   flag:(uint32_t)_flag
+                 filter:(uint32_t)_filter
+                  color:(uint32_t)_color
+                   file:(NSString * _Nullable)_file
+                   line:(int32_t)_line
+               function:(NSString * _Nullable)_function
+                 format:(NSString * _Nonnull)_format, ... NS_FORMAT_FUNCTION(9, 10);
 
 #if defined(MENGINE_DEBUG)
 #   define IOS_LOGGER_FATAL( ... ) [iOSLog logWithCategory:@(MENGINE_CODE_LIBRARY) level:Mengine::LM_FATAL flag:Mengine::LFLAG_SHORT filter:Mengine::LFILTER_NONE color:(Mengine::LCOLOR_RED) file:@(MENGINE_CODE_FILE) line:(MENGINE_CODE_LINE) function:@(MENGINE_CODE_FUNCTION) format:__VA_ARGS__]

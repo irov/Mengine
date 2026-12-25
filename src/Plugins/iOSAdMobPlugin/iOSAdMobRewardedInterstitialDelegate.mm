@@ -7,8 +7,8 @@
 
 @implementation iOSAdMobRewardedInterstitialDelegate
 
-- (instancetype)initWithAdUnitIdentifier:(NSString *)adUnitId advertisement:(id<iOSAdvertisementInterface>)advertisement {
-    self = [super initWithAdUnitIdentifier:adUnitId adFormat:@"rewarded_interstitial" advertisement:advertisement];
+- (instancetype)initWithAdUnitIdentifier:(NSString *)_adUnitId advertisement:(id<iOSAdvertisementInterface>)_advertisement {
+    self = [super initWithAdUnitIdentifier:_adUnitId adFormat:@"rewarded_interstitial" advertisement:_advertisement];
 
     if (self == nil) {
         return nil;
@@ -28,12 +28,12 @@
     self.m_ad.fullScreenContentDelegate = nil;
 }
 
-- (void)eventRewardedInterstitial:(NSString *)name params:(NSDictionary *)params {
-    NSString * eventName = [@"mng_admob_rewarded_interstitial_" stringByAppendingString:name];
-    [self event:eventName params:params];
+- (void)eventRewardedInterstitial:(NSString *)_name params:(NSDictionary *)_params {
+    NSString * eventName = [@"mng_admob_rewarded_interstitial_" stringByAppendingString:_name];
+    [self event:eventName params:_params];
 }
 
-- (BOOL)canYouShow:(NSString *)placement {
+- (BOOL)canYouShow:(NSString *)_placement {
     if (self.m_showing == NO) {
         if (self.m_ad != nil) {
             NSTimeInterval now = [AppleDetail getSystemUptime];
@@ -56,13 +56,13 @@
         }
     }
 
-    [self log:@"rewardedInterstitial.canYouShow" withParams:@{@"placement":placement, @"ready":@(ready), @"loading":@(self.m_loading)}];
+    [self log:@"rewardedInterstitial.canYouShow" withParams:@{@"placement":_placement, @"ready":@(ready), @"loading":@(self.m_loading)}];
 
     return ready;
 }
 
-- (BOOL)show:(NSString *)placement {
-    if ([self canYouShow:placement] == NO) {
+- (BOOL)show:(NSString *)_placement {
+    if ([self canYouShow:_placement] == NO) {
         return NO;
     }
 
@@ -73,7 +73,7 @@
         return NO;
     }
 
-    self.m_placement = placement;
+    self.m_placement = _placement;
     self.m_showing = YES;
     self.m_rewarded = NO;
 
@@ -81,7 +81,7 @@
     __weak GADRewardedInterstitialAd * weakAd = self.m_ad;
     __weak iOSAdMobRewardedInterstitialDelegate * weakSelf = self;
 
-    [self log:@"rewardedInterstitial.show" withParams:@{@"placement":placement}];
+    [self log:@"rewardedInterstitial.show" withParams:@{@"placement":_placement}];
 
     [self.m_ad presentFromRootViewController:viewController userDidEarnRewardHandler:^{
         iOSAdMobRewardedInterstitialDelegate * strongSelf = weakSelf;
@@ -105,12 +105,12 @@
         strongSelf.m_rewarded = YES;
 
         [strongSelf log:@"rewardedInterstitial.userDidEarnReward"];
-        [strongSelf eventRewardedInterstitial:@"rewarded" params:@{@"placement":placement}];
+        [strongSelf eventRewardedInterstitial:@"rewarded" params:@{@"placement":_placement}];
 
-        [strongSelf.m_advertisement onAdUserRewarded:placement];
+        [strongSelf.m_advertisement onAdUserRewarded:_placement];
 
         id<iOSAdvertisementCallbackInterface> callback = [strongSelf.m_advertisement getRewardedCallback];
-        [callback oniOSAdvertisementUserRewarded:placement withLabel:reward.type != nil ? reward.type : @"" withAmount:reward.amount.integerValue];
+        [callback oniOSAdvertisementUserRewarded:_placement withLabel:reward.type != nil ? reward.type : @"" withAmount:reward.amount.integerValue];
     }];
 
     return YES;
@@ -144,7 +144,7 @@
     __weak iOSAdMobRewardedInterstitialDelegate * weakSelf = self;
 
     [GADRewardedInterstitialAd loadWithAdUnitID:self.m_adUnitId request:request
-        completionHandler:^(GADRewardedInterstitialAd * ad, NSError * error) {
+        completionHandler:^(GADRewardedInterstitialAd * _ad, NSError * _error) {
         iOSAdMobRewardedInterstitialDelegate * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
@@ -153,35 +153,35 @@
 
         strongSelf.m_loading = NO;
 
-        if (error != nil) {
-            [strongSelf log:@"rewardedInterstitial.loadFailed" withError:error];
-            NSDictionary * errorParams = [strongSelf getGADAdErrorParams:error];
-            [strongSelf eventRewardedInterstitial:@"load_failed" params:@{@"error":errorParams, @"domain":error.domain}];
+        if (_error != nil) {
+            [strongSelf log:@"rewardedInterstitial.loadFailed" withError:_error];
+            NSDictionary * errorParams = [strongSelf getGADAdErrorParams:_error];
+            [strongSelf eventRewardedInterstitial:@"load_failed" params:@{@"error":errorParams, @"domain":_error.domain}];
 
             [strongSelf retryLoadAd];
             return;
         }
 
-        if (ad == nil) {
+        if (_ad == nil) {
             [strongSelf log:@"rewardedInterstitial.loadEmpty"];
 
             [strongSelf retryLoadAd];
             return;
         }
 
-        strongSelf.m_ad = ad;
+        strongSelf.m_ad = _ad;
         strongSelf.m_loadedTimestamp = [AppleDetail getSystemUptime];
         strongSelf.m_requestAttempt = 0;
-        ad.fullScreenContentDelegate = strongSelf;
+        _ad.fullScreenContentDelegate = strongSelf;
 
-        GADResponseInfo * responseInfo = ad.responseInfo;
+        GADResponseInfo * responseInfo = _ad.responseInfo;
         NSDictionary * responseParams = [strongSelf getGADResponseInfoParams:responseInfo];
         [strongSelf log:@"rewardedInterstitial.loaded" withParams:responseParams];
         [strongSelf eventRewardedInterstitial:@"loaded" params:@{}];
     }];
 }
 
-- (void)finishAdWithError:(NSError *)error {
+- (void)finishAdWithError:(NSError *)_error {
     NSString * placement = self.m_placement;
 
     [self setAdFreeze:NO];
@@ -193,8 +193,8 @@
 
     id<iOSAdvertisementCallbackInterface> callback = [self.m_advertisement getRewardedCallback];
 
-    if (error != nil) {
-        [callback oniOSAdvertisementShowFailed:placement withError:error.code];
+    if (_error != nil) {
+        [callback oniOSAdvertisementShowFailed:placement withError:_error.code];
     } else {
         [callback oniOSAdvertisementShowSuccess:placement];
     }
@@ -226,26 +226,26 @@
     [callback oniOSAdvertisementRevenuePaid:placement withRevenue:revenue];
 }
 
-- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adWillPresentFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"rewardedInterstitial.willPresent"];
     [self setAdFreeze:YES];
 }
 
-- (void)ad:(id<GADFullScreenPresentingAd>)ad didFailToPresentFullScreenContentWithError:(NSError *)error {
-    [self log:@"rewardedInterstitial.presentFailed" withError:error];
-    [self finishAdWithError:error];
+- (void)ad:(id<GADFullScreenPresentingAd>)_ad didFailToPresentFullScreenContentWithError:(NSError *)_error {
+    [self log:@"rewardedInterstitial.presentFailed" withError:_error];
+    [self finishAdWithError:_error];
 }
 
-- (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidDismissFullScreenContent:(id<GADFullScreenPresentingAd>)_ad {
     [self log:@"rewardedInterstitial.dismissed"];
     [self finishAdWithError:nil];
 }
 
-- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidRecordImpression:(id<GADFullScreenPresentingAd>)_ad {
     [self eventRewardedInterstitial:@"impression" params:@{}];
 }
 
-- (void)adDidRecordClick:(id<GADFullScreenPresentingAd>)ad {
+- (void)adDidRecordClick:(id<GADFullScreenPresentingAd>)_ad {
     [self eventRewardedInterstitial:@"clicked" params:@{}];
 }
 

@@ -10,6 +10,6 @@
 - (void)dealloc;
 
 - (void)changeDesktopWallpaper:(const char *) _path;
-- (void)workspaceActiveSpaceDidChangeNotification:(NSNotification*) notification;
+- (void)workspaceActiveSpaceDidChangeNotification:(NSNotification*) _notification;
 
 @end

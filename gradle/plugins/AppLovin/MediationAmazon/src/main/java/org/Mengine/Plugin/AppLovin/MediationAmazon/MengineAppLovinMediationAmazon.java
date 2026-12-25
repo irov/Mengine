@@ -50,25 +50,25 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
     private ELoadAdStatus m_loadRewardedStatus = ELoadAdStatus.ADLOAD_NONE;
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin) {
+    public void onAppCreate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin) {
         //Empty
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin) {
+    public void onAppTerminate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin) {
         m_loadBannerStatus = ELoadAdStatus.ADLOAD_CANCEL;
         m_loadInterstitialStatus = ELoadAdStatus.ADLOAD_CANCEL;
         m_loadRewardedStatus = ELoadAdStatus.ADLOAD_CANCEL;
     }
 
     @Override
-    public void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids) {
+    public void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids) {
         // ToDo
     }
 
     @Override
-    public void loadMediatorBanner(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAdView adView, MengineAppLovinMediationLoadedCallback loadedCallback) throws MengineServiceInvalidInitializeException {
-        String MengineAppLovinPlugin_AmazonBannerSlotId = plugin.getResourceString(MEDIATION_METADATA_BANNER_SLOTUUID);
+    public void loadMediatorBanner(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAdView _adView, MengineAppLovinMediationLoadedCallback _loadedCallback) throws MengineServiceInvalidInitializeException {
+        String MengineAppLovinPlugin_AmazonBannerSlotId = _plugin.getResourceString(MEDIATION_METADATA_BANNER_SLOTUUID);
 
         m_loadBannerStatus = ELoadAdStatus.ADLOAD_PROCESS;
 
@@ -79,7 +79,7 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
         int width = adSize.getWidth();
         int height = adSize.getHeight();
 
-        plugin.logInfo("Amazon try load banner: %d:%d slotId: %s"
+        _plugin.logInfo("Amazon try load banner: %d:%d slotId: %s"
             , width
             , height
             , MengineUtils.getRedactedValue(MengineAppLovinPlugin_AmazonBannerSlotId)
@@ -94,54 +94,54 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
 
         adLoader.loadAd(new DTBAdCallback() {
             @Override
-            public void onFailure(@NonNull AdError adError) {
+            public void onFailure(@NonNull AdError _adError) {
                 if (m_loadBannerStatus == ELoadAdStatus.ADLOAD_CANCEL) {
                     return;
                 }
 
                 m_loadBannerStatus = ELoadAdStatus.ADLOAD_FAILURE;
 
-                AdError.ErrorCode adErrorCode = adError.getCode();
-                String adErrorMessage = adError.getMessage();
+                AdError.ErrorCode adErrorCode = _adError.getCode();
+                String adErrorMessage = _adError.getMessage();
 
-                plugin.logError("[ERROR] Amazon failure load banner slotId: %s code: %s message: %s"
+                _plugin.logError("[ERROR] Amazon failure load banner slotId: %s code: %s message: %s"
                     , MengineAppLovinPlugin_AmazonBannerSlotId
                     , adErrorCode.ordinal()
                     , adErrorMessage
                 );
 
-                adView.setLocalExtraParameter("amazon_ad_error", adError);
+                _adView.setLocalExtraParameter("amazon_ad_error", _adError);
 
-                loadedCallback.onAdLoadFailed(MengineAppLovinMediationAmazon.this, new RuntimeException("Amazon failure load banner slotId: " + MengineAppLovinPlugin_AmazonBannerSlotId + " code: " + adErrorCode.ordinal() + " message: " + adErrorMessage));
+                _loadedCallback.onAdLoadFailed(MengineAppLovinMediationAmazon.this, new RuntimeException("Amazon failure load banner slotId: " + MengineAppLovinPlugin_AmazonBannerSlotId + " code: " + adErrorCode.ordinal() + " message: " + adErrorMessage));
             }
 
             @Override
-            public void onSuccess(@NonNull DTBAdResponse dtbAdResponse) {
+            public void onSuccess(@NonNull DTBAdResponse _dtbAdResponse) {
                 if (m_loadBannerStatus == ELoadAdStatus.ADLOAD_CANCEL) {
                     return;
                 }
 
                 m_loadBannerStatus = ELoadAdStatus.ADLOAD_SUCCESSFUL;
 
-                plugin.logMessage("Amazon success load banner slotId: %s"
+                _plugin.logMessage("Amazon success load banner slotId: %s"
                     , MengineAppLovinPlugin_AmazonBannerSlotId
                 );
 
-                adView.setLocalExtraParameter("amazon_ad_response", dtbAdResponse);
+                _adView.setLocalExtraParameter("amazon_ad_response", _dtbAdResponse);
 
-                loadedCallback.onAdLoaded(MengineAppLovinMediationAmazon.this);
+                _loadedCallback.onAdLoaded(MengineAppLovinMediationAmazon.this);
             }
         });
     }
 
-    public void loadMediatorInterstitial(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxInterstitialAd interstitialAd, MengineAppLovinMediationLoadedCallback loadedCallback) throws MengineServiceInvalidInitializeException {
+    public void loadMediatorInterstitial(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxInterstitialAd _interstitialAd, MengineAppLovinMediationLoadedCallback _loadedCallback) throws MengineServiceInvalidInitializeException {
         switch (m_loadInterstitialStatus) {
             case ADLOAD_NONE:
-                String MengineAppLovinPlugin_AmazonInterstitialSlotId = plugin.getResourceString(MEDIATION_METADATA_INTERSTITIAL_SLOTUUID);
+                String MengineAppLovinPlugin_AmazonInterstitialSlotId = _plugin.getResourceString(MEDIATION_METADATA_INTERSTITIAL_SLOTUUID);
 
                 m_loadInterstitialStatus = ELoadAdStatus.ADLOAD_PROCESS;
 
-                plugin.logInfo("Amazon try load interstitial slotId: %s"
+                _plugin.logInfo("Amazon try load interstitial slotId: %s"
                     , MengineUtils.getRedactedValue(MengineAppLovinPlugin_AmazonInterstitialSlotId)
                 );
 
@@ -154,42 +154,42 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
 
                 adLoader.loadAd(new DTBAdCallback() {
                     @Override
-                    public void onFailure(@NonNull final AdError adError) {
+                    public void onFailure(@NonNull final AdError _adError) {
                         if (m_loadInterstitialStatus == ELoadAdStatus.ADLOAD_CANCEL) {
                             return;
                         }
 
                         m_loadInterstitialStatus = ELoadAdStatus.ADLOAD_FAILURE;
 
-                        AdError.ErrorCode adErrorCode = adError.getCode();
-                        String adErrorMessage = adError.getMessage();
+                        AdError.ErrorCode adErrorCode = _adError.getCode();
+                        String adErrorMessage = _adError.getMessage();
 
-                        plugin.logError("[ERROR] Amazon failure load interstitial slotId: %s code: %s message: %s"
+                        _plugin.logError("[ERROR] Amazon failure load interstitial slotId: %s code: %s message: %s"
                             , MengineAppLovinPlugin_AmazonInterstitialSlotId
                             , adErrorCode.ordinal()
                             , adErrorMessage
                         );
 
-                        interstitialAd.setLocalExtraParameter("amazon_ad_error", adError);
+                        _interstitialAd.setLocalExtraParameter("amazon_ad_error", _adError);
 
-                        loadedCallback.onAdLoadFailed(MengineAppLovinMediationAmazon.this, new RuntimeException("Amazon failure load interstitial slotId: " + MengineAppLovinPlugin_AmazonInterstitialSlotId + " code: " + adErrorCode.ordinal() + " message: " + adErrorMessage));
+                        _loadedCallback.onAdLoadFailed(MengineAppLovinMediationAmazon.this, new RuntimeException("Amazon failure load interstitial slotId: " + MengineAppLovinPlugin_AmazonInterstitialSlotId + " code: " + adErrorCode.ordinal() + " message: " + adErrorMessage));
                     }
 
                     @Override
-                    public void onSuccess(@NonNull final DTBAdResponse dtbAdResponse) {
+                    public void onSuccess(@NonNull final DTBAdResponse _dtbAdResponse) {
                         if (m_loadInterstitialStatus == ELoadAdStatus.ADLOAD_CANCEL) {
                             return;
                         }
 
                         m_loadInterstitialStatus = ELoadAdStatus.ADLOAD_SUCCESSFUL;
 
-                        plugin.logMessage("Amazon success load interstitial slotId: %s"
+                        _plugin.logMessage("Amazon success load interstitial slotId: %s"
                             , MengineAppLovinPlugin_AmazonInterstitialSlotId
                         );
 
-                        interstitialAd.setLocalExtraParameter("amazon_ad_response", dtbAdResponse);
+                        _interstitialAd.setLocalExtraParameter("amazon_ad_response", _dtbAdResponse);
 
-                        loadedCallback.onAdLoaded(MengineAppLovinMediationAmazon.this);
+                        _loadedCallback.onAdLoaded(MengineAppLovinMediationAmazon.this);
                     }
                 });
                 break;
@@ -197,19 +197,19 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
                 break;
             case ADLOAD_SUCCESSFUL:
             case ADLOAD_FAILURE:
-                interstitialAd.loadAd();
+                _interstitialAd.loadAd();
                 break;
         }
     }
 
-    public void loadMediatorRewarded(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxRewardedAd rewardedAd, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException {
+    public void loadMediatorRewarded(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxRewardedAd _rewardedAd, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException {
         switch (m_loadRewardedStatus) {
             case ADLOAD_NONE:
-                String MengineAppLovinPlugin_AmazonRewardedSlotId = plugin.getResourceString(MEDIATION_METADATA_REWARDED_SLOTUUID);
+                String MengineAppLovinPlugin_AmazonRewardedSlotId = _plugin.getResourceString(MEDIATION_METADATA_REWARDED_SLOTUUID);
 
                 m_loadRewardedStatus = ELoadAdStatus.ADLOAD_PROCESS;
 
-                plugin.logInfo("Amazon try load rewarded slotId: %s"
+                _plugin.logInfo("Amazon try load rewarded slotId: %s"
                     , MengineUtils.getRedactedValue(MengineAppLovinPlugin_AmazonRewardedSlotId)
                 );
 
@@ -217,7 +217,7 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
                 DTBAdRequest loader = new DTBAdRequest(adNetworkInfo);
 
                 // Switch video player width and height values(320, 480) depending on device orientation
-                Resources resources = activity.getResources();
+                Resources resources = _activity.getResources();
                 DisplayMetrics metrics = resources.getDisplayMetrics();
 
                 int width = metrics.widthPixels;
@@ -227,42 +227,42 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
 
                 loader.loadAd(new DTBAdCallback() {
                     @Override
-                    public void onFailure(@NonNull final AdError adError) {
+                    public void onFailure(@NonNull final AdError _adError) {
                         if (m_loadRewardedStatus == ELoadAdStatus.ADLOAD_CANCEL) {
                             return;
                         }
 
                         m_loadRewardedStatus = ELoadAdStatus.ADLOAD_FAILURE;
 
-                        AdError.ErrorCode adErrorCode = adError.getCode();
-                        String adErrorMessage = adError.getMessage();
+                        AdError.ErrorCode adErrorCode = _adError.getCode();
+                        String adErrorMessage = _adError.getMessage();
 
-                        plugin.logError("[ERROR] Amazon failure load rewarded slotId: %s code: %s message: %s"
+                        _plugin.logError("[ERROR] Amazon failure load rewarded slotId: %s code: %s message: %s"
                             , MengineAppLovinPlugin_AmazonRewardedSlotId
                             , adErrorCode.ordinal()
                             , adErrorMessage
                         );
 
-                        rewardedAd.setLocalExtraParameter("amazon_ad_error", adError);
+                        _rewardedAd.setLocalExtraParameter("amazon_ad_error", _adError);
 
-                        loadAdCallback.onAdLoadFailed(MengineAppLovinMediationAmazon.this, new RuntimeException("Amazon failure load rewarded slotId: " + MengineAppLovinPlugin_AmazonRewardedSlotId + " code: " + adErrorCode.ordinal() + " message: " + adErrorMessage));
+                        _loadAdCallback.onAdLoadFailed(MengineAppLovinMediationAmazon.this, new RuntimeException("Amazon failure load rewarded slotId: " + MengineAppLovinPlugin_AmazonRewardedSlotId + " code: " + adErrorCode.ordinal() + " message: " + adErrorMessage));
                     }
 
                     @Override
-                    public void onSuccess(@NonNull final DTBAdResponse dtbAdResponse) {
+                    public void onSuccess(@NonNull final DTBAdResponse _dtbAdResponse) {
                         if (m_loadRewardedStatus == ELoadAdStatus.ADLOAD_CANCEL) {
                             return;
                         }
 
                         m_loadRewardedStatus = ELoadAdStatus.ADLOAD_SUCCESSFUL;
 
-                        plugin.logMessage("Amazon success load rewarded slotId: %s"
+                        _plugin.logMessage("Amazon success load rewarded slotId: %s"
                             , MengineAppLovinPlugin_AmazonRewardedSlotId
                         );
 
-                        rewardedAd.setLocalExtraParameter("amazon_ad_response", dtbAdResponse);
+                        _rewardedAd.setLocalExtraParameter("amazon_ad_response", _dtbAdResponse);
 
-                        loadAdCallback.onAdLoaded(MengineAppLovinMediationAmazon.this);
+                        _loadAdCallback.onAdLoaded(MengineAppLovinMediationAmazon.this);
                     }
                 });
                 break;
@@ -270,24 +270,24 @@ public class MengineAppLovinMediationAmazon implements MengineAppLovinMediationI
                 break;
             case ADLOAD_SUCCESSFUL:
             case ADLOAD_FAILURE:
-                rewardedAd.loadAd();
+                _rewardedAd.loadAd();
                 break;
         }
     }
 
     @Override
-    public void loadMediatorMREC(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAdView adView, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException {
-        loadAdCallback.onAdLoaded(this);
+    public void loadMediatorMREC(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAdView _adView, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException {
+        _loadAdCallback.onAdLoaded(this);
     }
 
     @Override
-    public void loadMediatorNative(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxNativeAdLoader adLoader, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException {
-        loadAdCallback.onAdLoaded(this);
+    public void loadMediatorNative(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxNativeAdLoader _adLoader, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException {
+        _loadAdCallback.onAdLoaded(this);
     }
 
     @Override
-    public void loadMediatorAppOpen(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAppOpenAd appOpenAd, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException {
-        loadAdCallback.onAdLoaded(this);
+    public void loadMediatorAppOpen(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAppOpenAd _appOpenAd, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException {
+        _loadAdCallback.onAdLoaded(this);
     }
 
 }

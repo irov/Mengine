@@ -48,16 +48,16 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     private final SparseBooleanArray m_controllerDevices = new SparseBooleanArray();
     private final SparseIntArray m_controllerHatStates = new SparseIntArray();
 
-    public MengineSurfaceView(Context context) {
-        super(context);
+    public MengineSurfaceView(Context _context) {
+        super(_context);
 
         this.getHolder().addCallback(this);
 
-        m_display = MengineUtils.getDefaultDisplay(context);
-        m_inputManager = (InputManager)context.getSystemService(Context.INPUT_SERVICE);
+        m_display = MengineUtils.getDefaultDisplay(_context);
+        m_inputManager = (InputManager)_context.getSystemService(Context.INPUT_SERVICE);
 
         if (BuildConfig.ANDROID_APP_REQUIRED_HARDWARE_SENSOR_ACCELEROMETER == true) {
-            m_sensorManager = context.getSystemService(SensorManager.class);
+            m_sensorManager = _context.getSystemService(SensorManager.class);
 
             if (m_sensorManager != null) {
                 m_accelerometer = m_sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
@@ -72,24 +72,24 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
         this.setOnApplyWindowInsetsListener(this::onApplyWindowInsets);
     }
 
-    private WindowInsets onApplyWindowInsets(View view, WindowInsets windowInsets) {
-        Rect cutout = this.getDisplayCutoutRect(windowInsets);
+    private WindowInsets onApplyWindowInsets(View _view, WindowInsets _windowInsets) {
+        Rect cutout = this.getDisplayCutoutRect(_windowInsets);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            this.dispatchWindowInsetsR(view, windowInsets, cutout);
+            this.dispatchWindowInsetsR(_view, _windowInsets, cutout);
         } else {
-            this.dispatchWindowInsetsLegacy(view, windowInsets, cutout);
+            this.dispatchWindowInsetsLegacy(_view, _windowInsets, cutout);
         }
 
-        return windowInsets;
+        return _windowInsets;
     }
 
-    private Rect getDisplayCutoutRect(WindowInsets windowInsets) {
+    private Rect getDisplayCutoutRect(WindowInsets _windowInsets) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
             return null;
         }
 
-        DisplayCutout displayCutout = windowInsets.getDisplayCutout();
+        DisplayCutout displayCutout = _windowInsets.getDisplayCutout();
 
         if (displayCutout == null) {
             return null;
@@ -120,23 +120,23 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private void dispatchWindowInsetsR(View view, WindowInsets windowInsets, Rect cutout) {
+    private void dispatchWindowInsetsR(View _view, WindowInsets _windowInsets, Rect _cutout) {
         int systemBars = WindowInsets.Type.systemBars();
         int displayCutout = WindowInsets.Type.displayCutout();
         int types = systemBars | displayCutout;
-        Insets insets = windowInsets.getInsets(types);
-        this.dispatchWindowInsets(view, insets.left, insets.top, insets.right, insets.bottom, cutout);
+        Insets insets = _windowInsets.getInsets(types);
+        this.dispatchWindowInsets(_view, insets.left, insets.top, insets.right, insets.bottom, _cutout);
     }
 
     @SuppressWarnings("deprecation")
-    private void dispatchWindowInsetsLegacy(View view, WindowInsets windowInsets, Rect cutout) {
-        int left = windowInsets.getSystemWindowInsetLeft();
-        int top = windowInsets.getSystemWindowInsetTop();
-        int right = windowInsets.getSystemWindowInsetRight();
-        int bottom = windowInsets.getSystemWindowInsetBottom();
+    private void dispatchWindowInsetsLegacy(View _view, WindowInsets _windowInsets, Rect _cutout) {
+        int left = _windowInsets.getSystemWindowInsetLeft();
+        int top = _windowInsets.getSystemWindowInsetTop();
+        int right = _windowInsets.getSystemWindowInsetRight();
+        int bottom = _windowInsets.getSystemWindowInsetBottom();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && windowInsets.getDisplayCutout() != null) {
-            DisplayCutout displayCutout = windowInsets.getDisplayCutout();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && _windowInsets.getDisplayCutout() != null) {
+            DisplayCutout displayCutout = _windowInsets.getDisplayCutout();
             int cutoutLeft = displayCutout.getSafeInsetLeft();
             int cutoutTop = displayCutout.getSafeInsetTop();
             int cutoutRight = displayCutout.getSafeInsetRight();
@@ -148,22 +148,22 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
             bottom = Math.max(bottom, cutoutBottom);
         }
 
-        this.dispatchWindowInsets(view, left, top, right, bottom, cutout);
+        this.dispatchWindowInsets(_view, left, top, right, bottom, _cutout);
     }
 
-    private void dispatchWindowInsets(View view, int left, int top, int right, int bottom, Rect cutout) {
-        int width = view.getWidth();
-        int height = view.getHeight();
+    private void dispatchWindowInsets(View _view, int _left, int _top, int _right, int _bottom, Rect _cutout) {
+        int width = _view.getWidth();
+        int height = _view.getHeight();
 
         if (width == 0 || height == 0) {
             return;
         }
 
-        int safeRight = Math.max(left, width - right);
-        int safeBottom = Math.max(top, height - bottom);
-        Rect safeArea = new Rect(left, top, safeRight, safeBottom);
+        int safeRight = Math.max(_left, width - _right);
+        int safeBottom = Math.max(_top, height - _bottom);
+        Rect safeArea = new Rect(_left, _top, safeRight, safeBottom);
 
-        MenginePlatformEventQueue.pushWindowInsetsEvent(safeArea, cutout);
+        MenginePlatformEventQueue.pushWindowInsetsEvent(safeArea, _cutout);
     }
 
     public void handleStart() {
@@ -287,10 +287,10 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public void surfaceCreated(SurfaceHolder holder) {
+    public void surfaceCreated(SurfaceHolder _holder) {
         MengineLog.logInfo(TAG, "surfaceCreated");
 
-        Surface surface = holder.getSurface();
+        Surface surface = _holder.getSurface();
 
         if (surface == null) {
             MengineLog.logError(TAG, "surfaceCreated invalid surface");
@@ -302,7 +302,7 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+    public void surfaceDestroyed(@NonNull SurfaceHolder _holder) {
         MengineLog.logInfo(TAG, "surfaceDestroyed");
 
         CountDownLatch released = MenginePlatformEventQueue.pushSurfaceDestroyedEvent();
@@ -310,7 +310,7 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
         this.waitSurfaceReleased(released);
     }
 
-    private void waitSurfaceReleased(@NonNull CountDownLatch released) {
+    private void waitSurfaceReleased(@NonNull CountDownLatch _released) {
         MengineApplication application = MengineApplication.INSTANCE;
 
         if (application == null) {
@@ -322,7 +322,7 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
         }
 
         try {
-            if (released.await(SURFACE_RELEASE_TIMEOUT_MS, TimeUnit.MILLISECONDS) == false) {
+            if (_released.await(SURFACE_RELEASE_TIMEOUT_MS, TimeUnit.MILLISECONDS) == false) {
                 MengineLog.logWarning(TAG, "surfaceDestroyed render thread did not release surface in %d ms"
                     , SURFACE_RELEASE_TIMEOUT_MS
                 );
@@ -334,18 +334,18 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
+    public void surfaceChanged(@NonNull SurfaceHolder _holder, int _format, int _width, int _height) {
         MengineLog.logInfo(TAG, "surfaceChanged format: %d width: %d height: %d"
-            , format
-            , width
-            , height
+            , _format
+            , _width
+            , _height
         );
 
-        m_surfaceWidthF = width > 0 ? (float)width : 1.f;
-        m_surfaceHeightF = height > 0 ? (float)height : 1.f;
+        m_surfaceWidthF = _width > 0 ? (float)_width : 1.f;
+        m_surfaceHeightF = _height > 0 ? (float)_height : 1.f;
 
-        int deviceWidth = width;
-        int deviceHeight = height;
+        int deviceWidth = _width;
+        int deviceHeight = _height;
 
         try {
             Context context = this.getContext();
@@ -360,23 +360,23 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
 
         float refreshRate = m_display.getRefreshRate();
 
-        Surface surface = holder.getSurface();
+        Surface surface = _holder.getSurface();
 
-        MenginePlatformEventQueue.pushSurfaceChangedEvent(surface, width, height, deviceWidth, deviceHeight, refreshRate);
+        MenginePlatformEventQueue.pushSurfaceChangedEvent(surface, _width, _height, deviceWidth, deviceHeight, refreshRate);
 
         MengineMain.runLatch();
     }
 
-    public static boolean isKeyEventHasText(KeyEvent event) {
-        if (event.isCtrlPressed() == true) {
+    public static boolean isKeyEventHasText(KeyEvent _event) {
+        if (_event.isCtrlPressed() == true) {
             return false;
         }
 
-        if (event.isPrintingKey() == true) {
+        if (_event.isPrintingKey() == true) {
             return true;
         }
 
-        if (event.getKeyCode() == KeyEvent.KEYCODE_SPACE) {
+        if (_event.getKeyCode() == KeyEvent.KEYCODE_SPACE) {
             return true;
         }
 
@@ -384,42 +384,42 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public boolean onKey(View v, int keyCode, KeyEvent event) {
-        if (event.isSystem() == true) {
+    public boolean onKey(View _v, int _keyCode, KeyEvent _event) {
+        if (_event.isSystem() == true) {
             return false;
         }
 
-        int action = event.getAction();
-        int repeatCount = event.getRepeatCount();
-        long eventTime = event.getEventTime();
+        int action = _event.getAction();
+        int repeatCount = _event.getRepeatCount();
+        long eventTime = _event.getEventTime();
 
-        int source = event.getSource();
+        int source = _event.getSource();
 
         if (MengineSurfaceView.isControllerSource(source) == true) {
             boolean isDown = action == KeyEvent.ACTION_DOWN;
 
             if (action == KeyEvent.ACTION_DOWN || action == KeyEvent.ACTION_UP) {
-                int deviceId = event.getDeviceId() + 1;
+                int deviceId = _event.getDeviceId() + 1;
                 float value = isDown == true ? 1.f : 0.f;
 
-                MengineNative.AndroidPlatform_controllerButtonEvent(eventTime, deviceId, keyCode, value, isDown);
+                MengineNative.AndroidPlatform_controllerButtonEvent(eventTime, deviceId, _keyCode, value, isDown);
 
                 return true;
             }
         }
 
         if (action == KeyEvent.ACTION_DOWN) {
-            MengineNative.AndroidPlatform_keyEvent(eventTime, true, keyCode, repeatCount);
+            MengineNative.AndroidPlatform_keyEvent(eventTime, true, _keyCode, repeatCount);
 
-            if (MengineSurfaceView.isKeyEventHasText(event) == true) {
-                int unicode = event.getUnicodeChar();
+            if (MengineSurfaceView.isKeyEventHasText(_event) == true) {
+                int unicode = _event.getUnicodeChar();
 
                 MengineNative.AndroidPlatform_textEvent(eventTime, unicode);
             }
 
             return true;
         } else if (action == KeyEvent.ACTION_UP) {
-            MengineNative.AndroidPlatform_keyEvent(eventTime, false, keyCode, repeatCount);
+            MengineNative.AndroidPlatform_keyEvent(eventTime, false, _keyCode, repeatCount);
 
             return true;
         }
@@ -427,24 +427,24 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
         return false;
     }
 
-    private static boolean isControllerSource(int source) {
-        if ((source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {
+    private static boolean isControllerSource(int _source) {
+        if ((_source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD) {
             return true;
         }
 
-        if ((source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
+        if ((_source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK) {
             return true;
         }
 
         return false;
     }
 
-    private static boolean isControllerDevice(InputDevice device) {
-        if (device == null) {
+    private static boolean isControllerDevice(InputDevice _device) {
+        if (_device == null) {
             return false;
         }
 
-        int source = device.getSources();
+        int source = _device.getSources();
         if (MengineSurfaceView.isControllerSource(source) == false) {
             return false;
         }
@@ -452,73 +452,73 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
         return true;
     }
 
-    private void updateControllerDevice(int deviceId) {
-        InputDevice device = InputDevice.getDevice(deviceId);
+    private void updateControllerDevice(int _deviceId) {
+        InputDevice device = InputDevice.getDevice(_deviceId);
         boolean controller = MengineSurfaceView.isControllerDevice(device);
-        boolean registered = m_controllerDevices.get(deviceId, false);
+        boolean registered = m_controllerDevices.get(_deviceId, false);
 
         if (controller == registered) {
             return;
         }
 
         if (controller == true) {
-            m_controllerDevices.put(deviceId, true);
+            m_controllerDevices.put(_deviceId, true);
         } else {
-            m_controllerDevices.delete(deviceId);
+            m_controllerDevices.delete(_deviceId);
         }
 
         long eventTime = MengineUtils.getUptimeTimestamp();
 
-        MengineNative.AndroidPlatform_controllerConnectEvent(eventTime, deviceId + 1, controller);
+        MengineNative.AndroidPlatform_controllerConnectEvent(eventTime, _deviceId + 1, controller);
     }
 
     @Override
-    public void onInputDeviceAdded(int deviceId) {
-        this.updateControllerDevice(deviceId);
+    public void onInputDeviceAdded(int _deviceId) {
+        this.updateControllerDevice(_deviceId);
     }
 
     @Override
-    public void onInputDeviceRemoved(int deviceId) {
-        if (m_controllerDevices.get(deviceId, false) == false) {
+    public void onInputDeviceRemoved(int _deviceId) {
+        if (m_controllerDevices.get(_deviceId, false) == false) {
             return;
         }
 
-        m_controllerDevices.delete(deviceId);
-        m_controllerHatStates.delete(deviceId);
+        m_controllerDevices.delete(_deviceId);
+        m_controllerHatStates.delete(_deviceId);
         long eventTime = MengineUtils.getUptimeTimestamp();
 
-        MengineNative.AndroidPlatform_controllerConnectEvent(eventTime, deviceId + 1, false);
+        MengineNative.AndroidPlatform_controllerConnectEvent(eventTime, _deviceId + 1, false);
     }
 
     @Override
-    public void onInputDeviceChanged(int deviceId) {
-        this.updateControllerDevice(deviceId);
+    public void onInputDeviceChanged(int _deviceId) {
+        this.updateControllerDevice(_deviceId);
     }
 
     @Override
-    public boolean onGenericMotionEvent(MotionEvent event) {
-        if (event.getAction() != MotionEvent.ACTION_MOVE) {
-            if (super.onGenericMotionEvent(event) == false) {
+    public boolean onGenericMotionEvent(MotionEvent _event) {
+        if (_event.getAction() != MotionEvent.ACTION_MOVE) {
+            if (super.onGenericMotionEvent(_event) == false) {
                 return false;
             }
 
             return true;
         }
 
-        int source = event.getSource();
+        int source = _event.getSource();
 
         if (MengineSurfaceView.isControllerSource(source) == false) {
-            if (super.onGenericMotionEvent(event) == false) {
+            if (super.onGenericMotionEvent(_event) == false) {
                 return false;
             }
 
             return true;
         }
 
-        int rawDeviceId = event.getDeviceId();
+        int rawDeviceId = _event.getDeviceId();
         int deviceId = rawDeviceId + 1;
-        long eventTime = event.getEventTime();
-        InputDevice inputDevice = event.getDevice();
+        long eventTime = _event.getEventTime();
+        InputDevice inputDevice = _event.getDevice();
         int rightXAxis = inputDevice != null && inputDevice.getMotionRange(MotionEvent.AXIS_Z, source) != null
             ? MotionEvent.AXIS_Z
             : MotionEvent.AXIS_RX;
@@ -535,26 +535,26 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
         int[] axes = {MotionEvent.AXIS_X, MotionEvent.AXIS_Y, rightXAxis, rightYAxis, leftTriggerAxis, rightTriggerAxis};
 
         for (int axis : axes) {
-            float value = event.getAxisValue(axis);
+            float value = _event.getAxisValue(axis);
 
             MengineNative.AndroidPlatform_controllerAxisEvent(eventTime, deviceId, axis, value);
         }
 
-        float hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X);
-        float hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y);
+        float hatX = _event.getAxisValue(MotionEvent.AXIS_HAT_X);
+        float hatY = _event.getAxisValue(MotionEvent.AXIS_HAT_Y);
 
         this.dispatchControllerHat(eventTime, rawDeviceId, hatX, hatY);
 
         return true;
     }
 
-    private void dispatchControllerHat(long eventTime, int rawDeviceId, float x, float y) {
+    private void dispatchControllerHat(long _eventTime, int _rawDeviceId, float _x, float _y) {
         final int LEFT = 1;
         final int RIGHT = 2;
         final int UP = 4;
         final int DOWN = 8;
-        int state = (x < -0.5f ? LEFT : x > 0.5f ? RIGHT : 0) | (y < -0.5f ? UP : y > 0.5f ? DOWN : 0);
-        int previous = m_controllerHatStates.get(rawDeviceId, 0);
+        int state = (_x < -0.5f ? LEFT : _x > 0.5f ? RIGHT : 0) | (_y < -0.5f ? UP : _y > 0.5f ? DOWN : 0);
+        int previous = m_controllerHatStates.get(_rawDeviceId, 0);
 
         if (state == previous) {
             return;
@@ -568,67 +568,67 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
             boolean isDown = (state & masks[index]) != 0;
 
             if (wasDown != isDown) {
-                MengineNative.AndroidPlatform_controllerButtonEvent(eventTime, rawDeviceId + 1, keyCodes[index], isDown ? 1.f : 0.f, isDown);
+                MengineNative.AndroidPlatform_controllerButtonEvent(_eventTime, _rawDeviceId + 1, keyCodes[index], isDown ? 1.f : 0.f, isDown);
             }
         }
 
-        m_controllerHatStates.put(rawDeviceId, state);
+        m_controllerHatStates.put(_rawDeviceId, state);
     }
 
-    protected void nativeTouchEvent(MotionEvent event, int index, int action) {
-        long eventTime = event.getEventTime();
+    protected void nativeTouchEvent(MotionEvent _event, int _index, int _action) {
+        long eventTime = _event.getEventTime();
 
-        this.nativeTouchEvent(eventTime, event, index, action);
+        this.nativeTouchEvent(eventTime, _event, _index, _action);
     }
 
-    protected void nativeTouchEvent(long eventTime, MotionEvent event, int index, int action) {
-        int pointerId = event.getPointerId(index);
-        float x = event.getX(index);
-        float y = event.getY(index);
-        float p = event.getPressure(index);
+    protected void nativeTouchEvent(long _eventTime, MotionEvent _event, int _index, int _action) {
+        int pointerId = _event.getPointerId(_index);
+        float x = _event.getX(_index);
+        float y = _event.getY(_index);
+        float p = _event.getPressure(_index);
 
-        int toolType = event.getToolType(index);
+        int toolType = _event.getToolType(_index);
         boolean isTouch = MengineSurfaceView.isTouchToolType(toolType);
 
-        this.nativeTouchEvent(eventTime, pointerId, x, y, p, action, isTouch);
+        this.nativeTouchEvent(_eventTime, pointerId, x, y, p, _action, isTouch);
     }
 
-    protected void nativeTouchEvent(long eventTime, int pointerId, float x, float y, float p, int action, boolean isTouch) {
-        float xn = x / m_surfaceWidthF;
-        float yn = y / m_surfaceHeightF;
-        float pn = Math.min(p, 1.f);
+    protected void nativeTouchEvent(long _eventTime, int _pointerId, float _x, float _y, float _p, int _action, boolean _isTouch) {
+        float xn = _x / m_surfaceWidthF;
+        float yn = _y / m_surfaceHeightF;
+        float pn = Math.min(_p, 1.f);
 
-        MengineNative.AndroidPlatform_touchEvent(eventTime, action, pointerId, xn, yn, pn, isTouch);
+        MengineNative.AndroidPlatform_touchEvent(_eventTime, _action, _pointerId, xn, yn, pn, _isTouch);
     }
 
-    private static boolean isTouchToolType(int toolType) {
-        return toolType == MotionEvent.TOOL_TYPE_FINGER
-            || toolType == MotionEvent.TOOL_TYPE_STYLUS
-            || toolType == MotionEvent.TOOL_TYPE_ERASER;
+    private static boolean isTouchToolType(int _toolType) {
+        return _toolType == MotionEvent.TOOL_TYPE_FINGER
+            || _toolType == MotionEvent.TOOL_TYPE_STYLUS
+            || _toolType == MotionEvent.TOOL_TYPE_ERASER;
     }
 
-    protected void nativeTouchMove(MotionEvent event, int pointerCount, int historyIndex) {
-        boolean historical = historyIndex >= 0;
-        long eventTime = historical == true ? event.getHistoricalEventTime(historyIndex) : event.getEventTime();
+    protected void nativeTouchMove(MotionEvent _event, int _pointerCount, int _historyIndex) {
+        boolean historical = _historyIndex >= 0;
+        long eventTime = historical == true ? _event.getHistoricalEventTime(_historyIndex) : _event.getEventTime();
         boolean touchMoved = false;
 
-        for (int pointerIndex = 0; pointerIndex != pointerCount; ++pointerIndex) {
+        for (int pointerIndex = 0; pointerIndex != _pointerCount; ++pointerIndex) {
             float x;
             float y;
             float pressure;
 
             if (historical == true) {
-                x = event.getHistoricalX(pointerIndex, historyIndex);
-                y = event.getHistoricalY(pointerIndex, historyIndex);
-                pressure = event.getHistoricalPressure(pointerIndex, historyIndex);
+                x = _event.getHistoricalX(pointerIndex, _historyIndex);
+                y = _event.getHistoricalY(pointerIndex, _historyIndex);
+                pressure = _event.getHistoricalPressure(pointerIndex, _historyIndex);
             } else {
-                x = event.getX(pointerIndex);
-                y = event.getY(pointerIndex);
-                pressure = event.getPressure(pointerIndex);
+                x = _event.getX(pointerIndex);
+                y = _event.getY(pointerIndex);
+                pressure = _event.getPressure(pointerIndex);
             }
 
-            int pointerId = event.getPointerId(pointerIndex);
-            int toolType = event.getToolType(pointerIndex);
+            int pointerId = _event.getPointerId(pointerIndex);
+            int toolType = _event.getToolType(pointerIndex);
             boolean isTouch = MengineSurfaceView.isTouchToolType(toolType);
 
             this.nativeTouchEvent(eventTime, pointerId, x, y, pressure, MotionEvent.ACTION_MOVE, isTouch);
@@ -642,50 +642,50 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public boolean onTouch(View v, MotionEvent event) {
-        int action = event.getActionMasked();
+    public boolean onTouch(View _v, MotionEvent _event) {
+        int action = _event.getActionMasked();
 
         switch (action) {
             case MotionEvent.ACTION_MOVE: {
-                int pointerCount = event.getPointerCount();
-                int historySize = event.getHistorySize();
+                int pointerCount = _event.getPointerCount();
+                int historySize = _event.getHistorySize();
 
                 for (int historyIndex = 0; historyIndex != historySize; ++historyIndex) {
-                    this.nativeTouchMove(event, pointerCount, historyIndex);
+                    this.nativeTouchMove(_event, pointerCount, historyIndex);
                 }
 
-                this.nativeTouchMove(event, pointerCount, -1);
+                this.nativeTouchMove(_event, pointerCount, -1);
                 break;
             }
             case MotionEvent.ACTION_UP: {
-                int idx = event.getActionIndex();
-                this.nativeTouchEvent(event, idx, action);
-                v.performClick();
+                int idx = _event.getActionIndex();
+                this.nativeTouchEvent(_event, idx, action);
+                _v.performClick();
                 break;
             }
             case MotionEvent.ACTION_DOWN: {
-                int idx = event.getActionIndex();
-                this.nativeTouchEvent(event, idx, action);
+                int idx = _event.getActionIndex();
+                this.nativeTouchEvent(_event, idx, action);
                 break;
             }
             case MotionEvent.ACTION_POINTER_UP:
             case MotionEvent.ACTION_POINTER_DOWN: {
-                int index = event.getActionIndex();
+                int index = _event.getActionIndex();
 
                 int pointerAction = action;
                 if (action == MotionEvent.ACTION_POINTER_UP) {
-                    int flags = event.getFlags();
+                    int flags = _event.getFlags();
 
                     if ((flags & MotionEvent.FLAG_CANCELED) != 0) {
                         pointerAction = MotionEvent.ACTION_CANCEL;
                     }
                 }
 
-                this.nativeTouchEvent(event, index, pointerAction);
+                this.nativeTouchEvent(_event, index, pointerAction);
                 break;
             }
             case MotionEvent.ACTION_CANCEL: {
-                long eventTime = event.getEventTime();
+                long eventTime = _event.getEventTime();
 
                 MengineNative.AndroidPlatform_touchEvent(eventTime, action, -1, 0.f, 0.f, 0.f, false);
                 break;
@@ -703,16 +703,16 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public void onSensorChanged(SensorEvent event) {
-        int type = event.sensor.getType();
+    public void onSensorChanged(SensorEvent _event) {
+        int type = _event.sensor.getType();
 
         switch (type) {
             case Sensor.TYPE_ACCELEROMETER: {
-                long eventTime = event.timestamp;
+                long eventTime = _event.timestamp;
 
-                float x = event.values[0];
-                float y = event.values[1];
-                float z = event.values[2];
+                float x = _event.values[0];
+                float y = _event.values[1];
+                float z = _event.values[2];
 
                 float xn = x / SensorManager.GRAVITY_EARTH;
                 float yn = y / SensorManager.GRAVITY_EARTH;
@@ -728,10 +728,10 @@ public class MengineSurfaceView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     @Override
-    public void onAccuracyChanged(Sensor sensor, int accuracy) {
+    public void onAccuracyChanged(Sensor _sensor, int _accuracy) {
         MengineLog.logMessage(TAG, "onAccuracyChanged sensor: %s accuracy: %d"
-            , sensor.getName()
-            , accuracy
+            , _sensor.getName()
+            , _accuracy
         );
 
         //ToDo

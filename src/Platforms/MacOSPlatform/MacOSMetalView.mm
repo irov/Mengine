@@ -4,7 +4,7 @@
 
 @interface MacOSMetalView ()
 
-- (void)updateDrawableSize_;
+- (void)updateDrawableSize;
 
 @end
 
@@ -13,15 +13,15 @@
     id<MTLDevice> _device;
 }
 
-- (instancetype)initWithFrame:(NSRect)frameRect device:(id<MTLDevice>)device {
-    self = [super initWithFrame:frameRect];
+- (instancetype)initWithFrame:(NSRect)_frameRect device:(id<MTLDevice>)_metalDevice {
+    self = [super initWithFrame:_frameRect];
 
     if (self == nil) {
         return nil;
     }
 
     _trackingArea = nil;
-    _device = device;
+    _device = _metalDevice;
 
     CAMetalLayer * metalLayer = [CAMetalLayer layer];
     metalLayer.device = _device;
@@ -33,7 +33,7 @@
     self.wantsLayer = YES;
     self.layer = metalLayer;
 
-    [self updateDrawableSize_];
+    [self updateDrawableSize];
 
     return self;
 }
@@ -67,22 +67,22 @@
     [self addTrackingArea:_trackingArea];
 }
 
-- (void)setFrameSize:(NSSize)newSize {
-    [super setFrameSize:newSize];
-    [self updateDrawableSize_];
+- (void)setFrameSize:(NSSize)_newSize {
+    [super setFrameSize:_newSize];
+    [self updateDrawableSize];
 }
 
-- (void)setBoundsSize:(NSSize)newSize {
-    [super setBoundsSize:newSize];
-    [self updateDrawableSize_];
+- (void)setBoundsSize:(NSSize)_newSize {
+    [super setBoundsSize:_newSize];
+    [self updateDrawableSize];
 }
 
 - (void)viewDidChangeBackingProperties {
     [super viewDidChangeBackingProperties];
-    [self updateDrawableSize_];
+    [self updateDrawableSize];
 }
 
-- (void)updateDrawableSize_ {
+- (void)updateDrawableSize {
     CAMetalLayer * metalLayer = (CAMetalLayer *)self.layer;
 
     if (metalLayer == nil) {
@@ -105,9 +105,9 @@
     metalLayer.contentsScale = [self.window backingScaleFactor] > 0.0 ? [self.window backingScaleFactor] : [NSScreen mainScreen].backingScaleFactor;
 }
 
-- (void)updateVSync:(BOOL)vsync {
+- (void)updateVSync:(BOOL)_vsync {
     CAMetalLayer * metalLayer = (CAMetalLayer *)self.layer;
-    metalLayer.displaySyncEnabled = vsync;
+    metalLayer.displaySyncEnabled = _vsync;
 }
 
 - (NSInteger)drawableWidth {

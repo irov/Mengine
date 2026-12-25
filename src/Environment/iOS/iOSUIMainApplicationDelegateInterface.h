@@ -24,26 +24,26 @@
 - (NSArray<iOSPluginAppTrackingTransparencyDelegateInterface> *_Nonnull)getPluginAppTrackingTransparencyDelegates;
 - (NSArray<iOSPluginTransparencyConsentDelegateInterface> * _Nonnull)getPluginTransparencyConsentDelegates;
 
-- (id _Nullable)getPluginDelegateOfClass:(Class _Nonnull)delegateClass;
-- (id _Nullable)getPluginDelegateOfProtocol:(Protocol * _Nonnull)protocol;
+- (id _Nullable)getPluginDelegateOfClass:(Class _Nonnull)_delegateClass;
+- (id _Nullable)getPluginDelegateOfProtocol:(Protocol * _Nonnull)_protocol;
 
-- (void)eventLog:(AppleLogRecordParam * _Nonnull)record;
+- (void)eventLog:(AppleLogRecordParam * _Nonnull)_record;
 
-- (void)eventConfig:(NSDictionary * _Nonnull)config ids:(NSDictionary * _Nonnull)ids;
+- (void)eventConfig:(NSDictionary * _Nonnull)_config ids:(NSDictionary * _Nonnull)_ids;
 
-- (void)eventAnalytic:(NSString * _Nonnull)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary * _Nonnull)params;
-- (void)eventAnalyticScreen:(NSString * _Nonnull)name type:(NSString * _Nonnull)type;
+- (void)eventAnalytic:(NSString * _Nonnull)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary * _Nonnull)_params;
+- (void)eventAnalyticScreen:(NSString * _Nonnull)_name type:(NSString * _Nonnull)_type;
 - (void)eventAnalyticFlush;
 
-- (void)eventAttribution:(NSString * _Nonnull)name value:(id _Nonnull)value;
+- (void)eventAttribution:(NSString * _Nonnull)_name value:(id _Nonnull)_value;
 
-- (void)eventSetUserId:(iOSUserParam * _Nonnull)userId;
+- (void)eventSetUserId:(iOSUserParam * _Nonnull)_userId;
 - (void)eventRemoveUserData;
 
-- (void)eventAdRevenue:(iOSAdRevenueParam * _Nonnull)revenue;
-- (void)eventAppTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)tracking;
-- (void)eventTransparencyConsent:(iOSTransparencyConsentParam * _Nonnull)consent;
+- (void)eventAdRevenue:(iOSAdRevenueParam * _Nonnull)_revenue;
+- (void)eventAppTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)_tracking;
+- (void)eventTransparencyConsent:(iOSTransparencyConsentParam * _Nonnull)_consent;
 
-- (void)addDidBecomeActiveOperationWithCompletion:(void (^ _Nonnull)(void (^ _Nonnull completion)(void)))block;
+- (void)addDidBecomeActiveOperationWithCompletion:(void (^ _Nonnull)(void (^ _Nonnull _completion)(void)))_block;
 
 @end

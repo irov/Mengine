@@ -9,8 +9,8 @@
 
 @property (nonatomic, weak) id<iOSHelpshiftInterface> _Nullable m_helpshift;
 
-- (instancetype _Nonnull) initWithHelpshift:(id<iOSHelpshiftInterface> _Nonnull)helpshift;
+- (instancetype _Nonnull) initWithHelpshift:(id<iOSHelpshiftInterface> _Nonnull)_helpshift;
 
-- (NSString * _Nonnull) convertToString:(NSObject * _Nullable) object;
+- (NSString * _Nonnull) convertToString:(NSObject * _Nullable) _object;
 
 @end

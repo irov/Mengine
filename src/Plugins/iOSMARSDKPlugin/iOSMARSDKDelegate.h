@@ -10,6 +10,6 @@
 
 @property (nonatomic, weak) id<iOSMARSDKInterface> m_marsdk;
 
-- (instancetype _Nonnull) initWithMARSDK:(id<iOSMARSDKInterface>)marsdk;
+- (instancetype _Nonnull) initWithMARSDK:(id<iOSMARSDKInterface>)_marsdk;
 
 @end

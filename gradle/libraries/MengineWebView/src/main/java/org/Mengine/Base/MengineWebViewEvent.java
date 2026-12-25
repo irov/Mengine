@@ -30,8 +30,8 @@ public final class MengineWebViewEvent {
     @Nullable
     public final JSONObject data;
 
-    public MengineWebViewEvent(int id, @Nullable JSONObject data) {
-        this.id = id;
-        this.data = data;
+    public MengineWebViewEvent(int _id, @Nullable JSONObject _data) {
+        this.id = _id;
+        this.data = _data;
     }
 }

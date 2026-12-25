@@ -6,6 +6,6 @@
 
 @protocol iOSPluginTransparencyConsentDelegateInterface <NSObject>
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent;
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent;
 
 @end

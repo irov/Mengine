@@ -11,7 +11,7 @@
 @property (nonatomic, assign) BOOL m_safeAreaViewportValid;
 @property (nonatomic, copy) iOSSafeAreaViewportChangedCallback safeAreaViewportChangedCallback;
 
-- (void)updateSafeAreaViewport_;
+- (void)updateSafeAreaViewport;
 
 @end
 
@@ -20,16 +20,16 @@
 - (void)viewSafeAreaInsetsDidChange {
     [super viewSafeAreaInsetsDidChange];
 
-    [self updateSafeAreaViewport_];
+    [self updateSafeAreaViewport];
 }
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
 
-    [self updateSafeAreaViewport_];
+    [self updateSafeAreaViewport];
 }
 
-- (void)updateSafeAreaViewport_ {
+- (void)updateSafeAreaViewport {
     CGRect viewport;
     if ([self getSafeAreaViewport:&viewport] == NO) {
         self.m_safeAreaViewportValid = NO;
@@ -48,7 +48,7 @@
     }
 }
 
-- (BOOL)getSafeAreaViewport:(CGRect * _Nonnull)viewport {
+- (BOOL)getSafeAreaViewport:(CGRect * _Nonnull)_viewport {
     UIView * view = self.viewIfLoaded;
 
     if (view == nil) {
@@ -64,13 +64,13 @@
     CGFloat endX = (viewSize.width - viewInsets.right) * scale;
     CGFloat endY = (viewSize.height - viewInsets.bottom) * scale;
 
-    *viewport = CGRectMake(beginX, beginY, endX - beginX, endY - beginY);
+    *_viewport = CGRectMake(beginX, beginY, endX - beginX, endY - beginY);
 
     return YES;
 }
 
-- (void)setView:(UIView *)view {
-    [super setView:view];
+- (void)setView:(UIView *)_view {
+    [super setView:_view];
 
     UIView * launchScreenView = self.m_launchScreenViewController.viewIfLoaded;
 
@@ -78,14 +78,14 @@
         return;
     }
 
-    if (launchScreenView == view) {
+    if (launchScreenView == _view) {
         return;
     }
 
-    launchScreenView.frame = view.bounds;
+    launchScreenView.frame = _view.bounds;
     launchScreenView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
-    [view addSubview:launchScreenView];
+    [_view addSubview:launchScreenView];
 }
 
 - (void)showLaunchScreen {

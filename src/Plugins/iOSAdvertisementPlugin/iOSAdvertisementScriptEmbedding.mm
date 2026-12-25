@@ -20,18 +20,18 @@
 
 @implementation PythoniOSAdvertisementBannerCallback
 
-- (void)oniOSAdvertisementShowSuccess:(NSString *)placement {
+- (void)oniOSAdvertisementShowSuccess:(NSString *)_placement {
     //Empty
 }
 
-- (void)oniOSAdvertisementShowFailed:(NSString *)placement withError:(NSInteger)code {
+- (void)oniOSAdvertisementShowFailed:(NSString *)_placement withError:(NSInteger)_code {
     //Empty
 }
 
-- (void)oniOSAdvertisementRevenuePaid:(NSString *)placement withRevenue:(double)revenue {
+- (void)oniOSAdvertisementRevenuePaid:(NSString *)_placement withRevenue:(double)_revenue {
     NSDictionary * params = @{
-        @"placement": placement,
-        @"revenue": @(revenue)
+        @"placement": _placement,
+        @"revenue": @(_revenue)
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementRevenuePaid"];
@@ -43,7 +43,7 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementUserRewarded:(NSString *)placement withLabel:(NSString *)label withAmount:(NSInteger)amount {
+- (void)oniOSAdvertisementUserRewarded:(NSString *)_placement withLabel:(NSString *)_label withAmount:(NSInteger)_amount {
     //Empty
 }
 
@@ -54,9 +54,9 @@
 
 @implementation PythoniOSAdvertisementInterstitialCallback
 
-- (void)oniOSAdvertisementShowSuccess:(NSString *)placement {
+- (void)oniOSAdvertisementShowSuccess:(NSString *)_placement {
     NSDictionary * params = @{
-        @"placement": placement
+        @"placement": _placement
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementShowSuccess"];
@@ -68,10 +68,10 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementShowFailed:(NSString *)placement withError:(NSInteger)code {
+- (void)oniOSAdvertisementShowFailed:(NSString *)_placement withError:(NSInteger)_code {
     NSDictionary * params = @{
-        @"placement": placement,
-        @"errorCode": @(code)
+        @"placement": _placement,
+        @"errorCode": @(_code)
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementShowFailed"];
@@ -83,10 +83,10 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementRevenuePaid:(NSString *)placement withRevenue:(double)revenue {
+- (void)oniOSAdvertisementRevenuePaid:(NSString *)_placement withRevenue:(double)_revenue {
     NSDictionary * params = @{
-        @"placement": placement,
-        @"revenue": @(revenue)
+        @"placement": _placement,
+        @"revenue": @(_revenue)
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementRevenuePaid"];
@@ -98,7 +98,7 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementUserRewarded:(NSString *)placement withLabel:(NSString *)label withAmount:(NSInteger)amount {
+- (void)oniOSAdvertisementUserRewarded:(NSString *)_placement withLabel:(NSString *)_label withAmount:(NSInteger)_amount {
     //Empty
 }
 
@@ -109,9 +109,9 @@
 
 @implementation PythoniOSAdvertisementRewardedCallback
 
-- (void)oniOSAdvertisementShowSuccess:(NSString *)placement {
+- (void)oniOSAdvertisementShowSuccess:(NSString *)_placement {
     NSDictionary * params = @{
-        @"placement": placement
+        @"placement": _placement
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementShowSuccess"];
@@ -123,10 +123,10 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementShowFailed:(NSString *)placement withError:(NSInteger)code {
+- (void)oniOSAdvertisementShowFailed:(NSString *)_placement withError:(NSInteger)_code {
     NSDictionary * params = @{
-        @"placement": placement,
-        @"errorCode": @(code)
+        @"placement": _placement,
+        @"errorCode": @(_code)
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementShowFailed"];
@@ -138,10 +138,10 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementRevenuePaid:(NSString *)placement withRevenue:(double)revenue {
+- (void)oniOSAdvertisementRevenuePaid:(NSString *)_placement withRevenue:(double)_revenue {
     NSDictionary * params = @{
-        @"placement": placement,
-        @"revenue": @(revenue)
+        @"placement": _placement,
+        @"revenue": @(_revenue)
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementRevenuePaid"];
@@ -153,11 +153,11 @@
     py_cb.call_args( params, self.m_args );
 }
 
-- (void)oniOSAdvertisementUserRewarded:(NSString *)placement withLabel:(NSString *)label withAmount:(NSInteger)amount {
+- (void)oniOSAdvertisementUserRewarded:(NSString *)_placement withLabel:(NSString *)_label withAmount:(NSInteger)_amount {
     NSDictionary * params = @{
-        @"placement": placement,
-        @"label": label,
-        @"amount": @(amount)
+        @"placement": _placement,
+        @"label": _label,
+        @"amount": @(_amount)
     };
 
     pybind::object py_cb = [self getMethod:@"oniOSAdvertisementUserRewarded"];

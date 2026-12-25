@@ -7,26 +7,26 @@
 
 @interface iOSAdvertisementBasePoint : NSObject
 
-- (instancetype)initWithName:(NSString *)name withJson:(NSDictionary *)json;
+- (instancetype)initWithName:(NSString *)_name withJson:(NSDictionary *)_json;
 
 - (NSString *)getName;
 - (NSInteger)getId;
 - (BOOL)isEnabled;
 
-- (void)setAttempts:(iOSAdvertisementAttempts *)attempts;
+- (void)setAttempts:(iOSAdvertisementAttempts *)_attempts;
 - (iOSAdvertisementAttempts *)getAttempts;
 
-- (void)setCooldown:(iOSAdvertisementCooldown *)cooldown;
+- (void)setCooldown:(iOSAdvertisementCooldown *)_cooldown;
 - (iOSAdvertisementCooldown *)getCooldown;
 
 - (NSString *)getCooldownGroupName;
 
-- (BOOL)parseAdPointBoolean:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(BOOL)defaultValue;
+- (BOOL)parseAdPointBoolean:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(BOOL)_defaultValue;
 // Bounds are inclusive; nil disables the corresponding bound.
-- (NSInteger)parseAdPointInteger:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(NSInteger)defaultValue minValue:(NSNumber *)minValue maxValue:(NSNumber *)maxValue;
+- (NSInteger)parseAdPointInteger:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(NSInteger)_defaultValue minValue:(NSNumber *)_minValue maxValue:(NSNumber *)_maxValue;
 // JSON, default value and bounds are seconds; the result is milliseconds.
-- (NSInteger)parseAdPointTimeInterval:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(NSInteger)defaultValue minValue:(NSNumber *)minValue maxValue:(NSNumber *)maxValue;
-- (NSString *)parseAdPointString:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(NSString *)defaultValue;
+- (NSInteger)parseAdPointTimeInterval:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(NSInteger)_defaultValue minValue:(NSNumber *)_minValue maxValue:(NSNumber *)_maxValue;
+- (NSString *)parseAdPointString:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(NSString *)_defaultValue;
 
 - (void)showAd;
 

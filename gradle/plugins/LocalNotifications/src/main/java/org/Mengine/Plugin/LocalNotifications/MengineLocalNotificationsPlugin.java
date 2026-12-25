@@ -86,9 +86,9 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         public final LocalNotificationDesc notification;
         public final long delay;
 
-        ScheduledNotification(LocalNotificationDesc notification, long delay) {
-            this.notification = notification;
-            this.delay = delay;
+        ScheduledNotification(LocalNotificationDesc _notification, long _delay) {
+            this.notification = _notification;
+            this.delay = _delay;
         }
     }
 
@@ -104,16 +104,16 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
     private boolean m_notificationPermissionRequested = false;
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) {
-        m_launchCount = application.getSessionIndex() + 1;
+    public void onAppCreate(@NonNull MengineApplication _application) {
+        m_launchCount = _application.getSessionIndex() + 1;
 
-        m_requestLaunch = MengineLocalNotificationsPlugin.getPermissionResource(application, RESOURCE_REQUEST_LAUNCH, 1);
-        m_requestTime = MengineLocalNotificationsPlugin.getPermissionResource(application, RESOURCE_REQUEST_TIME, 0);
+        m_requestLaunch = MengineLocalNotificationsPlugin.getPermissionResource(_application, RESOURCE_REQUEST_LAUNCH, 1);
+        m_requestTime = MengineLocalNotificationsPlugin.getPermissionResource(_application, RESOURCE_REQUEST_TIME, 0);
     }
 
     @Override
-    public void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids) {
-        JSONObject config = configs.get(REMOTE_CONFIG_NAME);
+    public void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids) {
+        JSONObject config = _configs.get(REMOTE_CONFIG_NAME);
 
         if (config == null) {
             return;
@@ -124,27 +124,27 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) {
-        if (MengineLocalNotificationsPlugin.hasPostNotificationsPermission(activity) == false) {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) {
+        if (MengineLocalNotificationsPlugin.hasPostNotificationsPermission(_activity) == false) {
             return;
         }
 
-        this.startLocalNotifications(activity);
+        this.startLocalNotifications(_activity);
     }
 
     @Override
-    public void onResume(@NonNull MengineActivity activity) {
+    public void onResume(@NonNull MengineActivity _activity) {
         if (org.Mengine.Base.BuildConfig.MENGINE_RUNTIME_NATIVE == true) {
             if (MengineFragmentEngine.INSTANCE.isMenginePlatformRun() == false) {
                 return;
             }
         }
 
-        this.requestNotificationPermission(activity);
+        this.requestNotificationPermission(_activity);
     }
 
     @Override
-    public void onMenginePlatformRun(@NonNull MengineApplication application) {
+    public void onMenginePlatformRun(@NonNull MengineApplication _application) {
         MengineUtils.performOnMainThread(() -> {
             MengineActivity activity = this.getMengineActivity();
 
@@ -162,13 +162,13 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         });
     }
 
-    private void requestNotificationPermission(@NonNull MengineActivity activity) {
+    private void requestNotificationPermission(@NonNull MengineActivity _activity) {
         if (m_notificationPermissionGranted == true) {
             return;
         }
 
-        if (MengineLocalNotificationsPlugin.hasPostNotificationsPermission(activity) == true) {
-            this.startLocalNotifications(activity);
+        if (MengineLocalNotificationsPlugin.hasPostNotificationsPermission(_activity) == true) {
+            this.startLocalNotifications(_activity);
 
             return;
         }
@@ -212,20 +212,20 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
 
         m_notificationPermissionRequested = true;
 
-        activity.checkPermissionPostNotifications(() -> {
-                this.startLocalNotifications(activity);
+        _activity.checkPermissionPostNotifications(() -> {
+                this.startLocalNotifications(_activity);
             }
             , () -> {}
         );
     }
 
-    private static int getPermissionResource(@NonNull Context context, @NonNull String name, int defaultValue) {
-        Resources resources = context.getResources();
-        String packageName = context.getPackageName();
-        int id = resources.getIdentifier(name, "integer", packageName);
+    private static int getPermissionResource(@NonNull Context _context, @NonNull String _name, int _defaultValue) {
+        Resources resources = _context.getResources();
+        String packageName = _context.getPackageName();
+        int id = resources.getIdentifier(_name, "integer", packageName);
 
         if (id == 0) {
-            return defaultValue;
+            return _defaultValue;
         }
 
         int value = resources.getInteger(id);
@@ -233,12 +233,12 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         return value;
     }
 
-    private static boolean hasPostNotificationsPermission(@NonNull Context context) {
+    private static boolean hasPostNotificationsPermission(@NonNull Context _context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return true;
         }
 
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(_context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return false;
         }
 
@@ -246,7 +246,7 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
     }
 
     @Override
-    public void onStart(@NonNull MengineActivity activity) {
+    public void onStart(@NonNull MengineActivity _activity) {
         if (m_notificationPermissionGranted == false) {
             return;
         }
@@ -255,12 +255,12 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
     }
 
     @Override
-    public void onStop(@NonNull MengineActivity activity) {
+    public void onStop(@NonNull MengineActivity _activity) {
         if (m_notificationPermissionGranted == false) {
             return;
         }
 
-        if (MengineUtils.isAppInForeground(activity) == true) {
+        if (MengineUtils.isAppInForeground(_activity) == true) {
             return;
         }
 
@@ -290,14 +290,14 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
             notifications.add(notification);
         }
 
-        notifications.sort((left, right) -> {
-            int order = Long.compare(left.delay, right.delay);
+        notifications.sort((_left, _right) -> {
+            int order = Long.compare(_left.delay, _right.delay);
 
             if (order != 0) {
                 return order;
             }
 
-            int identifierOrder = Integer.compare(left.notification.id, right.notification.id);
+            int identifierOrder = Integer.compare(_left.notification.id, _right.notification.id);
 
             return identifierOrder;
         });
@@ -305,13 +305,13 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         return notifications;
     }
 
-    public void queueNotifications(int intervalSeconds) {
-        if (intervalSeconds <= 0) {
+    public void queueNotifications(int _intervalSeconds) {
+        if (_intervalSeconds <= 0) {
             return;
         }
 
         List<ScheduledNotification> notifications = this.makeScheduledNotifications();
-        long intervalMillis = TimeUnit.SECONDS.toMillis(intervalSeconds);
+        long intervalMillis = TimeUnit.SECONDS.toMillis(_intervalSeconds);
         long index = 0;
 
         for (ScheduledNotification notification : notifications) {
@@ -354,10 +354,10 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         }
     }
 
-    private static boolean isValidNotificationDate(int month, int day, int hour, int minute) {
+    private static boolean isValidNotificationDate(int _month, int _day, int _hour, int _minute) {
         try {
-            MonthDay.of(month, day);
-            LocalTime.of(hour, minute);
+            MonthDay.of(_month, _day);
+            LocalTime.of(_hour, _minute);
         } catch (final DateTimeException e) {
             return false;
         }
@@ -365,38 +365,38 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         return true;
     }
 
-    private long calculateNotificationDelay(@NonNull LocalNotificationDesc desc, long now) {
+    private long calculateNotificationDelay(@NonNull LocalNotificationDesc _desc, long _now) {
         synchronized (m_notificationTimes) {
-            Long notificationTime = m_notificationTimes.get(desc.name);
+            Long notificationTime = m_notificationTimes.get(_desc.name);
 
             if (notificationTime != null) {
-                long delay = notificationTime - now;
+                long delay = notificationTime - _now;
 
                 if (delay > 0) {
                     return delay;
                 }
 
-                m_notificationTimes.remove(desc.name);
+                m_notificationTimes.remove(_desc.name);
             }
         }
 
-        if (desc.script == true) {
+        if (_desc.script == true) {
             return 0;
         }
 
-        if (desc.month > 0) {
-            long delay = MengineLocalNotificationsPlugin.calculateCalendarDelay(desc.month, desc.day, desc.hour, desc.minute, now);
+        if (_desc.month > 0) {
+            long delay = MengineLocalNotificationsPlugin.calculateCalendarDelay(_desc.month, _desc.day, _desc.hour, _desc.minute, _now);
 
             return delay;
         }
 
-        return desc.delay;
+        return _desc.delay;
     }
 
-    static long calculateCalendarDelay(int month, int day, int hour, int minute, long now) {
-        MonthDay monthDay = MonthDay.of(month, day);
+    static long calculateCalendarDelay(int _month, int _day, int _hour, int _minute, long _now) {
+        MonthDay monthDay = MonthDay.of(_month, _day);
         ZoneId zone = ZoneId.systemDefault();
-        Instant nowInstant = Instant.ofEpochMilli(now);
+        Instant nowInstant = Instant.ofEpochMilli(_now);
         ZonedDateTime nowDate = nowInstant.atZone(zone);
         int year = nowDate.getYear();
 
@@ -405,55 +405,55 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
                 continue;
             }
 
-            ZonedDateTime triggerDate = ZonedDateTime.of(year, month, day, hour, minute, 0, 0, zone);
+            ZonedDateTime triggerDate = ZonedDateTime.of(year, _month, _day, _hour, _minute, 0, 0, zone);
             triggerDate = triggerDate.withLaterOffsetAtOverlap();
 
             Instant triggerInstant = triggerDate.toInstant();
             long triggerTime = triggerInstant.toEpochMilli();
 
-            if (triggerTime <= now) {
+            if (triggerTime <= _now) {
                 continue;
             }
 
-            long delay = triggerTime - now;
+            long delay = triggerTime - _now;
 
             return delay;
         }
     }
 
-    public void setNotificationDelay(String name, int delaySeconds) {
+    public void setNotificationDelay(String _name, int _delaySeconds) {
         this.logInfo("setNotificationDelay name: %s delay: %d"
-            , name
-            , delaySeconds
+            , _name
+            , _delaySeconds
         );
 
-        long delayMillis = delaySeconds * 1000L;
+        long delayMillis = _delaySeconds * 1000L;
 
-        this.setNotificationDelayMillis(name, delayMillis);
+        this.setNotificationDelayMillis(_name, delayMillis);
     }
 
-    public void setNotificationDelay(String name, float delaySeconds) {
+    public void setNotificationDelay(String _name, float _delaySeconds) {
         this.logInfo("setNotificationDelay name: %s delay: %f"
-            , name
-            , delaySeconds
+            , _name
+            , _delaySeconds
         );
 
-        long delayMillis = (long)(delaySeconds * 1000.0);
+        long delayMillis = (long)(_delaySeconds * 1000.0);
 
-        this.setNotificationDelayMillis(name, delayMillis);
+        this.setNotificationDelayMillis(_name, delayMillis);
     }
 
-    private void setNotificationDelayMillis(String name, long delayMillis) {
+    private void setNotificationDelayMillis(String _name, long _delayMillis) {
         synchronized (m_notificationTimes) {
-            if (delayMillis <= 0) {
-                m_notificationTimes.remove(name);
+            if (_delayMillis <= 0) {
+                m_notificationTimes.remove(_name);
 
                 return;
             }
 
-            long time = MengineUtils.getTimestamp() + delayMillis;
+            long time = MengineUtils.getTimestamp() + _delayMillis;
 
-            m_notificationTimes.put(name, time);
+            m_notificationTimes.put(_name, time);
         }
     }
 
@@ -488,16 +488,16 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
     }
 
     @Override
-    public void onNewIntent(@NonNull MengineActivity activity, Intent intent) {
+    public void onNewIntent(@NonNull MengineActivity _activity, Intent _intent) {
         if (m_notificationPermissionGranted == false) {
             return;
         }
 
-        if (intent.hasExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID) == false) {
+        if (_intent.hasExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID) == false) {
             return;
         }
 
-        int id = intent.getIntExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, 0);
+        int id = _intent.getIntExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, 0);
 
         this.logInfo("onNewIntent has notification: %d"
             , id
@@ -506,27 +506,27 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         this.nativeCall("onLocalNotificationsPress", id);
     }
 
-    public void scheduleJobServiceNotification(int id, String title, String content, long delay) {
+    public void scheduleJobServiceNotification(int _id, String _title, String _content, long _delay) {
         this.logInfo("scheduleJobServiceNotification id: %d title: %s content: %s delay: %d"
-            , id
-            , title
-            , content
-            , delay
+            , _id
+            , _title
+            , _content
+            , _delay
         );
 
         if (m_notificationPermissionGranted == false) {
             return;
         }
 
-        PersistableBundle bundle = MengineLocalNotificationsJobService.notificationBundle(id, title, content);
+        PersistableBundle bundle = MengineLocalNotificationsJobService.notificationBundle(_id, _title, _content);
 
-        this.scheduleJobNotification(delay, bundle);
+        this.scheduleJobNotification(_delay, bundle);
     }
 
-    public void scheduleNotification(Notification notification, int id, long delay) {
+    public void scheduleNotification(Notification _notification, int _id, long _delay) {
         this.logInfo("scheduleNotification id: %d delay: %d"
-            , id
-            , delay
+            , _id
+            , _delay
         );
 
         if (m_notificationPermissionGranted == false) {
@@ -541,7 +541,7 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
             return;
         }
         
-        PendingIntent pendingIntent = this.makePublisherPendingIntent(activity, id, notification, PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent pendingIntent = this.makePublisherPendingIntent(activity, _id, _notification, PendingIntent.FLAG_UPDATE_CURRENT);
 
         AlarmManager alarmManager = activity.getSystemService(AlarmManager.class);
 
@@ -549,17 +549,17 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
             return;
         }
 
-        long futureInMillis = MengineUtils.getBootTimestamp() + delay;
+        long futureInMillis = MengineUtils.getBootTimestamp() + _delay;
 
         alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, futureInMillis, pendingIntent);
 
-        m_scheduledAlarmNotificationIds.add(id);
+        m_scheduledAlarmNotificationIds.add(_id);
         this.saveScheduledAlarmNotificationIds(activity);
     }
 
-    public void instantlyPresentNotification(Notification notification, int id) {
+    public void instantlyPresentNotification(Notification _notification, int _id) {
         this.logInfo("instantlyPresentNotification id: %d"
-            , id
+            , _id
         );
 
         if (m_notificationPermissionGranted == false) {
@@ -580,16 +580,16 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
             return;
         }
 
-        notificationManager.notify(NOTIFICATION_TAG, id, notification);
+        notificationManager.notify(NOTIFICATION_TAG, _id, _notification);
     }
     
-    public void startLocalNotifications(MengineActivity activity) {
-        this.loadScheduledAlarmNotificationIds(activity);
+    public void startLocalNotifications(MengineActivity _activity) {
+        this.loadScheduledAlarmNotificationIds(_activity);
         this.cancelAll();
 
         m_notificationPermissionGranted = true;
 
-        NotificationManager notificationManager = activity.getSystemService(NotificationManager.class);
+        NotificationManager notificationManager = _activity.getSystemService(NotificationManager.class);
 
         if (notificationManager == null) {
             return;
@@ -603,7 +603,7 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         channel.setVibrationPattern(new long[]{1000, 2000});
         notificationManager.createNotificationChannel(channel);
 
-        Intent intent = activity.getIntent();
+        Intent intent = _activity.getIntent();
 
         if (intent.hasExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID)) {
             int id = intent.getIntExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, 0);
@@ -615,7 +615,7 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
             this.nativeCall("onLocalNotificationsPress", id);
         }
 
-        this.parseInternalLocalNotifications(activity);
+        this.parseInternalLocalNotifications(_activity);
     }
     
     public void cancelAll() {
@@ -678,8 +678,8 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         }
     }
 
-    private void loadScheduledAlarmNotificationIds(@NonNull Context context) {
-        SharedPreferences preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
+    private void loadScheduledAlarmNotificationIds(@NonNull Context _context) {
+        SharedPreferences preferences = _context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
         Set<String> ids = preferences.getStringSet(PREFERENCES_SCHEDULED_ALARM_IDS, Set.of());
 
         m_scheduledAlarmNotificationIds.clear();
@@ -693,22 +693,22 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         }
     }
 
-    private void saveScheduledAlarmNotificationIds(@NonNull Context context) {
+    private void saveScheduledAlarmNotificationIds(@NonNull Context _context) {
         Set<String> ids = new HashSet<>();
 
         for (int id : m_scheduledAlarmNotificationIds) {
             ids.add(String.valueOf(id));
         }
 
-        SharedPreferences preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
+        SharedPreferences preferences = _context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE);
         preferences.edit().putStringSet(PREFERENCES_SCHEDULED_ALARM_IDS, ids).apply();
     }
 
-    protected void parseInternalLocalNotifications(@NonNull MengineActivity activity) {
+    protected void parseInternalLocalNotifications(@NonNull MengineActivity _activity) {
         m_internalLocalNotifications.clear();
 
-        String packageName = activity.getPackageName();
-        Resources resources = activity.getResources();
+        String packageName = _activity.getPackageName();
+        Resources resources = _activity.getResources();
         Set<Integer> notificationIds = new HashSet<>();
 
         try {
@@ -963,15 +963,15 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         }
     }
 
-    public static Notification getNotification(Context context, int id, String title, String content) {
-        PendingIntent pendingIntent = MengineLocalNotificationsPlugin.makeContentPendingIntent(context, id, PendingIntent.FLAG_UPDATE_CURRENT);
+    public static Notification getNotification(Context _context, int _id, String _title, String _content) {
+        PendingIntent pendingIntent = MengineLocalNotificationsPlugin.makeContentPendingIntent(_context, _id, PendingIntent.FLAG_UPDATE_CURRENT);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
-            .setContentTitle(title)
-            .setContentText(content)
-            .setStyle(new NotificationCompat.BigTextStyle().bigText(content))
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(_context, CHANNEL_ID)
+            .setContentTitle(_title)
+            .setContentText(_content)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(_content))
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor(ContextCompat.getColor(context, R.color.mengine_local_notification_color))  // <color name="mengine_local_notification_color">#422b00</color>
+            .setColor(ContextCompat.getColor(_context, R.color.mengine_local_notification_color))  // <color name="mengine_local_notification_color">#422b00</color>
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -982,38 +982,38 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
         return notification;
     }
 
-    private PendingIntent makePublisherPendingIntent(@NonNull Context context, int id, Notification notification, int pendingFlags) {
-        Intent notificationIntent = new Intent(context, MengineLocalNotificationsPublisher.class);
-        notificationIntent.setAction(MengineLocalNotificationsPublisher.NOTIFICATION + ":" + id);
-        notificationIntent.putExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, id);
+    private PendingIntent makePublisherPendingIntent(@NonNull Context _context, int _id, Notification _notification, int _pendingFlags) {
+        Intent notificationIntent = new Intent(_context, MengineLocalNotificationsPublisher.class);
+        notificationIntent.setAction(MengineLocalNotificationsPublisher.NOTIFICATION + ":" + _id);
+        notificationIntent.putExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, _id);
 
-        if (notification != null) {
-            notificationIntent.putExtra(MengineLocalNotificationsPublisher.NOTIFICATION, notification);
+        if (_notification != null) {
+            notificationIntent.putExtra(MengineLocalNotificationsPublisher.NOTIFICATION, _notification);
         }
 
-        pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
+        _pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
 
-        return PendingIntent.getBroadcast(context, id, notificationIntent, pendingFlags);
+        return PendingIntent.getBroadcast(_context, _id, notificationIntent, _pendingFlags);
     }
 
-    private static PendingIntent makeContentPendingIntent(@NonNull Context context, int id, int pendingFlags) {
-        PackageManager packageManager = context.getPackageManager();
-        String packageName = context.getPackageName();
+    private static PendingIntent makeContentPendingIntent(@NonNull Context _context, int _id, int _pendingFlags) {
+        PackageManager packageManager = _context.getPackageManager();
+        String packageName = _context.getPackageName();
         Intent intent = packageManager.getLaunchIntentForPackage(packageName);
         if (intent == null) {
             throw new IllegalStateException("application has no launcher activity");
         }
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        intent.setAction(MengineLocalNotificationsPublisher.NOTIFICATION_ID + ":" + id);
-        intent.putExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, id);
+        intent.setAction(MengineLocalNotificationsPublisher.NOTIFICATION_ID + ":" + _id);
+        intent.putExtra(MengineLocalNotificationsPublisher.NOTIFICATION_ID, _id);
 
-        pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
+        _pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
 
-        return PendingIntent.getActivity(context, id, intent, pendingFlags);
+        return PendingIntent.getActivity(_context, _id, intent, _pendingFlags);
     }
 
-    private void scheduleJobNotification(long delayMillis, PersistableBundle bundle){
-        this.logInfo("schedule notification with delay: %d", delayMillis);
+    private void scheduleJobNotification(long _delayMillis, PersistableBundle _bundle){
+        this.logInfo("schedule notification with delay: %d", _delayMillis);
 
         if (m_notificationPermissionGranted == false) {
             return;
@@ -1027,9 +1027,9 @@ public class MengineLocalNotificationsPlugin extends MengineService implements M
             return;
         }
 
-        if (MengineLocalNotificationsJobService.scheduleNotification(activity, delayMillis, bundle) == false) {
+        if (MengineLocalNotificationsJobService.scheduleNotification(activity, _delayMillis, _bundle) == false) {
             this.logWarning("scheduleJobNotification failed for id: %d"
-                , bundle.getInt(MengineLocalNotificationsConstants.KEY_ID)
+                , _bundle.getInt(MengineLocalNotificationsConstants.KEY_ID)
             );
         }
     }

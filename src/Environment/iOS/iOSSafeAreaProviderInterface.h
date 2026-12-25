@@ -6,7 +6,7 @@ typedef void (^iOSSafeAreaViewportChangedCallback)(void);
 
 @protocol iOSSafeAreaProviderInterface <NSObject>
 
-- (BOOL)getSafeAreaViewport:(CGRect * _Nonnull)viewport;
-- (void)setSafeAreaViewportChangedCallback:(iOSSafeAreaViewportChangedCallback _Nullable)callback;
+- (BOOL)getSafeAreaViewport:(CGRect * _Nonnull)_viewport;
+- (void)setSafeAreaViewportChangedCallback:(iOSSafeAreaViewportChangedCallback _Nullable)_callback;
 
 @end

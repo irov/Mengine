@@ -24,46 +24,46 @@
     return sharedInstance;
 }
 
-- (void)log:(NSString *)message {
-    [[FIRCrashlytics crashlytics] log:message];
+- (void)log:(NSString *)_message {
+    [[FIRCrashlytics crashlytics] log:_message];
 }
 
-- (void)setCustomValue:(NSString *)value forKey:(NSString *)key {
-    [[FIRCrashlytics crashlytics] setCustomValue:value forKey:key];
+- (void)setCustomValue:(NSString *)_value forKey:(NSString *)_key {
+    [[FIRCrashlytics crashlytics] setCustomValue:_value forKey:_key];
 }
 
-- (void)setCustomKeysAndValues:(NSDictionary *)keysAndValues {
-    [[FIRCrashlytics crashlytics] setCustomKeysAndValues:keysAndValues];
+- (void)setCustomKeysAndValues:(NSDictionary *)_keysAndValues {
+    [[FIRCrashlytics crashlytics] setCustomKeysAndValues:_keysAndValues];
 }
 
-- (void)recordError:(NSString *)name errorCode:(NSInteger)code {
+- (void)recordError:(NSString *)_name errorCode:(NSInteger)_code {
     IOS_LOGGER_MESSAGE( @"record error name: %@ code: %lu"
-        , name
-        , code
+        , _name
+        , _code
     );
 
     NSDictionary *userInfo = @{
-        NSLocalizedDescriptionKey:name
+        NSLocalizedDescriptionKey:_name
     };
 
     NSError * error = [NSError errorWithDomain:@("com.mengine.firebase")
-                                          code:code
+                                          code:_code
                                       userInfo:userInfo];
 
     [[FIRCrashlytics crashlytics] recordError:error];
 }
 
-- (void)recordError:(NSError *)error {
+- (void)recordError:(NSError *)_error {
     IOS_LOGGER_MESSAGE( @"record error: %@"
-        , [AppleDetail getMessageFromNSError:error]
+        , [AppleDetail getMessageFromNSError:_error]
     );
 
-    [[FIRCrashlytics crashlytics] recordError:error];
+    [[FIRCrashlytics crashlytics] recordError:_error];
 }
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     [[FIRCrashlytics crashlytics] setCrashlyticsCollectionEnabled:MENGINE_DEBUG_VALUE(NO, YES)];
 
     iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
@@ -75,8 +75,8 @@
     return YES;
 }
 
-- (void)applicationWillTerminate:(UIApplication *)application {
-    (void)application;
+- (void)applicationWillTerminate:(UIApplication *)_application {
+    (void)_application;
 
     [[iOSFirebaseCrashlyticsANRMonitor sharedInstance] stopANRWatcher];
 }
@@ -88,8 +88,8 @@
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
 // Crashes are reported in any case, but whose they are only with the consent of the player.
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    self.m_userIdAllowed = [consent getConsentAnalyticsWithTCF];
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
+    self.m_userIdAllowed = [_consent getConsentAnalyticsWithTCF];
 
     if (self.m_userIdAllowed == NO) {
         [[FIRCrashlytics crashlytics] setUserID:nil];
@@ -104,12 +104,12 @@
 
 #pragma mark - iOSPluginUserIdDelegateInterface
 
-- (void)onUserId:(iOSUserParam *)user {
+- (void)onUserId:(iOSUserParam *)_user {
     if (self.m_userIdAllowed == NO) {
         return;
     }
 
-    [[FIRCrashlytics crashlytics] setUserID:user.USER_ID];
+    [[FIRCrashlytics crashlytics] setUserID:_user.USER_ID];
 }
 
 - (void)onRemoveUserData {
@@ -119,29 +119,29 @@
 
 #pragma mark - iOSPluginLoggerDelegateInterface
 
-- (void)onLogger:(AppleLogRecordParam *)record {
-    switch (record.LOG_LEVEL) {
+- (void)onLogger:(AppleLogRecordParam *)_record {
+    switch (_record.LOG_LEVEL) {
         case Mengine::LM_ERROR: {
-            if ((record.LOG_FILTER & Mengine::LFILTER_EXCEPTION) == Mengine::LFILTER_EXCEPTION) {
+            if ((_record.LOG_FILTER & Mengine::LFILTER_EXCEPTION) == Mengine::LFILTER_EXCEPTION) {
                 NSDictionary *userInfo = @{
-                    NSLocalizedDescriptionKey:record.LOG_DATA
+                    NSLocalizedDescriptionKey:_record.LOG_DATA
                 };
 
-                NSError * error = [NSError errorWithDomain:record.LOG_CATEGORY
+                NSError * error = [NSError errorWithDomain:_record.LOG_CATEGORY
                                                       code:0
                                                   userInfo:userInfo];
 
                 [[FIRCrashlytics crashlytics] recordError:error];
             } else {
-                [[FIRCrashlytics crashlytics] log:record.LOG_DATA];
+                [[FIRCrashlytics crashlytics] log:_record.LOG_DATA];
             }
         }break;
         case Mengine::LM_FATAL: {
             NSDictionary *userInfo = @{
-                NSLocalizedDescriptionKey:record.LOG_DATA
+                NSLocalizedDescriptionKey:_record.LOG_DATA
             };
 
-            NSError * error = [NSError errorWithDomain:record.LOG_CATEGORY
+            NSError * error = [NSError errorWithDomain:_record.LOG_CATEGORY
                                                   code:0
                                               userInfo:userInfo];
 

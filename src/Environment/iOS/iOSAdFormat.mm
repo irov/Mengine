@@ -18,14 +18,14 @@ DECLARE_IOS_ADFORMAT(ADFORMAT_INTERSTITIAL)
 DECLARE_IOS_ADFORMAT(ADFORMAT_REWARDED)
 DECLARE_IOS_ADFORMAT(ADFORMAT_APPOPEN)
 
-- (instancetype)initWithName:(NSString *)name {
+- (instancetype)initWithName:(NSString *)_formatName {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    _name = [name copy];
+    _name = [_formatName copy];
 
     return self;
 }

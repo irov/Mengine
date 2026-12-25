@@ -8,7 +8,7 @@ public class MengineAdFrequency {
     protected long m_startTimestamp = 0;
     protected long m_showCount = 0;
 
-    public synchronized MengineBundle onSave(@NonNull MengineApplication application) {
+    public synchronized MengineBundle onSave(@NonNull MengineApplication _application) {
         MengineBundle bundle = new MengineBundle();
 
         bundle.putInt("version", SAVE_VERSION);
@@ -18,34 +18,34 @@ public class MengineAdFrequency {
         return bundle;
     }
 
-    public synchronized void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
-        m_startTimestamp = bundle.getLong("start", 0L);
-        m_showCount = bundle.getLong("count", 0L);
+    public synchronized void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
+        m_startTimestamp = _bundle.getLong("start", 0L);
+        m_showCount = _bundle.getLong("count", 0L);
     }
 
-    public synchronized boolean hasShowQuota(int showLimit, long showTimeout) {
-        if (showLimit < 0) {
+    public synchronized boolean hasShowQuota(int _showLimit, long _showTimeout) {
+        if (_showLimit < 0) {
             return true;
         }
 
         long count = m_showCount;
         long timestamp = MengineUtils.getTimestamp();
 
-        if (timestamp - m_startTimestamp >= showTimeout) {
+        if (timestamp - m_startTimestamp >= _showTimeout) {
             count = 0;
         }
 
-        if (count >= showLimit) {
+        if (count >= _showLimit) {
             return false;
         }
 
         return true;
     }
 
-    public synchronized void recordShown(long showTimeout) {
+    public synchronized void recordShown(long _showTimeout) {
         long timestamp = MengineUtils.getTimestamp();
 
-        if (m_showCount == 0 || timestamp - m_startTimestamp >= showTimeout) {
+        if (m_showCount == 0 || timestamp - m_startTimestamp >= _showTimeout) {
             m_startTimestamp = timestamp;
             m_showCount = 0;
         }

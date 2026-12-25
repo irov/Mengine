@@ -3,7 +3,7 @@
 }
 
 -keep public class org.Mengine.Base.MengineWebViewService {
-    private static native int unprotectAsset_(byte[]);
+    private static native int unprotectAsset(byte[]);
     public void setWebViewAssetsEnabled(boolean);
     public boolean isWebViewQuitRequested();
     public org.Mengine.Base.MengineWebViewEvent waitWebViewEvent(long);

@@ -11,11 +11,11 @@ public class MengineFragmentLogger extends MengineFragment<MengineListenerLogger
         INSTANCE = this;
     }
 
-    public void log(@NonNull MengineParamLoggerMessage message) {
-        this.propagate(MengineListenerLogger::onMengineLog, message);
+    public void log(@NonNull MengineParamLoggerMessage _message) {
+        this.propagate(MengineListenerLogger::onMengineLog, _message);
     }
 
-    public void exception(@NonNull MengineParamLoggerException exception) {
-        this.propagate(MengineListenerLogger::onMengineException, exception);
+    public void exception(@NonNull MengineParamLoggerException _exception) {
+        this.propagate(MengineListenerLogger::onMengineException, _exception);
     }
 }

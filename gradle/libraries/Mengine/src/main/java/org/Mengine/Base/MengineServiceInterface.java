@@ -12,26 +12,26 @@ import org.json.JSONObject;
 import java.util.Map;
 
 public interface MengineServiceInterface {
-    default boolean onAvailable(@NonNull MengineApplication application) {
+    default boolean onAvailable(@NonNull MengineApplication _application) {
         //Override
 
         return true;
     }
 
-    void onAppInitialize(@NonNull MengineApplication application, @NonNull String serviceName, boolean embedding);
-    void onAppFinalize(@NonNull MengineApplication application);
+    void onAppInitialize(@NonNull MengineApplication _application, @NonNull String _serviceName, boolean _embedding);
+    void onAppFinalize(@NonNull MengineApplication _application);
 
-    void onActivityInitialize(@NonNull MengineActivity activity);
-    void onActivityFinalize(@NonNull MengineActivity activity);
+    void onActivityInitialize(@NonNull MengineActivity _activity);
+    void onActivityFinalize(@NonNull MengineActivity _activity);
 
     MengineApplication getMengineApplication();
     MengineActivity getMengineActivity();
 
-    default void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
+    default void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
         //Override
     }
 
-    default MengineBundle onSave(@NonNull MengineApplication application) {
+    default MengineBundle onSave(@NonNull MengineApplication _application) {
         return null;
     }
 
@@ -39,55 +39,55 @@ public interface MengineServiceInterface {
     MengineTag getServiceTag();
     String getEmbeddingName();
 
-    <T> T getService(Class<T> cls);
-    Object newInstance(@NonNull String name, boolean required, Object ... args);
+    <T> T getService(Class<T> _cls);
+    Object newInstance(@NonNull String _name, boolean _required, Object ... _args);
 
     boolean isAvailable();
     boolean isEmbedding();
 
-    boolean hasOption(@NonNull String option);
-    int getOptionValueInteger(@NonNull String option, int defaultValue);
-    long getOptionValueLong(@NonNull String option, long defaultValue);
-    String getOptionValueString(@NonNull String option, String defaultValue);
+    boolean hasOption(@NonNull String _option);
+    int getOptionValueInteger(@NonNull String _option, int _defaultValue);
+    long getOptionValueLong(@NonNull String _option, long _defaultValue);
+    String getOptionValueString(@NonNull String _option, String _defaultValue);
 
-    void setStatisticInteger(@Size(min = 1, max = 40) String key, long value);
-    void increaseStatisticInteger(@Size(min = 1, max = 40) String key, long value);
-    void decreaseStatisticInteger(@Size(min = 1, max = 40) String key, long value);
-    void setStatisticDouble(@Size(min = 1, max = 40) String key, double value);
-    void increaseStatisticDouble(@Size(min = 1, max = 40) String key, double value);
-    void decreaseStatisticDouble(@Size(min = 1, max = 40) String key, double value);
+    void setStatisticInteger(@Size(min = 1, max = 40) String _key, long _value);
+    void increaseStatisticInteger(@Size(min = 1, max = 40) String _key, long _value);
+    void decreaseStatisticInteger(@Size(min = 1, max = 40) String _key, long _value);
+    void setStatisticDouble(@Size(min = 1, max = 40) String _key, double _value);
+    void increaseStatisticDouble(@Size(min = 1, max = 40) String _key, double _value);
+    void decreaseStatisticDouble(@Size(min = 1, max = 40) String _key, double _value);
 
     JSONObject getServiceConfig();
-    String getServiceConfigOptString(@NonNull String key, @NonNull String defaultValue);
+    String getServiceConfigOptString(@NonNull String _key, @NonNull String _defaultValue);
 
-    boolean runOnUiThread(String doc, Runnable action);
+    boolean runOnUiThread(String _doc, Runnable _action);
 
     String getUserId();
 
-    void setState(@NonNull @Size(min = 1L, max = 1024L) String name, Object value);
+    void setState(@NonNull @Size(min = 1L, max = 1024L) String _name, Object _value);
 
-    String logVerbose(@NonNull String format, Object ... args);
-    String logDebug(@NonNull String format, Object ... args);
-    String logInfo(@NonNull String format, Object ... args);
-    String logMessage(@NonNull String format, Object ... args);
-    String logMessageRelease(@NonNull String format, Object ... args);
-    String logWarning(@NonNull String format, Object ... args);
-    String logError(@NonNull String format, Object ... args);
+    String logVerbose(@NonNull String _format, Object ... _args);
+    String logDebug(@NonNull String _format, Object ... _args);
+    String logInfo(@NonNull String _format, Object ... _args);
+    String logMessage(@NonNull String _format, Object ... _args);
+    String logMessageRelease(@NonNull String _format, Object ... _args);
+    String logWarning(@NonNull String _format, Object ... _args);
+    String logError(@NonNull String _format, Object ... _args);
 
-    void logException(@NonNull Throwable e, @NonNull Map<String, Object> attributes);
+    void logException(@NonNull Throwable _e, @NonNull Map<String, Object> _attributes);
 
-    void assertionError(@NonNull String format, Object ... args);
+    void assertionError(@NonNull String _format, Object ... _args);
 
-    MengineAnalyticsEventBuilderInterface buildEvent(@Size(min = 1, max = 40) String name);
+    MengineAnalyticsEventBuilderInterface buildEvent(@Size(min = 1, max = 40) String _name);
 
-    void nativeCall(@NonNull String method, Object ... args);
+    void nativeCall(@NonNull String _method, Object ... _args);
 
-    void activateSemaphore(@NonNull String name);
-    void activateSemaphore(@NonNull String name, Object value);
-    void deactivateSemaphore(@NonNull String name);
+    void activateSemaphore(@NonNull String _name);
+    void activateSemaphore(@NonNull String _name, Object _value);
+    void deactivateSemaphore(@NonNull String _name);
 
-    String getResourceName(@AnyRes int id);
-    boolean getResourceBoolean(@BoolRes int id);
-    int getResourceInteger(@IntegerRes int id);
-    String getResourceString(@StringRes int id);
+    String getResourceName(@AnyRes int _id);
+    boolean getResourceBoolean(@BoolRes int _id);
+    int getResourceInteger(@IntegerRes int _id);
+    String getResourceString(@StringRes int _id);
 }

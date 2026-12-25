@@ -8,12 +8,12 @@ public final class MengineTag {
 
     private final String value;
 
-    private MengineTag(@NonNull @Size(min = 1L, max = MengineTag.MAX_LENGTH) String value) {
-        this.value = value;
+    private MengineTag(@NonNull @Size(min = 1L, max = MengineTag.MAX_LENGTH) String _value) {
+        this.value = _value;
     }
 
-    public static MengineTag of(@NonNull @Size(min = 1L, max = MengineTag.MAX_LENGTH) String value) {
-        return new MengineTag(value);
+    public static MengineTag of(@NonNull @Size(min = 1L, max = MengineTag.MAX_LENGTH) String _value) {
+        return new MengineTag(_value);
     }
 
     @NonNull
@@ -23,16 +23,16 @@ public final class MengineTag {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) {
+    public boolean equals(Object _o) {
+        if (this == _o) {
             return true;
         }
 
-        if (o instanceof MengineTag == false) {
+        if (_o instanceof MengineTag == false) {
             return false;
         }
 
-        MengineTag tag = (MengineTag)o;
+        MengineTag tag = (MengineTag)_o;
 
         return value.equals(tag.value);
     }

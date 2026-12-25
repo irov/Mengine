@@ -2,10 +2,10 @@
 
 @implementation iOSOneSignalNotificationServiceExtension
 
-- (void)didReceiveNotificationRequest:(UNNotificationRequest *)request withContentHandler:(void (^)(UNNotificationContent * _Nonnull))contentHandler {
-    self.receivedRequest = request;
-    self.contentHandler = contentHandler;
-    self.bestAttemptContent = [request.content mutableCopy];
+- (void)didReceiveNotificationRequest:(UNNotificationRequest *)_request withContentHandler:(void (^)(UNNotificationContent * _Nonnull))_notificationHandler {
+    self.receivedRequest = _request;
+    self.contentHandler = _notificationHandler;
+    self.bestAttemptContent = [_request.content mutableCopy];
 
     /* DEBUGGING: Uncomment the 2 lines below and comment out the one above to ensure this extension is excuting
                   Note, this extension only runs when mutable-content is set

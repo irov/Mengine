@@ -8,20 +8,20 @@
 
 @synthesize m_facebook;
 
-- (instancetype _Nonnull) initWithFacebook:(id<iOSFacebookInterface> _Nonnull)facebook {
+- (instancetype _Nonnull) initWithFacebook:(id<iOSFacebookInterface> _Nonnull)_facebook {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_facebook = facebook;
+    self.m_facebook = _facebook;
 
     return self;
 }
 
-- (void) sharer:(id <FBSDKSharing> _Nonnull) sharer didCompleteWithResults:(NSDictionary<NSString *, id> * _Nonnull) results {
-    (void)sharer;
+- (void) sharer:(id <FBSDKSharing> _Nonnull) _sharer didCompleteWithResults:(NSDictionary<NSString *, id> * _Nonnull) _results {
+    (void)_sharer;
 
     id<iOSFacebookProviderInterface> provider = [self.m_facebook getProvider];
 
@@ -29,10 +29,10 @@
         return;
     }
 
-    id postId = results[@"postId"];
+    id postId = _results[@"postId"];
 
     if (postId == nil) {
-        postId = results[@"post_id"];
+        postId = _results[@"post_id"];
     }
 
     NSString * message = @"";
@@ -48,8 +48,8 @@
     }];
 }
 
-- (void) sharer:(id <FBSDKSharing> _Nonnull) sharer didFailWithError:(NSError * _Nonnull) error {
-    (void)sharer;
+- (void) sharer:(id <FBSDKSharing> _Nonnull) _sharer didFailWithError:(NSError * _Nonnull) _error {
+    (void)_sharer;
 
     id<iOSFacebookProviderInterface> provider = [self.m_facebook getProvider];
 
@@ -57,16 +57,16 @@
         return;
     }
 
-    NSInteger code = error.code;
-    NSString * message = error.description;
+    NSInteger code = _error.code;
+    NSString * message = _error.description;
 
     [AppleDetail addMainQueueOperation:^{
         [provider onFacebookShareError:code message:message];
     }];
 }
 
-- (void) sharerDidCancel:(id <FBSDKSharing> _Nonnull) sharer {
-    (void)sharer;
+- (void) sharerDidCancel:(id <FBSDKSharing> _Nonnull) _sharer {
+    (void)_sharer;
 
     id<iOSFacebookProviderInterface> provider = [self.m_facebook getProvider];
 

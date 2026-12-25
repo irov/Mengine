@@ -32,23 +32,23 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
 
     private volatile MaxInterstitialAd m_interstitialAd;
 
-    public MengineAppLovinInterstitialAd(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull String adUnitId) throws MengineServiceInvalidInitializeException {
-        super(adService, plugin, MaxAdFormat.INTERSTITIAL, adUnitId);
+    public MengineAppLovinInterstitialAd(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull String _adUnitId) throws MengineServiceInvalidInitializeException {
+        super(_adService, _plugin, MaxAdFormat.INTERSTITIAL, _adUnitId);
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildInterstitialAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_interstitial_" + event);
+    protected MengineAnalyticsEventBuilderInterface buildInterstitialAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_interstitial_" + _event);
 
         return builder;
     }
 
-    protected void setInterstitialState(@NonNull String state) {
-        this.setState("applovin.interstitial.state." + m_adUnitId, state);
+    protected void setInterstitialState(@NonNull String _state) {
+        this.setState("applovin.interstitial.state." + m_adUnitId, _state);
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         MaxInterstitialAd interstitialAd = new MaxInterstitialAd(m_adUnitId);
 
@@ -64,14 +64,14 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
 
         this.setInterstitialState("init");
 
-        this.firstLoadAd((mediation, callback) -> {
-            mediation.loadMediatorInterstitial(activity, m_plugin, m_interstitialAd, callback);
+        this.firstLoadAd((_mediation, _callback) -> {
+            _mediation.loadMediatorInterstitial(_activity, m_plugin, m_interstitialAd, _callback);
         });
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         MaxInterstitialAd ad = m_interstitialAd;
         m_interstitialAd = null;
@@ -125,7 +125,7 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
         }
     }
 
-    public boolean canYouShowInterstitial(String placement) {
+    public boolean canYouShowInterstitial(String _placement) {
         if (m_interstitialAd == null) {
             return false;
         }
@@ -136,11 +136,11 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
 
         boolean ready = m_interstitialAd.isReady();
 
-        this.log("canYouShowInterstitial", Map.of("placement", placement, "ready", ready));
+        this.log("canYouShowInterstitial", Map.of("placement", _placement, "ready", ready));
 
         if (ready == false) {
             this.buildInterstitialAdEvent("show")
-                .addParameterString("placement", placement)
+                .addParameterString("placement", _placement)
                 .addParameterBoolean("ready", false)
                 .log();
 
@@ -150,7 +150,7 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
         return true;
     }
 
-    public boolean showInterstitial(@NonNull MengineActivity activity, String placement) {
+    public boolean showInterstitial(@NonNull MengineActivity _activity, String _placement) {
         MaxInterstitialAd showAd = m_interstitialAd;
 
         if (showAd == null) {
@@ -163,10 +163,10 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
 
         boolean ready = showAd.isReady();
 
-        this.log("showInterstitial", Map.of("placement", placement, "ready", ready));
+        this.log("showInterstitial", Map.of("placement", _placement, "ready", ready));
 
         this.buildInterstitialAdEvent("show")
-            .addParameterString("placement", placement)
+            .addParameterString("placement", _placement)
             .addParameterBoolean("ready", ready)
             .log();
 
@@ -174,10 +174,10 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
             return false;
         }
 
-        boolean started = m_fullscreenAdShow.show(activity, placement, () -> {
+        boolean started = m_fullscreenAdShow.show(_activity, _placement, () -> {
             return m_interstitialAd == showAd;
         }, () -> {
-            showAd.showAd(placement, activity);
+            showAd.showAd(_placement, _activity);
         });
 
         if (started == false) {
@@ -197,7 +197,7 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
     }
 
     @Override
-    public void onAdRequestStarted(@NonNull String adUnitId) {
+    public void onAdRequestStarted(@NonNull String _adUnitId) {
         this.log("onAdRequestStarted");
 
         this.buildInterstitialAdEvent("request_started")
@@ -207,44 +207,44 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
     }
 
     @Override
-    public void onAdLoaded(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdLoaded", ad);
+    public void onAdLoaded(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdLoaded", _ad);
 
         this.buildInterstitialAdEvent("loaded")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setInterstitialState("loaded." + ad.getNetworkName());
+        this.setInterstitialState("loaded." + _ad.getNetworkName());
 
         m_requestAttempt = 0;
     }
 
     @Override
-    public void onAdDisplayed(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdDisplayed", ad);
+    public void onAdDisplayed(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdDisplayed", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildInterstitialAdEvent("displayed")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setInterstitialState("displayed." + placement + "." + ad.getNetworkName());
+        this.setInterstitialState("displayed." + placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdHidden(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdHidden", ad);
+    public void onAdHidden(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdHidden", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildInterstitialAdEvent("hidden")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setInterstitialState("hidden." + placement + "." + ad.getNetworkName());
+        this.setInterstitialState("hidden." + placement + "." + _ad.getNetworkName());
 
         m_fullscreenAdShow.finishShow(null);
 
@@ -254,27 +254,27 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
     }
 
     @Override
-    public void onAdClicked(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdClicked", ad);
+    public void onAdClicked(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdClicked", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildInterstitialAdEvent("clicked")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setInterstitialState("clicked." + placement + "." + ad.getNetworkName());
+        this.setInterstitialState("clicked." + placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdLoadFailed(@NonNull String adUnitId, @NonNull MaxError error) {
-        this.logMaxError("onAdLoadFailed", error);
+    public void onAdLoadFailed(@NonNull String _adUnitId, @NonNull MaxError _error) {
+        this.logMaxError("onAdLoadFailed", _error);
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildInterstitialAdEvent("load_failed")
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
@@ -284,21 +284,21 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
     }
 
     @Override
-    public void onAdDisplayFailed(@NonNull MaxAd ad, @NonNull MaxError error) {
-        this.logMaxError("onAdDisplayFailed", error);
+    public void onAdDisplayFailed(@NonNull MaxAd _ad, @NonNull MaxError _error) {
+        this.logMaxError("onAdDisplayFailed", _error);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildInterstitialAdEvent("display_failed")
             .addParameterString("placement", placement)
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setInterstitialState("display_failed." + placement + "." + ad.getNetworkName() + "." + errorCode);
+        this.setInterstitialState("display_failed." + placement + "." + _ad.getNetworkName() + "." + errorCode);
 
         m_fullscreenAdShow.finishShow(errorCode);
 
@@ -308,24 +308,24 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
     }
 
     @Override
-    public void onAdRevenuePaid(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdRevenuePaid", ad);
+    public void onAdRevenuePaid(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdRevenuePaid", _ad);
 
-        this.revenuePaid(ad);
+        this.revenuePaid(_ad);
     }
 
     @Override
-    public void onExpiredAdReloaded(@NonNull MaxAd adOld, @NonNull MaxAd adNew) {
-        this.logMaxAd("onExpiredAdReloaded", adOld);
+    public void onExpiredAdReloaded(@NonNull MaxAd _adOld, @NonNull MaxAd _adNew) {
+        this.logMaxAd("onExpiredAdReloaded", _adOld);
 
         this.buildInterstitialAdEvent("expired_reloaded")
-            .addParameterJSON("old_ad", this.getMAAdParams(adOld))
-            .addParameterJSON("new_ad", this.getMAAdParams(adNew))
+            .addParameterJSON("old_ad", this.getMAAdParams(_adOld))
+            .addParameterJSON("new_ad", this.getMAAdParams(_adNew))
             .log();
     }
 
     @Override
-    public void onCreativeIdGenerated(@NonNull String creativeId, @NonNull MaxAd ad) {
+    public void onCreativeIdGenerated(@NonNull String _creativeId, @NonNull MaxAd _ad) {
         //ToDo
     }
 }

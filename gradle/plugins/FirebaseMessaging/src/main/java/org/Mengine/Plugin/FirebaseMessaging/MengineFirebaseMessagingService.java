@@ -13,13 +13,13 @@ import java.util.Map;
 
 public class MengineFirebaseMessagingService extends FirebaseMessagingService {
     @Override
-    public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
-        super.onMessageReceived(remoteMessage);
+    public void onMessageReceived(@NonNull RemoteMessage _remoteMessage) {
+        super.onMessageReceived(_remoteMessage);
 
-        String messageId = remoteMessage.getMessageId();
-        String from = remoteMessage.getFrom();
-        String collapseKey = remoteMessage.getCollapseKey();
-        Map<String, String> data = remoteMessage.getData();
+        String messageId = _remoteMessage.getMessageId();
+        String from = _remoteMessage.getFrom();
+        String collapseKey = _remoteMessage.getCollapseKey();
+        Map<String, String> data = _remoteMessage.getData();
 
         MengineParamRemoteMessage message = new MengineParamRemoteMessage();
         message.REMOTEMESSAGE_ID = messageId;
@@ -40,9 +40,9 @@ public class MengineFirebaseMessagingService extends FirebaseMessagingService {
     }
 
     @Override
-    public void onNewToken(@NonNull String token) {
-        super.onNewToken(token);
+    public void onNewToken(@NonNull String _token) {
+        super.onNewToken(_token);
 
-        MengineFragmentRemoteMessage.INSTANCE.remoteMessageNewToken(token);
+        MengineFragmentRemoteMessage.INSTANCE.remoteMessageNewToken(_token);
     }
 }

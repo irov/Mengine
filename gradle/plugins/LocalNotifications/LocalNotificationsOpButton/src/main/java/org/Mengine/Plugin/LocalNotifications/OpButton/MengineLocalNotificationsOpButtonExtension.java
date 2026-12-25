@@ -24,13 +24,13 @@ public class MengineLocalNotificationsOpButtonExtension implements MenginePlugin
     }
 
     @Override
-    public void onExtensionInitialize(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onExtensionInitialize(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         if (OpButton.isInitialized() == false) {
             return;
         }
 
-        Resources resources = application.getResources();
-        String packageName = application.getPackageName();
+        Resources resources = _application.getResources();
+        String packageName = _application.getPackageName();
         int resourceId = resources.getIdentifier("mengine_opbutton_notifications_interval_seconds", "integer", packageName);
 
         if (resourceId == 0) {
@@ -43,7 +43,7 @@ public class MengineLocalNotificationsOpButtonExtension implements MenginePlugin
             return;
         }
 
-        MengineLocalNotificationsPlugin notifications = application.getService(MengineLocalNotificationsPlugin.class);
+        MengineLocalNotificationsPlugin notifications = _application.getService(MengineLocalNotificationsPlugin.class);
 
         if (notifications == null) {
             throw new MengineServiceInvalidInitializeException("LocalNotifications service not found");
@@ -56,11 +56,11 @@ public class MengineLocalNotificationsOpButtonExtension implements MenginePlugin
         String title = "Queue notifications every " + intervalSeconds + " seconds";
         m_queueButton = layout.addButton(title);
         m_queueButton.setId("notification_queue");
-        m_queueButton.onClick(action -> notifications.queueNotifications(intervalSeconds));
+        m_queueButton.onClick(_action -> notifications.queueNotifications(intervalSeconds));
     }
 
     @Override
-    public void onExtensionFinalize(@NonNull MengineApplication application) {
+    public void onExtensionFinalize(@NonNull MengineApplication _application) {
         if (m_queueButton == null) {
             return;
         }

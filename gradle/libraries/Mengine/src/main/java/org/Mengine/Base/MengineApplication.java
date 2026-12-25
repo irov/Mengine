@@ -117,12 +117,12 @@ public abstract class MengineApplication extends Application {
     public abstract boolean isBuildPublish();
     public abstract String getApplicationOptions();
 
-    public void createFragment(Class<?> cls) {
-        MengineFragmentInterface fragment = (MengineFragmentInterface) MengineUtils.newInstance(TAG, cls, true);
+    public void createFragment(Class<?> _cls) {
+        MengineFragmentInterface fragment = (MengineFragmentInterface) MengineUtils.newInstance(TAG, _cls, true);
 
         if (fragment == null) {
             MengineLog.logError(TAG, "invalid create instance fragment: %s"
-                , cls.getName()
+                , _cls.getName()
             );
 
             return;
@@ -131,9 +131,9 @@ public abstract class MengineApplication extends Application {
         m_fragments.add(fragment);
     }
 
-    public void createProcedure(Class<? extends MengineProcedureInterface> cls) {
+    public void createProcedure(Class<? extends MengineProcedureInterface> _cls) {
         try {
-            Class.forName(cls.getName(), true, cls.getClassLoader());
+            Class.forName(_cls.getName(), true, _cls.getClassLoader());
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
@@ -340,13 +340,13 @@ public abstract class MengineApplication extends Application {
         return androidId;
     }
 
-    public void setState(@NonNull @Size(min = 1L, max = 1024L) String name, Object value) {
+    public void setState(@NonNull @Size(min = 1L, max = 1024L) String _name, Object _value) {
         MengineLog.logDebug(TAG, "setState: %s = %s"
-            , name
-            , value
+            , _name
+            , _value
         );
 
-        m_states.put(name, value);
+        m_states.put(_name, _value);
 
         List<MengineListenerApplication> applicationListeners = this.getApplicationListeners();
 
@@ -356,7 +356,7 @@ public abstract class MengineApplication extends Application {
                     continue;
                 }
 
-                listener.onAppState(this, m_states, name, value);
+                listener.onAppState(this, m_states, _name, _value);
             }
         }
     }
@@ -373,11 +373,11 @@ public abstract class MengineApplication extends Application {
         return m_applicationListeners;
     }
 
-    static protected String getServiceClassName(Class<?> cls) {
+    static protected String getServiceClassName(Class<?> _cls) {
         String name;
 
         try {
-            Field SERVICE_NAME = cls.getField("SERVICE_NAME");
+            Field SERVICE_NAME = _cls.getField("SERVICE_NAME");
 
             name = (String)SERVICE_NAME.get(null);
         } catch (final NoSuchFieldException ex) {
@@ -407,9 +407,9 @@ public abstract class MengineApplication extends Application {
         return name;
     }
 
-    static protected boolean getServiceClassEmbedding(Class<?> cls) {
+    static protected boolean getServiceClassEmbedding(Class<?> _cls) {
         try {
-            Field SERVICE_EMBEDDING = cls.getField("SERVICE_EMBEDDING");
+            Field SERVICE_EMBEDDING = _cls.getField("SERVICE_EMBEDDING");
 
             if (SERVICE_EMBEDDING.getBoolean(null) == false) {
                 return false;
@@ -423,15 +423,15 @@ public abstract class MengineApplication extends Application {
         return true;
     }
 
-    public MengineService findService(String name) {
-        MengineService service = m_dictionaryServices.get(name);
+    public MengineService findService(String _name) {
+        MengineService service = m_dictionaryServices.get(_name);
 
         return service;
     }
 
     @SuppressWarnings("unchecked")
-    public <T> T getService(Class<T> cls) {
-        String name = MengineApplication.getServiceClassName(cls);
+    public <T> T getService(Class<T> _cls) {
+        String name = MengineApplication.getServiceClassName(_cls);
 
         if (name == null) {
             return null;
@@ -442,22 +442,22 @@ public abstract class MengineApplication extends Application {
         return (T)service;
     }
 
-    protected boolean createService(String type) {
+    protected boolean createService(String _type) {
         ClassLoader cl = MengineApplication.class.getClassLoader();
 
         if (cl == null) {
             MengineLog.logError(TAG, "invalid get class loader: %s"
-                , type
+                , _type
             );
 
             return false;
         }
 
-        MengineService service = (MengineService)MengineUtils.newInstance(cl, TAG, type, true);
+        MengineService service = (MengineService)MengineUtils.newInstance(cl, TAG, _type, true);
 
         if (service == null) {
             MengineLog.logError(TAG, "invalid create instance service: %s"
-                , type
+                , _type
             );
 
             return false;
@@ -487,20 +487,20 @@ public abstract class MengineApplication extends Application {
         m_dictionaryServices.put(name, service);
 
         MengineLog.logMessage(TAG, "create service: %s [%s]"
-            , type
+            , _type
             , name
         );
 
         return true;
     }
 
-    private static String getProcessName(@NonNull Context context) {
+    private static String getProcessName(@NonNull Context _context) {
         String processName;
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             processName = Application.getProcessName();
         } else {
-            processName = MengineUtils.getProcessNameBeforeVersionP(context);
+            processName = MengineUtils.getProcessNameBeforeVersionP(_context);
         }
 
         return processName;
@@ -542,9 +542,9 @@ public abstract class MengineApplication extends Application {
         return false;
     }
 
-    private MengineParamTransparencyConsent createTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState state) {
+    private MengineParamTransparencyConsent createTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState _state) {
         MengineConsentFlowUserGeography previous = MenginePreferences.getPreferenceEnum("mengine.consent.user_geography", MengineConsentFlowUserGeography.class, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_Unknown);
-        MengineParamTransparencyConsent consent = new MengineParamTransparencyConsent(this, state, previous);
+        MengineParamTransparencyConsent consent = new MengineParamTransparencyConsent(this, _state, previous);
         MengineConsentFlowUserGeography geography = consent.getConsentFlowUserGeography();
 
         if (geography != previous) {
@@ -554,22 +554,22 @@ public abstract class MengineApplication extends Application {
         return consent;
     }
 
-    public void updateCachedTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState state) {
+    public void updateCachedTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState _state) {
         MengineParamTransparencyConsent current = m_transparencyConsent;
 
         if (current.isPending() == false) {
             return;
         }
 
-        if (state == MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED && current.isEEA() == true) {
-            state = MengineParamTransparencyConsent.EConsentState.ADS_ONLY;
+        if (_state == MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED && current.isEEA() == true) {
+            _state = MengineParamTransparencyConsent.EConsentState.ADS_ONLY;
         }
 
-        this.updateTransparencyConsent(state);
+        this.updateTransparencyConsent(_state);
     }
 
-    public void updateTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState state) {
-        MengineParamTransparencyConsent consent = this.createTransparencyConsent(state);
+    public void updateTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState _state) {
+        MengineParamTransparencyConsent consent = this.createTransparencyConsent(_state);
         m_transparencyConsent = consent;
 
         MengineFragmentTransparencyConsent.INSTANCE.transparencyConsent(consent);
@@ -627,18 +627,18 @@ public abstract class MengineApplication extends Application {
         return m_nativeApplication;
     }
 
-    public void setUserId(String userId) {
-        if (Objects.equals(m_userId, userId) == true) {
+    public void setUserId(String _userId) {
+        if (Objects.equals(m_userId, _userId) == true) {
             return;
         }
 
         String old_userId = m_userId;
 
-        m_userId = userId;
+        m_userId = _userId;
 
         MenginePreferences.setPreferenceString("user_id", m_userId);
 
-        MengineFragmentUser.INSTANCE.changeUserId(old_userId, userId);
+        MengineFragmentUser.INSTANCE.changeUserId(old_userId, _userId);
     }
 
     public String getUserId() {
@@ -716,16 +716,16 @@ public abstract class MengineApplication extends Application {
         return true;
     }
 
-    public void setADID(String adid) {
+    public void setADID(String _adid) {
         if (m_transparencyConsent.getConsentAttribution() == false) {
             return;
         }
 
-        if (Objects.equals(m_adid, adid) == true) {
+        if (Objects.equals(m_adid, _adid) == true) {
             return;
         }
 
-        m_adid = Objects.requireNonNullElse(adid, "");
+        m_adid = Objects.requireNonNullElse(_adid, "");
 
         MenginePreferences.setPreferenceString("adid", m_adid);
 
@@ -740,17 +740,17 @@ public abstract class MengineApplication extends Application {
         return m_adid;
     }
 
-    public void setAcquisitionCampaign(String network, String campaign) {
+    public void setAcquisitionCampaign(String _network, String _campaign) {
         if (m_transparencyConsent.getConsentAttribution() == false) {
             return;
         }
 
-        if (Objects.equals(m_acquisitionNetwork, network) == true && Objects.equals(m_acquisitionCampaign, campaign) == true) {
+        if (Objects.equals(m_acquisitionNetwork, _network) == true && Objects.equals(m_acquisitionCampaign, _campaign) == true) {
             return;
         }
 
-        m_acquisitionNetwork = Objects.requireNonNullElse(network, "");
-        m_acquisitionCampaign = Objects.requireNonNullElse(campaign, "");
+        m_acquisitionNetwork = Objects.requireNonNullElse(_network, "");
+        m_acquisitionCampaign = Objects.requireNonNullElse(_campaign, "");
 
         MenginePreferences.setPreferenceString("acquisition_network", m_acquisitionNetwork);
         MenginePreferences.setPreferenceString("acquisition_campaign", m_acquisitionCampaign);
@@ -778,34 +778,34 @@ public abstract class MengineApplication extends Application {
         return m_acquisitionCampaign;
     }
 
-    public String getResourceName(@AnyRes int resId) {
+    public String getResourceName(@AnyRes int _resId) {
         Resources resources = this.getResources();
 
-        String name = resources.getResourceEntryName(resId);
+        String name = resources.getResourceEntryName(_resId);
 
         return name;
     }
 
-    public boolean getResourceBoolean(@BoolRes int resId) {
+    public boolean getResourceBoolean(@BoolRes int _resId) {
         Resources resources = this.getResources();
 
-        boolean value = resources.getBoolean(resId);
+        boolean value = resources.getBoolean(_resId);
 
         return value;
     }
 
-    public int getResourceInteger(@IntegerRes int resId) {
+    public int getResourceInteger(@IntegerRes int _resId) {
         Resources resources = this.getResources();
 
-        int value = resources.getInteger(resId);
+        int value = resources.getInteger(_resId);
 
         return value;
     }
 
-    public String getResourceString(@StringRes int resId) {
+    public String getResourceString(@StringRes int _resId) {
         Resources resources = this.getResources();
 
-        String value = resources.getString(resId);
+        String value = resources.getString(_resId);
 
         return value;
     }
@@ -1289,11 +1289,11 @@ public abstract class MengineApplication extends Application {
         MengineLog.logDebug(TAG, "[END] onServicesSave");
     }
 
-    public void forceSaveService(@NonNull MengineServiceInterface s, MengineBundle bundle) {
-        String serviceName = s.getServiceName();
+    public void forceSaveService(@NonNull MengineServiceInterface _s, MengineBundle _bundle) {
+        String serviceName = _s.getServiceName();
 
         if (BuildConfig.DEBUG == true) {
-            if (bundle.containsKey("version") == false) {
+            if (_bundle.containsKey("version") == false) {
                 MengineLog.logFatal(TAG, "onSave service: %s missing version"
                     , serviceName
                 );
@@ -1304,10 +1304,10 @@ public abstract class MengineApplication extends Application {
 
         MengineLog.logInfo(TAG, "onSave service: %s bundle: %s"
             , serviceName
-            , bundle
+            , _bundle
         );
 
-        MenginePreferences.setPreferenceBundle("service." + serviceName, bundle);
+        MenginePreferences.setPreferenceBundle("service." + serviceName, _bundle);
     }
 
     @Override
@@ -1364,26 +1364,26 @@ public abstract class MengineApplication extends Application {
     }
 
     @Override
-    public void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
+    public void attachBaseContext(Context _base) {
+        super.attachBaseContext(_base);
 
         MengineLog.logDebug(TAG, "[BEGIN] attachBaseContext");
 
         List<MengineListenerApplication> applicationListeners = this.getApplicationListeners();
 
         for (MengineListenerApplication l : applicationListeners) {
-            l.onAppAttachBaseContext(this, base);
+            l.onAppAttachBaseContext(this, _base);
         }
 
         MengineLog.logDebug(TAG, "[END] attachBaseContext");
     }
 
     @Override
-    public void onConfigurationChanged(@NonNull Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
+    public void onConfigurationChanged(@NonNull Configuration _newConfig) {
+        super.onConfigurationChanged(_newConfig);
 
         MengineLog.logDebug(TAG, "[BEGIN] onConfigurationChanged config: %s"
-            , newConfig.toString()
+            , _newConfig.toString()
         );
 
         List<MengineListenerApplication> applicationListeners = this.getApplicationListeners();
@@ -1393,7 +1393,7 @@ public abstract class MengineApplication extends Application {
                 continue;
             }
 
-            l.onAppConfigurationChanged(this, newConfig);
+            l.onAppConfigurationChanged(this, _newConfig);
         }
 
         MengineLog.logDebug(TAG, "[END] onConfigurationChanged");
@@ -1425,10 +1425,10 @@ public abstract class MengineApplication extends Application {
     }
 
     @Override
-    public void onTrimMemory(int level) {
-        super.onTrimMemory(level);
+    public void onTrimMemory(int _level) {
+        super.onTrimMemory(_level);
 
-        MengineLog.logDebug(TAG, "[BEGIN] onTrimMemory level: %d", level);
+        MengineLog.logDebug(TAG, "[BEGIN] onTrimMemory level: %d", _level);
 
         List<MengineListenerApplication> applicationListeners = this.getApplicationListeners();
 
@@ -1437,36 +1437,36 @@ public abstract class MengineApplication extends Application {
                 continue;
             }
 
-            l.onAppTrimMemory(this, level);
+            l.onAppTrimMemory(this, _level);
         }
 
-        this.setState("activity.trim_memory", level);
+        this.setState("activity.trim_memory", _level);
 
         if (BuildConfig.MENGINE_RUNTIME_NATIVE == true) {
-            MenginePlatformEventQueue.pushTrimMemoryEvent(level);
+            MenginePlatformEventQueue.pushTrimMemoryEvent(_level);
         }
 
         MengineLog.logDebug(TAG, "[END] onTrimMemory");
     }
 
-    public void activateSemaphore(String name) {
-        this.activateSemaphore(name, null);
+    public void activateSemaphore(String _name) {
+        this.activateSemaphore(_name, null);
     }
 
-    public void activateSemaphore(String name, Object value) {
+    public void activateSemaphore(String _name, Object _value) {
         MengineLog.logInfo(TAG, "activateSemaphore semaphore: %s"
-            , name
+            , _name
         );
 
-        this.setState("native.semaphore", name);
+        this.setState("native.semaphore", _name);
 
         synchronized (m_syncronizationSemaphores) {
-            MengineSemaphore semaphore = m_semaphores.get(name);
+            MengineSemaphore semaphore = m_semaphores.get(_name);
 
             if (semaphore == null) {
-                semaphore = new MengineSemaphore(true, value);
+                semaphore = new MengineSemaphore(true, _value);
 
-                m_semaphores.put(name, semaphore);
+                m_semaphores.put(_name, semaphore);
 
                 return;
             }
@@ -1475,30 +1475,30 @@ public abstract class MengineApplication extends Application {
                 return;
             }
 
-            semaphore.activate(value);
+            semaphore.activate(_value);
         }
 
-        MengineNative.AndroidKernelService_activateSemaphore(name, value);
+        MengineNative.AndroidKernelService_activateSemaphore(_name, _value);
     }
 
-    public void deactivateSemaphore(String name) {
+    public void deactivateSemaphore(String _name) {
         MengineLog.logInfo(TAG, "deactivateSemaphore semaphore: %s"
-            , name
+            , _name
         );
 
         synchronized (m_syncronizationSemaphores) {
-            m_semaphores.remove(name);
+            m_semaphores.remove(_name);
         }
     }
 
-    public MengineSemaphore waitSemaphore(String name) {
+    public MengineSemaphore waitSemaphore(String _name) {
         synchronized (m_syncronizationSemaphores) {
-            MengineSemaphore semaphore = m_semaphores.get(name);
+            MengineSemaphore semaphore = m_semaphores.get(_name);
 
             if (semaphore == null) {
                 semaphore = new MengineSemaphore(false, null);
 
-                m_semaphores.put(name, semaphore);
+                m_semaphores.put(_name, semaphore);
 
                 return null;
             }
@@ -1511,10 +1511,10 @@ public abstract class MengineApplication extends Application {
         }
     }
 
-    public void invalidInitialize(@NonNull MengineServiceInvalidInitializeException e, @NonNull Map<String, Object> attributes) {
-        MengineLog.logException(TAG, e, attributes);
+    public void invalidInitialize(@NonNull MengineServiceInvalidInitializeException _e, @NonNull Map<String, Object> _attributes) {
+        MengineLog.logException(TAG, _e, _attributes);
 
         m_invalidInitialize = true;
-        m_invalidInitializeException = e;
+        m_invalidInitializeException = _e;
     }
 }

@@ -106,7 +106,7 @@
     return YES;
 }
 
-- (void)updateConsent:(ALConsentFlowUserGeography)geography {
+- (void)updateConsent:(ALConsentFlowUserGeography)_geography {
     id<iOSUserMessagingPlatformInterface> messagingPlatform = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSUserMessagingPlatformInterface)];
 
     if (messagingPlatform != nil) {
@@ -115,7 +115,7 @@
 
     iOSTransparencyConsentState state = iOSTransparencyConsentStatePending;
 
-    switch (geography) {
+    switch (_geography) {
         case ALConsentFlowUserGeographyGDPR:
             state = [iOSTransparencyConsentParam getTCFConsentState];
             break;
@@ -139,19 +139,19 @@
     return YES;
 }
 
-- (BOOL)loadAndShowCMPFlow:(id<iOSAppLovinConsentFlowProviderInterface>)provider {
+- (BOOL)loadAndShowCMPFlow:(id<iOSAppLovinConsentFlowProviderInterface>)_provider {
     ALCMPService * cmpService = [ALSdk shared].cmpService;
 
-    [cmpService showCMPForExistingUserWithCompletion:^(ALCMPError * _Nullable error) {
-        if (error != nil) {
+    [cmpService showCMPForExistingUserWithCompletion:^(ALCMPError * _Nullable _error) {
+        if (_error != nil) {
             IOS_LOGGER_ERROR( @"AppLovin CMP show failed: %@ [%ld] message: %@"
-                , error.message
-                , error.code
-                , error.cmpMessage
+                , _error.message
+                , _error.code
+                , _error.cmpMessage
             );
 
             [AppleDetail addMainQueueOperation:^{
-                [provider oniOSAppLovinConsentFlowShowFailed];
+                [_provider oniOSAppLovinConsentFlowShowFailed];
             }];
 
             return;
@@ -163,7 +163,7 @@
             ALSdkConfiguration * configuration = [ALSdk shared].configuration;
             [self updateConsent:configuration.consentFlowUserGeography];
 
-            [provider oniOSAppLovinConsentFlowShowSuccess];
+            [_provider oniOSAppLovinConsentFlowShowSuccess];
         }];
     }];
 
@@ -235,7 +235,7 @@
     return [adUnitIds copy];
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     if ([AppleBundle hasPluginConfig:@PLUGIN_BUNDLE_NAME] == NO) {
         IOS_LOGGER_ERROR(@"[ERROR] AppLovin plugin not found bundle config [%@]", @PLUGIN_BUNDLE_NAME);
 
@@ -361,22 +361,22 @@
             }
 #endif
 
-        ALSdkInitializationConfiguration * initializationConfiguration = [ALSdkInitializationConfiguration configurationWithSdkKey:MengineiOSAppLovinPlugin_SdkKey builderBlock:^(ALSdkInitializationConfigurationBuilder * _Nonnull builder) {
-            builder.pluginVersion = [@"Mengine-v" stringByAppendingString:@MENGINE_ENGINE_VERSION_STRING];
-            builder.mediationProvider = ALMediationProviderMAX;
-            builder.adUnitIdentifiers = adUnitIdentifiers;
+        ALSdkInitializationConfiguration * initializationConfiguration = [ALSdkInitializationConfiguration configurationWithSdkKey:MengineiOSAppLovinPlugin_SdkKey builderBlock:^(ALSdkInitializationConfigurationBuilder * _Nonnull _builder) {
+            _builder.pluginVersion = [@"Mengine-v" stringByAppendingString:@MENGINE_ENGINE_VERSION_STRING];
+            _builder.mediationProvider = ALMediationProviderMAX;
+            _builder.adUnitIdentifiers = adUnitIdentifiers;
 #if defined(MENGINE_DEBUG)
             if ([AppleDetail hasOption:@"applovin.test_device_advertising"] == YES) {
-                builder.testDeviceAdvertisingIdentifiers = @[[ASIdentifierManager sharedManager].advertisingIdentifier.UUIDString];
+                _builder.testDeviceAdvertisingIdentifiers = @[[ASIdentifierManager sharedManager].advertisingIdentifier.UUIDString];
             }
 #endif
         }];
 
-        [[ALSdk shared] initializeWithConfiguration:initializationConfiguration completionHandler:^(ALSdkConfiguration *configuration) {
-            ALConsentFlowUserGeography consentFlowUserGeography = configuration.consentFlowUserGeography;
-            NSString * countryCode = configuration.countryCode;
-            ALAppTrackingTransparencyStatus appTrackingTransparencyStatus = configuration.appTrackingTransparencyStatus;
-            BOOL testModeEnabled = configuration.testModeEnabled;
+        [[ALSdk shared] initializeWithConfiguration:initializationConfiguration completionHandler:^(ALSdkConfiguration *_configuration) {
+            ALConsentFlowUserGeography consentFlowUserGeography = _configuration.consentFlowUserGeography;
+            NSString * countryCode = _configuration.countryCode;
+            ALAppTrackingTransparencyStatus appTrackingTransparencyStatus = _configuration.appTrackingTransparencyStatus;
+            BOOL testModeEnabled = _configuration.testModeEnabled;
 
             IOS_LOGGER_MESSAGE(@"[AppLovin] plugin initialize complete");
             IOS_LOGGER_MESSAGE(@"[AppLovin] consent flow user geography: %ld", consentFlowUserGeography);
@@ -479,13 +479,13 @@
     [self.m_bannerAd hide];
 }
 
-- (BOOL)getBannerWidth:(uint32_t *)width height:(uint32_t *)height {
+- (BOOL)getBannerWidth:(uint32_t *)_width height:(uint32_t *)_height {
     if (self.m_bannerAd == nil) {
         return NO;
     }
 
-    *width = [self.m_bannerAd getWidthPx];
-    *height = [self.m_bannerAd getHeightPx];
+    *_width = [self.m_bannerAd getWidthPx];
+    *_height = [self.m_bannerAd getHeightPx];
 
     return YES;
 }
@@ -526,13 +526,13 @@
     [self.m_topperAd hide];
 }
 
-- (BOOL)getTopperWidth:(uint32_t *)width height:(uint32_t *)height {
+- (BOOL)getTopperWidth:(uint32_t *)_width height:(uint32_t *)_height {
     if (self.m_topperAd == nil) {
         return NO;
     }
 
-    *width = [self.m_topperAd getWidthPx];
-    *height = [self.m_topperAd getHeightPx];
+    *_width = [self.m_topperAd getWidthPx];
+    *_height = [self.m_topperAd getHeightPx];
 
     return YES;
 }
@@ -545,7 +545,7 @@
     return YES;
 }
 
-- (BOOL)canYouShowInterstitial:(NSString *)placement {
+- (BOOL)canYouShowInterstitial:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -562,14 +562,14 @@
         return NO;
     }
 
-    if ([self.m_interstitialAd canYouShow:placement] == NO) {
+    if ([self.m_interstitialAd canYouShow:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)showInterstitial:(NSString *)placement {
+- (BOOL)showInterstitial:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -586,7 +586,7 @@
         return NO;
     }
 
-    if ([self.m_interstitialAd show:placement] == NO) {
+    if ([self.m_interstitialAd show:_placement] == NO) {
         return NO;
     }
 
@@ -613,7 +613,7 @@
     return YES;
 }
 
-- (BOOL)canOfferRewarded:(NSString *)placement {
+- (BOOL)canOfferRewarded:(NSString *)_placement {
     if (self.m_rewardedAd == nil) {
         return NO;
     }
@@ -622,14 +622,14 @@
         return NO;
     }
 
-    if ([self.m_rewardedAd canOffer:placement] == NO) {
+    if ([self.m_rewardedAd canOffer:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)canYouShowRewarded:(NSString *)placement {
+- (BOOL)canYouShowRewarded:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -646,14 +646,14 @@
         return NO;
     }
 
-    if ([self.m_rewardedAd canYouShow:placement] == NO) {
+    if ([self.m_rewardedAd canYouShow:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)showRewarded:(NSString *)placement {
+- (BOOL)showRewarded:(NSString *)_placement {
     if ([self isShowingInterstitial] == YES) {
         return NO;
     }
@@ -670,7 +670,7 @@
         return NO;
     }
 
-    if ([self.m_rewardedAd show:placement] == NO) {
+    if ([self.m_rewardedAd show:_placement] == NO) {
         return NO;
     }
 
@@ -695,11 +695,11 @@
     return NO;
 }
 
-- (BOOL)canYouShowRewardedInterstitial:(NSString *)placement {
+- (BOOL)canYouShowRewardedInterstitial:(NSString *)_placement {
     return NO;
 }
 
-- (BOOL)showRewardedInterstitial:(NSString *)placement {
+- (BOOL)showRewardedInterstitial:(NSString *)_placement {
     return NO;
 }
 

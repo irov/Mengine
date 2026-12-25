@@ -10,30 +10,30 @@
 
 @interface iOSAppLovinBaseDelegate : NSObject
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull) adUnitId
-                                           adFormat:(MAAdFormat * _Nonnull) adFormat
-                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement;
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull) _adUnitId
+                                           adFormat:(MAAdFormat * _Nonnull) _adFormat
+                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement;
 
 - (void) loadAd;
 - (void) retryLoadAd;
 - (NSInteger) increaseRequestId;
 - (NSInteger) getRequestTimeMillisec;
 
-- (NSDictionary * _Nonnull) getMAAdParams:(MAAd * _Nonnull) ad;
-- (NSDictionary * _Nonnull) getMAErrorParams:(MAError * _Nonnull) error;
-- (NSDictionary * _Nonnull) getMARewardParams:(MAReward * _Nonnull) reward;
+- (NSDictionary * _Nonnull) getMAAdParams:(MAAd * _Nonnull) _ad;
+- (NSDictionary * _Nonnull) getMAErrorParams:(MAError * _Nonnull) _error;
+- (NSDictionary * _Nonnull) getMARewardParams:(MAReward * _Nonnull) _reward;
 
-- (void) log:(NSString * _Nonnull) callback;
-- (void) log:(NSString * _Nonnull) callback withParams:(NSDictionary * _Nonnull) params;
-- (void) log:(NSString * _Nonnull) callback withMAAd:(MAAd * _Nonnull) ad;
-- (void) log:(NSString * _Nonnull) callback withMAAd:(MAAd * _Nonnull) ad withMAError:(MAError * _Nonnull)error;
-- (void) log:(NSString * _Nonnull) callback withMAError:(MAError * _Nonnull)error;
-- (void) log:(NSString * _Nonnull) callback withMAAd:(MAAd * _Nonnull) ad withMAReward:(MAReward * _Nonnull)reward;
+- (void) log:(NSString * _Nonnull) _callback;
+- (void) log:(NSString * _Nonnull) _callback withParams:(NSDictionary * _Nonnull) _params;
+- (void) log:(NSString * _Nonnull) _callback withMAAd:(MAAd * _Nonnull) _ad;
+- (void) log:(NSString * _Nonnull) _callback withMAAd:(MAAd * _Nonnull) _ad withMAError:(MAError * _Nonnull)_error;
+- (void) log:(NSString * _Nonnull) _callback withMAError:(MAError * _Nonnull)_error;
+- (void) log:(NSString * _Nonnull) _callback withMAAd:(MAAd * _Nonnull) _ad withMAReward:(MAReward * _Nonnull)_reward;
 
-- (void) event:(NSString * _Nonnull)name params:(NSDictionary<NSString*, id> * _Nonnull)params;
-- (void) eventRevenue:(MAAd * _Nonnull) ad;
+- (void) event:(NSString * _Nonnull)_name params:(NSDictionary<NSString*, id> * _Nonnull)_params;
+- (void) eventRevenue:(MAAd * _Nonnull) _ad;
 
-- (void) setAdFreeze:(BOOL)freeze;
+- (void) setAdFreeze:(BOOL)_freeze;
 
 @property (nonatomic, strong) NSString * _Nonnull m_adUnitId;
 @property (nonatomic, strong) id<iOSAdvertisementInterface> _Nonnull m_advertisement;

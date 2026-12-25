@@ -1,7 +1,7 @@
 package org.Mengine.Base;
 
 public class MengineServiceInvalidInitializeException extends Exception {
-    public MengineServiceInvalidInitializeException(String message) {
-        super(message);
+    public MengineServiceInvalidInitializeException(String _message) {
+        super(_message);
     }
 }

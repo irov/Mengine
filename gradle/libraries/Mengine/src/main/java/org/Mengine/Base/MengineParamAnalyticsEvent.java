@@ -5,12 +5,12 @@ import androidx.annotation.NonNull;
 import java.util.Map;
 
 public class MengineParamAnalyticsEvent {
-    public MengineParamAnalyticsEvent(@NonNull MengineAnalyticsEventCategory category, @NonNull String eventName, long timestamp, Map<String, Object> bases, Map<String, Object> parameters) {
-        this.ANALYTICS_CATEGORY = category;
-        this.ANALYTICS_NAME = eventName;
-        this.ANALYTICS_TIMESTAMP = timestamp;
-        this.ANALYTICS_BASES = bases;
-        this.ANALYTICS_PARAMETERS = parameters;
+    public MengineParamAnalyticsEvent(@NonNull MengineAnalyticsEventCategory _category, @NonNull String _eventName, long _timestamp, Map<String, Object> _bases, Map<String, Object> _parameters) {
+        this.ANALYTICS_CATEGORY = _category;
+        this.ANALYTICS_NAME = _eventName;
+        this.ANALYTICS_TIMESTAMP = _timestamp;
+        this.ANALYTICS_BASES = _bases;
+        this.ANALYTICS_PARAMETERS = _parameters;
     }
 
     public final @NonNull MengineAnalyticsEventCategory ANALYTICS_CATEGORY;

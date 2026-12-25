@@ -4,6 +4,6 @@
 
 @interface iOSAttribution : NSObject
 
-+ (void)setAttribution:(NSString * _Nonnull)name value:(id _Nullable)value;
++ (void)setAttribution:(NSString * _Nonnull)_name value:(id _Nullable)_value;
 
 @end

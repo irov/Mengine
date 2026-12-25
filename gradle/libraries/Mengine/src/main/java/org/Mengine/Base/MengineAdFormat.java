@@ -15,8 +15,8 @@ public class MengineAdFormat {
 
     private final String m_name;
 
-    MengineAdFormat(@NonNull String name) {
-        m_name = name;
+    MengineAdFormat(@NonNull String _name) {
+        m_name = _name;
     }
 
     @NonNull

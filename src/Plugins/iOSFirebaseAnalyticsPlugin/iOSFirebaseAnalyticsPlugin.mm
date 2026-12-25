@@ -23,17 +23,17 @@
     return sharedInstance;
 }
 
-- (void)sendEvent:(NSString *)eventName parameters:(NSDictionary<NSString *, id> *)parameters {
+- (void)sendEvent:(NSString *)_eventName parameters:(NSDictionary<NSString *, id> *)_parameters {
     if (self.m_analyticsEnabled == NO) {
         return;
     }
 
-    [FIRAnalytics logEventWithName:eventName parameters:parameters];
+    [FIRAnalytics logEventWithName:_eventName parameters:_parameters];
 }
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
     [self onTransparencyConsent:consent];
 
@@ -42,18 +42,18 @@
 
 #pragma mark - iOSPluginAttributionDelegateInterface
 
-- (void)onAttribution:(NSString *)name value:(id)value {
+- (void)onAttribution:(NSString *)_name value:(id)_value {
     if (self.m_analyticsEnabled == NO) {
         return;
     }
 
-    NSString * propertyName = [@"p_" stringByAppendingString:name];
+    NSString * propertyName = [@"p_" stringByAppendingString:_name];
     NSString * string = nil;
-    if (value != nil && value != NSNull.null) {
-        if ([value isKindOfClass:NSNumber.class] == YES && CFGetTypeID((__bridge CFTypeRef)value) == CFBooleanGetTypeID()) {
-            string = [value boolValue] ? @"true" : @"false";
+    if (_value != nil && _value != NSNull.null) {
+        if ([_value isKindOfClass:NSNumber.class] == YES && CFGetTypeID((__bridge CFTypeRef)_value) == CFBooleanGetTypeID()) {
+            string = [_value boolValue] ? @"true" : @"false";
         } else {
-            string = [value description];
+            string = [_value description];
         }
     }
 
@@ -88,12 +88,12 @@
 
 }
 
-- (void)onUserId:(iOSUserParam *)user {
+- (void)onUserId:(iOSUserParam *)_user {
     if (self.m_analyticsEnabled == NO) {
         return;
     }
 
-    [FIRAnalytics setUserID:user.USER_ID];
+    [FIRAnalytics setUserID:_user.USER_ID];
 }
 
 - (void)onRemoveUserData {
@@ -103,53 +103,53 @@
 
 #pragma mark - iOSPluginAdRevenueDelegateInterface
 
-- (void)onAdRevenue:(iOSAdRevenueParam *)revenue {
+- (void)onAdRevenue:(iOSAdRevenueParam *)_revenue {
     if (self.m_analyticsEnabled == NO) {
         return;
     }
 
     [FIRAnalytics logEventWithName:kFIREventAdImpression
                         parameters:@{
-                            kFIRParameterAdPlatform:revenue.REVENUE_PLATFORM,
-                            kFIRParameterAdSource:revenue.REVENUE_SOURCE,
-                            kFIRParameterAdFormat:revenue.REVENUE_FORMAT,
-                            kFIRParameterAdUnitName:revenue.REVENUE_UNIT,
-                            kFIRParameterCurrency:revenue.REVENUE_CURRENCY,
-                            kFIRParameterValue:revenue.REVENUE_VALUE}];
+                            kFIRParameterAdPlatform:_revenue.REVENUE_PLATFORM,
+                            kFIRParameterAdSource:_revenue.REVENUE_SOURCE,
+                            kFIRParameterAdFormat:_revenue.REVENUE_FORMAT,
+                            kFIRParameterAdUnitName:_revenue.REVENUE_UNIT,
+                            kFIRParameterCurrency:_revenue.REVENUE_CURRENCY,
+                            kFIRParameterValue:_revenue.REVENUE_VALUE}];
 }
 
 #pragma mark iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
     @synchronized (self) {
-        [self applyConsent:consent];
+        [self applyConsent:_consent];
     }
 }
 
-- (FIRConsentStatus _Nullable)consentStatus:(iOSConsentDecision)decision {
-    if (decision == iOSConsentDecisionGranted) {
+- (FIRConsentStatus _Nullable)consentStatus:(iOSConsentDecision)_decision {
+    if (_decision == iOSConsentDecisionGranted) {
         return FIRConsentStatusGranted;
     }
 
-    if (decision == iOSConsentDecisionDenied) {
+    if (_decision == iOSConsentDecisionDenied) {
         return FIRConsentStatusDenied;
     }
 
     return nil;
 }
 
-- (void)applyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)applyConsent:(iOSTransparencyConsentParam *)_consent {
     self.m_analyticsEnabled = NO;
 
-    iOSConsentDecision analyticsStorage = [consent getConsentDecision:iOSConsentPurposeAnalyticsStorage];
+    iOSConsentDecision analyticsStorage = [_consent getConsentDecision:iOSConsentPurposeAnalyticsStorage];
 
     if (analyticsStorage != iOSConsentDecisionGranted) {
         [FIRAnalytics setAnalyticsCollectionEnabled:NO];
     }
 
-    iOSConsentDecision adStorage = [consent getConsentDecision:iOSConsentPurposeAdStorage];
-    iOSConsentDecision adUserData = [consent getConsentDecision:iOSConsentPurposeAdUserData];
-    iOSConsentDecision adPersonalization = [consent getConsentDecision:iOSConsentPurposeAdPersonalization];
+    iOSConsentDecision adStorage = [_consent getConsentDecision:iOSConsentPurposeAdStorage];
+    iOSConsentDecision adUserData = [_consent getConsentDecision:iOSConsentPurposeAdUserData];
+    iOSConsentDecision adPersonalization = [_consent getConsentDecision:iOSConsentPurposeAdPersonalization];
 
     // Firebase persists each supplied choice independently of the collection switch.
     NSMutableDictionary<FIRConsentType, FIRConsentStatus> * values = [NSMutableDictionary dictionary];
@@ -177,27 +177,27 @@
 
 #pragma mark - iOSPluginAnalyticDelegateInterface
 
-- (void)onAnalyticEvent:(NSString *)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary *)params {
+- (void)onAnalyticEvent:(NSString *)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary *)_params {
     if (self.m_analyticsEnabled == NO) {
         return;
     }
 
-    if (category == iOSAnalyticsEventCategory_System) {
+    if (_category == iOSAnalyticsEventCategory_System) {
         return;
     }
 
-    [FIRAnalytics logEventWithName:event parameters:params];
+    [FIRAnalytics logEventWithName:_event parameters:_params];
 }
 
-- (void)onAnalyticScreen:(NSString *)screen type:(NSString *)type {
+- (void)onAnalyticScreen:(NSString *)_screen type:(NSString *)_type {
     if (self.m_analyticsEnabled == NO) {
         return;
     }
 
     [FIRAnalytics logEventWithName:kFIREventScreenView
                         parameters:@{
-                            kFIRParameterScreenClass: type,
-                            kFIRParameterScreenName: screen
+                            kFIRParameterScreenClass: _type,
+                            kFIRParameterScreenName: _screen
                         }];
 }
 

@@ -58,70 +58,70 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return self;
 }
 
-- (void)requestAuthorization:(void (^ _Nonnull)(BOOL granted))completion {
+- (void)requestAuthorization:(void (^ _Nonnull)(BOOL _granted))_completion {
     __weak iOSUserNotificationCenterPlugin * weakSelf = self;
 
-    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull operationCompletion)(void)) {
+    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull _operationCompletion)(void)) {
         iOSUserNotificationCenterPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
-            completion(NO);
-            operationCompletion();
+            _completion(NO);
+            _operationCompletion();
             return;
         }
 
         UNUserNotificationCenter * center = [UNUserNotificationCenter currentNotificationCenter];
 
         [center requestAuthorizationWithOptions:(UNAuthorizationOptionAlert | UNAuthorizationOptionSound | UNAuthorizationOptionBadge)
-                              completionHandler:^(BOOL granted, NSError * _Nullable error) {
+                              completionHandler:^(BOOL _granted, NSError * _Nullable _error) {
             [AppleDetail addMainQueueOperation:^{
-                if (error != nil) {
+                if (_error != nil) {
                     IOS_LOGGER_MESSAGE(@"Notification permission request failed: %@"
-                       , [AppleDetail getMessageFromNSError:error]
+                       , [AppleDetail getMessageFromNSError:_error]
                     );
 
                     strongSelf.m_notificationPermissionGranted = NO;
-                    completion(NO);
-                    operationCompletion();
+                    _completion(NO);
+                    _operationCompletion();
                     return;
                 }
 
-                strongSelf.m_notificationPermissionGranted = granted;
-                completion(granted);
-                operationCompletion();
+                strongSelf.m_notificationPermissionGranted = _granted;
+                _completion(_granted);
+                _operationCompletion();
             }];
         }];
     }];
 }
 
-- (void)setNotificationDelay:(NSString *)identifier delay:(NSTimeInterval)delay {
-    MENGINE_ASSERTION_ISINFINITE( delay, "invalid local notification '%s' delay %f"
-        , [identifier UTF8String]
-        , delay
+- (void)setNotificationDelay:(NSString *)_identifier delay:(NSTimeInterval)_delay {
+    MENGINE_ASSERTION_ISINFINITE( _delay, "invalid local notification '%s' delay %f"
+        , [_identifier UTF8String]
+        , _delay
     );
 
     @synchronized (m_delayDates) {
-        if (delay <= 0.0) {
-            [m_delayDates removeObjectForKey:identifier];
+        if (_delay <= 0.0) {
+            [m_delayDates removeObjectForKey:_identifier];
 
             return;
         }
 
-        m_delayDates[identifier] = [NSDate dateWithTimeIntervalSinceNow:delay];
+        m_delayDates[_identifier] = [NSDate dateWithTimeIntervalSinceNow:_delay];
     }
 }
 
 #pragma mark - Local notifications
 
-+ (NSString *)requestIdentifier_:(NSDictionary *)desc {
-    NSNumber * identifier = desc[@"id"];
++ (NSString *)requestIdentifier:(NSDictionary *)_desc {
+    NSNumber * identifier = _desc[@"id"];
     NSString * requestIdentifier = [NSString stringWithFormat:@"%@%@", MENGINE_LOCAL_NOTIFICATION_PREFIX, identifier];
 
     return requestIdentifier;
 }
 
-+ (BOOL)isAuthorized_:(UNAuthorizationStatus)status {
-    switch (status) {
++ (BOOL)isAuthorized:(UNAuthorizationStatus)_status {
+    switch (_status) {
         case UNAuthorizationStatusAuthorized:
         case UNAuthorizationStatusProvisional:
         case UNAuthorizationStatusEphemeral:
@@ -131,7 +131,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     }
 }
 
-+ (NSString *)notificationLanguage_ {
++ (NSString *)notificationLanguage {
     NSArray<NSString *> * localizations = [NSLocale preferredLanguages];
     NSString * localization = [localizations firstObject];
 
@@ -146,12 +146,12 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return normalizedLanguage;
 }
 
-+ (NSString *)localizedString_:(NSString *)key {
-    NSString * value = [[NSBundle mainBundle] localizedStringForKey:key value:nil table:nil];
++ (NSString *)localizedString:(NSString *)_key {
+    NSString * value = [[NSBundle mainBundle] localizedStringForKey:_key value:nil table:nil];
 
-    if ([value isEqualToString:key] == YES) {
-        NSString * missingValue = [key stringByAppendingString:@".missing"];
-        value = [[NSBundle mainBundle] localizedStringForKey:key value:missingValue table:nil];
+    if ([value isEqualToString:_key] == YES) {
+        NSString * missingValue = [_key stringByAppendingString:@".missing"];
+        value = [[NSBundle mainBundle] localizedStringForKey:_key value:missingValue table:nil];
 
         if ([value isEqualToString:missingValue] == YES) {
             value = nil;
@@ -159,7 +159,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     }
 
     if (value == nil) {
-        IOS_LOGGER_WARNING(@"local notification text not found: %@", key);
+        IOS_LOGGER_WARNING(@"local notification text not found: %@", _key);
 
         return nil;
     }
@@ -167,15 +167,15 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return value;
 }
 
-+ (BOOL)isValidNotification_:(NSDictionary *)desc {
-    if ([desc isKindOfClass:[NSDictionary class]] == NO) {
++ (BOOL)isValidNotification:(NSDictionary *)_desc {
+    if ([_desc isKindOfClass:[NSDictionary class]] == NO) {
         return NO;
     }
 
     NSArray<NSString *> * stringKeys = @[@"title", @"content"];
 
     for (NSString * key in stringKeys) {
-        NSString * value = desc[key];
+        NSString * value = _desc[key];
 
         if ([value isKindOfClass:[NSString class]] == NO) {
             return NO;
@@ -189,7 +189,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     NSArray<NSString *> * numberKeys = @[@"id", @"delay", @"month", @"day", @"hour", @"minute", @"script"];
 
     for (NSString * key in numberKeys) {
-        NSNumber * number = desc[key];
+        NSNumber * number = _desc[key];
 
         if (number == nil) {
             continue;
@@ -213,7 +213,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         }
     }
 
-    long long identifier = [desc[@"id"] longLongValue];
+    long long identifier = [_desc[@"id"] longLongValue];
     long long maximumIdentifier = Mengine::StdLimits::numeric_limits<int32_t>::max();
 
     if (identifier <= 0) {
@@ -224,7 +224,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         return NO;
     }
 
-    long long delay = [desc[@"delay"] longLongValue];
+    long long delay = [_desc[@"delay"] longLongValue];
     long long maximumDelay = Mengine::StdLimits::numeric_limits<int64_t>::max() / 1000;
 
     if (delay < 0) {
@@ -235,7 +235,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         return NO;
     }
 
-    NSString * languages = desc[@"languages"];
+    NSString * languages = _desc[@"languages"];
 
     if (languages != nil) {
         if ([languages isKindOfClass:NSString.class] == NO) {
@@ -243,7 +243,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         }
     }
 
-    NSString * repeat = desc[@"repeat"];
+    NSString * repeat = _desc[@"repeat"];
 
     if (repeat != nil) {
         if ([repeat isKindOfClass:NSString.class] == NO) {
@@ -260,12 +260,12 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     BOOL yearly = [repeat isEqualToString:@"yearly"];
 
     if (yearly == YES) {
-        if ([desc[@"month"] integerValue] <= 0) {
+        if ([_desc[@"month"] integerValue] <= 0) {
             return NO;
         }
     }
 
-    long long script = [desc[@"script"] longLongValue];
+    long long script = [_desc[@"script"] longLongValue];
 
     if (script < 0) {
         return NO;
@@ -276,7 +276,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     }
 
     if (script == 1) {
-        NSString * name = desc[@"name"];
+        NSString * name = _desc[@"name"];
 
         if ([name isKindOfClass:NSString.class] == NO) {
             return NO;
@@ -287,14 +287,14 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         }
     }
 
-    if ([desc[@"month"] integerValue] > 0) {
+    if ([_desc[@"month"] integerValue] > 0) {
         NSInteger leapYear = 2000;
         NSDateComponents * components = [[NSDateComponents alloc] init];
         components.year = leapYear;
-        components.month = [desc[@"month"] integerValue];
-        components.day = [desc[@"day"] integerValue];
-        components.hour = [desc[@"hour"] integerValue];
-        components.minute = [desc[@"minute"] integerValue];
+        components.month = [_desc[@"month"] integerValue];
+        components.day = [_desc[@"day"] integerValue];
+        components.hour = [_desc[@"hour"] integerValue];
+        components.minute = [_desc[@"minute"] integerValue];
 
         NSCalendar * calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
         calendar.timeZone = [NSTimeZone timeZoneForSecondsFromGMT:0];
@@ -310,7 +310,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         ++triggers;
     }
 
-    if ([desc[@"month"] integerValue] > 0) {
+    if ([_desc[@"month"] integerValue] > 0) {
         ++triggers;
     }
 
@@ -325,7 +325,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return YES;
 }
 
-- (NSArray<NSDictionary *> *)loadNotifications_ {
+- (NSArray<NSDictionary *> *)loadNotifications {
     NSURL * url = [[NSBundle mainBundle] URLForResource:@"local_notifications" withExtension:@"plist"];
 
     if (url == nil) {
@@ -345,7 +345,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     NSMutableSet<NSNumber *> * identifiers = [NSMutableSet set];
 
     for (NSDictionary * desc in notifications) {
-        if ([iOSUserNotificationCenterPlugin isValidNotification_:desc] == NO) {
+        if ([iOSUserNotificationCenterPlugin isValidNotification:desc] == NO) {
             IOS_LOGGER_WARNING(@"invalid local notification config (needs id, title, content and exactly one of delay, month/day or script): %@", desc);
 
             continue;
@@ -366,11 +366,11 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return valid;
 }
 
-- (NSArray<NSString *> *)notificationIdentifiers_ {
+- (NSArray<NSString *> *)notificationIdentifiers {
     NSMutableArray<NSString *> * identifiers = [NSMutableArray array];
 
     for (NSDictionary * desc in m_notifications) {
-        NSString * identifier = [iOSUserNotificationCenterPlugin requestIdentifier_:desc];
+        NSString * identifier = [iOSUserNotificationCenterPlugin requestIdentifier:desc];
 
         [identifiers addObject:identifier];
     }
@@ -378,20 +378,20 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return identifiers;
 }
 
-- (void)removeNotifications_ {
+- (void)removeNotifications {
     ++m_scheduleGeneration;
 
-    NSArray<NSString *> * identifiers = [self notificationIdentifiers_];
+    NSArray<NSString *> * identifiers = [self notificationIdentifiers];
 
     UNUserNotificationCenter * center = [UNUserNotificationCenter currentNotificationCenter];
 
     [center removePendingNotificationRequestsWithIdentifiers:identifiers];
     [center removeDeliveredNotificationsWithIdentifiers:identifiers];
 
-    [center getPendingNotificationRequestsWithCompletionHandler:^(NSArray<UNNotificationRequest *> * requests) {
+    [center getPendingNotificationRequestsWithCompletionHandler:^(NSArray<UNNotificationRequest *> * _requests) {
         NSMutableArray<NSString *> * staleIdentifiers = [NSMutableArray array];
 
-        for (UNNotificationRequest * request in requests) {
+        for (UNNotificationRequest * request in _requests) {
             NSString * identifier = request.identifier;
 
             if ([identifier hasPrefix:MENGINE_LOCAL_NOTIFICATION_PREFIX] == NO) {
@@ -408,10 +408,10 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         [center removePendingNotificationRequestsWithIdentifiers:staleIdentifiers];
     }];
 
-    [center getDeliveredNotificationsWithCompletionHandler:^(NSArray<UNNotification *> * notifications) {
+    [center getDeliveredNotificationsWithCompletionHandler:^(NSArray<UNNotification *> * _notifications) {
         NSMutableArray<NSString *> * staleIdentifiers = [NSMutableArray array];
 
-        for (UNNotification * notification in notifications) {
+        for (UNNotification * notification in _notifications) {
             UNNotificationRequest * request = notification.request;
             NSString * identifier = request.identifier;
 
@@ -430,8 +430,8 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     }];
 }
 
-+ (UNNotificationRequest *)makeRequest_:(NSDictionary *)desc language:(NSString *)language delayDates:(NSDictionary<NSString *, NSDate *> *)delayDates now:(NSDate *)now {
-    NSString * languages = desc[@"languages"];
++ (UNNotificationRequest *)makeRequest:(NSDictionary *)_desc language:(NSString *)_language delayDates:(NSDictionary<NSString *, NSDate *> *)_delayDates now:(NSDate *)_now {
+    NSString * languages = _desc[@"languages"];
 
     if (languages != nil) {
         NSArray<NSString *> * values = [languages componentsSeparatedByString:@","];
@@ -441,7 +441,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         for (NSString * value in values) {
             NSString * trimmed = [value stringByTrimmingCharactersInSet:whitespace];
 
-            if ([trimmed isEqualToString:language] == YES) {
+            if ([trimmed isEqualToString:_language] == YES) {
                 matches = YES;
                 break;
             }
@@ -454,19 +454,19 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
     UNNotificationTrigger * trigger = nil;
 
-    NSString * name = desc[@"name"];
-    NSDate * date = delayDates[name];
+    NSString * name = _desc[@"name"];
+    NSDate * date = _delayDates[name];
     NSTimeInterval interval = 0.0;
 
     if (date != nil) {
-        interval = [date timeIntervalSinceDate:now];
+        interval = [date timeIntervalSinceDate:_now];
     }
 
     if (interval > 0.0) {
         trigger = [UNTimeIntervalNotificationTrigger triggerWithTimeInterval:interval repeats:NO];
-    } else if ([desc[@"script"] boolValue] == YES) {
+    } else if ([_desc[@"script"] boolValue] == YES) {
         return nil;
-    } else if ([desc[@"month"] integerValue] > 0) {
+    } else if ([_desc[@"month"] integerValue] > 0) {
         NSCalendar * calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSCalendarIdentifierGregorian];
 
         NSTimeZone * timeZone = [NSTimeZone localTimeZone];
@@ -474,10 +474,10 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
         NSDateComponents * components = [[NSDateComponents alloc] init];
         components.calendar = calendar;
-        components.month = [desc[@"month"] integerValue];
-        components.day = [desc[@"day"] integerValue];
-        components.hour = [desc[@"hour"] integerValue];
-        components.minute = [desc[@"minute"] integerValue];
+        components.month = [_desc[@"month"] integerValue];
+        components.day = [_desc[@"day"] integerValue];
+        components.hour = [_desc[@"hour"] integerValue];
+        components.minute = [_desc[@"minute"] integerValue];
 
         NSInteger february = 2;
         NSInteger leapDay = 29;
@@ -489,18 +489,18 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
             }
         }
 
-        BOOL yearly = [desc[@"repeat"] isEqualToString:@"yearly"];
+        BOOL yearly = [_desc[@"repeat"] isEqualToString:@"yearly"];
         trigger = [UNCalendarNotificationTrigger triggerWithDateMatchingComponents:components repeats:yearly];
     } else {
-        NSTimeInterval delay = [desc[@"delay"] doubleValue];
+        NSTimeInterval delay = [_desc[@"delay"] doubleValue];
 
         trigger = [UNTimeIntervalNotificationTrigger triggerWithTimeInterval:delay repeats:NO];
     }
 
-    NSString * titleKey = desc[@"title"];
-    NSString * bodyKey = desc[@"content"];
-    NSString * title = [iOSUserNotificationCenterPlugin localizedString_:titleKey];
-    NSString * body = [iOSUserNotificationCenterPlugin localizedString_:bodyKey];
+    NSString * titleKey = _desc[@"title"];
+    NSString * bodyKey = _desc[@"content"];
+    NSString * title = [iOSUserNotificationCenterPlugin localizedString:titleKey];
+    NSString * body = [iOSUserNotificationCenterPlugin localizedString:bodyKey];
 
     if (title == nil) {
         return nil;
@@ -515,27 +515,27 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     content.body = body;
     content.sound = [UNNotificationSound defaultSound];
 
-    NSString * requestIdentifier = [iOSUserNotificationCenterPlugin requestIdentifier_:desc];
+    NSString * requestIdentifier = [iOSUserNotificationCenterPlugin requestIdentifier:_desc];
 
     UNNotificationRequest * request = [UNNotificationRequest requestWithIdentifier:requestIdentifier content:content trigger:trigger];
 
     return request;
 }
 
-- (NSArray<NSString *> *)getNotificationNames_ {
+- (NSArray<NSString *> *)getNotificationNames {
     NSDictionary<NSString *, NSDate *> * delayDates = nil;
 
     @synchronized (m_delayDates) {
         delayDates = [m_delayDates copy];
     }
 
-    NSString * language = [iOSUserNotificationCenterPlugin notificationLanguage_];
+    NSString * language = [iOSUserNotificationCenterPlugin notificationLanguage];
     NSDate * now = [NSDate date];
-    NSArray<UNNotificationRequest *> * requests = [iOSUserNotificationCenterPlugin makeRequests_:m_notifications language:language delayDates:delayDates now:now];
+    NSArray<UNNotificationRequest *> * requests = [iOSUserNotificationCenterPlugin makeRequests:m_notifications language:language delayDates:delayDates now:now];
     NSMutableDictionary<NSString *, NSString *> * names = [NSMutableDictionary dictionary];
 
     for (NSDictionary * desc in m_notifications) {
-        NSString * identifier = [iOSUserNotificationCenterPlugin requestIdentifier_:desc];
+        NSString * identifier = [iOSUserNotificationCenterPlugin requestIdentifier:desc];
         names[identifier] = desc[@"name"];
     }
 
@@ -549,19 +549,19 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return result;
 }
 
-- (void)queueNotificationsWithInterval:(NSTimeInterval)interval {
-    MENGINE_ASSERTION_ISINFINITE( interval, "invalid local notification interval %f"
-        , interval
+- (void)queueNotificationsWithInterval:(NSTimeInterval)_interval {
+    MENGINE_ASSERTION_ISINFINITE( _interval, "invalid local notification interval %f"
+        , _interval
     );
 
-    if ((interval > 0.0) == false) {
+    if ((_interval > 0.0) == false) {
         return;
     }
 
-    NSArray<NSString *> * names = [self getNotificationNames_];
+    NSArray<NSString *> * names = [self getNotificationNames];
     NSTimeInterval maximumInterval = Mengine::StdLimits::numeric_limits<NSTimeInterval>::max() / MAX(names.count, 1);
 
-    if (interval > maximumInterval) {
+    if (_interval > maximumInterval) {
         return;
     }
 
@@ -569,20 +569,20 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
     for (NSString * name in names) {
         ++index;
-        NSTimeInterval delay = index * interval;
+        NSTimeInterval delay = index * _interval;
         [self setNotificationDelay:name delay:delay];
     }
 
     UIApplication * application = [UIApplication sharedApplication];
-    [self scheduleNotifications_:application];
+    [self scheduleNotifications:application];
 }
 
-+ (NSArray<UNNotificationRequest *> *)makeRequests_:(NSArray<NSDictionary *> *)notifications language:(NSString *)language delayDates:(NSDictionary<NSString *, NSDate *> *)delayDates now:(NSDate *)now {
++ (NSArray<UNNotificationRequest *> *)makeRequests:(NSArray<NSDictionary *> *)_notifications language:(NSString *)_language delayDates:(NSDictionary<NSString *, NSDate *> *)_delayDates now:(NSDate *)_now {
     NSMutableArray<UNNotificationRequest *> * requests = [NSMutableArray array];
     NSMutableDictionary<NSString *, NSDate *> * fireDates = [NSMutableDictionary dictionary];
 
-    for (NSDictionary * desc in notifications) {
-        UNNotificationRequest * request = [iOSUserNotificationCenterPlugin makeRequest_:desc language:language delayDates:delayDates now:now];
+    for (NSDictionary * desc in _notifications) {
+        UNNotificationRequest * request = [iOSUserNotificationCenterPlugin makeRequest:desc language:_language delayDates:_delayDates now:_now];
 
         if (request == nil) {
             continue;
@@ -595,7 +595,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
             fireDate = trigger.nextTriggerDate;
         } else {
             UNTimeIntervalNotificationTrigger * trigger = (UNTimeIntervalNotificationTrigger *)request.trigger;
-            fireDate = [now dateByAddingTimeInterval:trigger.timeInterval];
+            fireDate = [_now dateByAddingTimeInterval:trigger.timeInterval];
         }
 
         if (fireDate == nil) {
@@ -606,16 +606,16 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
         [requests addObject:request];
     }
 
-    [requests sortUsingComparator:^NSComparisonResult(UNNotificationRequest * left, UNNotificationRequest * right) {
-        NSDate * leftDate = fireDates[left.identifier];
-        NSDate * rightDate = fireDates[right.identifier];
+    [requests sortUsingComparator:^NSComparisonResult(UNNotificationRequest * _left, UNNotificationRequest * _right) {
+        NSDate * leftDate = fireDates[_left.identifier];
+        NSDate * rightDate = fireDates[_right.identifier];
         NSComparisonResult order = [leftDate compare:rightDate];
 
         if (order != NSOrderedSame) {
             return order;
         }
 
-        NSComparisonResult identifierOrder = [left.identifier compare:right.identifier options:NSNumericSearch];
+        NSComparisonResult identifierOrder = [_left.identifier compare:_right.identifier options:NSNumericSearch];
 
         return identifierOrder;
     }];
@@ -623,7 +623,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     return requests;
 }
 
-- (void)scheduleNotifications_:(UIApplication *)application {
+- (void)scheduleNotifications:(UIApplication *)_application {
     if (m_notifications.count == 0) {
         return;
     }
@@ -631,8 +631,8 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     NSUInteger generation = ++m_scheduleGeneration;
 
     NSArray<NSDictionary *> * notifications = m_notifications;
-    NSArray<NSString *> * identifiers = [self notificationIdentifiers_];
-    NSString * language = [iOSUserNotificationCenterPlugin notificationLanguage_];
+    NSArray<NSString *> * identifiers = [self notificationIdentifiers];
+    NSString * language = [iOSUserNotificationCenterPlugin notificationLanguage];
 
     NSDictionary<NSString *, NSDate *> * delayDates = nil;
 
@@ -642,9 +642,9 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
     __weak iOSUserNotificationCenterPlugin * weakSelf = self;
 
-    __block UIBackgroundTaskIdentifier backgroundTask = [application beginBackgroundTaskWithName:@"MengineLocalNotifications" expirationHandler:^{
+    __block UIBackgroundTaskIdentifier backgroundTask = [_application beginBackgroundTaskWithName:@"MengineLocalNotifications" expirationHandler:^{
         if (backgroundTask != UIBackgroundTaskInvalid) {
-            [application endBackgroundTask:backgroundTask];
+            [_application endBackgroundTask:backgroundTask];
             backgroundTask = UIBackgroundTaskInvalid;
         }
     }];
@@ -654,13 +654,13 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
             return;
         }
 
-        [application endBackgroundTask:backgroundTask];
+        [_application endBackgroundTask:backgroundTask];
         backgroundTask = UIBackgroundTaskInvalid;
     };
 
     UNUserNotificationCenter * center = [UNUserNotificationCenter currentNotificationCenter];
 
-    [center getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings * _Nonnull settings) {
+    [center getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings * _Nonnull _settings) {
         [AppleDetail addMainQueueOperation:^{
             iOSUserNotificationCenterPlugin * strongSelf = weakSelf;
 
@@ -674,8 +674,8 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
                 return;
             }
 
-            UNAuthorizationStatus authorizationStatus = settings.authorizationStatus;
-            BOOL authorized = [iOSUserNotificationCenterPlugin isAuthorized_:authorizationStatus];
+            UNAuthorizationStatus authorizationStatus = _settings.authorizationStatus;
+            BOOL authorized = [iOSUserNotificationCenterPlugin isAuthorized:authorizationStatus];
             strongSelf.m_notificationPermissionGranted = authorized;
 
             if (authorized == NO) {
@@ -687,16 +687,16 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
             dispatch_group_t group = dispatch_group_create();
             NSDate * now = [NSDate date];
-            NSArray<UNNotificationRequest *> * requests = [iOSUserNotificationCenterPlugin makeRequests_:notifications language:language delayDates:delayDates now:now];
+            NSArray<UNNotificationRequest *> * requests = [iOSUserNotificationCenterPlugin makeRequests:notifications language:language delayDates:delayDates now:now];
 
             for (UNNotificationRequest * request in requests) {
                 dispatch_group_enter(group);
 
-                [center addNotificationRequest:request withCompletionHandler:^(NSError * _Nullable error) {
-                    if (error != nil) {
+                [center addNotificationRequest:request withCompletionHandler:^(NSError * _Nullable _error) {
+                    if (_error != nil) {
                         IOS_LOGGER_WARNING(@"local notification %@ schedule failed: %@"
                             , request.identifier
-                            , [AppleDetail getMessageFromNSError:error]
+                            , [AppleDetail getMessageFromNSError:_error]
                         );
                     } else {
                         IOS_LOGGER_MESSAGE(@"local notification %@ scheduled", request.identifier);
@@ -711,7 +711,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
     }];
 }
 
-- (void)requestAuthorizationOnLaunch_ {
+- (void)requestAuthorizationOnLaunch {
     if (m_authorizationLaunchQueued == YES) {
         return;
     }
@@ -720,16 +720,16 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
     __weak iOSUserNotificationCenterPlugin * weakSelf = self;
 
-    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull operationCompletion)(void)) {
+    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull _operationCompletion)(void)) {
         iOSUserNotificationCenterPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
-            operationCompletion();
+            _operationCompletion();
 
             return;
         }
 
-        operationCompletion();
+        _operationCompletion();
 
         NSInteger requestLaunch = strongSelf->m_requestLaunch;
         NSInteger requestTime = strongSelf->m_requestTime;
@@ -758,8 +758,8 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
             }
         }
 
-        [[UNUserNotificationCenter currentNotificationCenter] getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings * _Nonnull settings) {
-            if (settings.authorizationStatus != UNAuthorizationStatusNotDetermined) {
+        [[UNUserNotificationCenter currentNotificationCenter] getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings * _Nonnull _settings) {
+            if (_settings.authorizationStatus != UNAuthorizationStatusNotDetermined) {
                 return;
             }
 
@@ -770,10 +770,10 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
                     return;
                 }
 
-                [strongSelf requestAuthorization:^(BOOL granted) {
+                [strongSelf requestAuthorization:^(BOOL _granted) {
                     IOS_LOGGER_MESSAGE(@"local notifications authorization on launch %ld: %@"
                         , (long)launchCount
-                        , granted == YES ? @"granted" : @"denied"
+                        , _granted == YES ? @"granted" : @"denied"
                     );
                 }];
             }];
@@ -783,10 +783,10 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
 #pragma mark - iOSPluginConfigDelegateInterface
 
-- (void)onConfig:(NSDictionary *)config ids:(NSDictionary *)ids {
-    MENGINE_UNUSED( ids );
+- (void)onConfig:(NSDictionary *)_config ids:(NSDictionary *)_ids {
+    MENGINE_UNUSED( _ids );
 
-    NSDictionary * notificationConfig = [config objectForKey:@"local_notifications"];
+    NSDictionary * notificationConfig = [_config objectForKey:@"local_notifications"];
 
     if (notificationConfig == nil) {
         return;
@@ -801,22 +801,22 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
 #pragma mark - UIApplicationDelegate
 
-- (BOOL)application:(UIApplication*)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication*)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     UNUserNotificationCenter * center = [UNUserNotificationCenter currentNotificationCenter];
 
     center.delegate = self;
 
-    m_notifications = [self loadNotifications_];
+    m_notifications = [self loadNotifications];
 
     return YES;
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    [self scheduleNotifications_:application];
+- (void)applicationDidEnterBackground:(UIApplication *)_application {
+    [self scheduleNotifications:_application];
 }
 
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-    [self removeNotifications_];
+- (void)applicationWillEnterForeground:(UIApplication *)_application {
+    [self removeNotifications];
 }
 
 - (void)onRunBegin {
@@ -826,7 +826,7 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 }
 
 - (void)onRunEnd {
-    [self requestAuthorizationOnLaunch_];
+    [self requestAuthorizationOnLaunch];
 }
 
 - (void)onStopEnd {
@@ -837,8 +837,8 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
 
 #pragma mark - UNUserNotificationCenterDelegate Protocol
 
-- (void)dispatchRemoteNotification_:(UNNotification *)notification opened:(BOOL)opened {
-    UNNotificationRequest * request = notification.request;
+- (void)dispatchRemoteNotification:(UNNotification *)_notification opened:(BOOL)_opened {
+    UNNotificationRequest * request = _notification.request;
     UNNotificationTrigger * trigger = request.trigger;
     if ([trigger isKindOfClass:UNPushNotificationTrigger.class] == NO) {
         return;
@@ -854,45 +854,45 @@ static NSString * const MENGINE_LOCAL_NOTIFICATION_PREFIX = @"mengine.local.";
             continue;
         }
 
-        [plugin handleRemoteNotification:userInfo opened:opened];
+        [plugin handleRemoteNotification:userInfo opened:_opened];
     }
 }
 
-- (void)userNotificationCenter:(UNUserNotificationCenter *)center willPresentNotification:(UNNotification *)notification withCompletionHandler:(void (^)(UNNotificationPresentationOptions options))completionHandler API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) {
+- (void)userNotificationCenter:(UNUserNotificationCenter *)_center willPresentNotification:(UNNotification *)_notification withCompletionHandler:(void (^)(UNNotificationPresentationOptions _options))_completionHandler API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0), tvos(10.0)) {
 
     NSLog(@"userNotificationCenter willPresentNotification identifier: %@ title: %@ body: %@"
-        , notification.request.identifier
-        , notification.request.content.title
-        , notification.request.content.body
+        , _notification.request.identifier
+        , _notification.request.content.title
+        , _notification.request.content.body
     );
 
-    [self dispatchRemoteNotification_:notification opened:NO];
+    [self dispatchRemoteNotification:_notification opened:NO];
 
-    completionHandler(UNNotificationPresentationOptionBanner | UNNotificationPresentationOptionList | UNNotificationPresentationOptionSound | UNNotificationPresentationOptionBadge);
+    _completionHandler(UNNotificationPresentationOptionBanner | UNNotificationPresentationOptionList | UNNotificationPresentationOptionSound | UNNotificationPresentationOptionBadge);
 }
 
-- (void)userNotificationCenter:(UNUserNotificationCenter *)center didReceiveNotificationResponse:(UNNotificationResponse *)response withCompletionHandler:(void(^)(void))completionHandler API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) {
+- (void)userNotificationCenter:(UNUserNotificationCenter *)_center didReceiveNotificationResponse:(UNNotificationResponse *)_response withCompletionHandler:(void(^)(void))_completionHandler API_AVAILABLE(macos(10.14), ios(10.0), watchos(3.0)) API_UNAVAILABLE(tvos) {
 
     NSLog(@"userNotificationCenter didReceiveNotificationResponse identifier: %@ title: %@ body: %@"
-        , response.notification.request.identifier
-        , response.notification.request.content.title
-        , response.notification.request.content.body
+        , _response.notification.request.identifier
+        , _response.notification.request.content.title
+        , _response.notification.request.content.body
     );
 
-    NSString * actionIdentifier = response.actionIdentifier;
+    NSString * actionIdentifier = _response.actionIdentifier;
     if ([actionIdentifier isEqualToString:UNNotificationDefaultActionIdentifier] == NO) {
-        completionHandler();
+        _completionHandler();
 
         return;
     }
 
-    UNNotification * notification = response.notification;
-    [self dispatchRemoteNotification_:notification opened:YES];
+    UNNotification * notification = _response.notification;
+    [self dispatchRemoteNotification:notification opened:YES];
 
-    completionHandler();
+    _completionHandler();
 }
 
-- (void)userNotificationCenter:(UNUserNotificationCenter *)center openSettingsForNotification:(nullable UNNotification *)notification API_AVAILABLE(macos(10.14), ios(12.0)) API_UNAVAILABLE(watchos, tvos) {
+- (void)userNotificationCenter:(UNUserNotificationCenter *)_center openSettingsForNotification:(nullable UNNotification *)_notification API_AVAILABLE(macos(10.14), ios(12.0)) API_UNAVAILABLE(watchos, tvos) {
 
     NSLog(@"userNotificationCenter openSettingsForNotification");
 }

@@ -18,14 +18,14 @@
 
 @implementation PythoniOSFacebookProvider
 
-- (void)onFacebookLoginSuccess:(NSDictionary<NSString *,NSString *> *)params {
+- (void)onFacebookLoginSuccess:(NSDictionary<NSString *,NSString *> *)_params {
     pybind::object py_cb = [self getMethod:@"oniOSFacebookLoginSuccess"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( params, self.m_args );
+    py_cb.call_args( _params, self.m_args );
 }
 
 - (void)onFacebookLoginCancel {
@@ -38,24 +38,24 @@
     py_cb.call_args( self.m_args );
 }
 
-- (void)onFacebookError:(NSInteger)code message:(NSString *)errorMessage {
+- (void)onFacebookError:(NSInteger)_code message:(NSString *)_errorMessage {
     pybind::object py_cb = [self getMethod:@"oniOSFacebookError"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( code, errorMessage, self.m_args );
+    py_cb.call_args( _code, _errorMessage, self.m_args );
 }
 
-- (void)onFacebookShareSuccess:(NSString *)postId {
+- (void)onFacebookShareSuccess:(NSString *)_postId {
     pybind::object py_cb = [self getMethod:@"oniOSFacebookShareSuccess"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( postId, self.m_args );
+    py_cb.call_args( _postId, self.m_args );
 }
 
 - (void)onFacebookShareCancel {
@@ -68,34 +68,34 @@
     py_cb.call_args( self.m_args );
 }
 
-- (void)onFacebookShareError:(NSInteger)code message:(NSString *)errorMessage {
+- (void)onFacebookShareError:(NSInteger)_code message:(NSString *)_errorMessage {
     pybind::object py_cb = [self getMethod:@"oniOSFacebookShareError"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( code, errorMessage, self.m_args );
+    py_cb.call_args( _code, _errorMessage, self.m_args );
 }
 
-- (void)onFacebookProfilePictureLinkGetSuccess:(NSString *)userId pictureURL:(NSString *)pictureURL {
+- (void)onFacebookProfilePictureLinkGetSuccess:(NSString *)_userId pictureURL:(NSString *)_pictureURL {
     pybind::object py_cb = [self getMethod:@"oniOSFacebookProfilePictureLinkGetSuccess"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( userId, pictureURL, self.m_args );
+    py_cb.call_args( _userId, _pictureURL, self.m_args );
 }
 
-- (void)onFacebookProfilePictureLinkGetError:(NSInteger)code message:(NSString *)errorMessage {
+- (void)onFacebookProfilePictureLinkGetError:(NSInteger)_code message:(NSString *)_errorMessage {
     pybind::object py_cb = [self getMethod:@"oniOSFacebookProfilePictureLinkGetError"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( code, errorMessage, self.m_args );
+    py_cb.call_args( _code, _errorMessage, self.m_args );
 }
 
 @end

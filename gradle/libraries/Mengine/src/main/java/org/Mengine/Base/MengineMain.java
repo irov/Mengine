@@ -17,8 +17,8 @@ public class MengineMain implements Runnable {
     protected Thread m_thread;
     private volatile boolean m_quitRequested;
 
-    public MengineMain(@NonNull Object nativeApplication) {
-        m_nativeApplication = nativeApplication;
+    public MengineMain(@NonNull Object _nativeApplication) {
+        m_nativeApplication = _nativeApplication;
         m_quitRequested = false;
     }
 

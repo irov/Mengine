@@ -14,8 +14,8 @@
 - (instancetype)init;
 + (instancetype)sharedInstance;
 
-- (iOSAdvertisementInterstitialPoint *)getAdInterstitialPoint:(NSString *)placement;
-- (iOSAdvertisementRewardedPoint *)getAdRewardedPoint:(NSString *)placement;
+- (iOSAdvertisementInterstitialPoint *)getAdInterstitialPoint:(NSString *)_placement;
+- (iOSAdvertisementRewardedPoint *)getAdRewardedPoint:(NSString *)_placement;
 
 @property (nonatomic, strong) id<iOSAdvertisementProviderInterface> m_provider;
 

@@ -35,19 +35,19 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
 
     protected volatile boolean m_differedHideOnResume;
 
-    private Drawable getDrawableSplashScreen(Context context) {
-        Resources resources = context.getResources();
-        Resources.Theme theme = context.getTheme();
+    private Drawable getDrawableSplashScreen(Context _context) {
+        Resources resources = _context.getResources();
+        Resources.Theme theme = _context.getTheme();
         Drawable drawable = ResourcesCompat.getDrawable(resources, R.drawable.mengine_launchscreen, theme);
 
         return drawable;
     }
 
-    private ImageView.ScaleType getScaleTypeFromResource(Context context) {
-        Resources resources = context.getResources();
+    private ImageView.ScaleType getScaleTypeFromResource(Context _context) {
+        Resources resources = _context.getResources();
         
         try {
-            int resourceId = resources.getIdentifier("mengine_splashscreen_type", "string", context.getPackageName());
+            int resourceId = resources.getIdentifier("mengine_splashscreen_type", "string", _context.getPackageName());
             
             if (resourceId == 0) {
                 return ImageView.ScaleType.FIT_XY;
@@ -82,11 +82,11 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
         }
     }
 
-    private boolean getUseBackgroundFromResource(Context context) {
-        Resources resources = context.getResources();
+    private boolean getUseBackgroundFromResource(Context _context) {
+        Resources resources = _context.getResources();
         
         try {
-            int resourceId = resources.getIdentifier("mengine_splashscreen_use_background", "bool", context.getPackageName());
+            int resourceId = resources.getIdentifier("mengine_splashscreen_use_background", "bool", _context.getPackageName());
             
             if (resourceId == 0) {
                 return false;
@@ -99,18 +99,18 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
         }
     }
 
-    private ImageView createBackground(Context context) {
-        ImageView image = new ImageView(context);
-        Drawable mengine_splashscreen = this.getDrawableSplashScreen(context);
+    private ImageView createBackground(Context _context) {
+        ImageView image = new ImageView(_context);
+        Drawable mengine_splashscreen = this.getDrawableSplashScreen(_context);
         
-        boolean useBackground = this.getUseBackgroundFromResource(context);
+        boolean useBackground = this.getUseBackgroundFromResource(_context);
         
         if (useBackground == true) {
             image.setBackground(mengine_splashscreen);
         } else {
             image.setImageDrawable(mengine_splashscreen);
 
-            ImageView.ScaleType scaleType = this.getScaleTypeFromResource(context);
+            ImageView.ScaleType scaleType = this.getScaleTypeFromResource(_context);
             image.setScaleType(scaleType);
         }
 
@@ -123,17 +123,17 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
     }
 
     @NonNull
-    private TextView createTextUserId(Context context, String message) {
-        TextView text = new TextView(context);
-        text.setText(message);
-        int mengine_splashscreen_text_color = ContextCompat.getColor(context, R.color.mengine_splashscreen_text_color);
+    private TextView createTextUserId(Context _context, String _message) {
+        TextView text = new TextView(_context);
+        text.setText(_message);
+        int mengine_splashscreen_text_color = ContextCompat.getColor(_context, R.color.mengine_splashscreen_text_color);
         text.setTextColor(mengine_splashscreen_text_color);
 
         RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
         params.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
         params.addRule(RelativeLayout.ALIGN_PARENT_START);
 
-        Resources resources = context.getResources();
+        Resources resources = _context.getResources();
 
         int mengine_splashscreen_text_margin_left = resources.getDimensionPixelSize(R.dimen.mengine_splashscreen_text_margin_left);
         int mengine_splashscreen_text_margin_bottom = resources.getDimensionPixelSize(R.dimen.mengine_splashscreen_text_margin_bottom);
@@ -147,7 +147,7 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         m_differedHideOnResume = false;
 
         if (MengineFragmentEngine.INSTANCE.isMenginePlatformRun() == true) {
@@ -158,15 +158,15 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
 
         this.setState("splashscreen.state", "init");
 
-        ViewGroup viewGroup = activity.getContentViewGroup();
+        ViewGroup viewGroup = _activity.getContentViewGroup();
 
-        ImageView image = this.createBackground(activity);
+        ImageView image = this.createBackground(_activity);
 
         viewGroup.addView(image);
 
         m_image = image;
 
-        Resources resources = activity.getResources();
+        Resources resources = _activity.getResources();
 
         boolean mengine_splashscreen_text_enable = resources.getBoolean(R.bool.mengine_splashscreen_text_enable);
 
@@ -178,18 +178,18 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
 
             String message = String.format("ID: %s | %s", userId, versionName);
 
-            TextView text = this.createTextUserId(activity, message);
+            TextView text = this.createTextUserId(_activity, message);
 
             viewGroup.addView(text);
 
             m_text = text;
         }
 
-        this.showSplash(activity);
+        this.showSplash(_activity);
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         if (m_image != null) {
             m_image.clearAnimation();
             m_image = null;
@@ -202,18 +202,18 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
     }
 
     @Override
-    public void onResume(@NonNull MengineActivity activity) {
+    public void onResume(@NonNull MengineActivity _activity) {
         if (m_differedHideOnResume == true) {
             this.logInfo("deferred hide splash screen on resume");
 
             m_differedHideOnResume = false;
 
-            this.hideSplash(activity);
+            this.hideSplash(_activity);
         }
     }
 
     @Override
-    public void onMenginePlatformRun(@NonNull MengineApplication application) {
+    public void onMenginePlatformRun(@NonNull MengineApplication _application) {
         this.logInfo("platform run, skip splash screen");
 
         MengineActivity activity = this.getMengineActivity();
@@ -239,7 +239,7 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
         this.hideSplash(activity);
     }
 
-    private void showSplash(@NonNull MengineActivity activity) {
+    private void showSplash(@NonNull MengineActivity _activity) {
         this.setState("splashscreen.state", "show");
 
         if (m_image == null) {
@@ -249,14 +249,14 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
         }
 
         AlphaAnimation showAnimation = new AlphaAnimation(0.f, 1.f);
-        Resources resources = activity.getResources();
+        Resources resources = _activity.getResources();
 
         long durationMillis = resources.getInteger(R.integer.mengine_splashscreen_show_duration);
 
         showAnimation.setDuration(durationMillis);
         showAnimation.setAnimationListener(new Animation.AnimationListener() {
             @Override
-            public void onAnimationStart(Animation animation) {
+            public void onAnimationStart(Animation _animation) {
                 MengineSplashScreenPlugin.this.logInfo("start show splash screen");
 
                 if (m_image != null) {
@@ -271,12 +271,12 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
             }
 
             @Override
-            public void onAnimationEnd(Animation animation) {
+            public void onAnimationEnd(Animation _animation) {
                 MengineSplashScreenPlugin.this.logInfo("shown splash screen");
             }
 
             @Override
-            public void onAnimationRepeat(Animation animation) {
+            public void onAnimationRepeat(Animation _animation) {
                 //Empty
             }
         });
@@ -289,11 +289,11 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
         m_image.startAnimation(showAnimation);
     }
 
-    private void hideSplash(@NonNull MengineActivity activity) {
+    private void hideSplash(@NonNull MengineActivity _activity) {
         this.setState("splashscreen.state", "hide");
 
         MengineUtils.performOnMainThread(() -> {
-            if (MengineUtils.isCurrentActivity(activity, this.getMengineActivity()) == false) {
+            if (MengineUtils.isCurrentActivity(_activity, this.getMengineActivity()) == false) {
                 this.logInfo("activity is unavailable, skip hide splash screen");
 
                 return;
@@ -318,19 +318,19 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
 
             AlphaAnimation hideAnimation = new AlphaAnimation(alphaFrom, 0.f);
 
-            Resources resources = activity.getResources();
+            Resources resources = _activity.getResources();
 
             long durationMillis = resources.getInteger(R.integer.mengine_splashscreen_hide_duration);
 
             hideAnimation.setDuration(durationMillis);
             hideAnimation.setAnimationListener(new Animation.AnimationListener() {
                 @Override
-                public void onAnimationStart(Animation animation) {
+                public void onAnimationStart(Animation _animation) {
                     MengineSplashScreenPlugin.this.logInfo("start hide splash screen");
                 }
 
                 @Override
-                public void onAnimationEnd(Animation animation) {
+                public void onAnimationEnd(Animation _animation) {
                     MengineSplashScreenPlugin.this.logInfo("hided splash screen");
 
                     if (m_image != null) {
@@ -343,11 +343,11 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
                         m_text.requestLayout();
                     }
 
-                    MengineSplashScreenPlugin.this.removeSplash(activity);
+                    MengineSplashScreenPlugin.this.removeSplash(_activity);
                 }
 
                 @Override
-                public void onAnimationRepeat(Animation animation) {
+                public void onAnimationRepeat(Animation _animation) {
                     //Empty
                 }
             });
@@ -361,12 +361,12 @@ public class MengineSplashScreenPlugin extends MengineService implements Mengine
         });
     }
 
-    private void removeSplash(@NonNull MengineActivity activity) {
+    private void removeSplash(@NonNull MengineActivity _activity) {
         this.logInfo("remove splash screen");
 
         this.setState("splashscreen.state", "removed");
 
-        ViewGroup viewGroup = activity.getContentViewGroup();
+        ViewGroup viewGroup = _activity.getContentViewGroup();
 
         if (m_image != null) {
             m_image.clearAnimation();

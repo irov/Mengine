@@ -33,7 +33,7 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
     private MengineWebViewMCPTransport m_mcp;
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         m_webView = this.getService(MengineWebViewService.class);
 
         if (m_webView == null) {
@@ -44,7 +44,7 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         if (m_mcp != null) {
             m_mcp.stop();
             m_mcp = null;
@@ -58,34 +58,34 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) {
-        Intent intent = activity.getIntent();
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) {
+        Intent intent = _activity.getIntent();
         this.startMCP(intent);
     }
 
     @Override
-    public void onNewIntent(@NonNull MengineActivity activity, Intent intent) {
-        this.startMCP(intent);
+    public void onNewIntent(@NonNull MengineActivity _activity, Intent _intent) {
+        this.startMCP(_intent);
     }
 
-    public void startMCP(Intent intent) {
+    public void startMCP(Intent _intent) {
         if (m_mcp != null) {
             return;
         }
 
-        String host = intent.getStringExtra("mengine.mcp.host");
+        String host = _intent.getStringExtra("mengine.mcp.host");
 
         if (host == null) {
             return;
         }
 
-        String port = intent.getStringExtra("mengine.mcp.port");
+        String port = _intent.getStringExtra("mengine.mcp.port");
 
         if (port == null) {
             return;
         }
 
-        String token = intent.getStringExtra("mengine.mcp.token");
+        String token = _intent.getStringExtra("mengine.mcp.token");
 
         if (token == null) {
             return;
@@ -151,14 +151,14 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
     }
 
     @Override
-    public void onWebViewMCPTransportRequest(String method, JSONObject params, int id) throws JSONException {
+    public void onWebViewMCPTransportRequest(String _method, JSONObject _params, int _id) throws JSONException {
         MengineActivity activity = m_webView.getWebViewActivity();
         MengineWebViewActivityContent content = m_webView.getWebViewContent();
         WebView browser = content == null ? null : content.getBrowser();
 
-        switch (method) {
+        switch (_method) {
             case "script_call": {
-                String name = params.getString("name");
+                String name = _params.getString("name");
 
                 switch (name) {
                     case "webview.status": {
@@ -187,39 +187,39 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
                         status.put("runtimeTimer", runtimeTimer);
                         boolean complete = status.optBoolean("complete", true) && appReady;
                         status.put("complete", complete);
-                        m_mcp.reply(id, status);
+                        m_mcp.reply(_id, status);
                         break;
                     }
                     case "webview.reload": {
                         m_webView.queueWebViewEvent(MengineWebViewEvent.RELOAD, null);
                         JSONObject result = new JSONObject();
                         result.put("loading", true);
-                        m_mcp.reply(id, result);
+                        m_mcp.reply(_id, result);
                         break;
                     }
                     case "webview.recreate": {
                         if (activity == null) {
-                            m_mcp.error(id, "no Activity");
+                            m_mcp.error(_id, "no Activity");
                             break;
                         }
 
                         activity.recreate();
                         JSONObject result = new JSONObject();
                         result.put("recreating", true);
-                        m_mcp.reply(id, result);
+                        m_mcp.reply(_id, result);
                         break;
                     }
                     case "webview.evaluate": {
                         if (browser == null) {
-                            m_mcp.error(id, "no Activity");
+                            m_mcp.error(_id, "no Activity");
                             break;
                         }
 
-                        JSONObject arguments = params.getJSONObject("arguments");
+                        JSONObject arguments = _params.getJSONObject("arguments");
                         String script = arguments.getString("script");
                         MengineWebViewMCPTransport transport = m_mcp;
-                        browser.evaluateJavascript(script, value -> {
-                            transport.reply(id, value);
+                        browser.evaluateJavascript(script, _value -> {
+                            transport.reply(_id, _value);
                         });
                         break;
                     }
@@ -236,30 +236,30 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
 
                         JSONObject result = new JSONObject();
                         result.put("terminated", terminated);
-                        m_mcp.reply(id, result);
+                        m_mcp.reply(_id, result);
                         break;
                     }
                     default: {
-                        m_mcp.error(id, "unknown native WebView handler");
+                        m_mcp.error(_id, "unknown native WebView handler");
                         break;
                     }
                 }
                 break;
             }
             case "logs_read": {
-                long after = params.optLong("after", 0);
+                long after = _params.optLong("after", 0);
                 after = Math.max(0, after);
-                int limit = params.optInt("limit", 500);
+                int limit = _params.optInt("limit", 500);
 
                 if (limit <= 0) {
-                    m_mcp.error(id, "limit must be positive");
+                    m_mcp.error(_id, "limit must be positive");
 
                     break;
                 }
 
                 limit = Math.min(limit, 5000);
                 JSONObject event = new JSONObject();
-                String requestId = Integer.toString(id);
+                String requestId = Integer.toString(_id);
                 event.put("id", requestId);
                 event.put("after", after);
                 event.put("limit", limit);
@@ -267,8 +267,8 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
                 break;
             }
             case "frame_capture": {
-                if (this.captureFrame_(id, activity, browser) == false) {
-                    m_mcp.error(id, "WebView frame unavailable");
+                if (this.captureFrame(_id, activity, browser) == false) {
+                    m_mcp.error(_id, "WebView frame unavailable");
                 }
 
                 break;
@@ -276,7 +276,7 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
             case "app_stop": {
                 JSONObject result = new JSONObject();
                 result.put("stopped", true);
-                m_mcp.reply(id, result);
+                m_mcp.reply(_id, result);
                 m_mcp.afterReplies(() -> {
                     if (activity != null) {
                         activity.linkingQuitApplication();
@@ -288,24 +288,24 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
                 break;
             }
             default: {
-                m_mcp.error(id, "unsupported native WebView method");
+                m_mcp.error(_id, "unsupported native WebView method");
                 break;
             }
         }
     }
 
-    public void onWebViewResult(JSONObject result) {
+    public void onWebViewResult(JSONObject _result) {
         if (m_mcp == null) {
             return;
         }
 
-        String requestId = result.optString("id");
+        String requestId = _result.optString("id");
         int id = Integer.parseInt(requestId);
-        JSONObject response = result.optJSONObject("result");
+        JSONObject response = _result.optJSONObject("result");
         m_mcp.reply(id, response);
     }
 
-    private boolean captureFrame_(int _id, MengineActivity _activity, WebView _browser) {
+    private boolean captureFrame(int _id, MengineActivity _activity, WebView _browser) {
         if (_activity == null) {
             return false;
         }
@@ -387,7 +387,7 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
                         return;
                     }
 
-                    this.replyFrame_(_id, image);
+                    this.replyFrame(_id, image);
                 } finally {
                     image.recycle();
                 }
@@ -402,7 +402,7 @@ public final class MengineWebViewMCP extends MengineService implements MengineLi
         return true;
     }
 
-    private void replyFrame_(int _id, Bitmap _image) {
+    private void replyFrame(int _id, Bitmap _image) {
         byte[] bytes;
         try {
             ByteArrayOutputStream stream = new ByteArrayOutputStream();

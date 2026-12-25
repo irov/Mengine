@@ -30,23 +30,23 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
     private LoadCallback m_loadCallback;
     private volatile InterstitialAd m_interstitialAd;
 
-    public MengineAdMobInterstitialAd(@NonNull MengineAdService adService, @NonNull MengineAdMobPluginInterface plugin, @NonNull String adUnitId) {
-        super(adService, plugin, MengineAdFormat.ADFORMAT_INTERSTITIAL, adUnitId);
+    public MengineAdMobInterstitialAd(@NonNull MengineAdService _adService, @NonNull MengineAdMobPluginInterface _plugin, @NonNull String _adUnitId) {
+        super(_adService, _plugin, MengineAdFormat.ADFORMAT_INTERSTITIAL, _adUnitId);
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildInterstitialAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_admob_interstitial_" + event);
+    protected MengineAnalyticsEventBuilderInterface buildInterstitialAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_admob_interstitial_" + _event);
 
         return builder;
     }
 
-    protected void setInterstitialState(@NonNull String state) {
-        this.setState("admob.interstitial.state." + m_adUnitId, state);
+    protected void setInterstitialState(@NonNull String _state) {
+        this.setState("admob.interstitial.state." + m_adUnitId, _state);
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         m_loadCallback = new LoadCallback(this);
 
@@ -58,8 +58,8 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         if (m_loadCallback != null) {
             m_loadCallback.destroy();
@@ -118,22 +118,22 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
         }
     }
 
-    private void handleAdLoaded(@NonNull InterstitialAd interstitialAd) {
+    private void handleAdLoaded(@NonNull InterstitialAd _interstitialAd) {
         this.destroyInterstitialAd();
 
-        m_interstitialAd = interstitialAd;
+        m_interstitialAd = _interstitialAd;
 
         m_interstitialAd.setAdEventCallback(new InterstitialAdEventCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
                 MengineAdMobInterstitialAd.this.performOnMainThread(() -> {
-                    if (m_interstitialAd != interstitialAd) {
+                    if (m_interstitialAd != _interstitialAd) {
                         return;
                     }
 
                     m_interstitialAd = null;
 
-                    interstitialAd.destroy();
+                    _interstitialAd.destroy();
 
                     MengineAdMobInterstitialAd.this.log("onAdDismissedFullScreenContent");
 
@@ -149,22 +149,22 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
             }
 
             @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError adError) {
+            public void onAdFailedToShowFullScreenContent(@NonNull FullScreenContentError _adError) {
                 MengineAdMobInterstitialAd.this.performOnMainThread(() -> {
-                    if (m_interstitialAd != interstitialAd) {
+                    if (m_interstitialAd != _interstitialAd) {
                         return;
                     }
 
                     m_interstitialAd = null;
 
-                    interstitialAd.destroy();
+                    _interstitialAd.destroy();
 
-                    MengineAdMobInterstitialAd.this.logAdError("onAdFailedToShowFullScreenContent", adError);
+                    MengineAdMobInterstitialAd.this.logAdError("onAdFailedToShowFullScreenContent", _adError);
 
-                    int errorCode = adError.getCode().getValue();
+                    int errorCode = _adError.getCode().getValue();
 
                     MengineAdMobInterstitialAd.this.buildInterstitialAdEvent("show_failed")
-                        .addParameterJSON("error", MengineAdMobInterstitialAd.this.getAdErrorParams(adError))
+                        .addParameterJSON("error", MengineAdMobInterstitialAd.this.getAdErrorParams(_adError))
                         .addParameterLong("error_code", errorCode)
                         .log();
 
@@ -207,12 +207,12 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
             }
 
             @Override
-            public void onAdPaid(@NonNull AdValue adValue) {
+            public void onAdPaid(@NonNull AdValue _adValue) {
                 String placement = m_fullscreenAdShow.getPlacement();
 
                 MengineAdMobInterstitialAd.this.log("onPaidEvent");
 
-                long valueMicros = adValue.getValueMicros();
+                long valueMicros = _adValue.getValueMicros();
                 double value = valueMicros / 1000000.0;
 
                 MengineAdMobInterstitialAd.this.revenuePaid(MengineAdFormat.ADFORMAT_INTERSTITIAL, placement, value);
@@ -229,15 +229,15 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
         m_requestAttempt = 0;
     }
 
-    private void handleAdFailedToLoad(@NonNull LoadAdError loadAdError) {
+    private void handleAdFailedToLoad(@NonNull LoadAdError _loadAdError) {
         this.destroyInterstitialAd();
 
-        this.logLoadAdError("onAdFailedToLoad", loadAdError);
+        this.logLoadAdError("onAdFailedToLoad", _loadAdError);
 
-        int errorCode = loadAdError.getCode().getValue();
+        int errorCode = _loadAdError.getCode().getValue();
 
         this.buildInterstitialAdEvent("load_failed")
-            .addParameterJSON("error", this.getLoadAdErrorParams(loadAdError))
+            .addParameterJSON("error", this.getLoadAdErrorParams(_loadAdError))
             .addParameterLong("error_code", errorCode)
             .log();
 
@@ -246,7 +246,7 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
         this.retryLoadAd();
     }
 
-    public boolean canYouShowInterstitial(String placement) {
+    public boolean canYouShowInterstitial(String _placement) {
         if (MengineNetwork.isNetworkAvailable() == false) {
             return false;
         }
@@ -257,11 +257,11 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
             ready = false;
         }
 
-        this.log("canYouShowInterstitial", Map.of("placement", placement, "ready", ready));
+        this.log("canYouShowInterstitial", Map.of("placement", _placement, "ready", ready));
 
         if (ready == false) {
             this.buildInterstitialAdEvent("show")
-                .addParameterString("placement", placement)
+                .addParameterString("placement", _placement)
                 .addParameterBoolean("ready", false)
                 .log();
 
@@ -271,7 +271,7 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
         return true;
     }
 
-    public boolean showInterstitial(@NonNull MengineActivity activity, @NonNull String placement) {
+    public boolean showInterstitial(@NonNull MengineActivity _activity, @NonNull String _placement) {
         if (MengineNetwork.isNetworkAvailable() == false) {
             return false;
         }
@@ -283,10 +283,10 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
             ready = false;
         }
 
-        this.log("showInterstitial", Map.of("placement", placement, "ready", ready));
+        this.log("showInterstitial", Map.of("placement", _placement, "ready", ready));
 
         this.buildInterstitialAdEvent("show")
-            .addParameterString("placement", placement)
+            .addParameterString("placement", _placement)
             .addParameterBoolean("ready", ready)
             .log();
 
@@ -294,10 +294,10 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
             return false;
         }
 
-        boolean scheduled = m_fullscreenAdShow.show(activity, placement, () -> {
+        boolean scheduled = m_fullscreenAdShow.show(_activity, _placement, () -> {
             return m_interstitialAd == showAd;
         }, () -> {
-            showAd.show(activity);
+            showAd.show(_activity);
         });
 
         if (scheduled == false) {
@@ -319,8 +319,8 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
     private static class LoadCallback implements AdLoadCallback<InterstitialAd> {
         private MengineAdMobInterstitialAd m_ad;
 
-        public LoadCallback(@NonNull MengineAdMobInterstitialAd ad) {
-            m_ad = ad;
+        public LoadCallback(@NonNull MengineAdMobInterstitialAd _ad) {
+            m_ad = _ad;
         }
 
         public void destroy() {
@@ -328,26 +328,26 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
         }
 
         @Override
-        public void onAdLoaded(@NonNull InterstitialAd ad) {
+        public void onAdLoaded(@NonNull InterstitialAd _ad) {
             MengineUtils.performOnMainThread(() -> {
                 if (m_ad == null) {
-                    ad.destroy();
+                    _ad.destroy();
 
                     return;
                 }
 
-                m_ad.handleAdLoaded(ad);
+                m_ad.handleAdLoaded(_ad);
             });
         }
 
         @Override
-        public void onAdFailedToLoad(@NonNull LoadAdError error) {
+        public void onAdFailedToLoad(@NonNull LoadAdError _error) {
             MengineUtils.performOnMainThread(() -> {
                 if (m_ad == null) {
                     return;
                 }
 
-                m_ad.handleAdFailedToLoad(error);
+                m_ad.handleAdFailedToLoad(_error);
             });
         }
     }

@@ -22,7 +22,7 @@ public class MengineAmazonPlugin extends MengineService implements MengineListen
     public static final @BoolRes int METADATA_ENABLE_LOGGING = R.bool.mengine_amazon_enable_logging;
 
     @Override
-    public void onAppCreate(MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(MengineApplication _application) throws MengineServiceInvalidInitializeException {
         String MengineAmazonPlugin_AppId = this.getResourceString(METADATA_APP_ID);
 
         this.logInfo("%s: %s"
@@ -31,7 +31,7 @@ public class MengineAmazonPlugin extends MengineService implements MengineListen
         );
 
         try {
-            AdRegistration.getInstance(MengineAmazonPlugin_AppId, application);
+            AdRegistration.getInstance(MengineAmazonPlugin_AppId, _application);
         } catch (final IllegalArgumentException e) {
             this.invalidInitialize("AdRegistration get instance failed: %s"
                 , e.getMessage()

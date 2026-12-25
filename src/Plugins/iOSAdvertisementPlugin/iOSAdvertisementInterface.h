@@ -11,10 +11,10 @@ typedef NS_ENUM( NSInteger, EiOSAdvertisementBannerAnchor ) {
 };
 
 @protocol iOSAdvertisementCallbackInterface <NSObject>
-- (void)oniOSAdvertisementShowSuccess:(NSString *)placement;
-- (void)oniOSAdvertisementShowFailed:(NSString *)placement withError:(NSInteger)code;
-- (void)oniOSAdvertisementRevenuePaid:(NSString *)placement withRevenue:(double)revenue;
-- (void)oniOSAdvertisementUserRewarded:(NSString *)placement withLabel:(NSString *)label withAmount:(NSInteger)amount;
+- (void)oniOSAdvertisementShowSuccess:(NSString *)_placement;
+- (void)oniOSAdvertisementShowFailed:(NSString *)_placement withError:(NSInteger)_code;
+- (void)oniOSAdvertisementRevenuePaid:(NSString *)_placement withRevenue:(double)_revenue;
+- (void)oniOSAdvertisementUserRewarded:(NSString *)_placement withLabel:(NSString *)_label withAmount:(NSInteger)_amount;
 @end
 
 @protocol iOSAdvertisementProviderInterface <NSObject>
@@ -22,56 +22,56 @@ typedef NS_ENUM( NSInteger, EiOSAdvertisementBannerAnchor ) {
 - (BOOL)isBannerLoaded;
 - (void)showBanner;
 - (void)hideBanner;
-- (BOOL)getBannerWidth:(uint32_t *)width height:(uint32_t *)height;
+- (BOOL)getBannerWidth:(uint32_t *)_width height:(uint32_t *)_height;
 
 - (BOOL)hasTopper;
 - (BOOL)isTopperLoaded;
 - (void)showTopper;
 - (void)hideTopper;
-- (BOOL)getTopperWidth:(uint32_t *)width height:(uint32_t *)height;
+- (BOOL)getTopperWidth:(uint32_t *)_width height:(uint32_t *)_height;
 
 - (BOOL)hasInterstitial;
-- (BOOL)canYouShowInterstitial:(NSString *)placement;
-- (BOOL)showInterstitial:(NSString *)placement;
+- (BOOL)canYouShowInterstitial:(NSString *)_placement;
+- (BOOL)showInterstitial:(NSString *)_placement;
 - (BOOL)isShowingInterstitial;
 
 - (BOOL)hasRewarded;
-- (BOOL)canOfferRewarded:(NSString *)placement;
-- (BOOL)canYouShowRewarded:(NSString *)placement;
-- (BOOL)showRewarded:(NSString *)placement;
+- (BOOL)canOfferRewarded:(NSString *)_placement;
+- (BOOL)canYouShowRewarded:(NSString *)_placement;
+- (BOOL)showRewarded:(NSString *)_placement;
 - (BOOL)isShowingRewarded;
 
 - (BOOL)hasRewardedInterstitial;
-- (BOOL)canYouShowRewardedInterstitial:(NSString *)placement;
-- (BOOL)showRewardedInterstitial:(NSString *)placement;
+- (BOOL)canYouShowRewardedInterstitial:(NSString *)_placement;
+- (BOOL)showRewardedInterstitial:(NSString *)_placement;
 - (BOOL)isShowingRewardedInterstitial;
 @end
 
 @protocol iOSAdvertisementInterface <iOSAdvertisementProviderInterface>
 + (instancetype)sharedInstance;
 
-- (void)setProvider:(id<iOSAdvertisementProviderInterface> _Nullable)provider;
+- (void)setProvider:(id<iOSAdvertisementProviderInterface> _Nullable)_provider;
 - (id<iOSAdvertisementProviderInterface> _Nullable)getProvider;
 
-- (void)onAdUserRewarded:(NSString *)placement;
+- (void)onAdUserRewarded:(NSString *)_placement;
 
-- (void)readyAdProvider:(BOOL)successful;
+- (void)readyAdProvider:(BOOL)_successful;
 
 - (BOOL)isShowingInterstitial;
 - (BOOL)isShowingRewarded;
 
 - (BOOL)getNoAds;
 
-- (void)setBannerCallback:(id<iOSAdvertisementCallbackInterface> _Nullable)callback;
+- (void)setBannerCallback:(id<iOSAdvertisementCallbackInterface> _Nullable)_callback;
 - (id<iOSAdvertisementCallbackInterface> _Nullable)getBannerCallback;
 
-- (void)setInterstitialCallback:(id<iOSAdvertisementCallbackInterface> _Nullable)callback;
+- (void)setInterstitialCallback:(id<iOSAdvertisementCallbackInterface> _Nullable)_callback;
 - (id<iOSAdvertisementCallbackInterface> _Nullable)getInterstitialCallback;
 
-- (void)setRewardedCallback:(id<iOSAdvertisementCallbackInterface> _Nullable)callback;
+- (void)setRewardedCallback:(id<iOSAdvertisementCallbackInterface> _Nullable)_callback;
 - (id<iOSAdvertisementCallbackInterface> _Nullable)getRewardedCallback;
 
-- (void)setAdFreeze:(NSString *)adName freeze:(BOOL)freeze;
+- (void)setAdFreeze:(NSString *)_adName freeze:(BOOL)_freeze;
 @end
 
 NS_ASSUME_NONNULL_END

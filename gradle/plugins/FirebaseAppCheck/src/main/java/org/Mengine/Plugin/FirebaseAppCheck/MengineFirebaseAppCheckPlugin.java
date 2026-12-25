@@ -20,7 +20,7 @@ public class MengineFirebaseAppCheckPlugin extends MengineService implements Men
     FirebaseAppCheck m_firebaseAppCheck;
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         FirebaseAppCheck firebaseAppCheck = FirebaseAppCheck.getInstance();
 
         PlayIntegrityAppCheckProviderFactory factory = PlayIntegrityAppCheckProviderFactory.getInstance();
@@ -30,9 +30,9 @@ public class MengineFirebaseAppCheckPlugin extends MengineService implements Men
     }
 
     @Override
-    public void onAppCheckTokenChanged(@NonNull AppCheckToken token) {
+    public void onAppCheckTokenChanged(@NonNull AppCheckToken _token) {
         // Send token to your backend to verify the token
 
-        this.logInfo("AppCheck token changed: " + token.getToken());
+        this.logInfo("AppCheck token changed: " + _token.getToken());
     }
 }

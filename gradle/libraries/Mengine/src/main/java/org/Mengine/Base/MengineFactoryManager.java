@@ -12,55 +12,55 @@ public final class MengineFactoryManager {
 
     private static final Map<String, Entry> m_factories = new HashMap<>();
 
-    public static void registerFactory(@NonNull String id, @NonNull MengineFactory factory, Class<?> ... types) {
-        m_factories.put(id, new Entry(factory, types));
+    public static void registerFactory(@NonNull String _id, @NonNull MengineFactory _factory, Class<?> ... _types) {
+        m_factories.put(_id, new Entry(_factory, _types));
     }
 
-    public static void registerClazz(@NonNull String id, @NonNull Class<? extends MengineFactorable> clazz, Class<?> ... types) {
+    public static void registerClazz(@NonNull String _id, @NonNull Class<? extends MengineFactorable> _clazz, Class<?> ... _types) {
         try {
             Constructor<? extends MengineFactorable> ctor =
-                    clazz.getDeclaredConstructor(types);
+                    _clazz.getDeclaredConstructor(_types);
             ctor.setAccessible(true);
 
-            MengineFactory factory = args -> {
+            MengineFactory factory = _args -> {
                 try {
-                    return ctor.newInstance(args);
+                    return ctor.newInstance(_args);
                 } catch (ReflectiveOperationException ex) {
-                    throw new RuntimeException(String.format("factory %s failed to create instance of %s exception: %s", id, clazz.getName(), ex));
+                    throw new RuntimeException(String.format("factory %s failed to create instance of %s exception: %s", _id, _clazz.getName(), ex));
                 }
             };
 
-            MengineFactoryManager.registerFactory(id, factory, types);
+            MengineFactoryManager.registerFactory(_id, factory, _types);
         } catch (NoSuchMethodException ex) {
-            throw new IllegalArgumentException(String.format("factory %s class %s does not have a constructor with the specified parameter types exception: %s", id, clazz.getName(), ex));
+            throw new IllegalArgumentException(String.format("factory %s class %s does not have a constructor with the specified parameter types exception: %s", _id, _clazz.getName(), ex));
         }
     }
 
-    public static MengineFactorable build(@NonNull String id, Object... args) throws IllegalArgumentException {
-        Entry entry = m_factories.get(id);
+    public static MengineFactorable build(@NonNull String _id, Object... _args) throws IllegalArgumentException {
+        Entry entry = m_factories.get(_id);
 
         if (entry == null) {
-            throw new IllegalArgumentException(String.format("factory %s not found", id));
+            throw new IllegalArgumentException(String.format("factory %s not found", _id));
         }
 
         Class<?>[] expected = entry.types;
 
-        if (expected.length != args.length) {
-            throw new IllegalArgumentException(String.format("factory %s expected %d arguments, but got %d", id, expected.length, args.length));
+        if (expected.length != _args.length) {
+            throw new IllegalArgumentException(String.format("factory %s expected %d arguments, but got %d", _id, expected.length, _args.length));
         }
 
         for (int i = 0; i != expected.length; ++i) {
             Class<?> expect = expected[i];
-            Object arg = args[i];
+            Object arg = _args[i];
 
             if (arg != null && expect.isInstance(arg) == false) {
-                throw new IllegalArgumentException(String.format("factory %s argument %d is not of type %s: %s", id, i, expect.getName(), arg));
+                throw new IllegalArgumentException(String.format("factory %s argument %d is not of type %s: %s", _id, i, expect.getName(), arg));
             }
         }
 
         MengineFactory factory = entry.factory;
 
-        MengineFactorable factorable = factory.create(args);
+        MengineFactorable factorable = factory.create(_args);
 
         return factorable;
     }

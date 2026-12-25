@@ -25,11 +25,11 @@ public class MenginePreferences {
     protected static final Map<String, Object> SETTINGS = new HashMap<>();
     protected static final Object SETTINGS_SYNC = new Object();
 
-    static public void initialize(@NonNull Context context, @NonNull MengineTag tag) {
-        String packageName = context.getPackageName();
+    static public void initialize(@NonNull Context _context, @NonNull MengineTag _tag) {
+        String packageName = _context.getPackageName();
 
-        MenginePreferences.NAME = packageName + "." + tag;
-        MenginePreferences.PREFERENCES = context.getSharedPreferences(MenginePreferences.NAME, Context.MODE_PRIVATE);
+        MenginePreferences.NAME = packageName + "." + _tag;
+        MenginePreferences.PREFERENCES = _context.getSharedPreferences(MenginePreferences.NAME, Context.MODE_PRIVATE);
 
         Map<String, ?> settings = MenginePreferences.PREFERENCES.getAll();
 
@@ -45,154 +45,154 @@ public class MenginePreferences {
         }
     }
 
-    static public boolean hasPreference(@NonNull String name) {
+    static public boolean hasPreference(@NonNull String _name) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            boolean has = MenginePreferences.SETTINGS.containsKey(name);
+            boolean has = MenginePreferences.SETTINGS.containsKey(_name);
 
             return has;
         }
     }
 
-    static public boolean getPreferenceBoolean(@NonNull String name, boolean defaultValue) {
+    static public boolean getPreferenceBoolean(@NonNull String _name, boolean _defaultValue) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Boolean value = (Boolean)MenginePreferences.SETTINGS.getOrDefault(name, defaultValue);
+            Boolean value = (Boolean)MenginePreferences.SETTINGS.getOrDefault(_name, _defaultValue);
 
             return Boolean.TRUE.equals(value);
         }
     }
 
-    static public void setPreferenceBoolean(@NonNull String name, boolean value) {
+    static public void setPreferenceBoolean(@NonNull String _name, boolean _value) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Boolean currentValue = (Boolean)MenginePreferences.SETTINGS.getOrDefault(name, null);
+            Boolean currentValue = (Boolean)MenginePreferences.SETTINGS.getOrDefault(_name, null);
 
-            if (Objects.equals(currentValue, value) == true) {
+            if (Objects.equals(currentValue, _value) == true) {
                 return;
             }
 
-            MenginePreferences.SETTINGS.put(name, value);
+            MenginePreferences.SETTINGS.put(_name, _value);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.putBoolean(name, value);
+        editor.putBoolean(_name, _value);
         editor.apply();
     }
 
-    static public boolean setPreferenceBooleanImmediately(@NonNull String name, boolean value) {
+    static public boolean setPreferenceBooleanImmediately(@NonNull String _name, boolean _value) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            MenginePreferences.SETTINGS.put(name, value);
+            MenginePreferences.SETTINGS.put(_name, _value);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.putBoolean(name, value);
+        editor.putBoolean(_name, _value);
 
         return editor.commit();
     }
 
-    static public long getPreferenceLong(@NonNull String name, long defaultValue) {
+    static public long getPreferenceLong(@NonNull String _name, long _defaultValue) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Long value = (Long)MenginePreferences.SETTINGS.getOrDefault(name, defaultValue);
+            Long value = (Long)MenginePreferences.SETTINGS.getOrDefault(_name, _defaultValue);
 
             return value.longValue();
         }
     }
 
-    static public void setPreferenceLong(@NonNull String name, long value) {
+    static public void setPreferenceLong(@NonNull String _name, long _value) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Long currentValue = (Long)MenginePreferences.SETTINGS.getOrDefault(name, null);
+            Long currentValue = (Long)MenginePreferences.SETTINGS.getOrDefault(_name, null);
 
-            if (Objects.equals(currentValue, value) == true) {
+            if (Objects.equals(currentValue, _value) == true) {
                 return;
             }
 
-            MenginePreferences.SETTINGS.put(name, value);
+            MenginePreferences.SETTINGS.put(_name, _value);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.putLong(name, value);
+        editor.putLong(_name, _value);
         editor.apply();
     }
 
-    static public long addPreferenceLong(@NonNull String name, long value) {
+    static public long addPreferenceLong(@NonNull String _name, long _value) {
         long newValue;
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            long currentValue = (Long)MenginePreferences.SETTINGS.getOrDefault(name, 0L);
+            long currentValue = (Long)MenginePreferences.SETTINGS.getOrDefault(_name, 0L);
 
-            if (value == 0L) {
+            if (_value == 0L) {
                 return currentValue;
             }
 
-            newValue = currentValue + value;
+            newValue = currentValue + _value;
 
-            MenginePreferences.SETTINGS.put(name, newValue);
+            MenginePreferences.SETTINGS.put(_name, newValue);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.putLong(name, newValue);
+        editor.putLong(_name, newValue);
         editor.apply();
 
         return newValue;
     }
 
-    static public String getPreferenceString(@NonNull String name, String defaultValue) {
+    static public String getPreferenceString(@NonNull String _name, String _defaultValue) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            String value = (String)MenginePreferences.SETTINGS.getOrDefault(name, defaultValue);
+            String value = (String)MenginePreferences.SETTINGS.getOrDefault(_name, _defaultValue);
 
             return value;
         }
     }
 
-    static public void setPreferenceString(@NonNull String name, String value) {
+    static public void setPreferenceString(@NonNull String _name, String _value) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            String currentValue = (String)MenginePreferences.SETTINGS.getOrDefault(name, null);
+            String currentValue = (String)MenginePreferences.SETTINGS.getOrDefault(_name, null);
 
-            if (Objects.equals(currentValue, value) == true) {
+            if (Objects.equals(currentValue, _value) == true) {
                 return;
             }
 
-            MenginePreferences.SETTINGS.put(name, value);
+            MenginePreferences.SETTINGS.put(_name, _value);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.putString(name, value);
+        editor.putString(_name, _value);
         editor.apply();
     }
 
     @SuppressWarnings("unchecked")
-    static public Set<String> getPreferenceStrings(@NonNull String name, Set<String> defaultValue) {
+    static public Set<String> getPreferenceStrings(@NonNull String _name, Set<String> _defaultValue) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Set<String> value = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(name, defaultValue);
+            Set<String> value = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(_name, _defaultValue);
 
             return value;
         }
     }
 
     @SuppressWarnings("unchecked")
-    static public void setPreferenceStrings(@NonNull String name, Set<String> value) {
+    static public void setPreferenceStrings(@NonNull String _name, Set<String> _value) {
         Set<String> strings = null;
 
-        if (value != null) {
-            strings = Collections.unmodifiableSet(new HashSet<>(value));
+        if (_value != null) {
+            strings = Collections.unmodifiableSet(new HashSet<>(_value));
         }
 
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Set<String> currentValue = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(name, null);
+            Set<String> currentValue = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(_name, null);
 
             if (Objects.equals(currentValue, strings) == true) {
                 return;
             }
 
-            MenginePreferences.SETTINGS.put(name, strings);
+            MenginePreferences.SETTINGS.put(_name, strings);
 
             SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-            editor.putStringSet(name, strings);
+            editor.putStringSet(_name, strings);
             editor.apply();
         }
     }
 
     @SuppressWarnings("unchecked")
-    static public void addPreferenceStrings(@NonNull String name, Collection<String> value) {
+    static public void addPreferenceStrings(@NonNull String _name, Collection<String> _value) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Set<String> currentValue = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(name, null);
+            Set<String> currentValue = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(_name, null);
 
             Set<String> newValue = new HashSet<>();
 
@@ -200,22 +200,22 @@ public class MenginePreferences {
                 newValue.addAll(currentValue);
             }
 
-            newValue.addAll(value);
+            newValue.addAll(_value);
 
             Set<String> strings = Collections.unmodifiableSet(newValue);
 
-            MenginePreferences.SETTINGS.put(name, strings);
+            MenginePreferences.SETTINGS.put(_name, strings);
 
             SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-            editor.putStringSet(name, strings);
+            editor.putStringSet(_name, strings);
             editor.apply();
         }
     }
 
     @SuppressWarnings("unchecked")
-    static public void removePreferenceStrings(@NonNull String name, Collection<String> value) {
+    static public void removePreferenceStrings(@NonNull String _name, Collection<String> _value) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            Set<String> currentValue = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(name, null);
+            Set<String> currentValue = (Set<String>)MenginePreferences.SETTINGS.getOrDefault(_name, null);
 
             if (currentValue == null) {
                 return;
@@ -223,53 +223,53 @@ public class MenginePreferences {
 
             Set<String> newValue = new HashSet<>(currentValue);
 
-            if (newValue.removeAll(value) == false) {
+            if (newValue.removeAll(_value) == false) {
                 return;
             }
 
             Set<String> strings = Collections.unmodifiableSet(newValue);
 
-            MenginePreferences.SETTINGS.put(name, strings);
+            MenginePreferences.SETTINGS.put(_name, strings);
 
             SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-            editor.putStringSet(name, strings);
+            editor.putStringSet(_name, strings);
             editor.apply();
         }
     }
 
-    static public <T extends Enum<T>> T getPreferenceEnum(@NonNull String name, Class<T> enumType, T defaultValue) {
-        String value = MenginePreferences.getPreferenceString(name, null);
+    static public <T extends Enum<T>> T getPreferenceEnum(@NonNull String _name, Class<T> _enumType, T _defaultValue) {
+        String value = MenginePreferences.getPreferenceString(_name, null);
 
         if (value == null) {
-            return defaultValue;
+            return _defaultValue;
         }
 
         try {
-            T enumValue = Enum.valueOf(enumType, value);
+            T enumValue = Enum.valueOf(_enumType, value);
 
             return enumValue;
         } catch (final IllegalArgumentException e) {
             MengineLog.logError(TAG, "invalid get preference: %s enum: %s e: %s"
                 , MenginePreferences.NAME
-                , name
+                , _name
                 , e.getMessage()
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
     }
 
-    static public void setPreferenceEnum(@NonNull String name, Enum<?> value) {
-        String valueName = value.name();
+    static public void setPreferenceEnum(@NonNull String _name, Enum<?> _value) {
+        String valueName = _value.name();
 
-        MenginePreferences.setPreferenceString(name, valueName);
+        MenginePreferences.setPreferenceString(_name, valueName);
     }
 
-    static public MengineBundle getPreferenceBundle(@NonNull String name, Supplier<MengineBundle> defaultValue) {
-        JSONObject json = MenginePreferences.getPreferenceJSON(name, null);
+    static public MengineBundle getPreferenceBundle(@NonNull String _name, Supplier<MengineBundle> _defaultValue) {
+        JSONObject json = MenginePreferences.getPreferenceJSON(_name, null);
 
         if (json == null) {
-            return defaultValue != null ? defaultValue.get() : null;
+            return _defaultValue != null ? _defaultValue.get() : null;
         }
 
         MengineBundle bundle = new MengineBundle(json);
@@ -277,27 +277,27 @@ public class MenginePreferences {
         return bundle;
     }
 
-    static public void copyPreferenceBundle(@NonNull String name, @NonNull MengineBundle bundle) {
-        JSONObject json = MenginePreferences.getPreferenceJSON(name, null);
+    static public void copyPreferenceBundle(@NonNull String _name, @NonNull MengineBundle _bundle) {
+        JSONObject json = MenginePreferences.getPreferenceJSON(_name, null);
 
         if (json == null) {
             return;
         }
 
-        bundle.putAll(json);
+        _bundle.putAll(json);
     }
 
-    static public void setPreferenceBundle(@NonNull String name, @NonNull MengineBundle value) {
-        JSONObject json = value.getJSONObject();
+    static public void setPreferenceBundle(@NonNull String _name, @NonNull MengineBundle _value) {
+        JSONObject json = _value.getJSONObject();
 
-        MenginePreferences.setPreferenceJSON(name, json);
+        MenginePreferences.setPreferenceJSON(_name, json);
     }
 
-    static public JSONObject getPreferenceJSON(@NonNull String name, Supplier<? extends JSONObject> defaultValue) {
-        String value = MenginePreferences.getPreferenceString(name, null);
+    static public JSONObject getPreferenceJSON(@NonNull String _name, Supplier<? extends JSONObject> _defaultValue) {
+        String value = MenginePreferences.getPreferenceString(_name, null);
 
         if (value == null) {
-            return defaultValue != null ? defaultValue.get() : null;
+            return _defaultValue != null ? _defaultValue.get() : null;
         }
 
         try {
@@ -307,29 +307,29 @@ public class MenginePreferences {
         } catch (final JSONException e) {
             MengineLog.logError(TAG, "invalid get preference: %s json: %s e: %s"
                 , MenginePreferences.NAME
-                , name
+                , _name
                 , e.getMessage()
             );
 
-            return defaultValue != null ? defaultValue.get() : null;
+            return _defaultValue != null ? _defaultValue.get() : null;
         }
     }
 
-    static public void setPreferenceJSON(@NonNull String name, JSONObject value) {
-        String jsonString = MengineUtils.jsonStringFromJSONObject(value);
+    static public void setPreferenceJSON(@NonNull String _name, JSONObject _value) {
+        String jsonString = MengineUtils.jsonStringFromJSONObject(_value);
 
         if (jsonString == null) {
             return;
         }
 
-        MenginePreferences.setPreferenceString(name, jsonString);
+        MenginePreferences.setPreferenceString(_name, jsonString);
     }
 
-    static public void setPreferences(@NonNull Map<String, ?> preferences) {
+    static public void setPreferences(@NonNull Map<String, ?> _preferences) {
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
 
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            for (Map.Entry<String, ?> entry : preferences.entrySet()) {
+            for (Map.Entry<String, ?> entry : _preferences.entrySet()) {
                 String key = entry.getKey();
                 Object value = entry.getValue();
 
@@ -360,34 +360,34 @@ public class MenginePreferences {
         }
     }
 
-    static public void setPreferences(@NonNull MengineBundle preferences) {
+    static public void setPreferences(@NonNull MengineBundle _preferences) {
         Map<String, Object> preferencesMap = new HashMap<>();
 
-        for (String key : preferences.keys()) {
-            Object value = preferences.getValue(key);
+        for (String key : _preferences.keys()) {
+            Object value = _preferences.getValue(key);
             preferencesMap.put(key, value);
         }
 
         MenginePreferences.setPreferences(preferencesMap);
     }
 
-    static public void removePreference(@NonNull String name) {
+    static public void removePreference(@NonNull String _name) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            MenginePreferences.SETTINGS.remove(name);
+            MenginePreferences.SETTINGS.remove(_name);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.remove(name);
+        editor.remove(_name);
         editor.apply();
     }
 
-    static public boolean removePreferenceImmediately(@NonNull String name) {
+    static public boolean removePreferenceImmediately(@NonNull String _name) {
         synchronized (MenginePreferences.SETTINGS_SYNC) {
-            MenginePreferences.SETTINGS.remove(name);
+            MenginePreferences.SETTINGS.remove(_name);
         }
 
         SharedPreferences.Editor editor = MenginePreferences.PREFERENCES.edit();
-        editor.remove(name);
+        editor.remove(_name);
 
         return editor.commit();
     }

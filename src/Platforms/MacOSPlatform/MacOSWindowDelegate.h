@@ -6,6 +6,6 @@
 
 @interface MacOSWindowDelegate : NSObject<NSWindowDelegate>
 
-- (instancetype)initWithPlatformService:(Mengine::MacOSPlatformService *)service;
+- (instancetype)initWithPlatformService:(Mengine::MacOSPlatformService *)_platformService;
 
 @end

@@ -22,17 +22,17 @@ public class MengineFragmentAnalytics extends MengineFragment<MengineListenerAna
         INSTANCE = this;
     }
 
-    public void analyticsEvent(@NonNull MengineParamAnalyticsEvent param) {
-        this.propagate(MengineListenerAnalytics::onMengineAnalyticsEvent, param);
+    public void analyticsEvent(@NonNull MengineParamAnalyticsEvent _param) {
+        this.propagate(MengineListenerAnalytics::onMengineAnalyticsEvent, _param);
     }
 
-    public void analyticsScreenView(@NonNull String screenType, @NonNull String screenName) {
-        m_screenType = screenType;
-        m_screenName = screenName;
+    public void analyticsScreenView(@NonNull String _screenType, @NonNull String _screenName) {
+        m_screenType = _screenType;
+        m_screenName = _screenName;
 
-        MengineApplication.INSTANCE.setState("current.screen", screenType + "." + screenName);
+        MengineApplication.INSTANCE.setState("current.screen", _screenType + "." + _screenName);
 
-        this.propagate(MengineListenerAnalytics::onMengineAnalyticsScreenView, screenType, screenName);
+        this.propagate(MengineListenerAnalytics::onMengineAnalyticsScreenView, _screenType, _screenName);
     }
 
     public void analyticsFlush() {

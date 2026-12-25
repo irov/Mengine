@@ -17,104 +17,104 @@
 
 @implementation PythoniOSMARSDKProvider
 
-- (void)onPlatformInit:(NSDictionary *)params {
+- (void)onPlatformInit:(NSDictionary *)_params {
     pybind::object py_cb = [self getMethod:@"onPlatformInit"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( params, self.m_args );
+    py_cb.call_args( _params, self.m_args );
 }
 
-- (void)onRealName:(NSDictionary *)params {
+- (void)onRealName:(NSDictionary *)_params {
     pybind::object py_cb = [self getMethod:@"onRealName"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( params, self.m_args );
+    py_cb.call_args( _params, self.m_args );
 }
 
-- (void)onEventWithCode:(NSInteger)code msg:(NSString *)msg {
+- (void)onEventWithCode:(NSInteger)_code msg:(NSString *)_msg {
     pybind::object py_cb = [self getMethod:@"onEventWithCode"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( code, msg, self.m_args );
+    py_cb.call_args( _code, _msg, self.m_args );
 }
 
-- (void)onEventCustom:(NSString *)eventName params:(NSDictionary *)params {
+- (void)onEventCustom:(NSString *)_eventName params:(NSDictionary *)_params {
     pybind::object py_cb = [self getMethod:@"onEventCustom"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( eventName, params, self.m_args );
+    py_cb.call_args( _eventName, _params, self.m_args );
 }
 
-- (void)onUserLogin:(NSDictionary *)params {
+- (void)onUserLogin:(NSDictionary *)_params {
     pybind::object py_cb = [self getMethod:@"onUserLogin"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( params, self.m_args );
+    py_cb.call_args( _params, self.m_args );
 }
 
-- (void)onUserLogout:(NSDictionary *)params {
+- (void)onUserLogout:(NSDictionary *)_params {
     pybind::object py_cb = [self getMethod:@"onUserLogout"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( params, self.m_args );
+    py_cb.call_args( _params, self.m_args );
 }
 
-- (void)onPayPaid:(NSDictionary *)params {
+- (void)onPayPaid:(NSDictionary *)_params {
     pybind::object py_cb = [self getMethod:@"onPayPaid"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( params, self.m_args );
+    py_cb.call_args( _params, self.m_args );
 }
 
-- (void)onPropComplete:(NSString *)orderId {
+- (void)onPropComplete:(NSString *)_orderId {
     pybind::object py_cb = [self getMethod:@"onPropComplete"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( orderId, self.m_args );
+    py_cb.call_args( _orderId, self.m_args );
 }
 
-- (void)onPropError:(NSString *)orderId {
+- (void)onPropError:(NSString *)_orderId {
     pybind::object py_cb = [self getMethod:@"onPropError"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( orderId, self.m_args );
+    py_cb.call_args( _orderId, self.m_args );
 }
 
-- (void)onPurchasedNonConsumable:(NSArray<NSString *> *)purchased {
+- (void)onPurchasedNonConsumable:(NSArray<NSString *> *)_purchased {
     pybind::object py_cb = [self getMethod:@"onPurchasedNonConsumable"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( purchased, self.m_args );
+    py_cb.call_args( _purchased, self.m_args );
 }
 
 - (void)onAdRewardedDidFailed {
@@ -187,14 +187,14 @@
     py_cb.call_args( self.m_args );
 }
 
-- (void)onAdRewardedDidFinished:(NSString *)itemName itemNum:(NSUInteger)itemNum {
+- (void)onAdRewardedDidFinished:(NSString *)_itemName itemNum:(NSUInteger)_itemNum {
     pybind::object py_cb = [self getMethod:@"onAdRewardedDidFinished"];
 
     if (py_cb.is_callable() == false) {
         return;
     }
 
-    py_cb.call_args( itemName, itemNum, self.m_args );
+    py_cb.call_args( _itemName, _itemNum, self.m_args );
 }
 
 @end

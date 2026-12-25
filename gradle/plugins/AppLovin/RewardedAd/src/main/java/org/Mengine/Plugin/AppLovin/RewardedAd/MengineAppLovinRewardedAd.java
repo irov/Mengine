@@ -37,23 +37,23 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
     private volatile MaxRewardedAd m_rewardedAd;
 
-    public MengineAppLovinRewardedAd(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull String adUnitId) throws MengineServiceInvalidInitializeException {
-        super(adService, plugin, MaxAdFormat.REWARDED, adUnitId);
+    public MengineAppLovinRewardedAd(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull String _adUnitId) throws MengineServiceInvalidInitializeException {
+        super(_adService, _plugin, MaxAdFormat.REWARDED, _adUnitId);
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildRewardedAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_rewarded_" + event);
+    protected MengineAnalyticsEventBuilderInterface buildRewardedAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_rewarded_" + _event);
 
         return builder;
     }
 
-    protected void setRewardedState(@NonNull String state) {
-        this.setState("applovin.rewarded.state." + m_adUnitId, state);
+    protected void setRewardedState(@NonNull String _state) {
+        this.setState("applovin.rewarded.state." + m_adUnitId, _state);
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         MaxRewardedAd rewardedAd = MaxRewardedAd.getInstance(m_adUnitId);
 
@@ -69,14 +69,14 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
         this.setRewardedState("init");
 
-        this.firstLoadAd((mediation, callback) -> {
-            mediation.loadMediatorRewarded(activity, m_plugin, m_rewardedAd, callback);
+        this.firstLoadAd((_mediation, _callback) -> {
+            _mediation.loadMediatorRewarded(_activity, m_plugin, m_rewardedAd, _callback);
         });
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         MaxRewardedAd ad = m_rewardedAd;
         m_rewardedAd = null;
@@ -128,7 +128,7 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
         }
     }
 
-    public boolean canOfferRewarded(String placement) {
+    public boolean canOfferRewarded(String _placement) {
         if (m_rewardedAd == null) {
             return false;
         }
@@ -139,10 +139,10 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
         boolean ready = m_rewardedAd.isReady();
 
-        this.log("canOfferRewarded", Map.of("placement", placement, "ready", ready));
+        this.log("canOfferRewarded", Map.of("placement", _placement, "ready", ready));
 
         this.buildRewardedAdEvent("offer")
-            .addParameterString("placement", placement)
+            .addParameterString("placement", _placement)
             .addParameterBoolean("ready", ready)
             .log();
 
@@ -153,7 +153,7 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
         return true;
     }
 
-    public boolean canYouShowRewarded(String placement) {
+    public boolean canYouShowRewarded(String _placement) {
         if (m_rewardedAd == null) {
             return false;
         }
@@ -164,11 +164,11 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
         boolean ready = m_rewardedAd.isReady();
 
-        this.log("canYouShowRewarded", Map.of("placement", placement, "ready", ready));
+        this.log("canYouShowRewarded", Map.of("placement", _placement, "ready", ready));
 
         if (ready == false) {
             this.buildRewardedAdEvent("show")
-                .addParameterString("placement", placement)
+                .addParameterString("placement", _placement)
                 .addParameterBoolean("ready", false)
                 .log();
 
@@ -178,7 +178,7 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
         return true;
     }
 
-    public boolean showRewarded(@NonNull MengineActivity activity, String placement) {
+    public boolean showRewarded(@NonNull MengineActivity _activity, String _placement) {
         MaxRewardedAd showAd = m_rewardedAd;
 
         if (showAd == null) {
@@ -191,10 +191,10 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
         boolean ready = showAd.isReady();
 
-        this.log("showRewarded", Map.of("placement", placement, "ready", ready));
+        this.log("showRewarded", Map.of("placement", _placement, "ready", ready));
 
         this.buildRewardedAdEvent("show")
-            .addParameterString("placement", placement)
+            .addParameterString("placement", _placement)
             .addParameterBoolean("ready", ready)
             .log();
 
@@ -202,10 +202,10 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
             return false;
         }
 
-        boolean started = m_fullscreenAdShow.show(activity, placement, () -> {
+        boolean started = m_fullscreenAdShow.show(_activity, _placement, () -> {
             return m_rewardedAd == showAd;
         }, () -> {
-            showAd.showAd(placement, activity);
+            showAd.showAd(_placement, _activity);
         });
 
         if (started == false) {
@@ -225,7 +225,7 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
     }
 
     @Override
-    public void onAdRequestStarted(@NonNull String adUnitId) {
+    public void onAdRequestStarted(@NonNull String _adUnitId) {
         this.log("onAdRequestStarted");
 
         this.buildRewardedAdEvent("request_started")
@@ -235,17 +235,17 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
     }
 
     @Override
-    public void onUserRewarded(@NonNull MaxAd ad, @NonNull MaxReward reward) {
-        this.logMaxAdReward("onUserRewarded", ad, reward);
+    public void onUserRewarded(@NonNull MaxAd _ad, @NonNull MaxReward _reward) {
+        this.logMaxAdReward("onUserRewarded", _ad, _reward);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
-        String label = reward.getLabel();
-        int amount = reward.getAmount();
+        String label = _reward.getLabel();
+        int amount = _reward.getAmount();
 
         this.buildRewardedAdEvent("user_rewarded")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .addParameterString("reward_label", label)
             .addParameterLong("reward_amount", amount)
             .log();
@@ -256,44 +256,44 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
     }
 
     @Override
-    public void onAdLoaded(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdLoaded", ad);
+    public void onAdLoaded(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdLoaded", _ad);
 
         this.buildRewardedAdEvent("loaded")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setRewardedState("loaded." + ad.getNetworkName());
+        this.setRewardedState("loaded." + _ad.getNetworkName());
 
         m_requestAttempt = 0;
     }
 
     @Override
-    public void onAdDisplayed(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdDisplayed", ad);
+    public void onAdDisplayed(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdDisplayed", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildRewardedAdEvent("displayed")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setRewardedState("displayed." + placement + "." + ad.getNetworkName());
+        this.setRewardedState("displayed." + placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdHidden(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdHidden", ad);
+    public void onAdHidden(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdHidden", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildRewardedAdEvent("hidden")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setRewardedState("hidden." + placement + "." + ad.getNetworkName());
+        this.setRewardedState("hidden." + placement + "." + _ad.getNetworkName());
 
         m_fullscreenAdShow.finishShow(null);
 
@@ -303,27 +303,27 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
     }
 
     @Override
-    public void onAdClicked(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdClicked", ad);
+    public void onAdClicked(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdClicked", _ad);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
         this.buildRewardedAdEvent("clicked")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setRewardedState("clicked." + placement + "." + ad.getNetworkName());
+        this.setRewardedState("clicked." + placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdLoadFailed(@NonNull String adUnitId, @NonNull MaxError error) {
-        this.logMaxError("onAdLoadFailed", error);
+    public void onAdLoadFailed(@NonNull String _adUnitId, @NonNull MaxError _error) {
+        this.logMaxError("onAdLoadFailed", _error);
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildRewardedAdEvent("load_failed")
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
@@ -333,21 +333,21 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
     }
 
     @Override
-    public void onAdDisplayFailed(@NonNull MaxAd ad, @NonNull MaxError error) {
-        this.logMaxError("onAdDisplayFailed", error);
+    public void onAdDisplayFailed(@NonNull MaxAd _ad, @NonNull MaxError _error) {
+        this.logMaxError("onAdDisplayFailed", _error);
 
-        String placement = ad.getPlacement();
+        String placement = _ad.getPlacement();
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildRewardedAdEvent("display_failed")
             .addParameterString("placement", placement)
-            .addParameterJSON("ad", this.getMAAdParams(ad))
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
-        this.setRewardedState("display_failed." + placement + "." + ad.getNetworkName() + "." + errorCode);
+        this.setRewardedState("display_failed." + placement + "." + _ad.getNetworkName() + "." + errorCode);
 
         m_fullscreenAdShow.finishShow(errorCode);
 
@@ -357,24 +357,24 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
     }
 
     @Override
-    public void onAdRevenuePaid(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdRevenuePaid", ad);
+    public void onAdRevenuePaid(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdRevenuePaid", _ad);
 
-        this.revenuePaid(ad);
+        this.revenuePaid(_ad);
     }
 
     @Override
-    public void onExpiredAdReloaded(@NonNull MaxAd adOld, @NonNull MaxAd adNew) {
-        this.logMaxAd("onExpiredAdReloaded", adOld);
+    public void onExpiredAdReloaded(@NonNull MaxAd _adOld, @NonNull MaxAd _adNew) {
+        this.logMaxAd("onExpiredAdReloaded", _adOld);
 
         this.buildRewardedAdEvent("expired_reloaded")
-            .addParameterJSON("old_ad", this.getMAAdParams(adOld))
-            .addParameterJSON("new_ad", this.getMAAdParams(adNew))
+            .addParameterJSON("old_ad", this.getMAAdParams(_adOld))
+            .addParameterJSON("new_ad", this.getMAAdParams(_adNew))
             .log();
     }
 
     @Override
-    public void onCreativeIdGenerated(@NonNull String creativeId, @NonNull MaxAd ad) {
+    public void onCreativeIdGenerated(@NonNull String _creativeId, @NonNull MaxAd _ad) {
         //ToDo
     }
 }

@@ -92,20 +92,20 @@ namespace Mengine
         }
 
         [m_motionManager startAccelerometerUpdatesToQueue:[NSOperationQueue mainQueue]
-                                             withHandler:^(CMAccelerometerData * data, NSError * error) {
-            MENGINE_UNUSED( error );
+                                             withHandler:^(CMAccelerometerData * _data, NSError * _error) {
+            MENGINE_UNUSED( _error );
 
-            if (data == nil) {
+            if (_data == nil) {
                 return;
             }
 
-            Timestamp timestampSensor = Detail::getAccelerometerTimestamp( data );
+            Timestamp timestampSensor = Detail::getAccelerometerTimestamp( _data );
             Timestamp timestampSensorMs = Helper::convertTimestampNanosecondsToMilliseconds( timestampSensor );
             Timestamp bootTimestamp = Helper::getBootTimestamp();
             Timestamp platformTimestamp = Helper::getPlatformTimestamp();
             Timestamp timestamp = Helper::convertTimestampTimebase( timestampSensorMs, bootTimestamp, platformTimestamp );
 
-            CMAcceleration acceleration = data.acceleration;
+            CMAcceleration acceleration = _data.acceleration;
 
             Helper::pushAccelerometerEvent( timestamp, timestampSensor
                 , static_cast<float>(acceleration.x)

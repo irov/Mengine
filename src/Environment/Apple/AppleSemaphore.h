@@ -5,12 +5,12 @@
 
 @interface AppleSemaphore : NSObject
 
-- (instancetype _Nonnull) initWithActivated:(BOOL)activated value:(id _Nullable)value;
+- (instancetype _Nonnull) initWithActivated:(BOOL)_activated value:(id _Nullable)_value;
 
 - (BOOL)isActivated;
 - (id _Nullable)getValue;
-- (NSMutableArray<AppleSemaphoreListenerNSProxy *> * _Nonnull)activate:(id _Nullable)value;
-- (void)addListener:(AppleSemaphoreListenerNSProxy * _Nonnull)listener;
+- (NSMutableArray<AppleSemaphoreListenerNSProxy *> * _Nonnull)activate:(id _Nullable)_value;
+- (void)addListener:(AppleSemaphoreListenerNSProxy * _Nonnull)_listener;
 
 @property (nonatomic) BOOL m_activated;
 @property (nonatomic, strong) id _Nullable m_value;

@@ -69,12 +69,12 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     private final Map<String, MengineGooglePlayBillingPurchaseProcessing> m_purchaseProcessings = new HashMap<>();
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         m_billingConnecting = false;
         m_billingConnectedOnce = false;
         m_productsQueried = false;
 
-        PurchasesUpdatedListener purchasesUpdatedListener = (billingResult, purchases) -> {
+        PurchasesUpdatedListener purchasesUpdatedListener = (_billingResult, _purchases) -> {
             BillingClient billingClient = m_billingClient;
 
             if (billingClient == null) {
@@ -82,7 +82,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             }
 
             this.runBillingCallback(billingClient, () -> {
-                this.onPurchasesUpdated(billingResult, purchases);
+                this.onPurchasesUpdated(_billingResult, _purchases);
             });
         };
 
@@ -90,28 +90,28 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             .enableOneTimeProducts()
             .build();
 
-        m_billingClient = BillingClient.newBuilder(application)
+        m_billingClient = BillingClient.newBuilder(_application)
             .setListener(purchasesUpdatedListener)
             .enablePendingPurchases(pendingPurchasesParams)
             .enableAutoServiceReconnection()
             .build();
     }
 
-    private void runBillingCallback(@NonNull BillingClient billingClient, @NonNull Runnable callback) {
+    private void runBillingCallback(@NonNull BillingClient _billingClient, @NonNull Runnable _callback) {
         MengineUtils.performOnMainThread(() -> {
-            if (m_billingClient != billingClient) {
+            if (m_billingClient != _billingClient) {
                 return;
             }
 
-            callback.run();
+            _callback.run();
         });
     }
 
     @MainThread
-    private void onPurchasesUpdated(@NonNull BillingResult billingResult, @Nullable List<Purchase> purchases) {
-        int responseCode = billingResult.getResponseCode();
-        String debugMessage = billingResult.getDebugMessage();
-        String productId = this.completeBuyInApp(responseCode, purchases);
+    private void onPurchasesUpdated(@NonNull BillingResult _billingResult, @Nullable List<Purchase> _purchases) {
+        int responseCode = _billingResult.getResponseCode();
+        String debugMessage = _billingResult.getDebugMessage();
+        String productId = this.completeBuyInApp(responseCode, _purchases);
 
         switch (responseCode) {
             case BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED: {
@@ -131,8 +131,8 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             case BillingClient.BillingResponseCode.OK: {
                 this.logInfo("onPurchasesUpdated [Purchase update received]");
 
-                if (purchases != null) {
-                    this.handlePurchases(purchases);
+                if (_purchases != null) {
+                    this.handlePurchases(_purchases);
                 }
 
                 this.nativeCall("onGooglePlayBillingPurchasesUpdatedOk", productId);
@@ -214,7 +214,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         BillingClient billingClient = m_billingClient;
         m_billingClient = null;
 
@@ -273,24 +273,24 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             }
 
             @Override
-            public void onBillingSetupFinished(@NonNull BillingResult billingResult) {
+            public void onBillingSetupFinished(@NonNull BillingResult _billingResult) {
                 MengineGooglePlayBillingPlugin.this.runBillingCallback(billingClient, () -> {
-                    MengineGooglePlayBillingPlugin.this.onBillingSetupFinished(billingClient, billingResult);
+                    MengineGooglePlayBillingPlugin.this.onBillingSetupFinished(billingClient, _billingResult);
                 });
             }
         });
     }
 
     @MainThread
-    private void onBillingSetupFinished(@NonNull BillingClient billingClient, @NonNull BillingResult billingResult) {
+    private void onBillingSetupFinished(@NonNull BillingClient _billingClient, @NonNull BillingResult _billingResult) {
         m_billingConnecting = false;
 
-        int responseCode = billingResult.getResponseCode();
+        int responseCode = _billingResult.getResponseCode();
 
         if (responseCode != BillingClient.BillingResponseCode.OK) {
             this.logInfo("billing invalid connection responseCode: %d message: %s"
                 , responseCode
-                , billingResult.getDebugMessage()
+                , _billingResult.getDebugMessage()
             );
 
             return;
@@ -298,7 +298,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
         this.logInfo("billing setup finished");
 
-        BillingResult supportedProductDetails = billingClient.isFeatureSupported(BillingClient.FeatureType.PRODUCT_DETAILS);
+        BillingResult supportedProductDetails = _billingClient.isFeatureSupported(BillingClient.FeatureType.PRODUCT_DETAILS);
 
         if (supportedProductDetails.getResponseCode() == BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED) {
             this.logError("[ERROR] queryProducts billing client feature PRODUCT_DETAILS is not supported");
@@ -320,12 +320,12 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         this.billingConnect();
     }
 
     @Override
-    public void onResume(@NonNull MengineActivity activity) {
+    public void onResume(@NonNull MengineActivity _activity) {
         BillingClient billingClient = m_billingClient;
 
         if (billingClient == null) {
@@ -361,22 +361,22 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             .setProductType(BillingClient.ProductType.INAPP)
             .build();
 
-        billingClient.queryPurchasesAsync(purchasesParams, (billingResult, purchases) -> {
+        billingClient.queryPurchasesAsync(purchasesParams, (_billingResult, _purchases) -> {
             this.runBillingCallback(billingClient, () -> {
-                int responseCode = billingResult.getResponseCode();
+                int responseCode = _billingResult.getResponseCode();
 
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
                     this.logWarning("query owned purchases failed code: %d message: %s"
                         , responseCode
-                        , billingResult.getDebugMessage()
+                        , _billingResult.getDebugMessage()
                     );
 
                     return;
                 }
 
-                this.handlePurchases(purchases);
+                this.handlePurchases(_purchases);
 
-                Set<String> owned = MengineGooglePlayBillingPlugin.collectOwnedProductIds(purchases);
+                Set<String> owned = MengineGooglePlayBillingPlugin.collectOwnedProductIds(_purchases);
 
                 this.logInfo("owned products: %s"
                     , owned
@@ -387,10 +387,10 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         });
     }
 
-    private static Set<String> collectOwnedProductIds(@NonNull List<Purchase> purchases) {
+    private static Set<String> collectOwnedProductIds(@NonNull List<Purchase> _purchases) {
         Set<String> owned = new HashSet<>();
 
-        for (Purchase purchase : purchases) {
+        for (Purchase purchase : _purchases) {
             if (purchase.isAcknowledged() == false) {
                 continue;
             }
@@ -412,22 +412,22 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         return owned;
     }
 
-    public boolean isOwnedInAppProduct(@NonNull String product) {
-        boolean owned = MengineFragmentInAppPurchase.INSTANCE.isOwnedInAppProduct(product);
+    public boolean isOwnedInAppProduct(@NonNull String _product) {
+        boolean owned = MengineFragmentInAppPurchase.INSTANCE.isOwnedInAppProduct(_product);
 
         return owned;
     }
 
-    public void queryProducts(@NonNull List<String> consumableProducts, @NonNull List<String> nonConsumableProducts) {
+    public void queryProducts(@NonNull List<String> _consumableProducts, @NonNull List<String> _nonConsumableProducts) {
         MengineUtils.performOnMainThread(() -> {
-            this.startQueryProducts(consumableProducts, nonConsumableProducts);
+            this.startQueryProducts(_consumableProducts, _nonConsumableProducts);
         });
     }
 
     @MainThread
-    private void startQueryProducts(@NonNull List<String> consumableProducts, @NonNull List<String> nonConsumableProducts) {
-        if (consumableProducts.isEmpty() == true) {
-            if (nonConsumableProducts.isEmpty() == true) {
+    private void startQueryProducts(@NonNull List<String> _consumableProducts, @NonNull List<String> _nonConsumableProducts) {
+        if (_consumableProducts.isEmpty() == true) {
+            if (_nonConsumableProducts.isEmpty() == true) {
                 this.logError("[Error] queryProducts empty products list");
 
                 this.nativeCall("onGooglePlayBillingQueryProductError", ERROR_CODE_NOT_FOUND, new IllegalArgumentException("Products list is empty"));
@@ -437,14 +437,14 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         }
 
         this.logInfo("queryProducts consumableProducts: %s nonConsumableProducts: %s"
-            , consumableProducts
-            , nonConsumableProducts
+            , _consumableProducts
+            , _nonConsumableProducts
         );
 
         List<String> products = new ArrayList<>();
 
-        products.addAll(consumableProducts);
-        products.addAll(nonConsumableProducts);
+        products.addAll(_consumableProducts);
+        products.addAll(_nonConsumableProducts);
 
         BillingClient billingClient = m_billingClient;
 
@@ -489,7 +489,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         QueryProductDetailsParams params = builder.build();
         m_queryProducts = params;
 
-        ProductDetailsResponseListener listener = (billingResult, productDetailsResult) -> {
+        ProductDetailsResponseListener listener = (_billingResult, _productDetailsResult) -> {
             if (m_billingClient != billingClient) {
                 return;
             }
@@ -500,10 +500,10 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
             m_queryProducts = null;
 
-            int responseCode = billingResult.getResponseCode();
+            int responseCode = _billingResult.getResponseCode();
 
             if (responseCode != BillingClient.BillingResponseCode.OK) {
-                String debugMessage = billingResult.getDebugMessage();
+                String debugMessage = _billingResult.getDebugMessage();
 
                 if (this.isBillingResponseRetryable(responseCode) == true) {
                     this.logWarning("billing query product details temporary failure code: %d message: %s"
@@ -526,13 +526,13 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                 return;
             }
 
-            List<ProductDetails> productsDetails = productDetailsResult.getProductDetailsList();
+            List<ProductDetails> productsDetails = _productDetailsResult.getProductDetailsList();
 
             this.logInfo("billing query products details: %s"
                 , productsDetails
             );
 
-            List<UnfetchedProduct> unfetchedProducts = productDetailsResult.getUnfetchedProductList();
+            List<UnfetchedProduct> unfetchedProducts = _productDetailsResult.getUnfetchedProductList();
 
             this.logInfo("billing query products unfetched: %s"
                 , unfetchedProducts
@@ -617,15 +617,15 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             this.queryOwnedPurchases();
         };
 
-        billingClient.queryProductDetailsAsync(params, (billingResult, productDetailsResult) -> {
+        billingClient.queryProductDetailsAsync(params, (_billingResult, _productDetailsResult) -> {
             MengineUtils.performOnMainThread(() -> {
-                listener.onProductDetailsResponse(billingResult, productDetailsResult);
+                listener.onProductDetailsResponse(_billingResult, _productDetailsResult);
             });
         });
     }
 
-    private boolean isBillingResponseRetryable(int responseCode) {
-        switch (responseCode) {
+    private boolean isBillingResponseRetryable(int _responseCode) {
+        switch (_responseCode) {
             case BillingClient.BillingResponseCode.SERVICE_DISCONNECTED:
             case BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE:
             case BillingClient.BillingResponseCode.ERROR:
@@ -640,7 +640,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         this.restorePurchases(null);
     }
 
-    public void restorePurchases(@Nullable String accountToken) {
+    public void restorePurchases(@Nullable String _accountToken) {
         this.logInfo("restorePurchases");
 
         BillingClient billingClient = m_billingClient;
@@ -654,20 +654,20 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         }
 
         MengineUtils.performOnMainThread(() -> {
-            this.startRestorePurchases(billingClient, accountToken);
+            this.startRestorePurchases(billingClient, _accountToken);
         });
     }
 
     @MainThread
-    private void startRestorePurchases(@NonNull BillingClient billingClient, @Nullable String accountToken) {
-        if (m_billingClient != billingClient) {
+    private void startRestorePurchases(@NonNull BillingClient _billingClient, @Nullable String _accountToken) {
+        if (m_billingClient != _billingClient) {
             return;
         }
 
         MengineGooglePlayBillingRestorePurchases activeOperation = m_restorePurchases;
 
         if (activeOperation != null) {
-            if (activeOperation.isRequest(billingClient, accountToken) == true) {
+            if (activeOperation.isRequest(_billingClient, _accountToken) == true) {
                 this.logWarning("restorePurchases already in progress, the request waits for its result");
 
                 return;
@@ -678,20 +678,20 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             this.completeRestorePurchases(activeOperation);
         }
 
-        MengineGooglePlayBillingRestorePurchases operation = new MengineGooglePlayBillingRestorePurchases(billingClient, accountToken);
+        MengineGooglePlayBillingRestorePurchases operation = new MengineGooglePlayBillingRestorePurchases(_billingClient, _accountToken);
         m_restorePurchases = operation;
 
         this.buildEvent("mng_billing_restore_purchases")
             .log();
 
-        this.queryRestorePurchases(operation, 0, purchases -> {
-            List<Purchase> restorablePurchases = purchases;
+        this.queryRestorePurchases(operation, 0, _purchases -> {
+            List<Purchase> restorablePurchases = _purchases;
 
-            if (accountToken != null) {
+            if (_accountToken != null) {
                 restorablePurchases = new ArrayList<>();
 
-                for (Purchase purchase : purchases) {
-                    if (MengineGooglePlayBillingPlugin.isPurchaseRestorable(purchase, accountToken) == false) {
+                for (Purchase purchase : _purchases) {
+                    if (MengineGooglePlayBillingPlugin.isPurchaseRestorable(purchase, _accountToken) == false) {
                         continue;
                     }
 
@@ -699,16 +699,16 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                 }
             }
 
-            Consumer<Boolean> completion = MengineUtils.createCountDownConsumer(restorablePurchases, successful -> {
+            Consumer<Boolean> completion = MengineUtils.createCountDownConsumer(restorablePurchases, _successful -> {
                 MengineUtils.performOnMainThread(() -> {
-                    if (successful == false) {
+                    if (_successful == false) {
                         this.failRestorePurchases(operation);
 
                         return;
                     }
 
-                    this.queryRestorePurchases(operation, 0, ownedPurchases -> {
-                        this.finishRestorePurchases(operation, ownedPurchases);
+                    this.queryRestorePurchases(operation, 0, _ownedPurchases -> {
+                        this.finishRestorePurchases(operation, _ownedPurchases);
                     });
                 });
             });
@@ -720,8 +720,8 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @MainThread
-    private void queryRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases operation, int attempt, @NonNull Consumer<List<Purchase>> onSuccess) {
-        if (operation.isCompleted() == true) {
+    private void queryRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases _operation, int _attempt, @NonNull Consumer<List<Purchase>> _onSuccess) {
+        if (_operation.isCompleted() == true) {
             return;
         }
 
@@ -729,60 +729,60 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             .setProductType(BillingClient.ProductType.INAPP)
             .build();
 
-        BillingClient billingClient = operation.getClient();
+        BillingClient billingClient = _operation.getClient();
 
-        billingClient.queryPurchasesAsync(purchasesParams, (billingResult, purchases) -> {
+        billingClient.queryPurchasesAsync(purchasesParams, (_billingResult, _purchases) -> {
             MengineUtils.performOnMainThread(() -> {
-                if (operation.isCompleted() == true) {
+                if (_operation.isCompleted() == true) {
                     return;
                 }
 
-                int responseCode = billingResult.getResponseCode();
+                int responseCode = _billingResult.getResponseCode();
 
                 if (responseCode == BillingClient.BillingResponseCode.OK) {
-                    onSuccess.accept(purchases);
+                    _onSuccess.accept(_purchases);
 
                     return;
                 }
 
-                if (this.scheduleRestorePurchasesRetry(operation, attempt, responseCode, onSuccess) == true) {
+                if (this.scheduleRestorePurchasesRetry(_operation, _attempt, responseCode, _onSuccess) == true) {
                     return;
                 }
 
                 this.logError("[ERROR] billing invalid restore purchases responseCode: %d message: %s"
                     , responseCode
-                    , billingResult.getDebugMessage()
+                    , _billingResult.getDebugMessage()
                 );
 
                 this.buildEvent("mng_billing_restore_purchases_failed")
                     .addParameterLong("error_code", responseCode)
                     .log();
 
-                this.failRestorePurchases(operation);
+                this.failRestorePurchases(_operation);
             });
         });
     }
 
     @MainThread
-    private boolean scheduleRestorePurchasesRetry(@NonNull MengineGooglePlayBillingRestorePurchases operation, int attempt, int responseCode, @NonNull Consumer<List<Purchase>> onSuccess) {
-        if (attempt >= RESTORE_QUERY_MAX_RETRIES) {
+    private boolean scheduleRestorePurchasesRetry(@NonNull MengineGooglePlayBillingRestorePurchases _operation, int _attempt, int _responseCode, @NonNull Consumer<List<Purchase>> _onSuccess) {
+        if (_attempt >= RESTORE_QUERY_MAX_RETRIES) {
             return false;
         }
 
-        if (this.isBillingResponseRetryable(responseCode) == false) {
+        if (this.isBillingResponseRetryable(_responseCode) == false) {
             return false;
         }
 
-        int nextAttempt = attempt + 1;
+        int nextAttempt = _attempt + 1;
         long delay = RESTORE_QUERY_RETRY_DELAY_MS * nextAttempt;
 
         this.logWarning("billing restore purchases retry: %d responseCode: %d"
             , nextAttempt
-            , responseCode
+            , _responseCode
         );
 
         Handler handler = MengineUtils.performOnMainThreadDelayed(() -> {
-            this.queryRestorePurchases(operation, nextAttempt, onSuccess);
+            this.queryRestorePurchases(_operation, nextAttempt, _onSuccess);
         }, delay);
 
         if (handler == null) {
@@ -793,9 +793,9 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @MainThread
-    private void completeRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases operation) {
-        operation.complete(() -> {
-            if (m_restorePurchases != operation) {
+    private void completeRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases _operation) {
+        _operation.complete(() -> {
+            if (m_restorePurchases != _operation) {
                 return;
             }
 
@@ -804,14 +804,14 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @MainThread
-    private void finishRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases operation, @NonNull List<Purchase> purchases) {
-        if (operation.isCompleted() == true) {
+    private void finishRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases _operation, @NonNull List<Purchase> _purchases) {
+        if (_operation.isCompleted() == true) {
             return;
         }
 
-        Set<String> owned = MengineGooglePlayBillingPlugin.collectOwnedProductIds(purchases);
+        Set<String> owned = MengineGooglePlayBillingPlugin.collectOwnedProductIds(_purchases);
 
-        this.completeRestorePurchases(operation);
+        this.completeRestorePurchases(_operation);
 
         MengineFragmentInAppPurchase.INSTANCE.ownedInAppProducts(owned);
 
@@ -823,20 +823,20 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @MainThread
-    private void failRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases operation) {
-        if (operation.isCompleted() == true) {
+    private void failRestorePurchases(@NonNull MengineGooglePlayBillingRestorePurchases _operation) {
+        if (_operation.isCompleted() == true) {
             return;
         }
 
-        this.completeRestorePurchases(operation);
+        this.completeRestorePurchases(_operation);
 
         this.nativeCall("onGooglePlayBillingRestorePurchasesFailed");
         MengineUI.showToastRes(this.getMengineActivity(), R.string.mengine_googleplaybilling_restore_purchases_failed);
     }
 
-    private void completeBuyInApp(@NonNull MengineGooglePlayBillingBuyInApp operation) {
-        operation.complete(() -> {
-            if (m_buyInApp != operation) {
+    private void completeBuyInApp(@NonNull MengineGooglePlayBillingBuyInApp _operation) {
+        _operation.complete(() -> {
+            if (m_buyInApp != _operation) {
                 return;
             }
 
@@ -846,7 +846,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
     @MainThread
     @Nullable
-    private String completeBuyInApp(int responseCode, @Nullable List<Purchase> purchases) {
+    private String completeBuyInApp(int _responseCode, @Nullable List<Purchase> _purchases) {
         MengineGooglePlayBillingBuyInApp operation = m_buyInApp;
 
         if (operation == null) {
@@ -855,25 +855,25 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
         String productId = operation.getProductId();
 
-        if (responseCode != BillingClient.BillingResponseCode.OK) {
+        if (_responseCode != BillingClient.BillingResponseCode.OK) {
             this.completeBuyInApp(operation);
 
             return productId;
         }
 
-        if (purchases == null) {
+        if (_purchases == null) {
             this.completeBuyInApp(operation);
 
             return productId;
         }
 
-        if (purchases.isEmpty() == true) {
+        if (_purchases.isEmpty() == true) {
             this.completeBuyInApp(operation);
 
             return productId;
         }
 
-        for (Purchase purchase : purchases) {
+        for (Purchase purchase : _purchases) {
             List<Purchase.Product> products = purchase.getProductsList();
 
             for (Purchase.Product product : products) {
@@ -892,9 +892,9 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         return null;
     }
 
-    public void buyInApp(@NonNull String productId, @NonNull String accountToken) {
+    public void buyInApp(@NonNull String _productId, @NonNull String _accountToken) {
         this.logInfo("buyInApp productId: %s"
-            , productId
+            , _productId
         );
 
         BillingClient billingClient = m_billingClient;
@@ -902,21 +902,21 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         if (billingClient == null) {
             this.logError("[ERROR] buyInApp billing client not created");
 
-            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", productId, ERROR_CODE_NOT_INITIALIZED, new RuntimeException("Billing client not initialized"));
+            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", _productId, ERROR_CODE_NOT_INITIALIZED, new RuntimeException("Billing client not initialized"));
 
             return;
         }
 
         this.runBillingCallback(billingClient, () -> {
-            this.startBuyInApp(billingClient, productId, accountToken);
+            this.startBuyInApp(billingClient, _productId, _accountToken);
         });
     }
 
     @MainThread
-    private void startBuyInApp(@NonNull BillingClient billingClient, @NonNull String productId, @NonNull String accountToken) {
-        if (billingClient.isReady() == false) {
+    private void startBuyInApp(@NonNull BillingClient _billingClient, @NonNull String _productId, @NonNull String _accountToken) {
+        if (_billingClient.isReady() == false) {
             this.logError("[ERROR] buyInApp billing client not ready");
-            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", productId, ERROR_CODE_NOT_READY, new RuntimeException("Billing client not ready"));
+            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", _productId, ERROR_CODE_NOT_READY, new RuntimeException("Billing client not ready"));
 
             return;
         }
@@ -926,16 +926,16 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                 , m_buyInApp.getProductId()
             );
 
-            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", productId, ERROR_CODE_NOT_READY, new RuntimeException("Another purchase is in progress"));
+            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", _productId, ERROR_CODE_NOT_READY, new RuntimeException("Another purchase is in progress"));
 
             return;
         }
 
-        MengineGooglePlayBillingBuyInApp operation = new MengineGooglePlayBillingBuyInApp(productId);
+        MengineGooglePlayBillingBuyInApp operation = new MengineGooglePlayBillingBuyInApp(_productId);
         m_buyInApp = operation;
 
         QueryProductDetailsParams.Product queryProduct = QueryProductDetailsParams.Product.newBuilder()
-            .setProductId(productId)
+            .setProductId(_productId)
             .setProductType(BillingClient.ProductType.INAPP)
             .build();
 
@@ -943,16 +943,16 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             .setProductList(Collections.singletonList(queryProduct))
             .build();
 
-        billingClient.queryProductDetailsAsync(queryProductDetailsParams, (billingResult, productDetailsResult) -> {
-            this.runBillingCallback(billingClient, () -> {
+        _billingClient.queryProductDetailsAsync(queryProductDetailsParams, (_billingResult, _productDetailsResult) -> {
+            this.runBillingCallback(_billingClient, () -> {
                 if (operation.isCompleted() == true) {
                     return;
                 }
 
-                int responseCode = billingResult.getResponseCode();
+                int responseCode = _billingResult.getResponseCode();
 
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
-                    String debugMessage = billingResult.getDebugMessage();
+                    String debugMessage = _billingResult.getDebugMessage();
 
                     this.logError("[ERROR] buyInApp query product failed code: %d message: %s"
                         , responseCode
@@ -961,45 +961,45 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
 
                     this.completeBuyInApp(operation);
 
-                    this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", productId, ERROR_CODE_UNKNOWN, new RuntimeException(debugMessage));
+                    this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", _productId, ERROR_CODE_UNKNOWN, new RuntimeException(debugMessage));
 
                     return;
                 }
 
-                List<ProductDetails> productDetailsList = productDetailsResult.getProductDetailsList();
+                List<ProductDetails> productDetailsList = _productDetailsResult.getProductDetailsList();
 
                 if (productDetailsList.isEmpty() == true) {
                     this.logError("[ERROR] buyInApp invalid product id: %s"
-                        , productId
+                        , _productId
                     );
 
                     this.completeBuyInApp(operation);
 
-                    this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", productId, ERROR_CODE_NOT_FOUND, new RuntimeException("Product not found"));
+                    this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", _productId, ERROR_CODE_NOT_FOUND, new RuntimeException("Product not found"));
 
                     return;
                 }
 
                 ProductDetails productDetails = productDetailsList.get(0);
 
-                if (accountToken.isEmpty() == true) {
-                    this.launchBillingFlow(productId, productDetails);
+                if (_accountToken.isEmpty() == true) {
+                    this.launchBillingFlow(_productId, productDetails);
 
                     return;
                 }
 
-                this.launchBillingFlow(productId, productDetails, accountToken);
+                this.launchBillingFlow(_productId, productDetails, _accountToken);
             });
         });
     }
 
     @MainThread
-    protected void launchBillingFlow(@NonNull String productId, @NonNull ProductDetails product) {
-        this.launchBillingFlow(productId, product, null);
+    protected void launchBillingFlow(@NonNull String _productId, @NonNull ProductDetails _product) {
+        this.launchBillingFlow(_productId, _product, null);
     }
 
     @MainThread
-    private void launchBillingFlow(@NonNull String productId, @NonNull ProductDetails product, @Nullable String accountToken) {
+    private void launchBillingFlow(@NonNull String _productId, @NonNull ProductDetails _product, @Nullable String _accountToken) {
         BillingClient billingClient = m_billingClient;
 
         if (billingClient == null) {
@@ -1013,21 +1013,21 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         if (MengineUtils.isActivityAvailable(activity) == false) {
             this.logError("[ERROR] buyInApp invalid activity");
 
-            this.completeBuyInAppLaunch(operation, productId);
+            this.completeBuyInAppLaunch(operation, _productId);
 
-            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", productId, ERROR_CODE_NOT_READY, new RuntimeException("Activity not ready"));
+            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowError", _productId, ERROR_CODE_NOT_READY, new RuntimeException("Activity not ready"));
 
             return;
         }
 
         this.buildEvent("mng_billing_buy_launch_flow")
-            .addParameterString("product_id", productId)
+            .addParameterString("product_id", _productId)
             .log();
 
         List<BillingFlowParams.ProductDetailsParams> productDetailsParamsList = new ArrayList<>();
 
         BillingFlowParams.ProductDetailsParams productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
-            .setProductDetails(product)
+            .setProductDetails(_product)
             .build();
 
         productDetailsParamsList.add(productParams);
@@ -1035,8 +1035,8 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         BillingFlowParams.Builder flowParamsBuilder = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(productDetailsParamsList);
 
-        if (accountToken != null) {
-            flowParamsBuilder.setObfuscatedAccountId(accountToken);
+        if (_accountToken != null) {
+            flowParamsBuilder.setObfuscatedAccountId(_accountToken);
         }
 
         BillingFlowParams flowParams = flowParamsBuilder.build();
@@ -1055,48 +1055,48 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             );
 
             this.buildEvent("mng_billing_buy_launch_flow_failed")
-                .addParameterString("product_id", productId)
+                .addParameterString("product_id", _productId)
                 .addParameterLong("error_code", responseCode)
                 .addParameterLong("sub_code", subResponseCode)
                 .log();
 
-            this.completeBuyInAppLaunch(operation, productId);
+            this.completeBuyInAppLaunch(operation, _productId);
 
-            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowFailed", productId, responseCode, subResponseCode);
+            this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowFailed", _productId, responseCode, subResponseCode);
 
             return;
         }
 
         this.logInfo("buy InApp success productId: %s"
-            , productId
+            , _productId
         );
 
         this.buildEvent("mng_billing_buy_launch_flow_success")
-            .addParameterString("product_id", productId)
+            .addParameterString("product_id", _productId)
             .log();
 
-        this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowSuccess", productId);
+        this.nativeCall("onGooglePlayBillingBuyInAppLaunchFlowSuccess", _productId);
     }
 
     @MainThread
-    private void completeBuyInAppLaunch(@Nullable MengineGooglePlayBillingBuyInApp operation, @NonNull String productId) {
-        if (operation == null) {
+    private void completeBuyInAppLaunch(@Nullable MengineGooglePlayBillingBuyInApp _operation, @NonNull String _productId) {
+        if (_operation == null) {
             return;
         }
 
-        if (operation.isCompleted() == true) {
+        if (_operation.isCompleted() == true) {
             return;
         }
 
-        if (productId.equals(operation.getProductId()) == false) {
+        if (_productId.equals(_operation.getProductId()) == false) {
             return;
         }
 
-        this.completeBuyInApp(operation);
+        this.completeBuyInApp(_operation);
     }
 
-    private static List<String> getPurchaseProductIds(@NonNull Purchase purchase) {
-        List<Purchase.Product> products = purchase.getProductsList();
+    private static List<String> getPurchaseProductIds(@NonNull Purchase _purchase) {
+        List<Purchase.Product> products = _purchase.getProductsList();
         List<String> productIds = new ArrayList<>(products.size());
 
         for (Purchase.Product product : products) {
@@ -1107,10 +1107,10 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         return productIds;
     }
 
-    protected void purchaseInAppProduct(@NonNull Purchase purchase, boolean isConsumable) {
-        String orderId = purchase.getOrderId();
-        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
-        List<Purchase.Product> purchaseProducts = purchase.getProductsList();
+    protected void purchaseInAppProduct(@NonNull Purchase _purchase, boolean _isConsumable) {
+        String orderId = _purchase.getOrderId();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(_purchase);
+        List<Purchase.Product> purchaseProducts = _purchase.getProductsList();
         int quantity = 1;
 
         // The purchase event carries a single quantity, which comes from the first product.
@@ -1119,87 +1119,87 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             quantity = product.getQuantity();
         }
 
-        boolean isAcknowledged = purchase.isAcknowledged();
-        String token = purchase.getPurchaseToken();
-        String originalJson = purchase.getOriginalJson();
+        boolean isAcknowledged = _purchase.isAcknowledged();
+        String token = _purchase.getPurchaseToken();
+        String originalJson = _purchase.getOriginalJson();
 
         MengineParamInAppPurchase purchase1 = new MengineParamInAppPurchase();
         purchase1.INAPPPURCHASE_TRANSACTION = orderId;
         purchase1.INAPPPURCHASE_PRODUCTS = products;
         purchase1.INAPPPURCHASE_QUANTITY = quantity;
         purchase1.INAPPPURCHASE_ACKNOWLEDGED = isAcknowledged;
-        purchase1.INAPPPURCHASE_CONSUMABLE = isConsumable;
+        purchase1.INAPPPURCHASE_CONSUMABLE = _isConsumable;
         purchase1.INAPPPURCHASE_TOKEN = token;
         purchase1.INAPPPURCHASE_DATA = originalJson;
 
         MengineFragmentInAppPurchase.INSTANCE.purchaseInAppProduct(purchase1);
     }
 
-    private boolean isPurchaseDelivered(@NonNull String token) {
+    private boolean isPurchaseDelivered(@NonNull String _token) {
         Set<String> deliveredTokens = MenginePreferences.getPreferenceStrings(PREFERENCE_PURCHASE_DELIVERED_TOKENS, null);
 
         if (deliveredTokens == null) {
             return false;
         }
 
-        boolean delivered = deliveredTokens.contains(token);
+        boolean delivered = deliveredTokens.contains(_token);
 
         return delivered;
     }
 
-    private void markPurchaseDelivered(@NonNull String token) {
-        MenginePreferences.addPreferenceStrings(PREFERENCE_PURCHASE_DELIVERED_TOKENS, Collections.singleton(token));
+    private void markPurchaseDelivered(@NonNull String _token) {
+        MenginePreferences.addPreferenceStrings(PREFERENCE_PURCHASE_DELIVERED_TOKENS, Collections.singleton(_token));
     }
 
-    private void clearPurchaseDelivered(@NonNull String token) {
-        MenginePreferences.removePreferenceStrings(PREFERENCE_PURCHASE_DELIVERED_TOKENS, Collections.singleton(token));
+    private void clearPurchaseDelivered(@NonNull String _token) {
+        MenginePreferences.removePreferenceStrings(PREFERENCE_PURCHASE_DELIVERED_TOKENS, Collections.singleton(_token));
     }
 
     @MainThread
-    private void deliverPurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing processing, @NonNull Purchase purchase, boolean isConsumable) {
-        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
-        String token = purchase.getPurchaseToken();
+    private void deliverPurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing _processing, @NonNull Purchase _purchase, boolean _isConsumable) {
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(_purchase);
+        String token = _purchase.getPurchaseToken();
 
         if (this.isPurchaseDelivered(token) == true) {
-            if (isConsumable == true) {
-                this.handleConsumablePurchase(processing, purchase);
+            if (_isConsumable == true) {
+                this.handleConsumablePurchase(_processing, _purchase);
             } else {
-                this.handleNonConsumablePurchase(processing, purchase);
+                this.handleNonConsumablePurchase(_processing, _purchase);
             }
 
             return;
         }
 
-        MengineCallback cb = MengineCallback.onMainThread((boolean successful, Map<String, Object> result) -> {
-            if (processing.isCompleted() == true) {
+        MengineCallback cb = MengineCallback.onMainThread((boolean _successful, Map<String, Object> _result) -> {
+            if (_processing.isCompleted() == true) {
                 return;
             }
 
-            if (successful == false) {
+            if (_successful == false) {
                 this.logError("[ERROR] purchase delivery failed products: %s", products);
                 this.nativeCall("onGooglePlayBillingPurchaseDeliveryFailed", products);
-                processing.complete(false);
+                _processing.complete(false);
 
                 return;
             }
 
             this.markPurchaseDelivered(token);
 
-            if (isConsumable == true) {
-                this.handleConsumablePurchase(processing, purchase);
+            if (_isConsumable == true) {
+                this.handleConsumablePurchase(_processing, _purchase);
             } else {
-                this.handleNonConsumablePurchase(processing, purchase);
+                this.handleNonConsumablePurchase(_processing, _purchase);
             }
         });
 
-        String accountToken = MengineGooglePlayBillingPlugin.getPurchaseAccountToken(purchase);
+        String accountToken = MengineGooglePlayBillingPlugin.getPurchaseAccountToken(_purchase);
 
         this.nativeCall("onGooglePlayBillingPurchaseDeliver", products, token, accountToken, cb);
     }
 
     @Nullable
-    private static String getPurchaseAccountToken(@NonNull Purchase purchase) {
-        AccountIdentifiers accountIdentifiers = purchase.getAccountIdentifiers();
+    private static String getPurchaseAccountToken(@NonNull Purchase _purchase) {
+        AccountIdentifiers accountIdentifiers = _purchase.getAccountIdentifiers();
 
         if (accountIdentifiers == null) {
             return null;
@@ -1214,14 +1214,14 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         return obfuscatedAccountId;
     }
 
-    private static boolean isPurchaseRestorable(@NonNull Purchase purchase, @NonNull String accountToken) {
-        String owner = MengineGooglePlayBillingPlugin.getPurchaseAccountToken(purchase);
+    private static boolean isPurchaseRestorable(@NonNull Purchase _purchase, @NonNull String _accountToken) {
+        String owner = MengineGooglePlayBillingPlugin.getPurchaseAccountToken(_purchase);
 
         if (owner == null) {
             return true;
         }
 
-        if (accountToken.equalsIgnoreCase(owner) == false) {
+        if (_accountToken.equalsIgnoreCase(owner) == false) {
             return false;
         }
 
@@ -1229,140 +1229,140 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
     }
 
     @MainThread
-    private void handleNonConsumablePurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing processing, @NonNull Purchase purchase) {
+    private void handleNonConsumablePurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing _processing, @NonNull Purchase _purchase) {
         BillingClient billingClient = m_billingClient;
 
         if (billingClient == null) {
-            processing.complete(false);
+            _processing.complete(false);
 
             return;
         }
 
         this.logInfo("handleNonConsumablePurchase purchase: %s"
-            , purchase
+            , _purchase
         );
 
-        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
-        String token = purchase.getPurchaseToken();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(_purchase);
+        String token = _purchase.getPurchaseToken();
 
         AcknowledgePurchaseParams.Builder acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(token);
 
-        billingClient.acknowledgePurchase(acknowledgePurchaseParams.build(), billingResult -> {
+        billingClient.acknowledgePurchase(acknowledgePurchaseParams.build(), _billingResult -> {
             this.runBillingCallback(billingClient, () -> {
-                if (processing.isCompleted() == true) {
+                if (_processing.isCompleted() == true) {
                     return;
                 }
 
-                int responseCode = billingResult.getResponseCode();
+                int responseCode = _billingResult.getResponseCode();
 
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
                     this.logError("[ERROR] billing invalid acknowledge purchase code: %d message: %s"
                         , responseCode
-                        , billingResult.getDebugMessage()
+                        , _billingResult.getDebugMessage()
                     );
 
                     this.nativeCall("onGooglePlayBillingPurchaseAcknowledgeFailed", products);
-                    processing.complete(false);
+                    _processing.complete(false);
 
                     return;
                 }
 
                 this.logInfo("billing success acknowledge purchase: %s products: %s"
-                    , billingResult.getDebugMessage()
+                    , _billingResult.getDebugMessage()
                     , products
                 );
 
                 MenginePreferences.addPreferenceStrings("mengine.billing.purchase.owned.products", products);
 
-                this.purchaseInAppProduct(purchase, false);
+                this.purchaseInAppProduct(_purchase, false);
                 this.clearPurchaseDelivered(token);
 
                 this.nativeCall("onGooglePlayBillingPurchaseAcknowledgeSuccess", products, token);
-                processing.complete(true);
+                _processing.complete(true);
             });
         });
     }
 
     @MainThread
-    private void handleConsumablePurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing processing, @NonNull Purchase purchase) {
+    private void handleConsumablePurchase(@NonNull MengineGooglePlayBillingPurchaseProcessing _processing, @NonNull Purchase _purchase) {
         BillingClient billingClient = m_billingClient;
 
         if (billingClient == null) {
-            processing.complete(false);
+            _processing.complete(false);
 
             return;
         }
 
         this.logInfo("handleConsumablePurchase purchase: %s"
-            , purchase
+            , _purchase
         );
 
-        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
-        String token = purchase.getPurchaseToken();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(_purchase);
+        String token = _purchase.getPurchaseToken();
 
         ConsumeParams consumeParams = ConsumeParams.newBuilder()
             .setPurchaseToken(token)
             .build();
 
-        billingClient.consumeAsync(consumeParams, (billingResult, purchaseToken) -> {
+        billingClient.consumeAsync(consumeParams, (_billingResult, _purchaseToken) -> {
             this.runBillingCallback(billingClient, () -> {
-                if (processing.isCompleted() == true) {
+                if (_processing.isCompleted() == true) {
                     return;
                 }
 
-                int responseCode = billingResult.getResponseCode();
+                int responseCode = _billingResult.getResponseCode();
 
                 if (responseCode != BillingClient.BillingResponseCode.OK) {
                     this.logError("[ERROR] billing invalid consume code: %d message: %s"
                         , responseCode
-                        , billingResult.getDebugMessage()
+                        , _billingResult.getDebugMessage()
                     );
 
                     this.nativeCall("onGooglePlayBillingPurchasesOnConsumeFailed", products);
-                    processing.complete(false);
+                    _processing.complete(false);
 
                     return;
                 }
 
                 this.logInfo("billing success consume: %s products: %s"
-                    , billingResult.getDebugMessage()
+                    , _billingResult.getDebugMessage()
                     , products
                 );
 
-                this.purchaseInAppProduct(purchase, true);
+                this.purchaseInAppProduct(_purchase, true);
                 this.clearPurchaseDelivered(token);
 
                 this.nativeCall("onGooglePlayBillingPurchasesOnConsumeSuccess", products, token);
-                processing.complete(true);
+                _processing.complete(true);
             });
         });
     }
 
     @MainThread
-    private void handlePurchases(List<? extends Purchase> purchases) {
-        Consumer<Boolean> completion = successful -> {
+    private void handlePurchases(List<? extends Purchase> _purchases) {
+        Consumer<Boolean> completion = _successful -> {
             //Empty
         };
 
-        for (Purchase purchase : purchases) {
+        for (Purchase purchase : _purchases) {
             this.handlePurchase(purchase, completion);
         }
     }
 
     @MainThread
-    private void handlePurchase(@NonNull Purchase purchase, @NonNull Consumer<Boolean> completion) {
+    private void handlePurchase(@NonNull Purchase _purchase, @NonNull Consumer<Boolean> _completion) {
         this.logInfo("handlePurchase purchase: %s"
-            , purchase
+            , _purchase
         );
 
-        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(purchase);
-        String token = purchase.getPurchaseToken();
+        List<String> products = MengineGooglePlayBillingPlugin.getPurchaseProductIds(_purchase);
+        String token = _purchase.getPurchaseToken();
 
         MengineGooglePlayBillingPurchaseProcessing activeProcessing = m_purchaseProcessings.get(token);
 
         if (activeProcessing != null) {
-            activeProcessing.addCompletion(completion);
+            activeProcessing.addCompletion(_completion);
 
             return;
         }
@@ -1370,42 +1370,42 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
         MengineGooglePlayBillingPurchaseProcessing processing = new MengineGooglePlayBillingPurchaseProcessing(token, () -> {
             m_purchaseProcessings.remove(token);
         });
-        processing.addCompletion(completion);
+        processing.addCompletion(_completion);
 
         m_purchaseProcessings.put(token, processing);
 
-        int state = purchase.getPurchaseState();
+        int state = _purchase.getPurchaseState();
 
         switch (state) {
             case Purchase.PurchaseState.UNSPECIFIED_STATE: {
                 this.logError("[ERROR] handlePurchase invalid purchase state: UNSPECIFIED_STATE purchase: %s"
-                    , purchase
+                    , _purchase
                 );
 
                 this.nativeCall("onGooglePlayBillingPurchaseUnspecifiedState", products);
                 processing.complete(false);
             } break;
             case Purchase.PurchaseState.PURCHASED: {
-                MengineCallback cb = MengineCallback.onMainThread((boolean successful, Map<String, Object> result) -> {
+                MengineCallback cb = MengineCallback.onMainThread((boolean _successful, Map<String, Object> _result) -> {
                     if (processing.isCompleted() == true) {
                         return;
                     }
 
-                    if (result != null && Boolean.TRUE.equals(result.get("skipPurchase")) == true) {
+                    if (_result != null && Boolean.TRUE.equals(_result.get("skipPurchase")) == true) {
                         this.logWarning("handlePurchase products missing from the catalog: %s", products);
                         processing.complete(true);
 
                         return;
                     }
 
-                    if (successful == false) {
+                    if (_successful == false) {
                         this.logError("[ERROR] handlePurchase invalid isConsumable");
                         processing.complete(false);
 
                         return;
                     }
 
-                    Boolean isConsumable = (Boolean)result.get("isConsumable");
+                    Boolean isConsumable = (Boolean)_result.get("isConsumable");
 
                     if (isConsumable == null) {
                         this.logError("[ERROR] handlePurchase isConsumable is null");
@@ -1414,7 +1414,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                         return;
                     }
 
-                    boolean acknowledged = purchase.isAcknowledged();
+                    boolean acknowledged = _purchase.isAcknowledged();
 
                     this.logInfo("handlePurchase Acknowledged: %s product: %s consumable: %s"
                         , acknowledged
@@ -1423,12 +1423,12 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                     );
 
                     if (acknowledged == true) {
-                        MengineCallback acknowledgedCb = MengineCallback.onMainThread((boolean acknowledgedSuccessful, Map<String, Object> result2) -> {
+                        MengineCallback acknowledgedCb = MengineCallback.onMainThread((boolean _acknowledgedSuccessful, Map<String, Object> _result2) -> {
                             if (processing.isCompleted() == true) {
                                 return;
                             }
 
-                            if (acknowledgedSuccessful == false) {
+                            if (_acknowledgedSuccessful == false) {
                                 processing.complete(false);
 
                                 return;
@@ -1444,9 +1444,9 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
                     }
 
                     if (isConsumable == true) {
-                        this.deliverPurchase(processing, purchase, true);
+                        this.deliverPurchase(processing, _purchase, true);
                     } else {
-                        this.deliverPurchase(processing, purchase, false);
+                        this.deliverPurchase(processing, _purchase, false);
                     }
                 });
 
@@ -1454,7 +1454,7 @@ public class MengineGooglePlayBillingPlugin extends MengineService implements Me
             } break;
             case Purchase.PurchaseState.PENDING: {
                 this.logInfo("handlePurchase [Pending] purchase: %s"
-                    , purchase
+                    , _purchase
                 );
 
                 this.nativeCall("onGooglePlayBillingPurchasePending", products);

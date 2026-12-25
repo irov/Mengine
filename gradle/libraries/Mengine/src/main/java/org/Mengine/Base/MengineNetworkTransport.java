@@ -17,8 +17,8 @@ public class MengineNetworkTransport {
 
     private final String m_name;
 
-    MengineNetworkTransport(@NonNull String name) {
-        m_name = name;
+    MengineNetworkTransport(@NonNull String _name) {
+        m_name = _name;
     }
 
     public String getName() {

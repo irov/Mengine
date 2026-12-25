@@ -2,14 +2,14 @@
 
 @implementation AppleFactorablePtr
 
-- (instancetype)initWithValue:(const Mengine::FactorablePtr &)value {
+- (instancetype)initWithValue:(const Mengine::FactorablePtr &)_factorable {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.value = value;
+    self.value = _factorable;
     
     return self;
 }

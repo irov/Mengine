@@ -15,8 +15,8 @@
 
 @implementation iOSAppLovinInterstitialDelegate
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement {
-    self = [super initWithAdUnitIdentifier:adUnitId adFormat:MAAdFormat.interstitial advertisement:advertisement];
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement {
+    self = [super initWithAdUnitIdentifier:_adUnitId adFormat:MAAdFormat.interstitial advertisement:_advertisement];
 
     if (self == nil) {
         return nil;
@@ -25,10 +25,10 @@
     MAInterstitialAd * interstitialAd;
 
     @try {
-        interstitialAd = [[MAInterstitialAd alloc] initWithAdUnitIdentifier:adUnitId];
+        interstitialAd = [[MAInterstitialAd alloc] initWithAdUnitIdentifier:_adUnitId];
     } @catch (NSException * ex) {
         IOS_LOGGER_MESSAGE(@"[Error] iOSAppLovinInterstitialDelegate invalid create MAInterstitialAd adUnitId: %@ exception: %@ [%@]"
-            , adUnitId
+            , _adUnitId
             , ex.reason
             , ex.name
         );
@@ -74,22 +74,22 @@
     }
 }
 
-- (void) eventInterstitial:(NSString * _Nonnull) eventName params:(NSDictionary<NSString *, id> * _Nullable) params {
-    [self event:[@"mng_applovin_interstitial_" stringByAppendingString:eventName] params:params];
+- (void) eventInterstitial:(NSString * _Nonnull) _eventName params:(NSDictionary<NSString *, id> * _Nullable) _params {
+    [self event:[@"mng_applovin_interstitial_" stringByAppendingString:_eventName] params:_params];
 }
 
-- (BOOL) canYouShow:(NSString * _Nonnull)placement {
+- (BOOL) canYouShow:(NSString * _Nonnull)_placement {
     if (self.m_interstitialAd == nil) {
         return NO;
     }
 
     BOOL ready = [self.m_interstitialAd isReady];
 
-    [self log:@"canYouShow" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"canYouShow" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     if (ready == NO) {
         [self eventInterstitial:@"show" params:@{
-            @"placement": placement,
+            @"placement": _placement,
             @"ready": @(NO)
         }];
 
@@ -99,17 +99,17 @@
     return YES;
 }
 
-- (BOOL) show:(NSString * _Nonnull)placement {
+- (BOOL) show:(NSString * _Nonnull)_placement {
     if (self.m_interstitialAd == nil) {
         return NO;
     }
 
     BOOL ready = [self.m_interstitialAd isReady];
 
-    [self log:@"show" withParams:@{@"placement":placement, @"ready":@(ready)}];
+    [self log:@"show" withParams:@{@"placement":_placement, @"ready":@(ready)}];
 
     [self eventInterstitial:@"show" params:@{
-        @"placement": placement,
+        @"placement": _placement,
         @"ready": @(ready)
     }];
 
@@ -119,7 +119,7 @@
 
     self.m_showing = YES;
 
-    [self.m_interstitialAd showAdForPlacement:placement];
+    [self.m_interstitialAd showAdForPlacement:_placement];
 
     return YES;
 }
@@ -144,7 +144,7 @@
 
 #pragma mark - MAAdRequestDelegate
 
-- (void) didStartAdRequestForAdUnitIdentifier:(NSString *)adUnitIdentifier {
+- (void) didStartAdRequestForAdUnitIdentifier:(NSString *)_adUnitIdentifier {
     [self log:@"didStartAdRequestForAdUnitIdentifier"];
 
     [self eventInterstitial:@"request_started" params:@{}];
@@ -152,53 +152,53 @@
 
 #pragma mark - MAAdDelegate Protocol
 
-- (void) didLoadAd:(MAAd *)ad {
-    [self log:@"didLoadAd" withMAAd:ad];
+- (void) didLoadAd:(MAAd *)_ad {
+    [self log:@"didLoadAd" withMAAd:_ad];
 
     [self eventInterstitial:@"loaded" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 
     self.m_requestAttempt = 0;
 }
 
-- (void) didFailToLoadAdForAdUnitIdentifier:(NSString *)adUnitIdentifier withError:(MAError *)error {
-    [self log:@"didFailToLoadAdForAdUnitIdentifier" withMAError:error];
+- (void) didFailToLoadAdForAdUnitIdentifier:(NSString *)_adUnitIdentifier withError:(MAError *)_error {
+    [self log:@"didFailToLoadAdForAdUnitIdentifier" withMAError:_error];
 
     [self eventInterstitial:@"load_failed" params:@{
-        @"error": [self getMAErrorParams:error],
-        @"error_code": @(error.code)
+        @"error": [self getMAErrorParams:_error],
+        @"error_code": @(_error.code)
     }];
 
     [self retryLoadAd];
 }
 
-- (void) didDisplayAd:(MAAd *)ad {
-    [self log:@"didDisplayAd" withMAAd:ad];
+- (void) didDisplayAd:(MAAd *)_ad {
+    [self log:@"didDisplayAd" withMAAd:_ad];
 
     [self eventInterstitial:@"displayed" params:@{
-        @"placement": ad.placement,
-        @"ad": [self getMAAdParams:ad]
+        @"placement": _ad.placement,
+        @"ad": [self getMAAdParams:_ad]
     }];
 
     [self setAdFreeze:YES];
 }
 
-- (void) didClickAd:(MAAd *)ad {
-    [self log:@"didClickAd" withMAAd:ad];
+- (void) didClickAd:(MAAd *)_ad {
+    [self log:@"didClickAd" withMAAd:_ad];
 
     [self eventInterstitial:@"clicked" params:@{
-        @"placement": ad.placement,
-        @"ad": [self getMAAdParams:ad]
+        @"placement": _ad.placement,
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
-- (void) didHideAd:(MAAd *)ad {
-    [self log:@"didHideAd" withMAAd:ad];
+- (void) didHideAd:(MAAd *)_ad {
+    [self log:@"didHideAd" withMAAd:_ad];
 
     [self eventInterstitial:@"hidden" params:@{
-        @"placement": ad.placement,
-        @"ad": [self getMAAdParams:ad]
+        @"placement": _ad.placement,
+        @"ad": [self getMAAdParams:_ad]
     }];
 
     [self setAdFreeze:NO];
@@ -208,20 +208,20 @@
     id<iOSAdvertisementCallbackInterface> callback = [[iOSAppLovinPlugin sharedInstance] getAdvertisementInterstitialCallback];
 
     if (callback != nil) {
-        [callback oniOSAdvertisementShowSuccess:ad.placement];
+        [callback oniOSAdvertisementShowSuccess:_ad.placement];
     }
 
     [self loadAd];
 }
 
-- (void) didFailToDisplayAd:(MAAd *)ad withError:(MAError *)error {
-    [self log:@"didFailToDisplayAd" withMAAd:ad withMAError:error];
+- (void) didFailToDisplayAd:(MAAd *)_ad withError:(MAError *)_error {
+    [self log:@"didFailToDisplayAd" withMAAd:_ad withMAError:_error];
 
     [self eventInterstitial:@"display_failed" params:@{
-        @"placement": ad.placement,
-        @"error": [self getMAErrorParams:error],
-        @"error_code": @(error.code),
-        @"ad": [self getMAAdParams:ad]
+        @"placement": _ad.placement,
+        @"error": [self getMAErrorParams:_error],
+        @"error_code": @(_error.code),
+        @"ad": [self getMAAdParams:_ad]
     }];
 
     [self setAdFreeze:NO];
@@ -231,7 +231,7 @@
     id<iOSAdvertisementCallbackInterface> callback = [[iOSAppLovinPlugin sharedInstance] getAdvertisementInterstitialCallback];
 
     if (callback != nil) {
-        [callback oniOSAdvertisementShowFailed:ad.placement withError:error.code];
+        [callback oniOSAdvertisementShowFailed:_ad.placement withError:_error.code];
     }
 
     [self loadAd];
@@ -239,33 +239,33 @@
 
 #pragma mark - MAAdRevenueDelegate
 
-- (void)didPayRevenueForAd:(MAAd *) ad {
-    [self log:@"didPayRevenueForAd" withMAAd:ad];
+- (void)didPayRevenueForAd:(MAAd *) _ad {
+    [self log:@"didPayRevenueForAd" withMAAd:_ad];
 
-    [self eventRevenue:ad];
+    [self eventRevenue:_ad];
 
     id<iOSAdvertisementCallbackInterface> callback = [[iOSAppLovinPlugin sharedInstance] getAdvertisementInterstitialCallback];
 
     if (callback != nil) {
-        [callback oniOSAdvertisementRevenuePaid:ad.placement withRevenue:ad.revenue];
+        [callback oniOSAdvertisementRevenuePaid:_ad.placement withRevenue:_ad.revenue];
     }
 }
 
 #pragma mark - MAAdExpirationDelegate
 
-- (void)didReloadExpiredAd:(MAAd *)expiredAd withNewAd:(MAAd *)newAd {
-    [self log:@"didReloadExpiredAd" withMAAd:expiredAd];
+- (void)didReloadExpiredAd:(MAAd *)_expiredAd withNewAd:(MAAd *)_newAd {
+    [self log:@"didReloadExpiredAd" withMAAd:_expiredAd];
 
     [self eventInterstitial:@"expired" params:@{
-        @"placement": expiredAd.placement,
-        @"ad": [self getMAAdParams:expiredAd],
-        @"new_ad": [self getMAAdParams:newAd]
+        @"placement": _expiredAd.placement,
+        @"ad": [self getMAAdParams:_expiredAd],
+        @"new_ad": [self getMAAdParams:_newAd]
     }];
 }
 
 #pragma mark - MAAdReviewDelegate
 
-- (void)didGenerateCreativeIdentifier:(NSString *)creativeIdentifier forAd:(MAAd *)ad {
+- (void)didGenerateCreativeIdentifier:(NSString *)_creativeIdentifier forAd:(MAAd *)_ad {
     //ToDo
 }
 

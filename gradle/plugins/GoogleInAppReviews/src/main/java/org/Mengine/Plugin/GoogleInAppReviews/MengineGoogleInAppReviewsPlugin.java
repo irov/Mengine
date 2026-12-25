@@ -34,20 +34,20 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
     private boolean m_reviewInProgress;
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
-        m_manager = ReviewManagerFactory.create(activity);
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
+        m_manager = ReviewManagerFactory.create(_activity);
         this.activateSemaphore("GoogleInAppReviewsReady");
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         m_manager = null;
         m_reviewInProgress = false;
     }
 
-    public void launchTheInAppReview(boolean eligibility) {
+    public void launchTheInAppReview(boolean _eligibility) {
         MengineUtils.performOnMainThread(() -> {
-            if (eligibility == false) {
+            if (_eligibility == false) {
                 this.requestReviewFlow(null, this::notifyReviewSuccess);
 
                 return;
@@ -61,11 +61,11 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
         });
     }
 
-    private static long getReviewThreshold(@NonNull JSONObject config, @NonNull String key, long defaultValue) {
-        Object value = config.opt(key);
+    private static long getReviewThreshold(@NonNull JSONObject _config, @NonNull String _key, long _defaultValue) {
+        Object value = _config.opt(_key);
 
         if (value == null) {
-            return defaultValue;
+            return _defaultValue;
         }
 
         if (value instanceof Integer integerValue) {
@@ -151,7 +151,7 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
         return true;
     }
 
-    private void requestReviewFlow(@Nullable BooleanSupplier canLaunch, @NonNull Runnable onSuccess) {
+    private void requestReviewFlow(@Nullable BooleanSupplier _canLaunch, @NonNull Runnable _onSuccess) {
         if (m_reviewInProgress == true) {
             return;
         }
@@ -182,14 +182,14 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
 
         m_reviewInProgress = true;
 
-        manager.requestReviewFlow().addOnCompleteListener(task -> {
+        manager.requestReviewFlow().addOnCompleteListener(_task -> {
             if (m_manager != manager) {
                 return;
             }
 
-            if (task.isSuccessful() == false) {
+            if (_task.isSuccessful() == false) {
                 m_reviewInProgress = false;
-                Exception exception = task.getException();
+                Exception exception = _task.getException();
 
                 this.logWarning("requestReviewFlow failed: %s"
                     , exception
@@ -208,35 +208,35 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
                 return;
             }
 
-            if (canLaunch != null) {
-                if (canLaunch.getAsBoolean() == false) {
+            if (_canLaunch != null) {
+                if (_canLaunch.getAsBoolean() == false) {
                     m_reviewInProgress = false;
 
                     return;
                 }
             }
 
-            ReviewInfo reviewInfo = task.getResult();
+            ReviewInfo reviewInfo = _task.getResult();
 
-            this.launchReviewFlow(activity, manager, reviewInfo, onSuccess);
+            this.launchReviewFlow(activity, manager, reviewInfo, _onSuccess);
         });
     }
 
-    private void launchReviewFlow(@NonNull MengineActivity activity, @NonNull ReviewManager manager, @NonNull ReviewInfo reviewInfo, @NonNull Runnable onSuccess) {
+    private void launchReviewFlow(@NonNull MengineActivity _activity, @NonNull ReviewManager _manager, @NonNull ReviewInfo _reviewInfo, @NonNull Runnable _onSuccess) {
         this.logInfo("launchTheInAppReview");
 
         this.buildEvent("mng_inapp_review")
             .log();
 
-        manager.launchReviewFlow(activity, reviewInfo).addOnCompleteListener(task -> {
-            if (m_manager != manager) {
+        _manager.launchReviewFlow(_activity, _reviewInfo).addOnCompleteListener(_task -> {
+            if (m_manager != _manager) {
                 return;
             }
 
             m_reviewInProgress = false;
 
-            if (task.isSuccessful() == false) {
-                Exception exception = task.getException();
+            if (_task.isSuccessful() == false) {
+                Exception exception = _task.getException();
 
                 if (exception != null) {
                     this.logWarning("launchReviewFlow error message: %s trace: %s"
@@ -261,7 +261,7 @@ public class MengineGoogleInAppReviewsPlugin extends MengineService implements M
             this.buildEvent("mng_inapp_review_success")
                 .log();
 
-            onSuccess.run();
+            _onSuccess.run();
         });
     }
 

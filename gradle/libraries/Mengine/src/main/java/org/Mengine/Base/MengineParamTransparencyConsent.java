@@ -26,8 +26,8 @@ public final class MengineParamTransparencyConsent {
 
         private final int m_index;
 
-        EConsentPurpose(int index) {
-            m_index = index;
+        EConsentPurpose(int _index) {
+            m_index = _index;
         }
     }
 
@@ -107,14 +107,14 @@ public final class MengineParamTransparencyConsent {
 
     public final String TRANSPARENCYCONSENT_USPRIVACYSTRING;
 
-    private static String readConsentString(@NonNull Map<String, ?> preferences, @NonNull String key) {
-        Object value = preferences.get(key);
+    private static String readConsentString(@NonNull Map<String, ?> _preferences, @NonNull String _key) {
+        Object value = _preferences.get(_key);
 
         return value instanceof String text ? text : "";
     }
 
-    private static int readConsentInteger(@NonNull Map<String, ?> preferences, @NonNull String key) {
-        Object value = preferences.get(key);
+    private static int readConsentInteger(@NonNull Map<String, ?> _preferences, @NonNull String _key) {
+        Object value = _preferences.get(_key);
 
         if (value == null) {
             return 0;
@@ -124,10 +124,10 @@ public final class MengineParamTransparencyConsent {
         return value instanceof Integer number ? number : -1;
     }
 
-    MengineParamTransparencyConsent(@NonNull Context context, @NonNull EConsentState state, @NonNull MengineConsentFlowUserGeography previous) {
-        m_consentState = state;
+    MengineParamTransparencyConsent(@NonNull Context _context, @NonNull EConsentState _state, @NonNull MengineConsentFlowUserGeography _previous) {
+        m_consentState = _state;
 
-        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(_context);
         Map<String, ?> preferences = defaults.getAll();
 
         Object publisherCC = preferences.get("IABTCF_PublisherCC");
@@ -162,9 +162,9 @@ public final class MengineParamTransparencyConsent {
 
         TRANSPARENCYCONSENT_USPRIVACYSTRING = MengineParamTransparencyConsent.readConsentString(preferences, "IABUSPrivacy_String");
 
-        if (state == EConsentState.NOT_REQUIRED) {
+        if (_state == EConsentState.NOT_REQUIRED) {
             m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA;
-        } else if (state == EConsentState.OBTAINED) {
+        } else if (_state == EConsentState.OBTAINED) {
             if (TRANSPARENCYCONSENT_GDPRAPPLIES == 1) {
                 m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA;
             } else if (TRANSPARENCYCONSENT_TCSTRING.isEmpty() == false) {
@@ -173,12 +173,12 @@ public final class MengineParamTransparencyConsent {
                 m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA;
             }
         } else {
-            m_userGeography = previous;
+            m_userGeography = _previous;
         }
     }
 
-    public static EConsentState getTCFConsentState(@NonNull Context context) {
-        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(context);
+    public static EConsentState getTCFConsentState(@NonNull Context _context) {
+        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(_context);
         Map<String, ?> preferences = defaults.getAll();
         String tcString = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_TCString");
         String purposes = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PurposeConsents");
@@ -248,8 +248,8 @@ public final class MengineParamTransparencyConsent {
         return TRANSPARENCYCONSENT_USPRIVACYSTRING.charAt(2) == 'Y';
     }
 
-    public boolean getPurposeConsentArgument(int index) {
-        if (index < 0 || index >= TCF_PURPOSE_COUNT) {
+    public boolean getPurposeConsentArgument(int _index) {
+        if (_index < 0 || _index >= TCF_PURPOSE_COUNT) {
             return false;
         }
 
@@ -269,23 +269,23 @@ public final class MengineParamTransparencyConsent {
             return false;
         }
 
-        if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= index) {
+        if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= _index) {
             return false;
         }
 
-        if (TRANSPARENCYCONSENT_PURPOSECONSENTS.charAt(index) != '1') {
+        if (TRANSPARENCYCONSENT_PURPOSECONSENTS.charAt(_index) != '1') {
             return false;
         }
 
         return true;
     }
 
-    public boolean getPurposeConsentArguments(List<Integer> arguments) {
-        if (arguments.isEmpty() == true) {
+    public boolean getPurposeConsentArguments(List<Integer> _arguments) {
+        if (_arguments.isEmpty() == true) {
             return false;
         }
 
-        for (Integer argument : arguments) {
+        for (Integer argument : _arguments) {
             if (this.getPurposeConsentArgument(argument) == false) {
                 return false;
             }
@@ -294,13 +294,13 @@ public final class MengineParamTransparencyConsent {
         return true;
     }
 
-    private char getConsentModeValue(@NonNull EConsentPurpose purpose) {
+    private char getConsentModeValue(@NonNull EConsentPurpose _purpose) {
         if (this.isPending() == true) {
             return '0';
         }
 
         // An absent key is equivalent to Consent Mode being unconfigured for each purpose.
-        char value = m_consentModeValues.isEmpty() ? '4' : m_consentModeValues.charAt(purpose.m_index);
+        char value = m_consentModeValues.isEmpty() ? '4' : m_consentModeValues.charAt(_purpose.m_index);
 
         if (this.isEEA() == false) {
             if (value == '3' || value == '4') {
@@ -317,8 +317,8 @@ public final class MengineParamTransparencyConsent {
         return value;
     }
 
-    public EConsentDecision getConsentDecision(@NonNull EConsentPurpose purpose) {
-        char value = this.getConsentModeValue(purpose);
+    public EConsentDecision getConsentDecision(@NonNull EConsentPurpose _purpose) {
+        char value = this.getConsentModeValue(_purpose);
 
         if (value == '1') {
             return EConsentDecision.GRANTED;
@@ -329,7 +329,7 @@ public final class MengineParamTransparencyConsent {
         }
 
         // Only advertising purposes have a TCF fallback.
-        if (value != '4' || purpose == EConsentPurpose.ANALYTICS_STORAGE) {
+        if (value != '4' || _purpose == EConsentPurpose.ANALYTICS_STORAGE) {
             return EConsentDecision.UNKNOWN;
         }
 
@@ -342,7 +342,7 @@ public final class MengineParamTransparencyConsent {
         int personalizedAdsIndex = 3;
         int adMeasurementIndex = 6;
 
-        switch (purpose) {
+        switch (_purpose) {
             case AD_STORAGE:
                 if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= deviceStorageIndex) {
                     return EConsentDecision.UNKNOWN;

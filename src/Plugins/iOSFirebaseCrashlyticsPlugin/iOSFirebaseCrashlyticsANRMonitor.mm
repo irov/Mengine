@@ -80,12 +80,12 @@
     }];
 }
 
-static void RunLoopObserverCallback(CFRunLoopObserverRef observer, CFRunLoopActivity activity, void *info) {
-    dispatch_semaphore_t semaphore = (__bridge dispatch_semaphore_t)info;
+static void RunLoopObserverCallback(CFRunLoopObserverRef _observer, CFRunLoopActivity _activity, void * _info) {
+    dispatch_semaphore_t semaphore = (__bridge dispatch_semaphore_t)_info;
     dispatch_semaphore_signal(semaphore);
 }
 
-- (void)runANRWatcher:(pthread_t)thread withName:(NSString *)name {
+- (void)runANRWatcher:(pthread_t)_thread withName:(NSString *)_name {
     if (self.m_running == NO) {
         return;
     }
@@ -115,7 +115,7 @@ static void RunLoopObserverCallback(CFRunLoopObserverRef observer, CFRunLoopActi
     m_resignActiveObserver = [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationWillResignActiveNotification
                                                                                 object:nil
                                                                                  queue:nil
-                                                                            usingBlock:^(__unused NSNotification *note) {
+                                                                            usingBlock:^(__unused NSNotification *_note) {
         if (weakSelf.m_running == NO) {
             return;
         }
@@ -127,7 +127,7 @@ static void RunLoopObserverCallback(CFRunLoopObserverRef observer, CFRunLoopActi
     m_becomeActiveObserver = [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidBecomeActiveNotification
                                                                                 object:nil
                                                                                  queue:nil
-                                                                            usingBlock:^(__unused NSNotification *note) {
+                                                                            usingBlock:^(__unused NSNotification *_note) {
         if (weakSelf.m_running == NO) {
             return;
         }
@@ -153,7 +153,7 @@ static void RunLoopObserverCallback(CFRunLoopObserverRef observer, CFRunLoopActi
                 continue;
             }
 
-            [iOSFirebaseCrashlyticsANRMonitor backtraceOfMachPort:thread withName:name];
+            [iOSFirebaseCrashlyticsANRMonitor backtraceOfMachPort:_thread withName:_name];
         }
     }];
 }
@@ -241,9 +241,9 @@ static size_t my_backtrace_from_fp( _STRUCT_ARM_THREAD_STATE64 _state, void ** _
 }
 #endif
 
-+ (BOOL)backtraceOfMachPort:(pthread_t)thread withName:(NSString *)name {
++ (BOOL)backtraceOfMachPort:(pthread_t)_thread withName:(NSString *)_name {
 #if defined(__aarch64__)
-    mach_port_t mach_port = pthread_mach_thread_np(thread);
+    mach_port_t mach_port = pthread_mach_thread_np(_thread);
 
     _STRUCT_ARM_THREAD_STATE64 state = {0};
     mach_msg_type_number_t count = ARM_THREAD_STATE64_COUNT;
@@ -258,8 +258,8 @@ static size_t my_backtrace_from_fp( _STRUCT_ARM_THREAD_STATE64 _state, void ** _
     uintptr_t stackHigh = 0;
 
     // Try to get stack bounds via pthread API
-    void * stackAddr = pthread_get_stackaddr_np(thread);
-    size_t stackSize = pthread_get_stacksize_np(thread);
+    void * stackAddr = pthread_get_stackaddr_np(_thread);
+    size_t stackSize = pthread_get_stacksize_np(_thread);
 
     if (stackAddr != NULL && stackSize > 0) {
         stackHigh = (uintptr_t)stackAddr;
@@ -289,11 +289,11 @@ static size_t my_backtrace_from_fp( _STRUCT_ARM_THREAD_STATE64 _state, void ** _
     }
     free(symbols);
 
-    IOS_LOGGER_MESSAGE(@"[ANR] detected on %@ thread: %@", name, callStackSymbols);
+    IOS_LOGGER_MESSAGE(@"[ANR] detected on %@ thread: %@", _name, callStackSymbols);
 #endif
 
     FIRExceptionModel *exceptionModel = [[FIRExceptionModel alloc] initWithName:@"ANRException"
-                                                                         reason:[NSString stringWithFormat:@"ANR detected on %@ thread", name]];
+                                                                         reason:[NSString stringWithFormat:@"ANR detected on %@ thread", _name]];
 
     NSMutableArray<FIRStackFrame *> *frames = [NSMutableArray arrayWithCapacity:countFrames];
     for (int i = 0; i < countFrames; ++i) {

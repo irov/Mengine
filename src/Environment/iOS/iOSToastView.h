@@ -9,6 +9,6 @@
     NSTimer * m_timer;
 }
 
-+ (void)showInView:(UIView * _Nonnull)view message:(NSString * _Nonnull)message;
++ (void)showInView:(UIView * _Nonnull)_view message:(NSString * _Nonnull)_message;
 
 @end

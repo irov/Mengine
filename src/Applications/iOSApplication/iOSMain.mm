@@ -2,14 +2,14 @@
 
 #import <UIKit/UIKit.h>
 
-int main(int argc, char * argv[]) {
+int main(int _argc, char * _argv[]) {
     NSLog(@"🟢 Launch Mengine application");
 
     int result;
     
     @autoreleasepool {
         @try {
-            result = UIApplicationMain(argc, argv, nil, NSStringFromClass([iOSUIApplicationDelegate class]));
+            result = UIApplicationMain(_argc, _argv, nil, NSStringFromClass([iOSUIApplicationDelegate class]));
         } @catch (NSException * ex) {
             result = EXIT_FAILURE;
             

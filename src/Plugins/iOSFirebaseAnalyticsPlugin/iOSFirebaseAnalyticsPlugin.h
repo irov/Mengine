@@ -11,7 +11,7 @@
 
 + (instancetype)sharedInstance;
 
-- (void)sendEvent:(NSString *)name parameters:(NSDictionary<NSString *, id> *)parameters;
+- (void)sendEvent:(NSString *)_name parameters:(NSDictionary<NSString *, id> *)_parameters;
 
 @property (nonatomic, assign) BOOL m_analyticsEnabled;
 

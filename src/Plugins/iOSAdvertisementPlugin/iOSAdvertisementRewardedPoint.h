@@ -8,7 +8,7 @@
 
 @interface iOSAdvertisementRewardedPoint : iOSAdvertisementBasePoint
 
-- (void)setFrequency:(iOSAdvertisementFrequency *)frequency;
+- (void)setFrequency:(iOSAdvertisementFrequency *)_frequency;
 
 - (BOOL)canOfferAd;
 - (BOOL)canYouShowAd;

@@ -6,7 +6,7 @@
 
 + (instancetype)sharedInstance;
 
-- (BOOL)hasRemoteConfig:(NSString *)key;
-- (NSDictionary *)getRemoteConfigValue:(NSString *)key;
+- (BOOL)hasRemoteConfig:(NSString *)_key;
+- (NSDictionary *)getRemoteConfigValue:(NSString *)_key;
 
 @end

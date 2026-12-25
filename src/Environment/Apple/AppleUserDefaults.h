@@ -4,18 +4,18 @@
 
 @interface AppleUserDefaults : NSObject
 
-+ (BOOL)setStringForKey:(NSString *)key value:(NSString *)value;
-+ (NSString *)getStringForKey:(NSString *)key defaultValue:(NSString *)defaultValue;
++ (BOOL)setStringForKey:(NSString *)_key value:(NSString *)_value;
++ (NSString *)getStringForKey:(NSString *)_key defaultValue:(NSString *)_defaultValue;
 
-+ (BOOL)setBooleanForKey:(NSString *)key value:(BOOL)value;
-+ (BOOL)getBooleanForKey:(NSString *)key defaultValue:(BOOL)defaultValue;
++ (BOOL)setBooleanForKey:(NSString *)_key value:(BOOL)_value;
++ (BOOL)getBooleanForKey:(NSString *)_key defaultValue:(BOOL)_defaultValue;
 
-+ (BOOL)setIntegerForKey:(NSString *)key value:(NSInteger)value;
-+ (NSInteger)getIntegerForKey:(NSString *)key defaultValue:(NSInteger)defaultValue;
-+ (BOOL)addIntegerForKey:(NSString *)key value:(NSInteger)value;
++ (BOOL)setIntegerForKey:(NSString *)_key value:(NSInteger)_value;
++ (NSInteger)getIntegerForKey:(NSString *)_key defaultValue:(NSInteger)_defaultValue;
++ (BOOL)addIntegerForKey:(NSString *)_key value:(NSInteger)_value;
 
-+ (BOOL)hasKey:(NSString *)key;
-+ (BOOL)removeKey:(NSString *)key;
++ (BOOL)hasKey:(NSString *)_key;
++ (BOOL)removeKey:(NSString *)_key;
 
 + (BOOL)clear;
 

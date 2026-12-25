@@ -10,16 +10,16 @@ static constexpr CGFloat TOAST_PADDING_Y = 12.0;
 static constexpr CGFloat TOAST_MAX_WIDTH = 360.0;
 
 @interface iOSToastView ()
-- (void)showMessage_:(NSString *)message;
-- (void)dismiss_;
-- (void)applicationDidEnterBackground_:(NSNotification *)notification;
+- (void)showMessage:(NSString *)_message;
+- (void)dismiss;
+- (void)applicationDidEnterBackground:(NSNotification *)_notification;
 @end
 
 @implementation iOSToastView
 
-+ (void)showInView:(UIView *)view message:(NSString *)message {
++ (void)showInView:(UIView *)_view message:(NSString *)_message {
     iOSToastView * toast = nil;
-    for (UIView * child in view.subviews) {
+    for (UIView * child in _view.subviews) {
         if ([child isKindOfClass:[iOSToastView class]] == YES) {
             toast = (iOSToastView *)child;
             break;
@@ -27,16 +27,16 @@ static constexpr CGFloat TOAST_MAX_WIDTH = 360.0;
     }
 
     if (toast == nil) {
-        toast = [[iOSToastView alloc] initWithFrame:view.bounds];
-        [view addSubview:toast];
+        toast = [[iOSToastView alloc] initWithFrame:_view.bounds];
+        [_view addSubview:toast];
     }
 
-    [view bringSubviewToFront:toast];
-    [toast showMessage_:message];
+    [_view bringSubviewToFront:toast];
+    [toast showMessage:_message];
 }
 
-- (instancetype)initWithFrame:(CGRect)frame {
-    self = [super initWithFrame:frame];
+- (instancetype)initWithFrame:(CGRect)_frame {
+    self = [super initWithFrame:_frame];
     if (self == nil) {
         return nil;
     }
@@ -59,7 +59,7 @@ static constexpr CGFloat TOAST_MAX_WIDTH = 360.0;
     [m_panel addSubview:m_label];
 
     NSNotificationCenter * notifications = [NSNotificationCenter defaultCenter];
-    [notifications addObserver:self selector:@selector(applicationDidEnterBackground_:) name:UIApplicationDidEnterBackgroundNotification object:nil];
+    [notifications addObserver:self selector:@selector(applicationDidEnterBackground:) name:UIApplicationDidEnterBackgroundNotification object:nil];
 
     return self;
 }
@@ -85,9 +85,9 @@ static constexpr CGFloat TOAST_MAX_WIDTH = 360.0;
     m_label.frame = CGRectMake(TOAST_PADDING_X, TOAST_PADDING_Y, MAX(0.0, panelWidth - TOAST_PADDING_X * 2.0), textSize.height);
 }
 
-- (void)showMessage_:(NSString *)message {
+- (void)showMessage:(NSString *)_message {
     [m_timer invalidate];
-    m_label.text = message;
+    m_label.text = _message;
     [self setNeedsLayout];
     [self layoutIfNeeded];
 
@@ -97,28 +97,28 @@ static constexpr CGFloat TOAST_MAX_WIDTH = 360.0;
     } completion:nil];
 
     __weak iOSToastView * weakSelf = self;
-    m_timer = [NSTimer scheduledTimerWithTimeInterval:TOAST_DURATION repeats:NO block:^(NSTimer * timer) {
-        (void)timer;
-        [weakSelf dismiss_];
+    m_timer = [NSTimer scheduledTimerWithTimeInterval:TOAST_DURATION repeats:NO block:^(NSTimer * _timer) {
+        (void)_timer;
+        [weakSelf dismiss];
     }];
-    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, message);
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, _message);
 }
 
-- (void)dismiss_ {
+- (void)dismiss {
     [m_timer invalidate];
     m_timer = nil;
     UIViewAnimationOptions options = UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction | UIViewAnimationOptionCurveEaseIn;
     [UIView animateWithDuration:TOAST_FADE_OUT delay:0.0 options:options animations:^{
         self.alpha = 0.0;
-    } completion:^(BOOL finished) {
-        if (finished == YES && self.alpha == 0.0) {
+    } completion:^(BOOL _finished) {
+        if (_finished == YES && self.alpha == 0.0) {
             [self removeFromSuperview];
         }
     }];
 }
 
-- (void)applicationDidEnterBackground_:(NSNotification *)notification {
-    (void)notification;
+- (void)applicationDidEnterBackground:(NSNotification *)_notification {
+    (void)_notification;
     [m_timer invalidate];
     m_timer = nil;
     [self removeFromSuperview];

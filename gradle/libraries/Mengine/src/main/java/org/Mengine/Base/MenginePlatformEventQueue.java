@@ -84,9 +84,9 @@ public class MenginePlatformEventQueue {
     private static volatile boolean m_quitEventQueued;
     private static volatile boolean m_closed;
 
-    protected static boolean pushEvent(PlatformEvent event) {
+    protected static boolean pushEvent(PlatformEvent _event) {
         if (BuildConfig.DEBUG == true) {
-            MengineLog.logInfo(TAG, "platform event pushed: %s", event);
+            MengineLog.logInfo(TAG, "platform event pushed: %s", _event);
         }
 
         synchronized (m_syncEvents) {
@@ -94,7 +94,7 @@ public class MenginePlatformEventQueue {
                 return false;
             }
 
-            m_events.add(event);
+            m_events.add(_event);
         }
 
         return true;
@@ -133,15 +133,15 @@ public class MenginePlatformEventQueue {
         }
     }
 
-    public static void pushPauseEvent(float x, float y) {
+    public static void pushPauseEvent(float _x, float _y) {
         MengineNative.AndroidPlatform_lockActivity();
-        MenginePlatformEventQueue.pushEvent(new PauseEvent(x, y));
+        MenginePlatformEventQueue.pushEvent(new PauseEvent(_x, _y));
         MengineNative.AndroidPlatform_unlockActivity();
     }
 
-    public static void pushResumeEvent(float x, float y) {
+    public static void pushResumeEvent(float _x, float _y) {
         MengineNative.AndroidPlatform_lockActivity();
-        MenginePlatformEventQueue.pushEvent(new ResumeEvent(x, y));
+        MenginePlatformEventQueue.pushEvent(new ResumeEvent(_x, _y));
         MengineNative.AndroidPlatform_unlockActivity();
     }
 
@@ -169,24 +169,24 @@ public class MenginePlatformEventQueue {
         MengineNative.AndroidPlatform_unlockActivity();
     }
 
-    public static boolean pushFreezeEvent(int flags, @Nullable Consumer<Boolean> completion) {
-        if (MenginePlatformEventQueue.pushEvent(new FreezeEvent(flags, completion)) == false) {
+    public static boolean pushFreezeEvent(int _flags, @Nullable Consumer<Boolean> _completion) {
+        if (MenginePlatformEventQueue.pushEvent(new FreezeEvent(_flags, _completion)) == false) {
             return false;
         }
 
         return true;
     }
 
-    public static void pushUnfreezeEvent(int flags) {
-        MenginePlatformEventQueue.pushEvent(new UnfreezeEvent(flags));
+    public static void pushUnfreezeEvent(int _flags) {
+        MenginePlatformEventQueue.pushEvent(new UnfreezeEvent(_flags));
     }
 
     public static void pushClipboardChangedEvent() {
         MenginePlatformEventQueue.pushEvent(new ClipboardChangedEvent());
     }
 
-    public static void pushWindowFocusChangedEvent(boolean focus) {
-        MenginePlatformEventQueue.pushEvent(new WindowFocusChangedEvent(focus));
+    public static void pushWindowFocusChangedEvent(boolean _focus) {
+        MenginePlatformEventQueue.pushEvent(new WindowFocusChangedEvent(_focus));
     }
 
     public static void pushQuitEvent() {
@@ -201,20 +201,20 @@ public class MenginePlatformEventQueue {
         MenginePlatformEventQueue.pushEvent(new LowMemoryEvent());
     }
 
-    public static void pushTrimMemoryEvent(int level) {
-        MenginePlatformEventQueue.pushEvent(new TrimMemoryEvent(level));
+    public static void pushTrimMemoryEvent(int _level) {
+        MenginePlatformEventQueue.pushEvent(new TrimMemoryEvent(_level));
     }
 
-    public static void pushChangeLocaleEvent(String locale) {
-        MenginePlatformEventQueue.pushEvent(new ChangeLocaleEvent(locale));
+    public static void pushChangeLocaleEvent(String _locale) {
+        MenginePlatformEventQueue.pushEvent(new ChangeLocaleEvent(_locale));
     }
 
-    private static boolean meaningfulIntent(@NonNull Intent intent, @NonNull Map<String, Object> extras) {
-        String action = intent.getAction();
-        String data = intent.getDataString();
-        String type = intent.getType();
+    private static boolean meaningfulIntent(@NonNull Intent _intent, @NonNull Map<String, Object> _extras) {
+        String action = _intent.getAction();
+        String data = _intent.getDataString();
+        String type = _intent.getType();
 
-        if (extras.isEmpty() == false) {
+        if (_extras.isEmpty() == false) {
             return true;
         }
 
@@ -235,18 +235,18 @@ public class MenginePlatformEventQueue {
         return false;
     }
 
-    public static void pushIntentStartEvent(@NonNull Intent intent) {
-        Bundle bundle = intent.getExtras();
+    public static void pushIntentStartEvent(@NonNull Intent _intent) {
+        Bundle bundle = _intent.getExtras();
         Map<String, Object> extras = MengineUtils.bundleToMap(bundle);
-        boolean meaningfulIntentStart = MenginePlatformEventQueue.meaningfulIntent(intent, extras);
+        boolean meaningfulIntentStart = MenginePlatformEventQueue.meaningfulIntent(_intent, extras);
 
         if (meaningfulIntentStart == false) {
             return;
         }
 
-        String action = intent.getAction();
-        String data = intent.getDataString();
-        String type = intent.getType();
+        String action = _intent.getAction();
+        String data = _intent.getDataString();
+        String type = _intent.getType();
 
         if (action == null) {
             action = "";
@@ -260,23 +260,23 @@ public class MenginePlatformEventQueue {
             type = "";
         }
 
-        int flags = intent.getFlags();
+        int flags = _intent.getFlags();
 
         MenginePlatformEventQueue.pushEvent(new IntentStartEvent(action, data, type, flags, extras));
     }
 
-    public static void pushIntentNewEvent(@NonNull Intent intent) {
-        Bundle bundle = intent.getExtras();
+    public static void pushIntentNewEvent(@NonNull Intent _intent) {
+        Bundle bundle = _intent.getExtras();
         Map<String, Object> extras = MengineUtils.bundleToMap(bundle);
-        boolean meaningfulIntentNew = MenginePlatformEventQueue.meaningfulIntent(intent, extras);
+        boolean meaningfulIntentNew = MenginePlatformEventQueue.meaningfulIntent(_intent, extras);
 
         if (meaningfulIntentNew == false) {
             return;
         }
 
-        String action = intent.getAction();
-        String data = intent.getDataString();
-        String type = intent.getType();
+        String action = _intent.getAction();
+        String data = _intent.getDataString();
+        String type = _intent.getType();
 
         if (action == null) {
             action = "";
@@ -290,14 +290,14 @@ public class MenginePlatformEventQueue {
             type = "";
         }
 
-        int flags = intent.getFlags();
+        int flags = _intent.getFlags();
 
         MenginePlatformEventQueue.pushEvent(new IntentNewEvent(action, data, type, flags, extras));
     }
 
-    public static void pushSurfaceCreatedEvent(Surface surface) {
+    public static void pushSurfaceCreatedEvent(Surface _surface) {
         MengineNative.AndroidPlatform_lockActivity();
-        MenginePlatformEventQueue.pushEvent(new SurfaceCreateEvent(surface));
+        MenginePlatformEventQueue.pushEvent(new SurfaceCreateEvent(_surface));
         MengineNative.AndroidPlatform_unlockActivity();
     }
 
@@ -316,18 +316,18 @@ public class MenginePlatformEventQueue {
         return released;
     }
 
-    public static void pushSurfaceChangedEvent(Surface surface, int surfaceWidth, int surfaceHeight, int deviceWidth, int deviceHeight, float rate) {
+    public static void pushSurfaceChangedEvent(Surface _surface, int _surfaceWidth, int _surfaceHeight, int _deviceWidth, int _deviceHeight, float _rate) {
         MengineNative.AndroidPlatform_lockActivity();
-        MenginePlatformEventQueue.pushEvent(new SurfaceChangedEvent(surface, surfaceWidth, surfaceHeight, deviceWidth, deviceHeight, rate));
+        MenginePlatformEventQueue.pushEvent(new SurfaceChangedEvent(_surface, _surfaceWidth, _surfaceHeight, _deviceWidth, _deviceHeight, _rate));
         MengineNative.AndroidPlatform_unlockActivity();
     }
 
-    public static void pushWindowInsetsEvent(Rect safeArea, Rect displayCutout) {
-        MenginePlatformEventQueue.pushEvent(new WindowInsetsEvent(safeArea, displayCutout));
+    public static void pushWindowInsetsEvent(Rect _safeArea, Rect _displayCutout) {
+        MenginePlatformEventQueue.pushEvent(new WindowInsetsEvent(_safeArea, _displayCutout));
     }
 
-    private static void releaseSurface(@NonNull SurfaceDestroyEvent event) {
-        CountDownLatch released = event.released();
+    private static void releaseSurface(@NonNull SurfaceDestroyEvent _event) {
+        CountDownLatch released = _event.released();
 
         if (released.getCount() == 0) {
             return;
@@ -337,7 +337,7 @@ public class MenginePlatformEventQueue {
         released.countDown();
     }
 
-    public static boolean processEvents(@NonNull MengineApplication application) {
+    public static boolean processEvents(@NonNull MengineApplication _application) {
         synchronized (m_syncEvents) {
             if (m_closed == true) {
                 return true;
@@ -359,7 +359,7 @@ public class MenginePlatformEventQueue {
                 continue;
             }
 
-            if (application.isQuitRequested() == true
+            if (_application.isQuitRequested() == true
                 && (event instanceof QuitEvent) == false
                 && (event instanceof SurfaceDestroyEvent) == false) {
                 m_eventsAux.remove(0);
@@ -391,7 +391,7 @@ public class MenginePlatformEventQueue {
                 }
             }
 
-            application.setState("event.call", eventName);
+            _application.setState("event.call", eventName);
 
             m_eventsAux.remove(0);
 

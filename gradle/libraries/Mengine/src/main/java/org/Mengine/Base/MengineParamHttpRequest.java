@@ -3,13 +3,13 @@ package org.Mengine.Base;
 import java.util.List;
 
 public class MengineParamHttpRequest {
-    public MengineParamHttpRequest(int requestId, String url, String proxy, List<String> headers, String cookies, int timeout) {
-        this.HTTP_REQUEST_ID = requestId;
-        this.HTTP_URL = url;
-        this.HTTP_PROXY = proxy;
-        this.HTTP_HEADERS = headers;
-        this.HTTP_COOKIES = cookies;
-        this.HTTP_TIMEOUT = timeout;
+    public MengineParamHttpRequest(int _requestId, String _url, String _proxy, List<String> _headers, String _cookies, int _timeout) {
+        this.HTTP_REQUEST_ID = _requestId;
+        this.HTTP_URL = _url;
+        this.HTTP_PROXY = _proxy;
+        this.HTTP_HEADERS = _headers;
+        this.HTTP_COOKIES = _cookies;
+        this.HTTP_TIMEOUT = _timeout;
     }
 
     public final int HTTP_REQUEST_ID;

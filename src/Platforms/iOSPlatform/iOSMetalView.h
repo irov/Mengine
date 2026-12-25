@@ -10,7 +10,7 @@
 
 @interface iOSMetalView : UIView
 
-- (instancetype)initWithFrame:(CGRect)frame device:(id<MTLDevice>)device;
+- (instancetype)initWithFrame:(CGRect)_frame device:(id<MTLDevice>)_metalDevice;
 
 
 - (NSInteger)drawableWidth;

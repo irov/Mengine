@@ -4,6 +4,6 @@
 
 @interface AppleISO8601Date : NSObject
 
-+ (NSTimeInterval)NSTimeIntervalFromISO8601Duration:(NSString *)date;
++ (NSTimeInterval)NSTimeIntervalFromISO8601Duration:(NSString *)_date;
 
 @end

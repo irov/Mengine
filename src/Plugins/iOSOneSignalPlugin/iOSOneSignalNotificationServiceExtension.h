@@ -6,7 +6,7 @@
 
 @interface iOSOneSignalNotificationServiceExtension : UNNotificationServiceExtension
 
-@property (nonatomic, strong) void (^contentHandler)(UNNotificationContent *contentToDeliver);
+@property (nonatomic, strong) void (^contentHandler)(UNNotificationContent *_contentToDeliver);
 @property (nonatomic, strong) UNNotificationRequest *receivedRequest;
 @property (nonatomic, strong) UNMutableNotificationContent *bestAttemptContent;
 

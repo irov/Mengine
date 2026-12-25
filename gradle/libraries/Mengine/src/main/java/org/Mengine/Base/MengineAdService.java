@@ -50,8 +50,8 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     protected boolean m_optionNoAds = false;
     protected boolean m_noAds = false;
 
-    public void setAdProvider(MengineAdProviderInterface adProvider) {
-        m_adProvider = adProvider;
+    public void setAdProvider(MengineAdProviderInterface _adProvider) {
+        m_adProvider = _adProvider;
     }
 
     public MengineAdProviderInterface getAdProvider() {
@@ -63,32 +63,32 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         m_optionNoAds = this.hasOption("ad.no_ads");
 
         m_noAds = MengineFragmentInAppPurchase.INSTANCE.isOwnedInAppProduct(INAPPURCHASE_DISABLE_ADS);
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         if (this.hasAppOpen() == true) {
             ProcessLifecycleOwner.get().getLifecycle().addObserver(this);
         }
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         if (this.hasAppOpen() == true) {
             ProcessLifecycleOwner.get().getLifecycle().removeObserver(this);
         }
     }
 
-    public void readyAdProvider(boolean successful) {
-        this.activateSemaphore("AdServiceReady", successful);
+    public void readyAdProvider(boolean _successful) {
+        this.activateSemaphore("AdServiceReady", _successful);
     }
 
-    private void setupAdBasePointAttemts(MengineAdPointBase adPoint) {
-        String adPointName = adPoint.getName();
+    private void setupAdBasePointAttemts(MengineAdPointBase _adPoint) {
+        String adPointName = _adPoint.getName();
 
         if (m_adAttempts.containsKey(adPointName) == false) {
             MengineAdAttempts newAttempts = new MengineAdAttempts();
@@ -98,22 +98,22 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
 
         MengineAdAttempts attempts = m_adAttempts.get(adPointName);
 
-        adPoint.setAttempts(attempts);
+        _adPoint.setAttempts(attempts);
     }
 
-    private void setupAdBasePointCooldown(MengineAdPointBase adPoint) {
-        String cooldownGroupName = adPoint.getCooldownGroupName();
+    private void setupAdBasePointCooldown(MengineAdPointBase _adPoint) {
+        String cooldownGroupName = _adPoint.getCooldownGroupName();
         String cooldownKey = null;
 
         if (cooldownGroupName != null) {
             cooldownKey = COOLDOWN_GROUP_PREFIX + cooldownGroupName;
-        } else if (adPoint instanceof MengineAdPointInterstitial) {
-            cooldownKey = COOLDOWN_INTERSTITIAL_PREFIX + adPoint.getName();
+        } else if (_adPoint instanceof MengineAdPointInterstitial) {
+            cooldownKey = COOLDOWN_INTERSTITIAL_PREFIX + _adPoint.getName();
         }
 
         if (cooldownKey == null) {
             MengineAdCooldown cooldown = new MengineAdCooldown();
-            adPoint.setCooldown(cooldown);
+            _adPoint.setCooldown(cooldown);
 
             return;
         }
@@ -126,68 +126,68 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             m_adCooldowns.put(cooldownKey, cooldown);
         }
 
-        adPoint.setCooldown(cooldown);
+        _adPoint.setCooldown(cooldown);
     }
 
-    public MengineAdPointInterstitial getAdInterstitialPoint(String adPointName) {
+    public MengineAdPointInterstitial getAdInterstitialPoint(String _adPointName) {
         synchronized (m_syncronizationAdPoints) {
-            return m_adInterstitialPoints.getOrDefault(adPointName, null);
+            return m_adInterstitialPoints.getOrDefault(_adPointName, null);
         }
     }
 
-    public MengineAdPointRewarded getAdRewardedPoint(String adPointName) {
+    public MengineAdPointRewarded getAdRewardedPoint(String _adPointName) {
         synchronized (m_syncronizationAdPoints) {
-            return m_adRewardedPoints.getOrDefault(adPointName, null);
+            return m_adRewardedPoints.getOrDefault(_adPointName, null);
         }
     }
 
-    public MengineAdPointAppOpen getAdAppOpenPoint(String adPointName) {
+    public MengineAdPointAppOpen getAdAppOpenPoint(String _adPointName) {
         synchronized (m_syncronizationAdPoints) {
-            return m_adAppOpenPoints.getOrDefault(adPointName, null);
+            return m_adAppOpenPoints.getOrDefault(_adPointName, null);
         }
     }
 
-    public void forEachAdInterstitialPoint(@NonNull Consumer<? super MengineAdPointInterstitial> consumer) {
+    public void forEachAdInterstitialPoint(@NonNull Consumer<? super MengineAdPointInterstitial> _consumer) {
         synchronized (m_syncronizationAdPoints) {
             for (MengineAdPointInterstitial point : m_adInterstitialPoints.values()) {
-                consumer.accept(point);
+                _consumer.accept(point);
             }
         }
     }
 
-    public void forEachAdRewardedPoint(@NonNull Consumer<? super MengineAdPointRewarded> consumer) {
+    public void forEachAdRewardedPoint(@NonNull Consumer<? super MengineAdPointRewarded> _consumer) {
         synchronized (m_syncronizationAdPoints) {
             for (MengineAdPointRewarded point : m_adRewardedPoints.values()) {
-                consumer.accept(point);
+                _consumer.accept(point);
             }
         }
     }
 
-    public void forEachAdAppOpenPoint(@NonNull Consumer<? super MengineAdPointAppOpen> consumer) {
+    public void forEachAdAppOpenPoint(@NonNull Consumer<? super MengineAdPointAppOpen> _consumer) {
         synchronized (m_syncronizationAdPoints) {
             for (MengineAdPointAppOpen point : m_adAppOpenPoints.values()) {
-                consumer.accept(point);
+                _consumer.accept(point);
             }
         }
     }
 
-    private void parseAdInterstitialPoint(String adPointName, JSONObject adPointConfig) {
-        if (m_adInterstitialPoints.containsKey(adPointName) == true) {
-            this.logError("ad interstitial point '%s' already exists", adPointName);
+    private void parseAdInterstitialPoint(String _adPointName, JSONObject _adPointConfig) {
+        if (m_adInterstitialPoints.containsKey(_adPointName) == true) {
+            this.logError("ad interstitial point '%s' already exists", _adPointName);
 
             return;
         }
 
-        MengineAdPointInterstitial adPoint = new MengineAdPointInterstitial(adPointName, adPointConfig);
+        MengineAdPointInterstitial adPoint = new MengineAdPointInterstitial(_adPointName, _adPointConfig);
 
         this.setupAdBasePointCooldown(adPoint);
         this.setupAdBasePointAttemts(adPoint);
 
-        m_adInterstitialPoints.put(adPointName, adPoint);
+        m_adInterstitialPoints.put(_adPointName, adPoint);
     }
 
-    private void setupAdRewardedPointFrequency_(MengineAdPointRewarded adPoint) {
-        String adPointName = adPoint.getName();
+    private void setupAdRewardedPointFrequency(MengineAdPointRewarded _adPoint) {
+        String adPointName = _adPoint.getName();
         MengineAdFrequency frequency = m_adRewardedFrequencies.get(adPointName);
 
         if (frequency == null) {
@@ -196,42 +196,42 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             m_adRewardedFrequencies.put(adPointName, frequency);
         }
 
-        adPoint.setFrequency(frequency);
+        _adPoint.setFrequency(frequency);
     }
 
-    private void parseAdRewardedPoint(String adPointName, JSONObject adPointConfig) {
-        if (m_adRewardedPoints.containsKey(adPointName) == true) {
-            this.logError("ad rewarded point '%s' already exists", adPointName);
+    private void parseAdRewardedPoint(String _adPointName, JSONObject _adPointConfig) {
+        if (m_adRewardedPoints.containsKey(_adPointName) == true) {
+            this.logError("ad rewarded point '%s' already exists", _adPointName);
 
             return;
         }
 
-        MengineAdPointRewarded adPoint = new MengineAdPointRewarded(adPointName, adPointConfig);
+        MengineAdPointRewarded adPoint = new MengineAdPointRewarded(_adPointName, _adPointConfig);
 
         this.setupAdBasePointCooldown(adPoint);
         this.setupAdBasePointAttemts(adPoint);
-        this.setupAdRewardedPointFrequency_(adPoint);
+        this.setupAdRewardedPointFrequency(adPoint);
 
-        m_adRewardedPoints.put(adPointName, adPoint);
+        m_adRewardedPoints.put(_adPointName, adPoint);
     }
 
-    private void parseAdAppOpenPoint(String adPointName, JSONObject adPointConfig) {
-        if (m_adAppOpenPoints.containsKey(adPointName) == true) {
-            this.logError("ad appopen point '%s' already exists", adPointName);
+    private void parseAdAppOpenPoint(String _adPointName, JSONObject _adPointConfig) {
+        if (m_adAppOpenPoints.containsKey(_adPointName) == true) {
+            this.logError("ad appopen point '%s' already exists", _adPointName);
 
             return;
         }
 
-        MengineAdPointAppOpen adPoint = new MengineAdPointAppOpen(adPointName, adPointConfig);
+        MengineAdPointAppOpen adPoint = new MengineAdPointAppOpen(_adPointName, _adPointConfig);
 
         this.setupAdBasePointCooldown(adPoint);
         this.setupAdBasePointAttemts(adPoint);
 
-        m_adAppOpenPoints.put(adPointName, adPoint);
+        m_adAppOpenPoints.put(_adPointName, adPoint);
     }
 
     @Override
-    public void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> remoteConfig, @NonNull Map<String, Integer> ids) {
+    public void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _remoteConfig, @NonNull Map<String, Integer> _ids) {
         synchronized (m_syncronizationAdPoints) {
             m_adInterstitialPoints.clear();
             m_adRewardedPoints.clear();
@@ -241,7 +241,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             String ad_rewarded_prefix = "ad_rewarded_";
             String ad_appopen_prefix = "ad_appopen_";
 
-            for (Map.Entry<String, JSONObject> entry : remoteConfig.entrySet()) {
+            for (Map.Entry<String, JSONObject> entry : _remoteConfig.entrySet()) {
                 String key = entry.getKey();
                 JSONObject adPointConfig = entry.getValue();
 
@@ -263,7 +263,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public MengineBundle onSave(@NonNull MengineApplication application) {
+    public MengineBundle onSave(@NonNull MengineApplication _application) {
         MengineBundle bundle = new MengineBundle();
 
         bundle.putInt("version", SAVE_VERSION);
@@ -275,7 +275,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
                 String attemptsPointName = entry.getKey();
                 MengineAdAttempts attempts = entry.getValue();
 
-                MengineBundle attemptsPointBundle = attempts.onSave(application);
+                MengineBundle attemptsPointBundle = attempts.onSave(_application);
 
                 attemptsBundle.putBundle(attemptsPointName, attemptsPointBundle);
             }
@@ -287,7 +287,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             for (Map.Entry<String, MengineAdCooldown> entry : m_adCooldowns.entrySet()) {
                 String key = entry.getKey();
                 MengineAdCooldown cooldown = entry.getValue();
-                MengineBundle cooldownBundle = cooldown.onSave(application);
+                MengineBundle cooldownBundle = cooldown.onSave(_application);
 
                 cooldownsBundle.putBundle(key, cooldownBundle);
             }
@@ -300,7 +300,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
                 String adPointName = entry.getKey();
                 MengineAdFrequency frequency = entry.getValue();
 
-                MengineBundle frequencyBundle = frequency.onSave(application);
+                MengineBundle frequencyBundle = frequency.onSave(_application);
 
                 rewardedFrequenciesBundle.putBundle(adPointName, frequencyBundle);
             }
@@ -312,11 +312,11 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
-        int version = bundle.getInt("version", 0);
+    public void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
+        int version = _bundle.getInt("version", 0);
 
         synchronized (m_syncronizationAdPoints) {
-            MengineBundle attemptsBundle = bundle.getBundle("attempts");
+            MengineBundle attemptsBundle = _bundle.getBundle("attempts");
 
             if (attemptsBundle != null) {
                 for (String key : attemptsBundle.keys()) {
@@ -325,14 +325,14 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
                     MengineBundle attemptsPointBundle = attemptsBundle.getBundle(key);
 
                     if (attemptsPointBundle != null) {
-                        attempts.onLoad(application, attemptsPointBundle);
+                        attempts.onLoad(_application, attemptsPointBundle);
                     }
 
                     m_adAttempts.put(key, attempts);
                 }
             }
 
-            MengineBundle cooldownsBundle = bundle.getBundle("cooldowns");
+            MengineBundle cooldownsBundle = _bundle.getBundle("cooldowns");
 
             if (cooldownsBundle != null) {
                 for (String key : cooldownsBundle.keys()) {
@@ -343,13 +343,13 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
                     }
 
                     MengineAdCooldown cooldown = new MengineAdCooldown();
-                    cooldown.onLoad(application, cooldownBundle);
+                    cooldown.onLoad(_application, cooldownBundle);
 
                     m_adCooldowns.put(key, cooldown);
                 }
             }
 
-            MengineBundle rewardedFrequenciesBundle = bundle.getBundle("rewarded_frequencies");
+            MengineBundle rewardedFrequenciesBundle = _bundle.getBundle("rewarded_frequencies");
 
             if (rewardedFrequenciesBundle != null) {
                 for (String key : rewardedFrequenciesBundle.keys()) {
@@ -358,7 +358,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
                     MengineBundle frequencyBundle = rewardedFrequenciesBundle.getBundle(key);
 
                     if (frequencyBundle != null) {
-                        frequency.onLoad(application, frequencyBundle);
+                        frequency.onLoad(_application, frequencyBundle);
                     }
 
                     m_adRewardedFrequencies.put(key, frequency);
@@ -368,7 +368,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public void onStart(@NonNull LifecycleOwner owner) {
+    public void onStart(@NonNull LifecycleOwner _owner) {
         if (m_timestampStop == -1) {
             return;
         }
@@ -393,16 +393,16 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public void onStop(@NonNull LifecycleOwner owner) {
+    public void onStop(@NonNull LifecycleOwner _owner) {
         m_timestampStop = MengineUtils.getTimestamp();
     }
 
-    public void setNoAds(boolean noAds) {
-        if (m_noAds == noAds) {
+    public void setNoAds(boolean _noAds) {
+        if (m_noAds == _noAds) {
             return;
         }
 
-        m_noAds = noAds;
+        m_noAds = _noAds;
 
         if (m_noAds == true) {
             if (m_adProvider != null) {
@@ -620,7 +620,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public boolean canYouShowInterstitial(String placement) {
+    public boolean canYouShowInterstitial(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -637,10 +637,10 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointInterstitial adPoint = this.getAdInterstitialPoint(placement);
+        MengineAdPointInterstitial adPoint = this.getAdInterstitialPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad interstitial point '%s' not found", placement);
+            this.logError("ad interstitial point '%s' not found", _placement);
 
             return false;
         }
@@ -648,24 +648,24 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         MengineApplication application = MengineApplication.INSTANCE;
 
         if (adPoint.canYouShowAd(application) == false) {
-            this.logInfo("ad interstitial point '%s' can't show ad", placement);
+            this.logInfo("ad interstitial point '%s' can't show ad", _placement);
 
             return false;
         }
 
-        if (m_adProvider.canYouShowInterstitial(placement) == false) {
-            this.logInfo("ad provider can't show interstitial ad for placement '%s'", placement);
+        if (m_adProvider.canYouShowInterstitial(_placement) == false) {
+            this.logInfo("ad provider can't show interstitial ad for placement '%s'", _placement);
 
             return false;
         }
 
-        this.logInfo("can show interstitial ad for placement '%s'", placement);
+        this.logInfo("can show interstitial ad for placement '%s'", _placement);
 
         return true;
     }
 
     @Override
-    public boolean showInterstitial(String placement) {
+    public boolean showInterstitial(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -680,16 +680,16 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointInterstitial adPoint = this.getAdInterstitialPoint(placement);
+        MengineAdPointInterstitial adPoint = this.getAdInterstitialPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad interstitial point '%s' not found", placement);
+            this.logError("ad interstitial point '%s' not found", _placement);
 
             return false;
         }
 
-        if (m_adProvider.showInterstitial(placement) == false) {
-            this.logInfo("ad provider can't show interstitial ad for placement '%s'", placement);
+        if (m_adProvider.showInterstitial(_placement) == false) {
+            this.logInfo("ad provider can't show interstitial ad for placement '%s'", _placement);
 
             return false;
         }
@@ -697,7 +697,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         m_lastShowInterstitial = MengineUtils.getTimestamp();
         m_countShowInterstitial += 1;
 
-        this.logInfo("show interstitial ad for placement '%s'", placement);
+        this.logInfo("show interstitial ad for placement '%s'", _placement);
 
         adPoint.showAd();
 
@@ -728,7 +728,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public boolean canOfferRewarded(String placement) {
+    public boolean canOfferRewarded(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -737,10 +737,10 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(placement);
+        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad rewarded point '%s' not found", placement);
+            this.logError("ad rewarded point '%s' not found", _placement);
 
             return false;
         }
@@ -748,24 +748,24 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         MengineApplication application = MengineApplication.INSTANCE;
 
         if (adPoint.canOfferAd(application) == false) {
-            this.logInfo("ad rewarded point '%s' can't offer ad", placement);
+            this.logInfo("ad rewarded point '%s' can't offer ad", _placement);
 
             return false;
         }
 
-        if (m_adProvider.canOfferRewarded(placement) == false) {
-            this.logInfo("ad provider can't offer rewarded ad for placement '%s'", placement);
+        if (m_adProvider.canOfferRewarded(_placement) == false) {
+            this.logInfo("ad provider can't offer rewarded ad for placement '%s'", _placement);
 
             return false;
         }
 
-        this.logInfo("can offer rewarded ad for placement '%s'", placement);
+        this.logInfo("can offer rewarded ad for placement '%s'", _placement);
 
         return true;
     }
 
     @Override
-    public boolean canYouShowRewarded(String placement) {
+    public boolean canYouShowRewarded(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -774,10 +774,10 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(placement);
+        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad rewarded point '%s' not found", placement);
+            this.logError("ad rewarded point '%s' not found", _placement);
 
             return false;
         }
@@ -785,24 +785,24 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         MengineApplication application = MengineApplication.INSTANCE;
 
         if (adPoint.canYouShowAd(application) == false) {
-            this.logInfo("ad rewarded point '%s' can't show ad", placement);
+            this.logInfo("ad rewarded point '%s' can't show ad", _placement);
 
             return false;
         }
 
-        if (m_adProvider.canYouShowRewarded(placement) == false) {
-            this.logInfo("ad provider can't show rewarded ad for placement '%s'", placement);
+        if (m_adProvider.canYouShowRewarded(_placement) == false) {
+            this.logInfo("ad provider can't show rewarded ad for placement '%s'", _placement);
 
             return false;
         }
 
-        this.logInfo("can show rewarded ad for placement '%s'", placement);
+        this.logInfo("can show rewarded ad for placement '%s'", _placement);
 
         return true;
     }
 
     @Override
-    public boolean showRewarded(String placement) {
+    public boolean showRewarded(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -811,10 +811,10 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(placement);
+        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad rewarded point '%s' not found", placement);
+            this.logError("ad rewarded point '%s' not found", _placement);
 
             return false;
         }
@@ -825,8 +825,8 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (m_adProvider.showRewarded(placement) == false) {
-            this.logInfo("ad provider can't show rewarded ad for placement '%s'", placement);
+        if (m_adProvider.showRewarded(_placement) == false) {
+            this.logInfo("ad provider can't show rewarded ad for placement '%s'", _placement);
 
             return false;
         }
@@ -834,7 +834,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         m_lastShowRewarded = MengineUtils.getTimestamp();
         m_countShowRewarded += 1;
 
-        this.logInfo("show rewarded ad for placement '%s'", placement);
+        this.logInfo("show rewarded ad for placement '%s'", _placement);
 
         adPoint.showAd();
 
@@ -871,7 +871,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public boolean canYouShowRewardedInterstitial(String placement) {
+    public boolean canYouShowRewardedInterstitial(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -880,10 +880,10 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(placement);
+        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad rewarded point '%s' not found", placement);
+            this.logError("ad rewarded point '%s' not found", _placement);
 
             return false;
         }
@@ -891,24 +891,24 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         MengineApplication application = MengineApplication.INSTANCE;
 
         if (adPoint.canYouShowAd(application) == false) {
-            this.logInfo("ad rewarded point '%s' can't show ad", placement);
+            this.logInfo("ad rewarded point '%s' can't show ad", _placement);
 
             return false;
         }
 
-        if (m_adProvider.canYouShowRewardedInterstitial(placement) == false) {
-            this.logInfo("ad provider can't show rewarded ad for placement '%s'", placement);
+        if (m_adProvider.canYouShowRewardedInterstitial(_placement) == false) {
+            this.logInfo("ad provider can't show rewarded ad for placement '%s'", _placement);
 
             return false;
         }
 
-        this.logInfo("can show rewarded ad for placement '%s'", placement);
+        this.logInfo("can show rewarded ad for placement '%s'", _placement);
 
         return true;
     }
 
     @Override
-    public boolean showRewardedInterstitial(String placement) {
+    public boolean showRewardedInterstitial(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -917,10 +917,10 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(placement);
+        MengineAdPointRewarded adPoint = this.getAdRewardedPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad rewarded point '%s' not found", placement);
+            this.logError("ad rewarded point '%s' not found", _placement);
 
             return false;
         }
@@ -931,8 +931,8 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (m_adProvider.showRewardedInterstitial(placement) == false) {
-            this.logInfo("ad provider can't show rewarded ad for placement '%s'", placement);
+        if (m_adProvider.showRewardedInterstitial(_placement) == false) {
+            this.logInfo("ad provider can't show rewarded ad for placement '%s'", _placement);
 
             return false;
         }
@@ -940,7 +940,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         m_lastShowRewarded = MengineUtils.getTimestamp();
         m_countShowRewarded += 1;
 
-        this.logInfo("show rewarded ad for placement '%s'", placement);
+        this.logInfo("show rewarded ad for placement '%s'", _placement);
 
         adPoint.showAd();
 
@@ -987,7 +987,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public boolean canYouShowAppOpen(String placement, long timeStop) {
+    public boolean canYouShowAppOpen(String _placement, long _timeStop) {
         if (m_adProvider == null) {
             return false;
         }
@@ -1002,35 +1002,35 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointAppOpen adPoint = this.getAdAppOpenPoint(placement);
+        MengineAdPointAppOpen adPoint = this.getAdAppOpenPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad appopen point '%s' not found", placement);
+            this.logError("ad appopen point '%s' not found", _placement);
 
             return false;
         }
 
         MengineApplication application = MengineApplication.INSTANCE;
 
-        if (adPoint.canYouShowAd(application, timeStop) == false) {
-            this.logInfo("ad appopen point '%s' can't show ad", placement);
+        if (adPoint.canYouShowAd(application, _timeStop) == false) {
+            this.logInfo("ad appopen point '%s' can't show ad", _placement);
 
             return false;
         }
 
-        if (m_adProvider.canYouShowAppOpen(placement, timeStop) == false) {
-            this.logInfo("ad provider can't show appopen ad for placement '%s'", placement);
+        if (m_adProvider.canYouShowAppOpen(_placement, _timeStop) == false) {
+            this.logInfo("ad provider can't show appopen ad for placement '%s'", _placement);
 
             return false;
         }
 
-        this.logInfo("can show appopen ad for placement '%s'", placement);
+        this.logInfo("can show appopen ad for placement '%s'", _placement);
 
         return true;
     }
 
     @Override
-    public boolean showAppOpen(String placement) {
+    public boolean showAppOpen(String _placement) {
         if (m_adProvider == null) {
             return false;
         }
@@ -1045,16 +1045,16 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        MengineAdPointAppOpen adPoint = this.getAdAppOpenPoint(placement);
+        MengineAdPointAppOpen adPoint = this.getAdAppOpenPoint(_placement);
 
         if (adPoint == null) {
-            this.logError("ad appopen point '%s' not found", placement);
+            this.logError("ad appopen point '%s' not found", _placement);
 
             return false;
         }
 
-        if (m_adProvider.showAppOpen(placement) == false) {
-            this.logInfo("ad provider can't show appopen ad for placement '%s'", placement);
+        if (m_adProvider.showAppOpen(_placement) == false) {
+            this.logInfo("ad provider can't show appopen ad for placement '%s'", _placement);
 
             return false;
         }
@@ -1062,7 +1062,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         m_lastShowAppOpen = MengineUtils.getTimestamp();
         m_countShowAppOpen += 1;
 
-        this.logInfo("show appopen ad for placement '%s'", placement);
+        this.logInfo("show appopen ad for placement '%s'", _placement);
 
         adPoint.showAd();
 
@@ -1102,7 +1102,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public void showMREC(int leftMargin, int topMargin) {
+    public void showMREC(int _leftMargin, int _topMargin) {
         if (m_adProvider == null) {
             return;
         }
@@ -1115,7 +1115,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
 
         this.logInfo("show MREC ad");
 
-        m_adProvider.showMREC(leftMargin, topMargin);
+        m_adProvider.showMREC(_leftMargin, _topMargin);
     }
 
     @Override
@@ -1290,124 +1290,124 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
     }
 
     @Override
-    public void onAdRevenuePaid(@NonNull MengineAdMediation mediation, @NonNull MengineAdFormat format, @NonNull String placement, double revenue) {
-        placement = Objects.requireNonNullElse(placement, "");
+    public void onAdRevenuePaid(@NonNull MengineAdMediation _mediation, @NonNull MengineAdFormat _format, @NonNull String _placement, double _revenue) {
+        _placement = Objects.requireNonNullElse(_placement, "");
 
-        Map<String, Object> params = Map.of("placement", placement, "revenue", revenue);
+        Map<String, Object> params = Map.of("placement", _placement, "revenue", _revenue);
 
-        this.increaseStatisticDouble("ad.total.revenue", revenue);
-        this.increaseStatisticDouble("ad.total.revenue." + placement, revenue);
+        this.increaseStatisticDouble("ad.total.revenue", _revenue);
+        this.increaseStatisticDouble("ad.total.revenue." + _placement, _revenue);
 
-        if (format == MengineAdFormat.ADFORMAT_BANNER) {
-            this.increaseStatisticDouble("ad.banner.revenue", revenue);
-            this.increaseStatisticDouble("ad.banner.revenue." + placement, revenue);
+        if (_format == MengineAdFormat.ADFORMAT_BANNER) {
+            this.increaseStatisticDouble("ad.banner.revenue", _revenue);
+            this.increaseStatisticDouble("ad.banner.revenue." + _placement, _revenue);
 
             this.nativeCall("onAndroidAdServiceBannerRevenuePaid", params);
-        } else if (format == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
-            this.increaseStatisticDouble("ad.interstitial.revenue", revenue);
-            this.increaseStatisticDouble("ad.interstitial.revenue." + placement, revenue);
+        } else if (_format == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
+            this.increaseStatisticDouble("ad.interstitial.revenue", _revenue);
+            this.increaseStatisticDouble("ad.interstitial.revenue." + _placement, _revenue);
 
             this.nativeCall("onAndroidAdServiceInterstitialRevenuePaid", params);
-        } else if (format == MengineAdFormat.ADFORMAT_REWARDED) {
-            this.increaseStatisticDouble("ad.rewarded.revenue", revenue);
-            this.increaseStatisticDouble("ad.rewarded.revenue." + placement, revenue);
+        } else if (_format == MengineAdFormat.ADFORMAT_REWARDED) {
+            this.increaseStatisticDouble("ad.rewarded.revenue", _revenue);
+            this.increaseStatisticDouble("ad.rewarded.revenue." + _placement, _revenue);
 
             this.nativeCall("onAndroidAdServiceRewardedRevenuePaid", params);
-        } else if (format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
-            this.increaseStatisticDouble("ad.rewarded.revenue", revenue);
-            this.increaseStatisticDouble("ad.rewarded.revenue." + placement, revenue);
+        } else if (_format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+            this.increaseStatisticDouble("ad.rewarded.revenue", _revenue);
+            this.increaseStatisticDouble("ad.rewarded.revenue." + _placement, _revenue);
 
             this.nativeCall("onAndroidAdServiceRewardedRevenuePaid", params);
-        } else if (format == MengineAdFormat.ADFORMAT_APPOPEN) {
-            this.increaseStatisticDouble("ad.appopen.revenue", revenue);
-            this.increaseStatisticDouble("ad.appopen.revenue." + placement, revenue);
+        } else if (_format == MengineAdFormat.ADFORMAT_APPOPEN) {
+            this.increaseStatisticDouble("ad.appopen.revenue", _revenue);
+            this.increaseStatisticDouble("ad.appopen.revenue." + _placement, _revenue);
 
             this.nativeCall("onAndroidAdServiceAppOpenRevenuePaid", params);
-        } else if (format == MengineAdFormat.ADFORMAT_MREC) {
-            this.increaseStatisticDouble("ad.mrec.revenue", revenue);
-            this.increaseStatisticDouble("ad.mrec.revenue." + placement, revenue);
+        } else if (_format == MengineAdFormat.ADFORMAT_MREC) {
+            this.increaseStatisticDouble("ad.mrec.revenue", _revenue);
+            this.increaseStatisticDouble("ad.mrec.revenue." + _placement, _revenue);
 
             this.nativeCall("onAndroidAdServiceMRECRevenuePaid", params);
         }
     }
 
     @Override
-    public void onAdShowSuccess(@NonNull MengineAdMediation mediation, @NonNull MengineAdFormat format, @NonNull String placement) {
-        placement = Objects.requireNonNullElse(placement, "");
+    public void onAdShowSuccess(@NonNull MengineAdMediation _mediation, @NonNull MengineAdFormat _format, @NonNull String _placement) {
+        _placement = Objects.requireNonNullElse(_placement, "");
 
-        Map<String, Object> params = Map.of("placement", placement);
+        Map<String, Object> params = Map.of("placement", _placement);
 
-        if (format == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
+        if (_format == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
             this.increaseStatisticInteger("ad.interstitial.show", 1);
-            this.increaseStatisticInteger("ad.interstitial.show." + placement, 1);
+            this.increaseStatisticInteger("ad.interstitial.show." + _placement, 1);
 
             this.nativeCall("onAndroidAdServiceInterstitialShowSuccess", params);
-        } else if (format == MengineAdFormat.ADFORMAT_REWARDED) {
+        } else if (_format == MengineAdFormat.ADFORMAT_REWARDED) {
             this.increaseStatisticInteger("ad.rewarded.show", 1);
-            this.increaseStatisticInteger("ad.rewarded.show." + placement, 1);
+            this.increaseStatisticInteger("ad.rewarded.show." + _placement, 1);
 
             this.nativeCall("onAndroidAdServiceRewardedShowSuccess", params);
-        } else if (format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+        } else if (_format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
             this.increaseStatisticInteger("ad.rewarded.show", 1);
-            this.increaseStatisticInteger("ad.rewarded.show." + placement, 1);
+            this.increaseStatisticInteger("ad.rewarded.show." + _placement, 1);
 
             this.nativeCall("onAndroidAdServiceRewardedShowSuccess", params);
-        } else if (format == MengineAdFormat.ADFORMAT_APPOPEN) {
+        } else if (_format == MengineAdFormat.ADFORMAT_APPOPEN) {
             this.increaseStatisticInteger("ad.appopen.show", 1);
-            this.increaseStatisticInteger("ad.appopen.show." + placement, 1);
+            this.increaseStatisticInteger("ad.appopen.show." + _placement, 1);
 
             this.nativeCall("onAndroidAdServiceAppOpenShowSuccess", params);
-        } else if (format == MengineAdFormat.ADFORMAT_MREC) {
+        } else if (_format == MengineAdFormat.ADFORMAT_MREC) {
             this.increaseStatisticInteger("ad.mrec.show", 1);
-            this.increaseStatisticInteger("ad.mrec.show." + placement, 1);
+            this.increaseStatisticInteger("ad.mrec.show." + _placement, 1);
 
             this.nativeCall("onAndroidAdServiceMRECShowSuccess", params);
         }
     }
 
     @Override
-    public void onAdShowFailed(@NonNull MengineAdMediation mediation, @NonNull MengineAdFormat format, @NonNull String placement, int errorCode) {
-        placement = Objects.requireNonNullElse(placement, "");
+    public void onAdShowFailed(@NonNull MengineAdMediation _mediation, @NonNull MengineAdFormat _format, @NonNull String _placement, int _errorCode) {
+        _placement = Objects.requireNonNullElse(_placement, "");
 
-        Map<String, Object> params = Map.of("placement", placement, "error_code", errorCode);
+        Map<String, Object> params = Map.of("placement", _placement, "error_code", _errorCode);
 
-        if (format == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
+        if (_format == MengineAdFormat.ADFORMAT_INTERSTITIAL) {
             this.nativeCall("onAndroidAdServiceInterstitialShowFailed", params);
-        } else if (format == MengineAdFormat.ADFORMAT_REWARDED) {
+        } else if (_format == MengineAdFormat.ADFORMAT_REWARDED) {
             this.nativeCall("onAndroidAdServiceRewardedShowFailed", params);
-        } else if (format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+        } else if (_format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
             this.nativeCall("onAndroidAdServiceRewardedShowFailed", params);
-        } else if (format == MengineAdFormat.ADFORMAT_APPOPEN) {
+        } else if (_format == MengineAdFormat.ADFORMAT_APPOPEN) {
             this.nativeCall("onAndroidAdServiceAppOpenShowFailed", params);
-        } else if (format == MengineAdFormat.ADFORMAT_MREC) {
+        } else if (_format == MengineAdFormat.ADFORMAT_MREC) {
             this.nativeCall("onAndroidAdServiceMRECShowFailed", params);
         }
     }
 
     @Override
-    public void onAdUserRewarded(@NonNull MengineAdMediation mediation, @NonNull MengineAdFormat format, @NonNull String placement, String label, int amount) {
-        placement = Objects.requireNonNullElse(placement, "");
-        label = Objects.requireNonNullElse(label, "");
+    public void onAdUserRewarded(@NonNull MengineAdMediation _mediation, @NonNull MengineAdFormat _format, @NonNull String _placement, String _label, int _amount) {
+        _placement = Objects.requireNonNullElse(_placement, "");
+        _label = Objects.requireNonNullElse(_label, "");
 
-        Map<String, Object> params = Map.of("placement", placement, "label", label, "amount", amount);
+        Map<String, Object> params = Map.of("placement", _placement, "label", _label, "amount", _amount);
 
-        if (format == MengineAdFormat.ADFORMAT_REWARDED || format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
-            MengineAdPointRewarded adPoint = this.getAdRewardedPoint(placement);
+        if (_format == MengineAdFormat.ADFORMAT_REWARDED || _format == MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL) {
+            MengineAdPointRewarded adPoint = this.getAdRewardedPoint(_placement);
 
             if (adPoint != null) {
                 adPoint.recordShown();
             }
 
             this.increaseStatisticInteger("ad.rewarded.user_rewarded", 1);
-            this.increaseStatisticInteger("ad.rewarded.user_rewarded." + placement, 1);
+            this.increaseStatisticInteger("ad.rewarded.user_rewarded." + _placement, 1);
 
             this.nativeCall("onAndroidAdServiceRewardedUserRewarded", params);
         }
     }
 
     @Override
-    public void onMenginePurchaseInAppProduct(@NonNull MengineApplication application, @NonNull MengineParamInAppPurchase purchase) {
-        for (String product : purchase.INAPPPURCHASE_PRODUCTS) {
+    public void onMenginePurchaseInAppProduct(@NonNull MengineApplication _application, @NonNull MengineParamInAppPurchase _purchase) {
+        for (String product : _purchase.INAPPPURCHASE_PRODUCTS) {
             if (Objects.equals(product, INAPPURCHASE_DISABLE_ADS) == false) {
                 continue;
             }
@@ -1418,8 +1418,8 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         }
     }
 
-    public void onMengineOwnedInAppProducts(@NonNull MengineApplication application, @NonNull Set<String> products) {
-        boolean noAds = products.contains(INAPPURCHASE_DISABLE_ADS);
+    public void onMengineOwnedInAppProducts(@NonNull MengineApplication _application, @NonNull Set<String> _products) {
+        boolean noAds = _products.contains(INAPPURCHASE_DISABLE_ADS);
 
         this.setNoAds(noAds);
     }

@@ -22,12 +22,12 @@ public class MengineFragmentAdvertisingId extends MengineFragment<MengineListene
         INSTANCE = this;
     }
 
-    public void setAdvertisingId(String advertisingId, boolean limitAdTracking) {
-        m_advertisingId = advertisingId;
-        m_limitAdTracking = limitAdTracking;
+    public void setAdvertisingId(String _advertisingId, boolean _limitAdTracking) {
+        m_advertisingId = _advertisingId;
+        m_limitAdTracking = _limitAdTracking;
 
-        MengineApplication.INSTANCE.setState("user.limit_ad_tracking", limitAdTracking);
+        MengineApplication.INSTANCE.setState("user.limit_ad_tracking", _limitAdTracking);
 
-        this.propagate(MengineListenerAdvertisingId::onMengineAdvertisingId, advertisingId, limitAdTracking);
+        this.propagate(MengineListenerAdvertisingId::onMengineAdvertisingId, _advertisingId, _limitAdTracking);
     }
 }

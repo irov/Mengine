@@ -99,12 +99,12 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @SuppressWarnings("unchecked")
-    protected <T extends MengineAppLovinAdInterface> T createAd(@NonNull String className, Object ... args) throws MengineServiceInvalidInitializeException {
-        T ad = (T)this.newInstance(className, true, args);
+    protected <T extends MengineAppLovinAdInterface> T createAd(@NonNull String _className, Object ... _args) throws MengineServiceInvalidInitializeException {
+        T ad = (T)this.newInstance(_className, true, _args);
 
         if (ad == null) {
             this.invalidInitialize("not found AppLovin extension ad: %s"
-                , className
+                , _className
             );
         }
 
@@ -150,25 +150,25 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         return Map.copyOf(adUnitIds);
     }
 
-    protected void createaMediation(@NonNull MengineApplication application, @NonNull String className) throws MengineServiceInvalidInitializeException {
-        MengineAppLovinMediationInterface mediation = (MengineAppLovinMediationInterface)this.newInstance(className, true);
+    protected void createaMediation(@NonNull MengineApplication _application, @NonNull String _className) throws MengineServiceInvalidInitializeException {
+        MengineAppLovinMediationInterface mediation = (MengineAppLovinMediationInterface)this.newInstance(_className, true);
 
         if (mediation == null) {
             this.invalidInitialize("not found AppLovin extension mediation: %s"
-                , className
+                , _className
             );
         }
 
-        mediation.onAppCreate(application, this);
+        mediation.onAppCreate(_application, this);
 
         m_mediations.add(mediation);
     }
 
     @Override
-    public void onAppPost(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppPost(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         this.logInfo("[AppLovin SDK] version: %s", AppLovinSdk.VERSION);
 
-        MengineAdService adService = application.getService(MengineAdService.class);
+        MengineAdService adService = _application.getService(MengineAdService.class);
 
         boolean noAds = adService.getNoAds();
 
@@ -237,7 +237,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         }
 
         if (BuildConfig.MENGINE_APP_PLUGIN_APPLOVIN_MEDIATION_AMAZON == true) {
-            this.createaMediation(application, "org.Mengine.Plugin.AppLovin.MediationAmazon.MengineAppLovinMediationAmazon");
+            this.createaMediation(_application, "org.Mengine.Plugin.AppLovin.MediationAmazon.MengineAppLovinMediationAmazon");
         }
 
         if (BuildConfig.MENGINE_APP_PLUGIN_APPLOVIN_NONET_BANNERS == true && noAds == false) {
@@ -247,7 +247,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
                 this.invalidInitialize("not found AppLovin extension no-net banners");
             }
 
-            nonetBanners.onAppCreate(application, this);
+            nonetBanners.onAppCreate(_application, this);
 
             m_nonetBanners = nonetBanners;
         }
@@ -287,7 +287,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
                 termsAndPrivacyPolicyFlowSettings.setDebugUserGeography(AppLovinSdkConfiguration.ConsentFlowUserGeography.OTHER);
             }
         } else {
-            MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+            MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
             boolean CCPADoNotSell = tcParam.isCCPADoNotSell();
             AppLovinPrivacySettings.setDoNotSell(CCPADoNotSell);
@@ -302,7 +302,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             settings.setCreativeDebuggerEnabled(false);
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
         if (userId != null) {
             settings.setUserIdentifier(userId);
         }
@@ -327,7 +327,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         builder.setMediationProvider(AppLovinMediationProvider.MAX);
         builder.setAdUnitIds(adUnitIds);
 
-        String engineVersion = application.getEngineVersion();
+        String engineVersion = _application.getEngineVersion();
         builder.setPluginVersion("Mengine-v" + engineVersion);
 
         if (BuildConfig.MENGINE_APP_PLUGIN_APPLOVIN_TEST_DEVICE_ADVERTISING_ID != null) {
@@ -364,17 +364,17 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             );
         }
 
-        appLovinSdk.initialize(config, configuration -> {
-            boolean testModeEnabled = configuration.isTestModeEnabled();
+        appLovinSdk.initialize(config, _configuration -> {
+            boolean testModeEnabled = _configuration.isTestModeEnabled();
 
             this.logInfo("[AppLovin SDK] initialized TestMode: %b", testModeEnabled);
 
             if (this.isTransparencyConsentProvider() == true) {
                 AppLovinCmpService cmpService = appLovinSdk.getCmpService();
                 boolean supportedCmp = cmpService.hasSupportedCmp();
-                String countryCode = configuration.getCountryCode();
+                String countryCode = _configuration.getCountryCode();
 
-                AppLovinSdkConfiguration.ConsentFlowUserGeography consentFlowUserGeography = configuration.getConsentFlowUserGeography();
+                AppLovinSdkConfiguration.ConsentFlowUserGeography consentFlowUserGeography = _configuration.getConsentFlowUserGeography();
 
                 this.logInfo("[AppLovin SDK] supportedCmp: %b countryCode: %s consentFlowUserGeography: %s"
                     , supportedCmp
@@ -382,7 +382,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
                     , consentFlowUserGeography.toString()
                 );
 
-                this.updateConsent(application, consentFlowUserGeography);
+                this.updateConsent(_application, consentFlowUserGeography);
             }
 
             MengineActivity activity = this.getMengineActivity();
@@ -410,7 +410,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         m_bannerAd = null;
         m_topperAd = null;
         m_interstitialAd = null;
@@ -422,39 +422,39 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         m_ads.clear();
 
         if (m_nonetBanners != null) {
-            m_nonetBanners.onAppTerminate(application, this);
+            m_nonetBanners.onAppTerminate(_application, this);
             m_nonetBanners = null;
         }
 
         for (MengineAppLovinMediationInterface mediation : m_mediations) {
-            mediation.onAppTerminate(application, this);
+            mediation.onAppTerminate(_application, this);
         }
 
         m_mediations.clear();
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
         if (m_appLovinSdkInitialized == true) {
             if (m_nonetBanners != null) {
-                m_nonetBanners.onActivityCreate(activity);
+                m_nonetBanners.onActivityCreate(_activity);
             }
 
             for (MengineAppLovinAdInterface ad : m_ads) {
-                ad.onActivityCreate(activity);
+                ad.onActivityCreate(_activity);
             }
         }
     }
 
     @Override
-    public void onDestroy(@NonNull MengineActivity activity) {
+    public void onDestroy(@NonNull MengineActivity _activity) {
         if (m_appLovinSdkInitialized == true) {
             if (m_nonetBanners != null) {
-                m_nonetBanners.onActivityDestroy(activity);
+                m_nonetBanners.onActivityDestroy(_activity);
             }
 
             for (MengineAppLovinAdInterface ad : m_ads) {
-                ad.onActivityDestroy(activity);
+                ad.onActivityDestroy(_activity);
             }
         }
     }
@@ -470,8 +470,8 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids) {
-        JSONObject applovin_show_mediation_debugger = configs.getOrDefault("applovin_show_mediation_debugger", null);
+    public void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids) {
+        JSONObject applovin_show_mediation_debugger = _configs.getOrDefault("applovin_show_mediation_debugger", null);
 
         if (applovin_show_mediation_debugger != null) {
             boolean enable = applovin_show_mediation_debugger.optBoolean("enable", false);
@@ -480,16 +480,16 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         }
 
         for (MengineAppLovinMediationInterface mediation : m_mediations) {
-            mediation.onMengineRemoteConfigFetch(application, updated, configs, ids);
+            mediation.onMengineRemoteConfigFetch(_application, _updated, _configs, _ids);
         }
 
         if (m_nonetBanners != null) {
-            m_nonetBanners.onMengineRemoteConfigFetch(application, updated, configs, ids);
+            m_nonetBanners.onMengineRemoteConfigFetch(_application, _updated, _configs, _ids);
         }
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
         AppLovinSdk appLovinSdk = this.getAppLovinSdkInstance();
 
         AppLovinSdkSettings settings = appLovinSdk.getSettings();
@@ -500,10 +500,10 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             return;
         }
 
-        boolean CCPADoNotSell = tcParam.isCCPADoNotSell();
+        boolean CCPADoNotSell = _tcParam.isCCPADoNotSell();
         AppLovinPrivacySettings.setDoNotSell(CCPADoNotSell);
 
-        boolean hasConsent = tcParam.getConsentAdPersonalization();
+        boolean hasConsent = _tcParam.getConsentAdPersonalization();
         AppLovinPrivacySettings.setHasUserConsent(hasConsent);
     }
 
@@ -709,7 +709,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public boolean canYouShowInterstitial(String placement) {
+    public boolean canYouShowInterstitial(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -718,7 +718,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             return false;
         }
 
-        if (m_interstitialAd.canYouShowInterstitial(placement) == false) {
+        if (m_interstitialAd.canYouShowInterstitial(_placement) == false) {
             return false;
         }
 
@@ -726,14 +726,14 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public synchronized boolean showInterstitial(String placement) {
+    public synchronized boolean showInterstitial(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
 
         if (m_interstitialAd == null) {
             this.logWarning("invalid show unavailable interstitial placement: %s"
-                , placement
+                , _placement
             );
 
             return false;
@@ -748,10 +748,10 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         }
 
         this.logInfo("showInterstitial placement: %s"
-            , placement
+            , _placement
         );
 
-        if (m_interstitialAd.showInterstitial(activity, placement) == false) {
+        if (m_interstitialAd.showInterstitial(activity, _placement) == false) {
             return false;
         }
 
@@ -779,7 +779,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public boolean canOfferRewarded(String placement) {
+    public boolean canOfferRewarded(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -788,7 +788,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             return false;
         }
 
-        if (m_rewardedAd.canOfferRewarded(placement) == false) {
+        if (m_rewardedAd.canOfferRewarded(_placement) == false) {
             return false;
         }
 
@@ -796,7 +796,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public boolean canYouShowRewarded(String placement) {
+    public boolean canYouShowRewarded(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
@@ -805,7 +805,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             return false;
         }
 
-        if (m_rewardedAd.canYouShowRewarded(placement) == false) {
+        if (m_rewardedAd.canYouShowRewarded(_placement) == false) {
             return false;
         }
 
@@ -813,14 +813,14 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public synchronized boolean showRewarded(String placement) {
+    public synchronized boolean showRewarded(String _placement) {
         if (this.isShowingFullscreenAd() == true) {
             return false;
         }
 
         if (m_rewardedAd == null) {
             this.logWarning("invalid show unavailable rewarded placement: %s"
-                , placement
+                , _placement
             );
 
             return false;
@@ -835,10 +835,10 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         }
 
         this.logInfo("showRewarded placement: %s"
-            , placement
+            , _placement
         );
 
-        if (m_rewardedAd.showRewarded(activity, placement) == false) {
+        if (m_rewardedAd.showRewarded(activity, _placement) == false) {
             return false;
         }
 
@@ -860,12 +860,12 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public boolean canYouShowRewardedInterstitial(String placement) {
+    public boolean canYouShowRewardedInterstitial(String _placement) {
         return false;
     }
 
     @Override
-    public boolean showRewardedInterstitial(String placement) {
+    public boolean showRewardedInterstitial(String _placement) {
         return false;
     }
 
@@ -902,12 +902,12 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public boolean canYouShowAppOpen(String placement, long timeStop) {
+    public boolean canYouShowAppOpen(String _placement, long _timeStop) {
         if (m_appOpenAd == null) {
             return false;
         }
 
-        if (m_appOpenAd.canYouShowAppOpen(placement) == false) {
+        if (m_appOpenAd.canYouShowAppOpen(_placement) == false) {
             return false;
         }
 
@@ -915,20 +915,20 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public boolean showAppOpen(String placement) {
+    public boolean showAppOpen(String _placement) {
         if (m_appOpenAd == null) {
             this.logWarning("invalid show unavailable appopen placement: %s"
-                , placement
+                , _placement
             );
 
             return false;
         }
 
         this.logInfo("showAppOpen placement: %s"
-            , placement
+            , _placement
         );
 
-        if (m_appOpenAd.showAppOpen(placement) == false) {
+        if (m_appOpenAd.showAppOpen(_placement) == false) {
             return false;
         }
 
@@ -960,7 +960,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
     }
 
     @Override
-    public void showMREC(int leftMargin, int topMargin) {
+    public void showMREC(int _leftMargin, int _topMargin) {
         if (m_MRECAd == null) {
             this.logWarning("not found MREC");
 
@@ -969,7 +969,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
 
         this.logInfo("MREC show");
 
-        m_MRECAd.show(leftMargin, topMargin);
+        m_MRECAd.show(_leftMargin, _topMargin);
     }
 
     @Override
@@ -1123,14 +1123,14 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         return heightPx;
     }
 
-    private void updateConsent(@NonNull MengineApplication application, AppLovinSdkConfiguration.ConsentFlowUserGeography geography) {
-        MengineParamTransparencyConsent.EConsentState state = switch (geography) {
-            case GDPR -> MengineParamTransparencyConsent.getTCFConsentState(application);
+    private void updateConsent(@NonNull MengineApplication _application, AppLovinSdkConfiguration.ConsentFlowUserGeography _geography) {
+        MengineParamTransparencyConsent.EConsentState state = switch (_geography) {
+            case GDPR -> MengineParamTransparencyConsent.getTCFConsentState(_application);
             case OTHER -> MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED;
             default -> MengineParamTransparencyConsent.EConsentState.PENDING;
         };
 
-        application.updateTransparencyConsent(state);
+        _application.updateTransparencyConsent(state);
     }
 
     public boolean isConsentFlowUserGeographyGDPR() {
@@ -1170,13 +1170,13 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
 
         AppLovinCmpService cmpService = appLovinSdk.getCmpService();
 
-        cmpService.showCmpForExistingUser(activity, error -> {
-            if (error != null) {
+        cmpService.showCmpForExistingUser(activity, _error -> {
+            if (_error != null) {
                 this.logError("Failed to show consent dialog error: %s code: %s cmp message: %s code: %d"
-                    , error.getMessage()
-                    , error.getCode().toString()
-                    , error.getCmpMessage()
-                    , error.getCmpCode()
+                    , _error.getMessage()
+                    , _error.getCode().toString()
+                    , _error.getCmpMessage()
+                    , _error.getCmpCode()
                 );
 
                 this.nativeCall("onAndroidAppLovinConsentFlowError");

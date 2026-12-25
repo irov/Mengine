@@ -12,6 +12,6 @@
 +(instancetype)ADFORMAT_REWARDED;
 +(instancetype)ADFORMAT_APPOPEN;
 
--(instancetype)initWithName:(NSString *)name;
+-(instancetype)initWithName:(NSString *)_formatName;
 
 @end

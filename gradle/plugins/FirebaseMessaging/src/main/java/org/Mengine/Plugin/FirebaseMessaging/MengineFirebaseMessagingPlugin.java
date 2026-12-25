@@ -23,28 +23,28 @@ public class MengineFirebaseMessagingPlugin extends MengineService implements Me
     public static final boolean SERVICE_EMBEDDING = true;
 
     @Override
-    public boolean onAvailable(@NonNull MengineApplication application) {
-        if (MengineGoogleServicePlugin.isGooglePlayServicesAvailable(application) == false) {
+    public boolean onAvailable(@NonNull MengineApplication _application) {
+        if (MengineGoogleServicePlugin.isGooglePlayServicesAvailable(_application) == false) {
             return false;
         }
 
         return true;
     }
 
-    public void askNotificationPermission(@NonNull MengineActivity activity) {
-        activity.checkPermissionPostNotifications();
+    public void askNotificationPermission(@NonNull MengineActivity _activity) {
+        _activity.checkPermissionPostNotifications();
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
-        this.askNotificationPermission(activity);
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
+        this.askNotificationPermission(_activity);
 
         FirebaseMessaging firebaseMessaging = FirebaseMessaging.getInstance();
 
         firebaseMessaging.getToken()
-            .addOnCompleteListener(task -> {
-                if (task.isSuccessful() == false) {
-                    Exception exception = task.getException();
+            .addOnCompleteListener(_task -> {
+                if (_task.isSuccessful() == false) {
+                    Exception exception = _task.getException();
 
                     if (exception != null) {
                         this.logException(exception, Map.of());
@@ -56,7 +56,7 @@ public class MengineFirebaseMessagingPlugin extends MengineService implements Me
                 }
 
                 // Get new FCM registration token
-                String token = task.getResult();
+                String token = _task.getResult();
 
                 this.logInfo("fetching FCM registration token success: %s"
                     , token

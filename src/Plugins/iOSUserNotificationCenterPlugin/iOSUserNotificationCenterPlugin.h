@@ -11,9 +11,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (instancetype)sharedInstance;
 
-- (void)requestAuthorization:(void (^ _Nonnull)(BOOL granted))completion;
-- (void)queueNotificationsWithInterval:(NSTimeInterval)interval;
-- (void)setNotificationDelay:(NSString *)identifier delay:(NSTimeInterval)delay;
+- (void)requestAuthorization:(void (^ _Nonnull)(BOOL _granted))_completion;
+- (void)queueNotificationsWithInterval:(NSTimeInterval)_interval;
+- (void)setNotificationDelay:(NSString *)_identifier delay:(NSTimeInterval)_delay;
 
 @property (nonatomic, assign) BOOL m_notificationPermissionGranted;
 

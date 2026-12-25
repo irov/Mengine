@@ -4,9 +4,9 @@ public class MengineSemaphore {
     private volatile boolean m_activated;
     private Object m_value;
 
-    MengineSemaphore(boolean activated, Object value) {
-        m_value = value;
-        m_activated = activated;
+    MengineSemaphore(boolean _activated, Object _value) {
+        m_value = _value;
+        m_activated = _activated;
     }
 
     public boolean isActivated() {
@@ -17,8 +17,8 @@ public class MengineSemaphore {
         return m_value;
     }
 
-    public void activate(Object value) {
-        m_value = value;
+    public void activate(Object _value) {
+        m_value = _value;
         m_activated = true;
     }
 }

@@ -5,8 +5,8 @@
 
 @protocol iOSPluginAnalyticDelegateInterface <NSObject>
 
-- (void)onAnalyticEvent:(NSString * _Nonnull)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary * _Nonnull)params;
-- (void)onAnalyticScreen:(NSString * _Nonnull)screen type:(NSString * _Nonnull)type;
+- (void)onAnalyticEvent:(NSString * _Nonnull)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary * _Nonnull)_params;
+- (void)onAnalyticScreen:(NSString * _Nonnull)_screen type:(NSString * _Nonnull)_type;
 - (void)onAnalyticFlush;
 
 @end

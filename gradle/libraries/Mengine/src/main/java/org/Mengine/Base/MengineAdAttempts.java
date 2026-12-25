@@ -7,7 +7,7 @@ public class MengineAdAttempts {
 
     public int m_attempts = 0;
 
-    public MengineBundle onSave(@NonNull MengineApplication application) {
+    public MengineBundle onSave(@NonNull MengineApplication _application) {
         MengineBundle bundle = new MengineBundle();
 
         bundle.putInt("version", SAVE_VERSION);
@@ -16,10 +16,10 @@ public class MengineAdAttempts {
         return bundle;
     }
 
-    public void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
-        int version = bundle.getInt("version", 0);
+    public void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
+        int version = _bundle.getInt("version", 0);
 
-        m_attempts = bundle.getInt("attempts", 0);
+        m_attempts = _bundle.getInt("attempts", 0);
     }
 
     public int getAttempts() {

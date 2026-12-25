@@ -13,9 +13,9 @@ public abstract class MengineOperation<T> {
     private final Object[] m_args;
     private final AtomicBoolean m_completed;
 
-    protected MengineOperation(@NonNull String format, Object ... args) {
-        m_format = format;
-        m_args = args;
+    protected MengineOperation(@NonNull String _format, Object ... _args) {
+        m_format = _format;
+        m_args = _args;
         m_completed = new AtomicBoolean(false);
     }
 
@@ -25,7 +25,7 @@ public abstract class MengineOperation<T> {
     }
 
     @AnyThread
-    public final void complete(T result) {
+    public final void complete(T _result) {
         if (m_completed.compareAndSet(false, true) == false) {
             String name = MengineLog.buildTotalMsg(m_format, m_args);
 
@@ -37,10 +37,10 @@ public abstract class MengineOperation<T> {
         }
 
         MengineUtils.performOnMainThread(() -> {
-            this.onComplete(result);
+            this.onComplete(_result);
         });
     }
 
     @MainThread
-    protected abstract void onComplete(T result);
+    protected abstract void onComplete(T _result);
 }

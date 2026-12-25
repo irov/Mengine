@@ -10,11 +10,11 @@
 
 @interface iOSAdMobRewardedDelegate : iOSAdMobBaseDelegate<GADFullScreenContentDelegate>
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement;
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement;
 
-- (BOOL) canOffer:(NSString * _Nonnull)placement;
-- (BOOL) canYouShow:(NSString * _Nonnull)placement;
-- (BOOL) show:(NSString * _Nonnull)placement;
+- (BOOL) canOffer:(NSString * _Nonnull)_placement;
+- (BOOL) canYouShow:(NSString * _Nonnull)_placement;
+- (BOOL) show:(NSString * _Nonnull)_placement;
 - (BOOL) isShowing;
 
 @property (nonatomic, strong) GADRewardedAd * _Nullable m_rewardedAd;

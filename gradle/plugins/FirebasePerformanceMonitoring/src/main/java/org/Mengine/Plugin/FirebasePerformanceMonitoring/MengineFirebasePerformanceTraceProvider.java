@@ -10,28 +10,28 @@ import java.util.Map;
 class MengineFirebasePerformanceTraceProvider implements MenginePerformanceTraceProvider {
     private final Trace m_trace;
 
-    MengineFirebasePerformanceTraceProvider(String name, Map<String, String> attributes) {
+    MengineFirebasePerformanceTraceProvider(String _name, Map<String, String> _attributes) {
         m_trace = FirebasePerformance.getInstance()
-            .newTrace(name);
+            .newTrace(_name);
 
-        for (Map.Entry<String, String> entry : attributes.entrySet()) {
+        for (Map.Entry<String, String> entry : _attributes.entrySet()) {
             m_trace.putAttribute(entry.getKey(), entry.getValue());
         }
     }
 
     @Override
-    public void incrementMetric(String name, long value) {
-        m_trace.incrementMetric(name, value);
+    public void incrementMetric(String _name, long _value) {
+        m_trace.incrementMetric(_name, _value);
     }
 
     @Override
-    public void putMetric(String name, long value) {
-        m_trace.putMetric(name, value);
+    public void putMetric(String _name, long _value) {
+        m_trace.putMetric(_name, _value);
     }
 
     @Override
-    public void putAttribute(String name, String value) {
-        m_trace.putAttribute(name, value);
+    public void putAttribute(String _name, String _value) {
+        m_trace.putAttribute(_name, _value);
     }
 
     @Override

@@ -4,18 +4,18 @@
 
 @implementation iOSAppLovinInterstitialAmazonLoader
 
-- (instancetype _Nonnull) initWithSlotId:(NSString* _Nullable) amazonAdSlotId interstitialAd:(MAInterstitialAd* _Nonnull) interstitialAd {
+- (instancetype _Nonnull) initWithSlotId:(NSString* _Nullable) _amazonAdSlotId interstitialAd:(MAInterstitialAd* _Nonnull) _interstitialAd {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_interstitialAd = interstitialAd;
+    self.m_interstitialAd = _interstitialAd;
 
     DTBAdLoader *adLoader = [[DTBAdLoader alloc] init];
     [adLoader setAdSizes: @[
-        [[DTBAdSize alloc] initInterstitialAdSizeWithSlotUUID: amazonAdSlotId]
+        [[DTBAdSize alloc] initInterstitialAdSizeWithSlotUUID: _amazonAdSlotId]
     ]];
 
     [adLoader loadAd: self];
@@ -25,13 +25,13 @@
 
 #pragma mark - DTBAdCallback Protocol
 
-- (void) onFailure:(DTBAdError) error dtbAdErrorInfo:(DTBAdErrorInfo *) errorInfo {
-    [self.m_interstitialAd setLocalExtraParameterForKey: @"amazon_ad_error" value: errorInfo];
+- (void) onFailure:(DTBAdError) _error dtbAdErrorInfo:(DTBAdErrorInfo *) _errorInfo {
+    [self.m_interstitialAd setLocalExtraParameterForKey: @"amazon_ad_error" value: _errorInfo];
     [self.m_interstitialAd loadAd];
 }
 
-- (void) onSuccess:(DTBAdResponse *) adResponse {
-    [self.m_interstitialAd setLocalExtraParameterForKey: @"amazon_ad_response" value: adResponse];
+- (void) onSuccess:(DTBAdResponse *) _adResponse {
+    [self.m_interstitialAd setLocalExtraParameterForKey: @"amazon_ad_response" value: _adResponse];
     [self.m_interstitialAd loadAd];
 }
 

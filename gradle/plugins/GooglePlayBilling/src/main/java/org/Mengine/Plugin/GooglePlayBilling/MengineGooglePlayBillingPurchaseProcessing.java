@@ -12,22 +12,22 @@ final class MengineGooglePlayBillingPurchaseProcessing extends MengineOperation<
     private final Runnable m_release;
     private final List<Consumer<Boolean>> m_completions = new ArrayList<>();
 
-    MengineGooglePlayBillingPurchaseProcessing(@NonNull String token, @NonNull Runnable release) {
-        super("purchase %s", token);
+    MengineGooglePlayBillingPurchaseProcessing(@NonNull String _token, @NonNull Runnable _release) {
+        super("purchase %s", _token);
 
-        m_release = release;
+        m_release = _release;
     }
 
-    void addCompletion(@NonNull Consumer<Boolean> completion) {
-        m_completions.add(completion);
+    void addCompletion(@NonNull Consumer<Boolean> _completion) {
+        m_completions.add(_completion);
     }
 
     @Override
-    protected void onComplete(Boolean successful) {
+    protected void onComplete(Boolean _successful) {
         m_release.run();
 
         for (Consumer<Boolean> completion : m_completions) {
-            completion.accept(successful);
+            completion.accept(_successful);
         }
     }
 }

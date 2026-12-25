@@ -15,7 +15,7 @@
 
 + (instancetype)sharedInstance;
 
-- (void)eventTraking:(NSString *)token;
-- (void)revenueTracking:(NSString *)token amount:(double)amount currency:(NSString *)currency;
+- (void)eventTraking:(NSString *)_token;
+- (void)revenueTracking:(NSString *)_token amount:(double)_amount currency:(NSString *)_currency;
 
 @end

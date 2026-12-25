@@ -56,7 +56,7 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
     private Handler m_sessionEndHandler;
     private long m_sessionEndTimestamp;
 
-    private void startSentry_(@NonNull MengineApplication application) {
+    private void startSentry(@NonNull MengineApplication _application) {
         String MengineSentryPlugin_DSN = this.getResourceString(METADATA_DSN);
 
         this.logInfo("%s: %s"
@@ -71,59 +71,59 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
             , MengineSentryPlugin_EnableUncaughtExceptionHandler
         );
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
-        SentryAndroid.init(context, options -> {
-            options.setDsn(MengineSentryPlugin_DSN);
+        SentryAndroid.init(context, _options -> {
+            _options.setDsn(MengineSentryPlugin_DSN);
 
-            if (application.isBuildPublish() == true) {
-                options.setEnvironment("prod");
+            if (_application.isBuildPublish() == true) {
+                _options.setEnvironment("prod");
             } else {
-                options.setEnvironment("debug");
+                _options.setEnvironment("debug");
             }
 
-            String versionName = application.getVersionName();
-            options.setRelease(versionName);
+            String versionName = _application.getVersionName();
+            _options.setRelease(versionName);
 
-            String applicationId = application.getApplicationId();
-            options.setTag("app", applicationId);
+            String applicationId = _application.getApplicationId();
+            _options.setTag("app", applicationId);
 
-            options.setAttachStacktrace(false);
-            options.setAttachThreads(false);
-            options.getDataCollection().setUserInfo(false);
-            options.setEnableAutoSessionTracking(false);
+            _options.setAttachStacktrace(false);
+            _options.setAttachThreads(false);
+            _options.getDataCollection().setUserInfo(false);
+            _options.setEnableAutoSessionTracking(false);
 
-            options.setEnableUncaughtExceptionHandler(MengineSentryPlugin_EnableUncaughtExceptionHandler);
+            _options.setEnableUncaughtExceptionHandler(MengineSentryPlugin_EnableUncaughtExceptionHandler);
         });
     }
 
-    private void setupSentryScope_(@NonNull MengineApplication application) {
-        Sentry.configureScope(scope -> {
-            boolean isMasterRelease = application.isMasterRelease();
-            boolean isBuildPublish = application.isBuildPublish();
-            String engineGITSHA1 = application.getEngineGITSHA1();
-            String buildDate = application.getBuildDate();
-            String buildUsername = application.getBuildUsername();
+    private void setupSentryScope(@NonNull MengineApplication _application) {
+        Sentry.configureScope(_scope -> {
+            boolean isMasterRelease = _application.isMasterRelease();
+            boolean isBuildPublish = _application.isBuildPublish();
+            String engineGITSHA1 = _application.getEngineGITSHA1();
+            String buildDate = _application.getBuildDate();
+            String buildUsername = _application.getBuildUsername();
 
-            scope.setExtra("Master", String.valueOf(isMasterRelease));
-            scope.setExtra("Publish", String.valueOf(isBuildPublish));
-            scope.setExtra("Engine Commit", engineGITSHA1);
-            scope.setExtra("Build Date", buildDate);
-            scope.setExtra("Build Username", buildUsername);
+            _scope.setExtra("Master", String.valueOf(isMasterRelease));
+            _scope.setExtra("Publish", String.valueOf(isBuildPublish));
+            _scope.setExtra("Engine Commit", engineGITSHA1);
+            _scope.setExtra("Build Date", buildDate);
+            _scope.setExtra("Build Username", buildUsername);
         });
     }
 
     @Override
-    public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+    public void onAppPrepare(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent consent = _application.getTransparencyConsent();
 
-        this.startSentry_(application);
-        this.setupSentryScope_(application);
-        this.onMengineTransparencyConsent(application, consent);
+        this.startSentry(_application);
+        this.setupSentryScope(_application);
+        this.onMengineTransparencyConsent(_application, consent);
         ProcessLifecycleOwner.get().getLifecycle().addObserver(this);
     }
 
-    private void cancelSessionEnd_() {
+    private void cancelSessionEnd() {
         if (m_sessionEndHandler == null) {
             return;
         }
@@ -132,26 +132,26 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
         m_sessionEndHandler = null;
     }
 
-    private void endSession_() {
+    private void endSession() {
         if (m_sessionActive == false) {
             return;
         }
 
-        this.cancelSessionEnd_();
+        this.cancelSessionEnd();
         m_sessionActive = false;
         Sentry.endSession();
     }
 
-    private void resumeSession_() {
+    private void resumeSession() {
         if (m_sessionEndHandler != null) {
             // Handler delays pause during deep sleep.
             if (MengineUtils.getBootTimestamp() < m_sessionEndTimestamp) {
-                this.cancelSessionEnd_();
+                this.cancelSessionEnd();
 
                 return;
             }
 
-            this.endSession_();
+            this.endSession();
         }
 
         if (m_sessionActive == true) {
@@ -163,7 +163,7 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
     }
 
     @Override
-    public void onStart(@NonNull LifecycleOwner owner) {
+    public void onStart(@NonNull LifecycleOwner _owner) {
         if (Sentry.isEnabled() == false) {
             return;
         }
@@ -171,16 +171,16 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
         MengineApplication application = this.getMengineApplication();
         MengineParamTransparencyConsent consent = application.getTransparencyConsent();
         if (consent.getConsentDiagnostics() == false) {
-            this.endSession_();
+            this.endSession();
 
             return;
         }
 
-        this.resumeSession_();
+        this.resumeSession();
     }
 
     @Override
-    public void onStop(@NonNull LifecycleOwner owner) {
+    public void onStop(@NonNull LifecycleOwner _owner) {
         if (m_sessionActive == false) {
             return;
         }
@@ -190,17 +190,17 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
         }
 
         m_sessionEndTimestamp = MengineUtils.getBootTimestamp() + SESSION_TIMEOUT_MS;
-        m_sessionEndHandler = MengineUtils.performOnMainThreadDelayed(this::endSession_, SESSION_TIMEOUT_MS);
+        m_sessionEndHandler = MengineUtils.performOnMainThreadDelayed(this::endSession, SESSION_TIMEOUT_MS);
 
         if (m_sessionEndHandler == null) {
-            this.endSession_();
+            this.endSession();
         }
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         ProcessLifecycleOwner.get().getLifecycle().removeObserver(this);
-        this.endSession_();
+        this.endSession();
 
         if (Sentry.isEnabled() == false) {
             return;
@@ -210,91 +210,91 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         if (Sentry.isEnabled() == false) {
             return;
         }
 
-        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+        MengineParamTransparencyConsent consent = _application.getTransparencyConsent();
         if (consent.getConsentDiagnostics() == false) {
             return;
         }
 
-        this.setUser_(newUserId);
+        this.setUser(_newUserId);
     }
 
-    private void setUser_(String userId) {
+    private void setUser(String _userId) {
         User user = new User();
-        user.setId(userId);
+        user.setId(_userId);
 
         Sentry.setUser(user);
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent consent) {
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _consent) {
         if (Sentry.isEnabled() == false) {
             return;
         }
 
-        if (consent.getConsentDiagnostics() == false) {
-            this.endSession_();
+        if (_consent.getConsentDiagnostics() == false) {
+            this.endSession();
             Sentry.setUser(null);
             Sentry.removeExtra("states");
 
             return;
         }
 
-        String userId = application.getUserId();
-        this.setUser_(userId);
+        String userId = _application.getUserId();
+        this.setUser(userId);
 
-        Map<String, Object> states = application.getStates();
-        this.setStates_(application, states);
+        Map<String, Object> states = _application.getStates();
+        this.setStates(_application, states);
 
         Lifecycle.State state = ProcessLifecycleOwner.get().getLifecycle().getCurrentState();
         if (state.isAtLeast(Lifecycle.State.STARTED) == true) {
-            this.resumeSession_();
+            this.resumeSession();
         }
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
-        this.endSession_();
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
+        this.endSession();
         Sentry.setUser(null);
         Sentry.removeExtra("states");
     }
 
     @Override
-    public void onMengineCaughtException(@NonNull MengineApplication application, Throwable throwable) {
-        this.recordException(throwable);
+    public void onMengineCaughtException(@NonNull MengineApplication _application, Throwable _throwable) {
+        this.recordException(_throwable);
     }
 
     @Override
-    public void onMengineAbort(@NonNull MengineApplication application, @NonNull String message) {
+    public void onMengineAbort(@NonNull MengineApplication _application, @NonNull String _message) {
         if (Sentry.isEnabled() == false) {
             return;
         }
 
-        this.recordIssue("abort", message, SentryLevel.FATAL);
+        this.recordIssue("abort", _message, SentryLevel.FATAL);
 
         Sentry.flush(ABORT_FLUSH_TIMEOUT);
     }
 
     @Override
-    public void onAppState(@NonNull MengineApplication application, @NonNull Map<String, Object> states, String name, Object value) {
-        this.setStates_(application, states);
+    public void onAppState(@NonNull MengineApplication _application, @NonNull Map<String, Object> _states, String _name, Object _value) {
+        this.setStates(_application, _states);
     }
 
-    private void setStates_(@NonNull MengineApplication application, @NonNull Map<String, Object> states) {
+    private void setStates(@NonNull MengineApplication _application, @NonNull Map<String, Object> _states) {
         if (Sentry.isEnabled() == false) {
             return;
         }
 
-        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+        MengineParamTransparencyConsent consent = _application.getTransparencyConsent();
         if (consent.getConsentDiagnostics() == false) {
             return;
         }
 
-        String statesValue = MengineUtils.jsonStringFromMap(states);
+        String statesValue = MengineUtils.jsonStringFromMap(_states);
 
         if (statesValue == null) {
             return;
@@ -303,8 +303,8 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
         Sentry.setExtra("states", statesValue);
     }
 
-    static private SentryLogLevel getSentryLogLevel(@NonNull MengineParamLoggerMessage message) {
-        switch (message.MESSAGE_LEVEL) {
+    static private SentryLogLevel getSentryLogLevel(@NonNull MengineParamLoggerMessage _message) {
+        switch (_message.MESSAGE_LEVEL) {
             case MengineLog.LM_DEBUG:
                 return SentryLogLevel.DEBUG;
             case MengineLog.LM_INFO:
@@ -323,16 +323,16 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
         return SentryLogLevel.TRACE;
     }
 
-    static private boolean isIssueMessage(@NonNull MengineParamLoggerMessage message) {
-        if (message.MESSAGE_LEVEL == MengineLog.LM_FATAL) {
+    static private boolean isIssueMessage(@NonNull MengineParamLoggerMessage _message) {
+        if (_message.MESSAGE_LEVEL == MengineLog.LM_FATAL) {
             return true;
         }
 
-        if (message.MESSAGE_LEVEL != MengineLog.LM_ERROR) {
+        if (_message.MESSAGE_LEVEL != MengineLog.LM_ERROR) {
             return false;
         }
 
-        if (MengineLog.isFilter(message.MESSAGE_FILTER, MengineLog.LFILTER_EXCEPTION) == false) {
+        if (MengineLog.isFilter(_message.MESSAGE_FILTER, MengineLog.LFILTER_EXCEPTION) == false) {
             return false;
         }
 
@@ -340,13 +340,13 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
     }
 
     @Override
-    public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
-        if (MengineLog.isFilter(message.MESSAGE_FILTER, MengineLog.LFILTER_PROTECTED) == true) {
+    public void onMengineLog(@NonNull MengineApplication _application, @NonNull MengineParamLoggerMessage _message) {
+        if (MengineLog.isFilter(_message.MESSAGE_FILTER, MengineLog.LFILTER_PROTECTED) == true) {
             return;
         }
 
         if (BuildConfig.DEBUG == false) {
-            if (message.MESSAGE_LEVEL != MengineLog.LM_WARNING && message.MESSAGE_LEVEL != MengineLog.LM_ERROR && message.MESSAGE_LEVEL != MengineLog.LM_FATAL) {
+            if (_message.MESSAGE_LEVEL != MengineLog.LM_WARNING && _message.MESSAGE_LEVEL != MengineLog.LM_ERROR && _message.MESSAGE_LEVEL != MengineLog.LM_FATAL) {
                 return;
             }
         }
@@ -355,70 +355,70 @@ public class MengineSentryPlugin extends MengineService implements DefaultLifecy
             return;
         }
 
-        SentryLogLevel level = MengineSentryPlugin.getSentryLogLevel(message);
+        SentryLogLevel level = MengineSentryPlugin.getSentryLogLevel(_message);
 
         SentryAttributes attributes = SentryAttributes.of();
-        attributes.add(SentryAttribute.stringAttribute("log.category", message.MESSAGE_CATEGORY.toString()));
-        attributes.add(SentryAttribute.stringAttribute("log.thread", message.MESSAGE_THREAD));
+        attributes.add(SentryAttribute.stringAttribute("log.category", _message.MESSAGE_CATEGORY.toString()));
+        attributes.add(SentryAttribute.stringAttribute("log.thread", _message.MESSAGE_THREAD));
 
-        if (message.MESSAGE_FILE != null) {
-            attributes.add(SentryAttribute.stringAttribute("log.file", message.MESSAGE_FILE));
-            attributes.add(SentryAttribute.integerAttribute("log.line", message.MESSAGE_LINE));
+        if (_message.MESSAGE_FILE != null) {
+            attributes.add(SentryAttribute.stringAttribute("log.file", _message.MESSAGE_FILE));
+            attributes.add(SentryAttribute.integerAttribute("log.line", _message.MESSAGE_LINE));
         }
 
-        if (message.MESSAGE_FUNCTION != null) {
-            attributes.add(SentryAttribute.stringAttribute("log.function", message.MESSAGE_FUNCTION));
+        if (_message.MESSAGE_FUNCTION != null) {
+            attributes.add(SentryAttribute.stringAttribute("log.function", _message.MESSAGE_FUNCTION));
         }
 
-        Sentry.logger().log(level, SentryLogParameters.create(attributes), message.MESSAGE_DATA);
+        Sentry.logger().log(level, SentryLogParameters.create(attributes), _message.MESSAGE_DATA);
 
-        if (MengineSentryPlugin.isIssueMessage(message) == true) {
-            String category = message.MESSAGE_CATEGORY.toString();
-            SentryLevel issueLevel = message.MESSAGE_LEVEL == MengineLog.LM_FATAL ? SentryLevel.FATAL : SentryLevel.ERROR;
+        if (MengineSentryPlugin.isIssueMessage(_message) == true) {
+            String category = _message.MESSAGE_CATEGORY.toString();
+            SentryLevel issueLevel = _message.MESSAGE_LEVEL == MengineLog.LM_FATAL ? SentryLevel.FATAL : SentryLevel.ERROR;
 
-            this.recordIssue(category, message.MESSAGE_DATA, issueLevel);
+            this.recordIssue(category, _message.MESSAGE_DATA, issueLevel);
         }
     }
 
     @Override
-    public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
-        this.recordException(exception.EXCEPTION_THROWABLE);
+    public void onMengineException(@NonNull MengineApplication _application, @NonNull MengineParamLoggerException _exception) {
+        this.recordException(_exception.EXCEPTION_THROWABLE);
     }
 
-    public void setCustomKey(String key, Object value) {
+    public void setCustomKey(String _key, Object _value) {
         if (Sentry.isEnabled() == false) {
             return;
         }
 
-        if (value == null) {
-            Sentry.setExtra(key, "null");
+        if (_value == null) {
+            Sentry.setExtra(_key, "null");
         } else {
-            Sentry.setExtra(key, String.valueOf(value));
+            Sentry.setExtra(_key, String.valueOf(_value));
         }
     }
 
-    public void recordException(Throwable throwable) {
+    public void recordException(Throwable _throwable) {
         if (Sentry.isEnabled() == false) {
             return;
         }
 
         this.logInfo("recordException throwable: %s"
-            , throwable.getMessage()
+            , _throwable.getMessage()
         );
 
-        Sentry.captureException(throwable);
+        Sentry.captureException(_throwable);
     }
 
-    private void recordIssue(@NonNull String type, @NonNull String value, @NonNull SentryLevel level) {
+    private void recordIssue(@NonNull String _type, @NonNull String _value, @NonNull SentryLevel _level) {
         SentryException exception = new SentryException();
-        exception.setType(type);
-        exception.setValue(value);
+        exception.setType(_type);
+        exception.setValue(_value);
 
         List<SentryException> exceptions = Collections.singletonList(exception);
 
         SentryEvent event = new SentryEvent();
         event.setExceptions(exceptions);
-        event.setLevel(level);
+        event.setLevel(_level);
 
         Sentry.captureEvent(event);
     }

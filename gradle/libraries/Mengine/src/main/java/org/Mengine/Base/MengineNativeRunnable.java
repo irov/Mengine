@@ -8,8 +8,8 @@ import java.nio.ByteBuffer;
 public final class MengineNativeRunnable implements Runnable, AutoCloseable {
     private ByteBuffer m_nativeRunnable;
 
-    public MengineNativeRunnable(@NonNull ByteBuffer nativeRunnable) {
-        m_nativeRunnable = nativeRunnable;
+    public MengineNativeRunnable(@NonNull ByteBuffer _nativeRunnable) {
+        m_nativeRunnable = _nativeRunnable;
     }
 
     @Nullable

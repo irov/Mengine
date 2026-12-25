@@ -83,15 +83,15 @@ import javax.xml.parsers.ParserConfigurationException;
 public class MengineUtils {
     public static final MengineTag TAG = MengineTag.of("MNGUtils");
 
-    public static Class<?> getClazz(@NonNull ClassLoader cl, @NonNull MengineTag TAG, String name, boolean required) {
+    public static Class<?> getClazz(@NonNull ClassLoader _cl, @NonNull MengineTag _tag, String _name, boolean _required) {
         try {
-            Class<?> clazz = cl.loadClass(name);
+            Class<?> clazz = _cl.loadClass(_name);
 
             return clazz;
         } catch (final ClassNotFoundException e) {
-            if (required == true) {
-                MengineLog.logError(TAG, "[ERROR] invalid create new instance: %s ClassNotFoundException: %s"
-                    , name
+            if (_required == true) {
+                MengineLog.logError(_tag, "[ERROR] invalid create new instance: %s ClassNotFoundException: %s"
+                    , _name
                     , e.getMessage()
                 );
             }
@@ -100,47 +100,47 @@ public class MengineUtils {
         return null;
     }
 
-    public static Class<?> getPackageBuildConfig(@NonNull ClassLoader cl, @NonNull MengineTag TAG, Package p) {
-        String packageName = p.getName();
+    public static Class<?> getPackageBuildConfig(@NonNull ClassLoader _cl, @NonNull MengineTag _tag, Package _p) {
+        String packageName = _p.getName();
         String buildConfigName = packageName + ".BuildConfig";
 
-        Class<?> clazz = MengineUtils.getClazz(cl, TAG, buildConfigName, true);
+        Class<?> clazz = MengineUtils.getClazz(_cl, _tag, buildConfigName, true);
 
         return clazz;
     }
 
-    public static Object newInstance(@NonNull ClassLoader cl, @NonNull MengineTag TAG, @NonNull String name, boolean required, Object ... args) {
-        Class<?> clazz = MengineUtils.getClazz(cl, TAG, name, required);
+    public static Object newInstance(@NonNull ClassLoader _cl, @NonNull MengineTag _tag, @NonNull String _name, boolean _required, Object ... _args) {
+        Class<?> clazz = MengineUtils.getClazz(_cl, _tag, _name, _required);
 
         if (clazz == null) {
             return null;
         }
 
-        Object ob = MengineUtils.newInstance(TAG, clazz, required, args);
+        Object ob = MengineUtils.newInstance(_tag, clazz, _required, _args);
 
         return ob;
     }
 
-    public static Object newInstance(Object arg, @NonNull ClassLoader cl, @NonNull MengineTag TAG, @NonNull String name, boolean required) {
-        Object ob = MengineUtils.newInstance(cl, TAG, name, required, arg);
+    public static Object newInstance(Object _arg, @NonNull ClassLoader _cl, @NonNull MengineTag _tag, @NonNull String _name, boolean _required) {
+        Object ob = MengineUtils.newInstance(_cl, _tag, _name, _required, _arg);
 
         return ob;
     }
 
-    public static Object newInstance(@NonNull MengineTag TAG, Class<?> cls, boolean required, Object ... args) {
+    public static Object newInstance(@NonNull MengineTag _tag, Class<?> _cls, boolean _required, Object ... _args) {
         try {
-            Constructor<?>[] constructors = cls.getDeclaredConstructors();
+            Constructor<?>[] constructors = _cls.getDeclaredConstructors();
             for (Constructor<?> constructor : constructors) {
                 Class<?>[] paramTypes = constructor.getParameterTypes();
 
-                if (paramTypes.length != args.length) {
+                if (paramTypes.length != _args.length) {
                     continue;
                 }
 
                 boolean match = true;
                 for (int i = 0; i != paramTypes.length; ++i) {
                     Class<?> paramType = paramTypes[i];
-                    Class<?> argType = args[i].getClass();
+                    Class<?> argType = _args[i].getClass();
 
                     if (paramType.isAssignableFrom(argType) == false) {
                         match = false;
@@ -154,12 +154,12 @@ public class MengineUtils {
 
                 constructor.setAccessible(true);
 
-                Object ob = constructor.newInstance(args);
+                Object ob = constructor.newInstance(_args);
 
                 return ob;
             }
         } catch (final Exception e) {
-            MengineLog.logException(TAG, e, Map.of("cls", cls.getName()));
+            MengineLog.logException(_tag, e, Map.of("cls", _cls.getName()));
         }
 
         return null;
@@ -174,10 +174,10 @@ public class MengineUtils {
     }
 
     public static class Code {
-        Code(@Nullable String file, int line, @Nullable String function) {
-            this.file = file;
-            this.line = line;
-            this.method = function;
+        Code(@Nullable String _file, int _line, @Nullable String _function) {
+            this.file = _file;
+            this.line = _line;
+            this.method = _function;
         }
 
         public final @Nullable String file;
@@ -185,18 +185,18 @@ public class MengineUtils {
         public final @Nullable String method;
     }
 
-    public static Code getCurrentThreadCode(int index) {
+    public static Code getCurrentThreadCode(int _index) {
         if (BuildConfig.DEBUG == false) {
             return new Code(null, 0, null);
         }
 
         StackTraceElement[] trace = Thread.currentThread().getStackTrace();
 
-        if (trace.length < index) {
+        if (trace.length < _index) {
             return new Code(null, 0, null);
         }
 
-        StackTraceElement top = trace[index];
+        StackTraceElement top = trace[_index];
 
         String file = top.getFileName();
         int line = top.getLineNumber();
@@ -207,48 +207,48 @@ public class MengineUtils {
         return code;
     }
 
-    public static boolean isActivityAvailable(@Nullable Activity activity) {
-        if (activity == null) {
+    public static boolean isActivityAvailable(@Nullable Activity _activity) {
+        if (_activity == null) {
             return false;
         }
 
-        if (activity.isFinishing() == true) {
+        if (_activity.isFinishing() == true) {
             return false;
         }
 
-        if (activity.isDestroyed() == true) {
-            return false;
-        }
-
-        return true;
-    }
-
-    public static boolean isCurrentActivity(@Nullable Activity activity, @Nullable Activity currentActivity) {
-        if (activity != currentActivity) {
-            return false;
-        }
-
-        if (MengineUtils.isActivityAvailable(activity) == false) {
+        if (_activity.isDestroyed() == true) {
             return false;
         }
 
         return true;
     }
 
-    public static Handler performOnMainThread(@NonNull Runnable runnable) {
+    public static boolean isCurrentActivity(@Nullable Activity _activity, @Nullable Activity _currentActivity) {
+        if (_activity != _currentActivity) {
+            return false;
+        }
+
+        if (MengineUtils.isActivityAvailable(_activity) == false) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public static Handler performOnMainThread(@NonNull Runnable _runnable) {
         final Looper mainLooper = Looper.getMainLooper();
 
         if (Looper.myLooper() == mainLooper) {
-            runnable.run();
+            _runnable.run();
 
             return null;
         }
 
         Handler handler = new Handler(mainLooper);
 
-        if (handler.post(runnable) == false) {
+        if (handler.post(_runnable) == false) {
             MengineLog.logError(TAG, "[ERROR] performOnMainThread runnable: %s failed to post to main thread"
-                , runnable
+                , _runnable
             );
 
             return null;
@@ -257,14 +257,14 @@ public class MengineUtils {
         return handler;
     }
 
-    public static Handler performOnMainThreadDelayed(@NonNull Runnable runnable, long delayMillis) {
+    public static Handler performOnMainThreadDelayed(@NonNull Runnable _runnable, long _delayMillis) {
         final Looper mainLooper = Looper.getMainLooper();
         final Handler handler = new Handler(mainLooper);
 
-        if (handler.postDelayed(runnable, delayMillis) == false) {
+        if (handler.postDelayed(_runnable, _delayMillis) == false) {
             MengineLog.logError(TAG, "[ERROR] performOnMainThreadDelayed runnable: %s failed to post to main thread with delay: %d"
-                , runnable
-                , delayMillis
+                , _runnable
+                , _delayMillis
             );
 
             return null;
@@ -273,31 +273,31 @@ public class MengineUtils {
         return handler;
     }
 
-    public static MengineRunnablePeriodically scheduleOnMainThreadFixedRate(long delay, long period, @NonNull Runnable runnable) {
+    public static MengineRunnablePeriodically scheduleOnMainThreadFixedRate(long _delay, long _period, @NonNull Runnable _runnable) {
         final Looper mainLooper = Looper.getMainLooper();
         final Handler handler = new Handler(mainLooper);
 
-        MengineRunnablePeriodically runnablePeriodically = new MengineRunnablePeriodically(handler, runnable, period);
+        MengineRunnablePeriodically runnablePeriodically = new MengineRunnablePeriodically(handler, _runnable, _period);
 
-        runnablePeriodically.start(delay);
+        runnablePeriodically.start(_delay);
 
         return runnablePeriodically;
     }
 
-    public static Runnable createCountDownRunnable(int count, @NonNull Runnable completion) {
-        if (count < 0) {
+    public static Runnable createCountDownRunnable(int _count, @NonNull Runnable _completion) {
+        if (_count < 0) {
             throw new IllegalArgumentException("Count must not be negative");
         }
 
-        if (count == 0) {
-            completion.run();
+        if (_count == 0) {
+            _completion.run();
 
             Runnable emptyRunnable = () -> {};
 
             return emptyRunnable;
         }
 
-        AtomicInteger remainingCount = new AtomicInteger(count);
+        AtomicInteger remainingCount = new AtomicInteger(_count);
 
         Runnable countDownRunnable = () -> {
             int remaining = remainingCount.decrementAndGet();
@@ -306,37 +306,37 @@ public class MengineUtils {
                 return;
             }
 
-            completion.run();
+            _completion.run();
         };
 
         return countDownRunnable;
     }
 
-    public static Runnable createCountDownRunnable(@NonNull Collection<?> collection, @NonNull Runnable completion) {
-        int count = collection.size();
-        Runnable countDownRunnable = MengineUtils.createCountDownRunnable(count, completion);
+    public static Runnable createCountDownRunnable(@NonNull Collection<?> _collection, @NonNull Runnable _completion) {
+        int count = _collection.size();
+        Runnable countDownRunnable = MengineUtils.createCountDownRunnable(count, _completion);
 
         return countDownRunnable;
     }
 
-    public static Consumer<Boolean> createCountDownConsumer(int count, @NonNull Consumer<Boolean> completion) {
-        if (count < 0) {
+    public static Consumer<Boolean> createCountDownConsumer(int _count, @NonNull Consumer<Boolean> _completion) {
+        if (_count < 0) {
             throw new IllegalArgumentException("Count must not be negative");
         }
 
-        if (count == 0) {
-            completion.accept(true);
+        if (_count == 0) {
+            _completion.accept(true);
 
-            Consumer<Boolean> emptyConsumer = successful -> {};
+            Consumer<Boolean> emptyConsumer = _successful -> {};
 
             return emptyConsumer;
         }
 
         AtomicBoolean allSuccessful = new AtomicBoolean(true);
-        AtomicInteger remainingCount = new AtomicInteger(count);
+        AtomicInteger remainingCount = new AtomicInteger(_count);
 
-        Consumer<Boolean> countDownConsumer = successful -> {
-            if (successful == false) {
+        Consumer<Boolean> countDownConsumer = _successful -> {
+            if (_successful == false) {
                 allSuccessful.set(false);
             }
 
@@ -347,27 +347,27 @@ public class MengineUtils {
             }
 
             boolean completionSuccessful = allSuccessful.get();
-            completion.accept(completionSuccessful);
+            _completion.accept(completionSuccessful);
         };
 
         return countDownConsumer;
     }
 
-    public static Consumer<Boolean> createCountDownConsumer(@NonNull Collection<?> collection, @NonNull Consumer<Boolean> completion) {
-        int count = collection.size();
-        Consumer<Boolean> countDownConsumer = MengineUtils.createCountDownConsumer(count, completion);
+    public static Consumer<Boolean> createCountDownConsumer(@NonNull Collection<?> _collection, @NonNull Consumer<Boolean> _completion) {
+        int count = _collection.size();
+        Consumer<Boolean> countDownConsumer = MengineUtils.createCountDownConsumer(count, _completion);
 
         return countDownConsumer;
     }
 
-    public static Thread performOnNewThread(@NonNull Runnable runnable, String name) {
-        Thread thread = new Thread(runnable, name);
+    public static Thread performOnNewThread(@NonNull Runnable _runnable, String _name) {
+        Thread thread = new Thread(_runnable, _name);
 
         try {
             thread.start();
         } catch (final Exception e) {
             MengineLog.logError(TAG, "[ERROR] performOnNewThread runnable: %s failed to start thread exception: %s"
-                , runnable
+                , _runnable
                 , e.getMessage()
             );
 
@@ -377,23 +377,23 @@ public class MengineUtils {
         return thread;
     }
 
-    public static Thread performOnNewThreadDelay(long delay, @NonNull Runnable runnable, String name) {
+    public static Thread performOnNewThreadDelay(long _delay, @NonNull Runnable _runnable, String _name) {
         Thread thread = new Thread(() -> {
             try {
-                Thread.sleep(delay);
+                Thread.sleep(_delay);
             } catch (final InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
             }
 
-            runnable.run();
-        }, name);
+            _runnable.run();
+        }, _name);
 
         try {
             thread.start();
         } catch (final Exception e) {
             MengineLog.logError(TAG, "[ERROR] performOnNewThreadDelay runnable: %s failed to start thread exception: %s"
-                , runnable
+                , _runnable
                 , e.getMessage()
             );
 
@@ -403,17 +403,17 @@ public class MengineUtils {
         return thread;
     }
 
-    public static Object getDebugValue(Object d, Object r) {
+    public static Object getDebugValue(Object _d, Object _r) {
         if (BuildConfig.DEBUG == true) {
-            return d;
+            return _d;
         } else {
-            return r;
+            return _r;
         }
     }
 
-    public static Object getRedactedValue(Object d) {
+    public static Object getRedactedValue(Object _d) {
         if (BuildConfig.DEBUG == true) {
-            return d;
+            return _d;
         } else {
             return "[REDACTED]";
         }
@@ -437,16 +437,16 @@ public class MengineUtils {
         return timestamp;
     }
 
-    public static long getDurationTimestamp(long begin) {
+    public static long getDurationTimestamp(long _begin) {
         long timestamp = MengineUtils.getTimestamp();
 
-        long duration = timestamp - begin;
+        long duration = timestamp - _begin;
 
         return duration;
     }
 
-    public static long getTimestampOffsetSeconds(long timestamp, long baseTimestamp) {
-        long offset = Math.max(0L, (timestamp - baseTimestamp) / 1000L);
+    public static long getTimestampOffsetSeconds(long _timestamp, long _baseTimestamp) {
+        long offset = Math.max(0L, (_timestamp - _baseTimestamp) / 1000L);
 
         return offset;
     }
@@ -478,23 +478,23 @@ public class MengineUtils {
         return rand;
     }
 
-    public static String getSecureRandomHexString(int num) {
+    public static String getSecureRandomHexString(int _num) {
         SecureRandom r = new SecureRandom();
         StringBuilder sb = new StringBuilder();
-        while(sb.length() < num) {
+        while(sb.length() < _num) {
             int n = r.nextInt();
             String h = Integer.toHexString(n);
             sb.append(h);
         }
 
         String rand = sb.toString();
-        String randN = rand.substring(0, num);
+        String randN = rand.substring(0, _num);
 
         return randN;
     }
 
-    public static int getBatteryLevel(Context context) {
-        BatteryManager bm = context.getSystemService(BatteryManager.class);
+    public static int getBatteryLevel(Context _context) {
+        BatteryManager bm = _context.getSystemService(BatteryManager.class);
 
         if (bm == null) {
             return Integer.MIN_VALUE;
@@ -505,8 +505,8 @@ public class MengineUtils {
         return batteryLevel;
     }
 
-    private static int getBatteryStatus(Context context) {
-        BatteryManager bm = context.getSystemService(BatteryManager.class);
+    private static int getBatteryStatus(Context _context) {
+        BatteryManager bm = _context.getSystemService(BatteryManager.class);
 
         if (bm == null) {
             return BatteryManager.BATTERY_STATUS_UNKNOWN;
@@ -517,8 +517,8 @@ public class MengineUtils {
         return batteryStatus;
     }
 
-    public static boolean isBatteryCharging(Context context) {
-        int batteryStatus = MengineUtils.getBatteryStatus(context);
+    public static boolean isBatteryCharging(Context _context) {
+        int batteryStatus = MengineUtils.getBatteryStatus(_context);
 
         if (batteryStatus != BatteryManager.BATTERY_STATUS_CHARGING) {
             return false;
@@ -527,8 +527,8 @@ public class MengineUtils {
         return true;
     }
 
-    public static boolean isBatteryDischarging(Context context) {
-        int batteryStatus = MengineUtils.getBatteryStatus(context);
+    public static boolean isBatteryDischarging(Context _context) {
+        int batteryStatus = MengineUtils.getBatteryStatus(_context);
 
         if (batteryStatus != BatteryManager.BATTERY_STATUS_DISCHARGING) {
             return false;
@@ -537,8 +537,8 @@ public class MengineUtils {
         return true;
     }
 
-    public static boolean isBatteryNotCharging(Context context) {
-        int batteryStatus = MengineUtils.getBatteryStatus(context);
+    public static boolean isBatteryNotCharging(Context _context) {
+        int batteryStatus = MengineUtils.getBatteryStatus(_context);
 
         if (batteryStatus != BatteryManager.BATTERY_STATUS_NOT_CHARGING) {
             return false;
@@ -547,8 +547,8 @@ public class MengineUtils {
         return true;
     }
 
-    public static boolean isBatteryFull(Context context) {
-        int batteryStatus = MengineUtils.getBatteryStatus(context);
+    public static boolean isBatteryFull(Context _context) {
+        int batteryStatus = MengineUtils.getBatteryStatus(_context);
 
         if (batteryStatus != BatteryManager.BATTERY_STATUS_FULL) {
             return false;
@@ -557,8 +557,8 @@ public class MengineUtils {
         return true;
     }
 
-    public static int getMemoryClass(Context context) {
-        ActivityManager activityManager = context.getSystemService(ActivityManager.class);
+    public static int getMemoryClass(Context _context) {
+        ActivityManager activityManager = _context.getSystemService(ActivityManager.class);
 
         if (activityManager == null) {
             return 0;
@@ -569,8 +569,8 @@ public class MengineUtils {
         return memoryClass;
     }
 
-    public static long getMemoryRamTotal(Context context) {
-        ActivityManager activityManager = context.getSystemService(ActivityManager.class);
+    public static long getMemoryRamTotal(Context _context) {
+        ActivityManager activityManager = _context.getSystemService(ActivityManager.class);
 
         if (activityManager == null) {
             return 0;
@@ -584,8 +584,8 @@ public class MengineUtils {
         return totalMemory;
     }
 
-    public static long getMemoryRamUsage(Context context) {
-        ActivityManager activityManager = context.getSystemService(ActivityManager.class);
+    public static long getMemoryRamUsage(Context _context) {
+        ActivityManager activityManager = _context.getSystemService(ActivityManager.class);
 
         if (activityManager == null) {
             return 0;
@@ -602,30 +602,30 @@ public class MengineUtils {
         return usageMemory;
     }
 
-    private static void zipFile(ZipOutputStream out, File file, int basePathLength) throws IOException {
+    private static void zipFile(ZipOutputStream _out, File _file, int _basePathLength) throws IOException {
         final int BUFFER = 2048;
 
-        String unmodifiedFilePath = file.getPath();
-        String relativePath = unmodifiedFilePath.substring(basePathLength + 1);
+        String unmodifiedFilePath = _file.getPath();
+        String relativePath = unmodifiedFilePath.substring(_basePathLength + 1);
         FileInputStream fi = new FileInputStream(unmodifiedFilePath);
         BufferedInputStream origin = new BufferedInputStream(fi, BUFFER);
         ZipEntry entry = new ZipEntry(relativePath);
-        long modified = file.lastModified();
+        long modified = _file.lastModified();
         entry.setTime(modified);
-        out.putNextEntry(entry);
+        _out.putNextEntry(entry);
 
         byte[] data = new byte[BUFFER];
         int count;
         while ((count = origin.read(data, 0, BUFFER)) != -1) {
-            out.write(data, 0, count);
+            _out.write(data, 0, count);
         }
 
         origin.close();
         fi.close();
     }
 
-    private static void zipSubFolder(ZipOutputStream out, File folder, int basePathLength) throws IOException {
-        File[] fileList = folder.listFiles();
+    private static void zipSubFolder(ZipOutputStream _out, File _folder, int _basePathLength) throws IOException {
+        File[] fileList = _folder.listFiles();
 
         if (fileList == null) {
             return;
@@ -635,24 +635,24 @@ public class MengineUtils {
             boolean isDirectory = file.isDirectory();
 
             if (isDirectory == true) {
-                MengineUtils.zipSubFolder(out, file, basePathLength);
+                MengineUtils.zipSubFolder(_out, file, _basePathLength);
             } else {
-                MengineUtils.zipFile(out, file, basePathLength);
+                MengineUtils.zipFile(_out, file, _basePathLength);
             }
         }
     }
 
-    public static boolean zipFiles(File sourceFile, File toLocation) {
+    public static boolean zipFiles(File _sourceFile, File _toLocation) {
         MengineLog.logInfo(TAG, "zip source '%s' to: %s"
-            , sourceFile.getPath()
-            , toLocation.getPath()
+            , _sourceFile.getPath()
+            , _toLocation.getPath()
         );
 
         try {
-            FileOutputStream dest = new FileOutputStream(toLocation);
+            FileOutputStream dest = new FileOutputStream(_toLocation);
             ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(dest));
 
-            String sourceFileParent = sourceFile.getParent();
+            String sourceFileParent = _sourceFile.getParent();
 
             if (sourceFileParent == null) {
                 return false;
@@ -660,12 +660,12 @@ public class MengineUtils {
 
             int basePathLength = sourceFileParent.length();
 
-            boolean isDirectory = sourceFile.isDirectory();
+            boolean isDirectory = _sourceFile.isDirectory();
 
             if (isDirectory == true) {
-                MengineUtils.zipSubFolder(out, sourceFile, basePathLength);
+                MengineUtils.zipSubFolder(out, _sourceFile, basePathLength);
             } else {
-                MengineUtils.zipFile(out, sourceFile, basePathLength);
+                MengineUtils.zipFile(out, _sourceFile, basePathLength);
             }
 
             out.close();
@@ -681,14 +681,14 @@ public class MengineUtils {
         return true;
     }
 
-    public static List<String> splitToList(String value, String separator) {
-        return Arrays.stream(value.split(separator))
-            .filter(s -> !s.isEmpty())
+    public static List<String> splitToList(String _value, String _separator) {
+        return Arrays.stream(_value.split(_separator))
+            .filter(_s -> !_s.isEmpty())
             .collect(Collectors.toList());
     }
 
-    public static String getLastPathComponent(String filePath) {
-        List<String> segments = MengineUtils.splitToList(filePath, "/");
+    public static String getLastPathComponent(String _filePath) {
+        List<String> segments = MengineUtils.splitToList(_filePath, "/");
 
         if (segments.isEmpty() == true) {
             return "";
@@ -699,17 +699,17 @@ public class MengineUtils {
         return lastPathComponent;
     }
 
-    public static File createTempFile(Context context, String prefix, String suffix) {
-        File cacheDir = context.getCacheDir();
+    public static File createTempFile(Context _context, String _prefix, String _suffix) {
+        File cacheDir = _context.getCacheDir();
 
         File tempFile;
 
         try {
-            tempFile = File.createTempFile(prefix, suffix, cacheDir);
+            tempFile = File.createTempFile(_prefix, _suffix, cacheDir);
         } catch (final IOException e) {
             MengineLog.logError(TAG, "[ERROR] failed create temp file %s***%s in dir: %s exception: %s"
-                , prefix
-                , suffix
+                , _prefix
+                , _suffix
                 , cacheDir.getPath()
                 , e.getMessage()
             );
@@ -725,16 +725,16 @@ public class MengineUtils {
         return tempFile;
     }
 
-    public static Uri getUriForFile(Context context, File file) {
-        String packageName = context.getPackageName();
+    public static Uri getUriForFile(Context _context, File _file) {
+        String packageName = _context.getPackageName();
 
         try {
-            Uri uri = FileProvider.getUriForFile(context, packageName + ".fileprovider", file);
+            Uri uri = FileProvider.getUriForFile(_context, packageName + ".fileprovider", _file);
 
             return uri;
         } catch (final IllegalArgumentException e) {
             MengineLog.logError(TAG, "[ERROR] failed get uri for file: %s exception: %s"
-                , file.getPath()
+                , _file.getPath()
                 , e.getMessage()
             );
         }
@@ -742,21 +742,21 @@ public class MengineUtils {
         return null;
     }
 
-    public static Calendar getCurrentCalendar(@NonNull String timeZoneId) {
+    public static Calendar getCurrentCalendar(@NonNull String _timeZoneId) {
         long now = MengineUtils.getTimestamp();
-        TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
+        TimeZone timeZone = TimeZone.getTimeZone(_timeZoneId);
         Calendar calendar = Calendar.getInstance(timeZone);
         calendar.setTimeInMillis(now);
 
         return calendar;
     }
 
-    public static String getDateFormat(long timestamp, String format) {
-        Instant instant = Instant.ofEpochMilli(timestamp);
+    public static String getDateFormat(long _timestamp, String _format) {
+        Instant instant = Instant.ofEpochMilli(_timestamp);
 
         ZoneId zone = ZoneId.systemDefault();
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(format)
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(_format)
             .withLocale(Locale.US)
             .withZone(zone);
 
@@ -765,21 +765,21 @@ public class MengineUtils {
         return date;
     }
 
-    public static String getThrowableStackTrace(Throwable e) {
+    public static String getThrowableStackTrace(Throwable _e) {
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
 
-        e.printStackTrace(pw);
+        _e.printStackTrace(pw);
 
         String stack = sw.toString(); // stack trace as a string
 
         return stack;
     }
 
-    public static String getProcessNameBeforeVersionP(Context context) {
+    public static String getProcessNameBeforeVersionP(Context _context) {
         int mypid = android.os.Process.myPid();
 
-        ActivityManager manager = context.getSystemService(ActivityManager.class);
+        ActivityManager manager = _context.getSystemService(ActivityManager.class);
 
         if (manager == null) {
             return null;
@@ -802,12 +802,12 @@ public class MengineUtils {
         return null;
     }
 
-    public static Document parseDocument(@NonNull InputStream stream) {
+    public static Document parseDocument(@NonNull InputStream _stream) {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
 
-            Document document = builder.parse(stream);
+            Document document = builder.parse(_stream);
 
             return document;
         } catch (final ParserConfigurationException e) {
@@ -821,16 +821,16 @@ public class MengineUtils {
         return null;
     }
 
-    public static boolean openUrl(@NonNull MengineActivity activity, String url) {
-        Uri uri = Uri.parse(url);
+    public static boolean openUrl(@NonNull MengineActivity _activity, String _url) {
+        Uri uri = Uri.parse(_url);
         Intent intent = new Intent(Intent.ACTION_VIEW, uri);
         intent.addCategory(Intent.CATEGORY_BROWSABLE);
 
         try {
-            activity.startActivity(intent);
+            _activity.startActivity(intent);
         } catch (final ActivityNotFoundException e) {
             MengineLog.logWarning(TAG, "openUrl url: %s catch ActivityNotFoundException: %s"
-                , url
+                , _url
                 , e.getMessage()
             );
 
@@ -840,20 +840,20 @@ public class MengineUtils {
         return true;
     }
 
-    public static void sleep(long millis) {
+    public static void sleep(long _millis) {
         try {
-            Thread.sleep(millis);
+            Thread.sleep(_millis);
         } catch (final InterruptedException e) {
             // Ignore
         }
     }
 
-    public static byte [] inputStreamToByteArray(InputStream stream) throws IOException {
+    public static byte [] inputStreamToByteArray(InputStream _stream) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         byte [] buffer = new byte[1024];
         int len;
-        while ((len = stream.read(buffer)) != -1) {
+        while ((len = _stream.read(buffer)) != -1) {
             out.write(buffer, 0, len);
         }
 
@@ -862,13 +862,13 @@ public class MengineUtils {
         return out.toByteArray();
     }
 
-    public static byte [] inputStreamToByteArraySize(InputStream stream, int size) throws IOException {
-        byte [] buffer = new byte[size];
+    public static byte [] inputStreamToByteArraySize(InputStream _stream, int _size) throws IOException {
+        byte [] buffer = new byte[_size];
 
         int bytesRead = 0;
 
-        while (bytesRead < size) {
-            int read = stream.read(buffer, bytesRead, size - bytesRead);
+        while (bytesRead < _size) {
+            int read = _stream.read(buffer, bytesRead, _size - bytesRead);
 
             if (read == -1) {
                 break;
@@ -880,12 +880,12 @@ public class MengineUtils {
         return buffer;
     }
 
-    public static String inputStreamToString(InputStream stream) throws IOException {
+    public static String inputStreamToString(InputStream _stream) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         byte [] buffer = new byte[1024];
         int len;
-        while ((len = stream.read(buffer)) != -1) {
+        while ((len = _stream.read(buffer)) != -1) {
             out.write(buffer, 0, len);
         }
         out.close();
@@ -897,9 +897,9 @@ public class MengineUtils {
         }
     }
 
-    public static boolean validateJSON(String json) {
+    public static boolean validateJSON(String _json) {
         try {
-            new JSONObject(json);
+            new JSONObject(_json);
         } catch (final JSONException e) {
             return false;
         }
@@ -907,15 +907,15 @@ public class MengineUtils {
         return true;
     }
 
-    public static Map<String, Object> jsonObjectToMap(@NonNull JSONObject obj) {
+    public static Map<String, Object> jsonObjectToMap(@NonNull JSONObject _obj) {
         Map<String, Object> map = new HashMap<>();
 
-        Iterator<String> keys = obj.keys();
+        Iterator<String> keys = _obj.keys();
         while (keys.hasNext() == true) {
             String key = keys.next();
 
             try {
-                Object value = obj.get(key);
+                Object value = _obj.get(key);
                 Object parsedValue = MengineUtils.parseJsonValue(value);
                 map.put(key, parsedValue);
             } catch (final JSONException e) {
@@ -926,14 +926,14 @@ public class MengineUtils {
         return map;
     }
 
-    private static List<Object> jsonArrayToList(@NonNull JSONArray array) {
+    private static List<Object> jsonArrayToList(@NonNull JSONArray _array) {
         List<Object> list = new ArrayList<>();
 
-        int array_length = array.length();
+        int array_length = _array.length();
 
         for (int index = 0; index != array_length; index++) {
             try {
-                Object value = array.get(index);
+                Object value = _array.get(index);
                 Object parsedValue = MengineUtils.parseJsonValue(value);
                 list.add(parsedValue);
             } catch (final JSONException e) {
@@ -944,57 +944,57 @@ public class MengineUtils {
         return list;
     }
 
-    private static Object parseJsonValue(@NonNull Object value) {
-        if (value instanceof JSONArray) {
-            return MengineUtils.jsonArrayToList((JSONArray) value);
-        } else if (value instanceof JSONObject) {
-            return MengineUtils.jsonObjectToMap((JSONObject) value);
-        } else if (value == JSONObject.NULL) {
+    private static Object parseJsonValue(@NonNull Object _value) {
+        if (_value instanceof JSONArray) {
+            return MengineUtils.jsonArrayToList((JSONArray) _value);
+        } else if (_value instanceof JSONObject) {
+            return MengineUtils.jsonObjectToMap((JSONObject) _value);
+        } else if (_value == JSONObject.NULL) {
             return null;
         } else {
-            return value;
+            return _value;
         }
     }
 
-    public static JSONObject jsonObjectFromMap(@NonNull Map<String, Object> map) {
-        return new JSONObject(map);
+    public static JSONObject jsonObjectFromMap(@NonNull Map<String, Object> _map) {
+        return new JSONObject(_map);
     }
 
     @NonNull
-    public static String jsonStringQuote(@Nullable String value) {
-        String jsonString = JSONObject.quote(value);
+    public static String jsonStringQuote(@Nullable String _value) {
+        String jsonString = JSONObject.quote(_value);
 
         return jsonString;
     }
 
     @Nullable
-    public static String jsonStringFromMap(@NonNull Map<String, Object> map) {
-        JSONObject jsonObject = MengineUtils.jsonObjectFromMap(map);
+    public static String jsonStringFromMap(@NonNull Map<String, Object> _map) {
+        JSONObject jsonObject = MengineUtils.jsonObjectFromMap(_map);
         String jsonString = MengineUtils.jsonStringFromJSONObject(jsonObject);
 
         return jsonString;
     }
 
     @Nullable
-    public static String jsonStringFromJSONObject(@NonNull JSONObject value) {
-        String jsonString = MengineUtils.jsonStringFromJSONValue(value);
+    public static String jsonStringFromJSONObject(@NonNull JSONObject _value) {
+        String jsonString = MengineUtils.jsonStringFromJSONValue(_value);
 
         return jsonString;
     }
 
     @Nullable
-    public static String jsonStringFromJSONArray(@NonNull JSONArray value) {
-        String jsonString = MengineUtils.jsonStringFromJSONValue(value);
+    public static String jsonStringFromJSONArray(@NonNull JSONArray _value) {
+        String jsonString = MengineUtils.jsonStringFromJSONValue(_value);
 
         return jsonString;
     }
 
     @Nullable
-    private static String jsonStringFromJSONValue(@NonNull Object value) {
+    private static String jsonStringFromJSONValue(@NonNull Object _value) {
         StringWriter output = new StringWriter();
 
         try (JsonWriter writer = new JsonWriter(output)) {
-            MengineUtils.writeJSONValue(writer, value);
+            MengineUtils.writeJSONValue(writer, _value);
         } catch (final IOException | IllegalArgumentException e) {
             MengineLog.logError(TAG, "[ERROR] Cannot serialize JSON (%s)", e.getMessage());
 
@@ -1006,9 +1006,9 @@ public class MengineUtils {
         return jsonString;
     }
 
-    private static void writeJSONValue(@NonNull JsonWriter writer, @Nullable Object value) throws IOException {
-        if (value instanceof JSONObject object) {
-            writer.beginObject();
+    private static void writeJSONValue(@NonNull JsonWriter _writer, @Nullable Object _value) throws IOException {
+        if (_value instanceof JSONObject object) {
+            _writer.beginObject();
 
             Iterator<String> keys = object.keys();
 
@@ -1016,59 +1016,59 @@ public class MengineUtils {
                 String key = keys.next();
                 Object member = object.opt(key);
 
-                writer.name(key);
-                MengineUtils.writeJSONValue(writer, member);
+                _writer.name(key);
+                MengineUtils.writeJSONValue(_writer, member);
             }
 
-            writer.endObject();
+            _writer.endObject();
 
             return;
         }
 
-        if (value instanceof JSONArray array) {
-            writer.beginArray();
+        if (_value instanceof JSONArray array) {
+            _writer.beginArray();
 
             for (int index = 0; index < array.length(); ++index) {
                 Object element = array.opt(index);
 
-                MengineUtils.writeJSONValue(writer, element);
+                MengineUtils.writeJSONValue(_writer, element);
             }
 
-            writer.endArray();
+            _writer.endArray();
 
             return;
         }
 
-        if (value instanceof Number number) {
+        if (_value instanceof Number number) {
             // Keep values such as 1.0 recognizable as doubles when the JSON is read.
-            writer.value(number);
+            _writer.value(number);
 
             return;
         }
 
-        if (value instanceof Boolean booleanValue) {
-            writer.value(booleanValue);
+        if (_value instanceof Boolean booleanValue) {
+            _writer.value(booleanValue);
 
             return;
         }
 
-        if (value == JSONObject.NULL) {
-            writer.nullValue();
+        if (_value == JSONObject.NULL) {
+            _writer.nullValue();
 
             return;
         }
 
-        String string = Objects.toString(value, null);
+        String string = Objects.toString(_value, null);
 
-        writer.value(string);
+        _writer.value(string);
     }
 
-    public static void loadLibrary(Context context, String libraryName) throws UnsatisfiedLinkError, SecurityException {
+    public static void loadLibrary(Context _context, String _libraryName) throws UnsatisfiedLinkError, SecurityException {
         try {
-            Class<?> relinkClass = context.getClassLoader().loadClass("com.getkeepsafe.relinker.ReLinker");
-            Class<?> relinkListenerClass = context.getClassLoader().loadClass("com.getkeepsafe.relinker.ReLinker$LoadListener");
-            Class<?> contextClass = context.getClassLoader().loadClass("android.content.Context");
-            Class<?> stringClass = context.getClassLoader().loadClass("java.lang.String");
+            Class<?> relinkClass = _context.getClassLoader().loadClass("com.getkeepsafe.relinker.ReLinker");
+            Class<?> relinkListenerClass = _context.getClassLoader().loadClass("com.getkeepsafe.relinker.ReLinker$LoadListener");
+            Class<?> contextClass = _context.getClassLoader().loadClass("android.content.Context");
+            Class<?> stringClass = _context.getClassLoader().loadClass("java.lang.String");
 
             Method forceMethod = relinkClass.getDeclaredMethod("force");
             Object relinkInstance = forceMethod.invoke(null);
@@ -1080,11 +1080,11 @@ public class MengineUtils {
             Class<?> relinkInstanceClass = relinkInstance.getClass();
 
             Method loadMethod = relinkInstanceClass.getDeclaredMethod("loadLibrary", contextClass, stringClass, stringClass, relinkListenerClass);
-            loadMethod.invoke(relinkInstance, context, libraryName, null, null);
+            loadMethod.invoke(relinkInstance, _context, _libraryName, null, null);
         }
         catch (final Throwable e) {
             try {
-                System.loadLibrary(libraryName);
+                System.loadLibrary(_libraryName);
             } catch (final UnsatisfiedLinkError e2) {
                 throw e2;
             } catch (final SecurityException e2) {
@@ -1095,8 +1095,8 @@ public class MengineUtils {
         }
     }
 
-    public static Locale getConfigurationLocale(@NonNull Configuration configuration) {
-        LocaleList locales = configuration.getLocales();
+    public static Locale getConfigurationLocale(@NonNull Configuration _configuration) {
+        LocaleList locales = _configuration.getLocales();
 
         if (locales.isEmpty() == true) {
             return Locale.getDefault();
@@ -1108,29 +1108,29 @@ public class MengineUtils {
     }
 
     @SuppressWarnings("deprecation")
-    public static ApplicationInfo getPackageApplicationInfo(PackageManager packageManager, String packageName) throws PackageManager.NameNotFoundException {
+    public static ApplicationInfo getPackageApplicationInfo(PackageManager _packageManager, String _packageName) throws PackageManager.NameNotFoundException {
         ApplicationInfo applicationInfo;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             PackageManager.ApplicationInfoFlags flags = PackageManager.ApplicationInfoFlags.of(PackageManager.GET_META_DATA);
 
-            applicationInfo = packageManager.getApplicationInfo(packageName, flags);
+            applicationInfo = _packageManager.getApplicationInfo(_packageName, flags);
         } else {
-            applicationInfo = packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA);
+            applicationInfo = _packageManager.getApplicationInfo(_packageName, PackageManager.GET_META_DATA);
         }
 
         return applicationInfo;
     }
 
     @SuppressWarnings("deprecation")
-    public static PackageInfo getPackageInfo(PackageManager manager, String packageName) {
+    public static PackageInfo getPackageInfo(PackageManager _manager, String _packageName) {
         PackageInfo packageInfo;
 
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                packageInfo = manager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0));
+                packageInfo = _manager.getPackageInfo(_packageName, PackageManager.PackageInfoFlags.of(0));
             } else {
-                packageInfo = manager.getPackageInfo(packageName, 0);
+                packageInfo = _manager.getPackageInfo(_packageName, 0);
             }
         } catch (final PackageManager.NameNotFoundException e) {
             return null;
@@ -1140,23 +1140,23 @@ public class MengineUtils {
     }
 
     @SuppressWarnings("deprecation")
-    public static Notification getParcelableExtra(Intent intent, String name) {
+    public static Notification getParcelableExtra(Intent _intent, String _name) {
         Notification notification;
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notification = intent.getParcelableExtra(name, Notification.class);
+            notification = _intent.getParcelableExtra(_name, Notification.class);
         } else {
-            notification = intent.getParcelableExtra(name);
+            notification = _intent.getParcelableExtra(_name);
         }
 
         return notification;
     }
 
     @SuppressWarnings("deprecation")
-    public static Display getDefaultDisplay(Context context) {
+    public static Display getDefaultDisplay(Context _context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            return context.getDisplay();
+            return _context.getDisplay();
         } else {
-            WindowManager windowManager = context.getSystemService(WindowManager.class);
+            WindowManager windowManager = _context.getSystemService(WindowManager.class);
 
             if (windowManager == null) {
                 return null;
@@ -1167,9 +1167,9 @@ public class MengineUtils {
     }
 
     @SuppressWarnings("deprecation")
-    public static Rect getDeviceWindowRectQ(Context context, Display display) {
+    public static Rect getDeviceWindowRectQ(Context _context, Display _display) {
         DisplayMetrics realMetrics = new DisplayMetrics();
-        display.getRealMetrics( realMetrics );
+        _display.getRealMetrics( realMetrics );
 
         int width = realMetrics.widthPixels;
         int height = realMetrics.heightPixels;
@@ -1177,13 +1177,13 @@ public class MengineUtils {
         return new Rect(0, 0, width, height);
     }
 
-    public static Rect getDeviceWindowRect(Context context, Display display)
+    public static Rect getDeviceWindowRect(Context _context, Display _display)
     {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            WindowManager windowManager = context.getSystemService(WindowManager.class);
+            WindowManager windowManager = _context.getSystemService(WindowManager.class);
 
             if (windowManager == null) {
-                return MengineUtils.getDeviceWindowRectQ(context, display);
+                return MengineUtils.getDeviceWindowRectQ(_context, _display);
             }
 
             WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
@@ -1192,12 +1192,12 @@ public class MengineUtils {
 
             return bounds;
         } else {
-            return MengineUtils.getDeviceWindowRectQ(context, display);
+            return MengineUtils.getDeviceWindowRectQ(_context, _display);
         }
     }
 
-    public static int getDeviceScreenSize(Context context) {
-        Resources resources = context.getResources();
+    public static int getDeviceScreenSize(Context _context) {
+        Resources resources = _context.getResources();
         Configuration configuration = resources.getConfiguration();
         int screenLayout = configuration.screenLayout;
 
@@ -1206,8 +1206,8 @@ public class MengineUtils {
         return screenLayoutSize;
     }
 
-    public static boolean isDeviceTablet(Context context) {
-        Resources resources = context.getResources();
+    public static boolean isDeviceTablet(Context _context) {
+        Resources resources = _context.getResources();
         Configuration configuration = resources.getConfiguration();
 
         int smallestWidthDp = configuration.smallestScreenWidthDp;
@@ -1223,8 +1223,8 @@ public class MengineUtils {
         return android.os.Debug.isDebuggerConnected();
     }
 
-    public static boolean isAppInForeground(Context context) {
-        ActivityManager activityManager = context.getSystemService(ActivityManager.class);
+    public static boolean isAppInForeground(Context _context) {
+        ActivityManager activityManager = _context.getSystemService(ActivityManager.class);
 
         if (activityManager == null) {
             return false;
@@ -1236,7 +1236,7 @@ public class MengineUtils {
             return false;
         }
 
-        String packageName = context.getPackageName();
+        String packageName = _context.getPackageName();
 
         for (ActivityManager.RunningAppProcessInfo appProcess : appProcesses) {
             if (appProcess.importance != ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
@@ -1265,54 +1265,54 @@ public class MengineUtils {
         new Exception("StackTrace").printStackTrace();
     }
 
-    public static void throwRuntimeException(String message, Throwable throwable) {
-        throw new RuntimeException(message, throwable);
+    public static void throwRuntimeException(String _message, Throwable _throwable) {
+        throw new RuntimeException(_message, _throwable);
     }
 
-    public static void throwAssertionError(@NonNull MengineTag tag, Throwable throwable, String format, Object ... args) {
-        String message = MengineLog.buildTotalMsg(format, args);
+    public static void throwAssertionError(@NonNull MengineTag _tag, Throwable _throwable, String _format, Object ... _args) {
+        String message = MengineLog.buildTotalMsg(_format, _args);
 
         MengineActivity activity = MengineActivity.INSTANCE;
 
         if (MengineUtils.isActivityAvailable(activity) == false) {
-            MengineUtils.throwRuntimeException(message, throwable);
+            MengineUtils.throwRuntimeException(message, _throwable);
 
             return;
         }
 
-        MengineUI.finishActivityWithAlertDialog(activity, "AssertionError", "[%s] %s", tag, message);
+        MengineUI.finishActivityWithAlertDialog(activity, "AssertionError", "[%s] %s", _tag, message);
     }
 
-    public static Object getBundleValue(@NonNull Bundle bundle, @NonNull String key) {
+    public static Object getBundleValue(@NonNull Bundle _bundle, @NonNull String _key) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            Object value = bundle.getParcelable(key, Object.class);
+            Object value = _bundle.getParcelable(_key, Object.class);
 
             return value;
         }
 
-        Serializable serializable = BundleCompat.getSerializable(bundle, key, Serializable.class);
+        Serializable serializable = BundleCompat.getSerializable(_bundle, _key, Serializable.class);
 
         if (serializable != null) {
             return serializable;
         }
 
-        Parcelable parcelable = BundleCompat.getParcelable(bundle, key, Parcelable.class);
+        Parcelable parcelable = BundleCompat.getParcelable(_bundle, _key, Parcelable.class);
 
         return parcelable;
     }
 
-    public static Map<String, Object> bundleToMap(@Nullable Bundle bundle) {
+    public static Map<String, Object> bundleToMap(@Nullable Bundle _bundle) {
         Map<String, Object> map = new HashMap<>();
 
-        if (bundle == null) {
+        if (_bundle == null) {
             return map;
         }
 
-        for (String key : bundle.keySet()) {
+        for (String key : _bundle.keySet()) {
             Object value;
 
             try {
-                value = MengineUtils.getBundleValue(bundle, key);
+                value = MengineUtils.getBundleValue(_bundle, key);
             } catch (RuntimeException e) {
                 MengineLog.logWarning(TAG, "invalid bundle value key: %s error: %s"
                     , key
@@ -1348,9 +1348,9 @@ public class MengineUtils {
         return map;
     }
 
-    public static JSONArray jsonArrayFromArrayList(List list) {
+    public static JSONArray jsonArrayFromArrayList(List _list) {
         JSONArray array = new JSONArray();
-        for (Object object : list) {
+        for (Object object : _list) {
             if (object instanceof String) {
                 array.put(object);
             } else if (object instanceof Integer) {
@@ -1373,10 +1373,10 @@ public class MengineUtils {
         return array;
     }
 
-    public static JSONObject jsonObjectFromBundle(@NonNull Bundle bundle) {
+    public static JSONObject jsonObjectFromBundle(@NonNull Bundle _bundle) {
         JSONObject object = new JSONObject();
-        for (String key : bundle.keySet()) {
-            Object value = MengineUtils.getBundleValue(bundle, key);
+        for (String key : _bundle.keySet()) {
+            Object value = MengineUtils.getBundleValue(_bundle, key);
             try {
                 if (value instanceof String) {
                     object.put(key, value);
@@ -1408,30 +1408,30 @@ public class MengineUtils {
         return object;
     }
 
-    public static long [] longArrayFromList(@NonNull List<Long> l) {
-        int s = l.size();
+    public static long [] longArrayFromList(@NonNull List<Long> _l) {
+        int s = _l.size();
         long[] a = new long[s];
 
         for (int i = 0; i < s; i++) {
-            a[i] = l.get(i);
+            a[i] = _l.get(i);
         }
 
         return a;
     }
 
-    public static int [] intArrayFromList(@NonNull List<Integer> l) {
-        int s = l.size();
+    public static int [] intArrayFromList(@NonNull List<Integer> _l) {
+        int s = _l.size();
         int[] a = new int[s];
 
         for (int i = 0; i < s; i++) {
-            a[i] = l.get(i);
+            a[i] = _l.get(i);
         }
 
         return a;
     }
 
-    public static double getMapDouble(@NonNull Map<String, Object> params, @NonNull String name) {
-        Object value = params.get(name);
+    public static double getMapDouble(@NonNull Map<String, Object> _params, @NonNull String _name) {
+        Object value = _params.get(_name);
 
         if (value instanceof Double) {
             return (Double) value;
@@ -1440,17 +1440,17 @@ public class MengineUtils {
         return 0.0;
     }
 
-    private static char escapeJsonHEX(int nibble) {
+    private static char escapeJsonHEX(int _nibble) {
         final char[] HEX = "0123456789ABCDEF".toCharArray();
 
-        return HEX[nibble & 0xF];
+        return HEX[_nibble & 0xF];
     }
 
-    public static String escapeJsonString(String s) {
-        StringBuilder sb = new StringBuilder(s.length() + 16);
+    public static String escapeJsonString(String _s) {
+        StringBuilder sb = new StringBuilder(_s.length() + 16);
 
-        for (int i = 0; i < s.length(); ) {
-            int cp = s.codePointAt(i);
+        for (int i = 0; i < _s.length(); ) {
+            int cp = _s.codePointAt(i);
 
             i += Character.charCount(cp);
 
@@ -1481,12 +1481,12 @@ public class MengineUtils {
         return sb.toString();
     }
 
-    static public boolean hasOption(@NonNull MengineApplication application, String option) {
+    static public boolean hasOption(@NonNull MengineApplication _application, String _option) {
         if (BuildConfig.DEBUG == false) {
             return false;
         }
 
-        String options_str = application.getApplicationOptions();
+        String options_str = _application.getApplicationOptions();
 
         List<String> options = MengineUtils.splitToList(options_str, " ");
 
@@ -1494,8 +1494,8 @@ public class MengineUtils {
             return false;
         }
 
-        String hyphen_option = "-" + option;
-        String double_hyphen_option = "--" + option;
+        String hyphen_option = "-" + _option;
+        String double_hyphen_option = "--" + _option;
 
         String hyphen_option_value = hyphen_option + ":";
         String double_hyphen_option_value = double_hyphen_option + ":";
@@ -1521,36 +1521,36 @@ public class MengineUtils {
         return false;
     }
 
-    static public int getOptionValueInteger(@NonNull MengineApplication application, String option, int defaultValue) {
+    static public int getOptionValueInteger(@NonNull MengineApplication _application, String _option, int _defaultValue) {
         if (BuildConfig.DEBUG == false) {
-            return defaultValue;
+            return _defaultValue;
         }
 
-        String options_str = application.getApplicationOptions();
+        String options_str = _application.getApplicationOptions();
 
         List<String> options = MengineUtils.splitToList(options_str, " ");
 
         if (options.isEmpty() == true) {
-            return defaultValue;
+            return _defaultValue;
         }
 
-        String hyphen_option = "-" + option;
-        String double_hyphen_option = "--" + option;
+        String hyphen_option = "-" + _option;
+        String double_hyphen_option = "--" + _option;
 
         String hyphen_option_value = hyphen_option + ":";
         String double_hyphen_option_value = double_hyphen_option + ":";
 
         for(String o : options) {
             if (o.equals(hyphen_option) == true) {
-                MengineLog.logSingleWarning(TAG, "option [%s] has no value", option);
+                MengineLog.logSingleWarning(TAG, "option [%s] has no value", _option);
 
-                return defaultValue;
+                return _defaultValue;
             }
 
             if (o.equals(double_hyphen_option) == true) {
-                MengineLog.logSingleWarning(TAG, "option [%s] has no value", option);
+                MengineLog.logSingleWarning(TAG, "option [%s] has no value", _option);
 
-                return defaultValue;
+                return _defaultValue;
             }
 
             if (o.startsWith(hyphen_option_value) == true) {
@@ -1559,9 +1559,9 @@ public class MengineUtils {
                 try {
                     return Integer.parseInt(value);
                 } catch (final NumberFormatException e) {
-                    MengineLog.logSingleWarning(TAG, "option [%s] invalid integer value [%s]", option, value);
+                    MengineLog.logSingleWarning(TAG, "option [%s] invalid integer value [%s]", _option, value);
 
-                    return defaultValue;
+                    return _defaultValue;
                 }
             }
 
@@ -1571,46 +1571,46 @@ public class MengineUtils {
                 try {
                     return Integer.parseInt(value);
                 } catch (final NumberFormatException e) {
-                    MengineLog.logSingleWarning(TAG, "option [%s] invalid integer value [%s]", option, value);
+                    MengineLog.logSingleWarning(TAG, "option [%s] invalid integer value [%s]", _option, value);
 
-                    return defaultValue;
+                    return _defaultValue;
                 }
             }
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    static public long getOptionValueLong(@NonNull MengineApplication application, String option, long defaultValue) {
+    static public long getOptionValueLong(@NonNull MengineApplication _application, String _option, long _defaultValue) {
         if (BuildConfig.DEBUG == false) {
-            return defaultValue;
+            return _defaultValue;
         }
 
-        String options_str = application.getApplicationOptions();
+        String options_str = _application.getApplicationOptions();
 
         List<String> options = MengineUtils.splitToList(options_str, " ");
 
         if (options.isEmpty() == true) {
-            return defaultValue;
+            return _defaultValue;
         }
 
-        String hyphen_option = "-" + option;
-        String double_hyphen_option = "--" + option;
+        String hyphen_option = "-" + _option;
+        String double_hyphen_option = "--" + _option;
 
         String hyphen_option_value = hyphen_option + ":";
         String double_hyphen_option_value = double_hyphen_option + ":";
 
         for(String o : options) {
             if (o.equals(hyphen_option) == true) {
-                MengineLog.logSingleWarning(TAG, "option [%s] has no value", option);
+                MengineLog.logSingleWarning(TAG, "option [%s] has no value", _option);
 
-                return defaultValue;
+                return _defaultValue;
             }
 
             if (o.equals(double_hyphen_option) == true) {
-                MengineLog.logSingleWarning(TAG, "option [%s] has no value", option);
+                MengineLog.logSingleWarning(TAG, "option [%s] has no value", _option);
 
-                return defaultValue;
+                return _defaultValue;
             }
 
             if (o.startsWith(hyphen_option_value) == true) {
@@ -1619,9 +1619,9 @@ public class MengineUtils {
                 try {
                     return Long.parseLong(value);
                 } catch (final NumberFormatException e) {
-                    MengineLog.logSingleWarning(TAG, "option [%s] invalid long value [%s]", option, value);
+                    MengineLog.logSingleWarning(TAG, "option [%s] invalid long value [%s]", _option, value);
 
-                    return defaultValue;
+                    return _defaultValue;
                 }
             }
 
@@ -1631,46 +1631,46 @@ public class MengineUtils {
                 try {
                     return Long.parseLong(value);
                 } catch (final NumberFormatException e) {
-                    MengineLog.logSingleWarning(TAG, "option [%s] invalid long value [%s]", option, value);
+                    MengineLog.logSingleWarning(TAG, "option [%s] invalid long value [%s]", _option, value);
 
-                    return defaultValue;
+                    return _defaultValue;
                 }
             }
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    static public String getOptionValueString(@NonNull MengineApplication application, String option, String defaultValue) {
+    static public String getOptionValueString(@NonNull MengineApplication _application, String _option, String _defaultValue) {
         if (BuildConfig.DEBUG == false) {
-            return defaultValue;
+            return _defaultValue;
         }
 
-        String options_str = application.getApplicationOptions();
+        String options_str = _application.getApplicationOptions();
 
         List<String> options = MengineUtils.splitToList(options_str, " ");
 
         if (options.isEmpty() == true) {
-            return defaultValue;
+            return _defaultValue;
         }
 
-        String hyphen_option = "-" + option;
-        String double_hyphen_option = "--" + option;
+        String hyphen_option = "-" + _option;
+        String double_hyphen_option = "--" + _option;
 
         String hyphen_option_value = hyphen_option + ":";
         String double_hyphen_option_value = double_hyphen_option + ":";
 
         for (String o : options) {
             if (o.equals(hyphen_option) == true) {
-                MengineLog.logSingleWarning(TAG, "option [%s] has no value", option);
+                MengineLog.logSingleWarning(TAG, "option [%s] has no value", _option);
 
-                return defaultValue;
+                return _defaultValue;
             }
 
             if (o.equals(double_hyphen_option) == true) {
-                MengineLog.logSingleWarning(TAG, "option [%s] has no value", option);
+                MengineLog.logSingleWarning(TAG, "option [%s] has no value", _option);
 
-                return defaultValue;
+                return _defaultValue;
             }
 
             if (o.startsWith(hyphen_option_value) == true) {
@@ -1684,54 +1684,54 @@ public class MengineUtils {
             }
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    static public void buildPrintApplicationInfo(@NonNull StringBuilder sb, @NonNull String indent, @NonNull MengineApplication application) {
-        String packageName = application.getPackageName();
-        String versionName = application.getVersionName();
-        int versionCode = application.getVersionCode();
+    static public void buildPrintApplicationInfo(@NonNull StringBuilder _sb, @NonNull String _indent, @NonNull MengineApplication _application) {
+        String packageName = _application.getPackageName();
+        String versionName = _application.getVersionName();
+        int versionCode = _application.getVersionCode();
 
         String lineSeparator = System.lineSeparator();
 
-        sb.append(indent).append("[Application Info]").append(lineSeparator);
-        sb.append(indent).append("Package: ").append(packageName).append(lineSeparator);
-        sb.append(indent).append("Version: ").append(versionName).append(lineSeparator);
-        sb.append(indent).append("Code: ").append(versionCode).append(lineSeparator);
+        _sb.append(_indent).append("[Application Info]").append(lineSeparator);
+        _sb.append(_indent).append("Package: ").append(packageName).append(lineSeparator);
+        _sb.append(_indent).append("Version: ").append(versionName).append(lineSeparator);
+        _sb.append(_indent).append("Code: ").append(versionCode).append(lineSeparator);
     }
 
-    static public String getPrintApplicationInfo(@NonNull MengineApplication application) {
+    static public String getPrintApplicationInfo(@NonNull MengineApplication _application) {
         StringBuilder sb = new StringBuilder();
 
-        MengineUtils.buildPrintApplicationInfo(sb, "", application);
+        MengineUtils.buildPrintApplicationInfo(sb, "", _application);
 
         return sb.toString();
     }
 
-    static public void buildPrintAccountInfo(@NonNull StringBuilder sb, @NonNull String indent, @NonNull MengineApplication application) {
-        String installId = application.getInstallId();
-        String userId = application.getUserId();
-        String sessionId = application.getSessionId();
+    static public void buildPrintAccountInfo(@NonNull StringBuilder _sb, @NonNull String _indent, @NonNull MengineApplication _application) {
+        String installId = _application.getInstallId();
+        String userId = _application.getUserId();
+        String sessionId = _application.getSessionId();
         String installationId = MengineFragmentRemoteConfig.INSTANCE.getInstallationId();
 
         String lineSeparator = System.lineSeparator();
 
-        sb.append(indent).append("[Account Info]").append(lineSeparator);
-        sb.append(indent).append("Install Id: ").append(installId).append(lineSeparator);
-        sb.append(indent).append("User Id: ").append(userId).append(lineSeparator);
-        sb.append(indent).append("Session Id: ").append(sessionId).append(lineSeparator);
-        sb.append(indent).append("Remote Id: ").append(installationId).append(lineSeparator);
+        _sb.append(_indent).append("[Account Info]").append(lineSeparator);
+        _sb.append(_indent).append("Install Id: ").append(installId).append(lineSeparator);
+        _sb.append(_indent).append("User Id: ").append(userId).append(lineSeparator);
+        _sb.append(_indent).append("Session Id: ").append(sessionId).append(lineSeparator);
+        _sb.append(_indent).append("Remote Id: ").append(installationId).append(lineSeparator);
     }
 
-    static public String getPrintAccountInfo(@NonNull MengineApplication application) {
+    static public String getPrintAccountInfo(@NonNull MengineApplication _application) {
         StringBuilder sb = new StringBuilder();
 
-        MengineUtils.buildPrintAccountInfo(sb, "", application);
+        MengineUtils.buildPrintAccountInfo(sb, "", _application);
 
         return sb.toString();
     }
 
-    static public void buildPrintDeviceInfo(@NonNull StringBuilder sb, @NonNull String indent) {
+    static public void buildPrintDeviceInfo(@NonNull StringBuilder _sb, @NonNull String _indent) {
         String manufacturer = Build.MANUFACTURER;
         String model = Build.MODEL;
         String brand = Build.BRAND;
@@ -1745,17 +1745,17 @@ public class MengineUtils {
 
         String lineSeparator = System.lineSeparator();
 
-        sb.append(indent).append("[Device Info]").append(lineSeparator);
-        sb.append(indent).append("Manufacturer: ").append(manufacturer).append(lineSeparator);
-        sb.append(indent).append("Model: ").append(model).append(lineSeparator);
-        sb.append(indent).append("Brand: ").append(brand).append(lineSeparator);
-        sb.append(indent).append("Device: ").append(device).append(lineSeparator);
-        sb.append(indent).append("Hardware: ").append(hardware).append(lineSeparator);
-        sb.append(indent).append("Product: ").append(product).append(lineSeparator);
-        sb.append(indent).append("Board: ").append(board).append(lineSeparator);
-        sb.append(indent).append("Android Version: ").append(androidVersion).append(lineSeparator);
-        sb.append(indent).append("SDK Int: ").append(sdkInt).append(lineSeparator);
-        sb.append(indent).append("ID: ").append(id).append(lineSeparator);
+        _sb.append(_indent).append("[Device Info]").append(lineSeparator);
+        _sb.append(_indent).append("Manufacturer: ").append(manufacturer).append(lineSeparator);
+        _sb.append(_indent).append("Model: ").append(model).append(lineSeparator);
+        _sb.append(_indent).append("Brand: ").append(brand).append(lineSeparator);
+        _sb.append(_indent).append("Device: ").append(device).append(lineSeparator);
+        _sb.append(_indent).append("Hardware: ").append(hardware).append(lineSeparator);
+        _sb.append(_indent).append("Product: ").append(product).append(lineSeparator);
+        _sb.append(_indent).append("Board: ").append(board).append(lineSeparator);
+        _sb.append(_indent).append("Android Version: ").append(androidVersion).append(lineSeparator);
+        _sb.append(_indent).append("SDK Int: ").append(sdkInt).append(lineSeparator);
+        _sb.append(_indent).append("ID: ").append(id).append(lineSeparator);
     }
 
     static public String getPrintDeviceInfo() {
@@ -1766,8 +1766,8 @@ public class MengineUtils {
         return sb.toString();
     }
 
-    static public Bundle getMetaDataBundle(@NonNull MengineApplication application) {
-        Context context = application.getApplicationContext();
+    static public Bundle getMetaDataBundle(@NonNull MengineApplication _application) {
+        Context context = _application.getApplicationContext();
 
         String packageName = context.getPackageName();
         PackageManager packageManager = context.getPackageManager();
@@ -1787,31 +1787,31 @@ public class MengineUtils {
         return null;
     }
 
-    static public boolean hasMetaData(@NonNull MengineApplication application, String name) {
-        Bundle bundle = MengineUtils.getMetaDataBundle(application);
+    static public boolean hasMetaData(@NonNull MengineApplication _application, String _name) {
+        Bundle bundle = MengineUtils.getMetaDataBundle(_application);
 
         if (bundle == null) {
             return false;
         }
 
-        if (bundle.containsKey(name) == false) {
+        if (bundle.containsKey(_name) == false) {
             return false;
         }
 
         return true;
     }
 
-    static private Bundle assertMetaDataBundle(@NonNull MengineApplication application, String name) throws RuntimeException {
-        Bundle bundle = MengineUtils.getMetaDataBundle(application);
+    static private Bundle assertMetaDataBundle(@NonNull MengineApplication _application, String _name) throws RuntimeException {
+        Bundle bundle = MengineUtils.getMetaDataBundle(_application);
 
         if (bundle == null) {
-            String msg = String.format(Locale.US, "invalid get meta data bundle for [%s]", name);
+            String msg = String.format(Locale.US, "invalid get meta data bundle for [%s]", _name);
 
             MengineUtils.throwRuntimeException(msg, null);
         }
 
-        if (bundle.containsKey(name) == false) {
-            String msg = String.format(Locale.US, "invalid setup meta data [%s]", name);
+        if (bundle.containsKey(_name) == false) {
+            String msg = String.format(Locale.US, "invalid setup meta data [%s]", _name);
 
             MengineUtils.throwRuntimeException(msg, null);
         }
@@ -1819,13 +1819,13 @@ public class MengineUtils {
         return bundle;
     }
 
-    static public String getMetaDataString(@NonNull MengineApplication application, String name) {
-        Bundle bundle = MengineUtils.assertMetaDataBundle(application, name);
+    static public String getMetaDataString(@NonNull MengineApplication _application, String _name) {
+        Bundle bundle = MengineUtils.assertMetaDataBundle(_application, _name);
 
-        String value = bundle.getString(name);
+        String value = bundle.getString(_name);
 
         if (value == null) {
-            String msg = String.format(Locale.US, "invalid setup meta data [%s]", name);
+            String msg = String.format(Locale.US, "invalid setup meta data [%s]", _name);
 
             MengineUtils.throwRuntimeException(msg, null);
         }
@@ -1833,26 +1833,26 @@ public class MengineUtils {
         return value;
     }
 
-    static public boolean getMetaDataBoolean(@NonNull MengineApplication application, String name) {
-        Bundle bundle = MengineUtils.assertMetaDataBundle(application, name);
+    static public boolean getMetaDataBoolean(@NonNull MengineApplication _application, String _name) {
+        Bundle bundle = MengineUtils.assertMetaDataBundle(_application, _name);
 
-        boolean value = bundle.getBoolean(name);
-
-        return value;
-    }
-
-    static public int getMetaDataInteger(@NonNull MengineApplication application, String name) {
-        Bundle bundle = MengineUtils.assertMetaDataBundle(application, name);
-
-        int value = bundle.getInt(name);
+        boolean value = bundle.getBoolean(_name);
 
         return value;
     }
 
-    static public long getMetaDataLong(@NonNull MengineApplication application, String name) {
-        Bundle bundle = MengineUtils.assertMetaDataBundle(application, name);
+    static public int getMetaDataInteger(@NonNull MengineApplication _application, String _name) {
+        Bundle bundle = MengineUtils.assertMetaDataBundle(_application, _name);
 
-        Object value = MengineUtils.getBundleValue(bundle, name);
+        int value = bundle.getInt(_name);
+
+        return value;
+    }
+
+    static public long getMetaDataLong(@NonNull MengineApplication _application, String _name) {
+        Bundle bundle = MengineUtils.assertMetaDataBundle(_application, _name);
+
+        Object value = MengineUtils.getBundleValue(bundle, _name);
         long longValue = MengineBundle.getLongValue(value, 0L);
 
         return longValue;

@@ -10,9 +10,9 @@
 
 @interface MacOSMetalView : NSView
 
-- (instancetype)initWithFrame:(NSRect)frameRect device:(id<MTLDevice>)device;
+- (instancetype)initWithFrame:(NSRect)_frameRect device:(id<MTLDevice>)_metalDevice;
 
-- (void)updateVSync:(BOOL)vsync;
+- (void)updateVSync:(BOOL)_vsync;
 
 - (NSInteger)drawableWidth;
 - (NSInteger)drawableHeight;

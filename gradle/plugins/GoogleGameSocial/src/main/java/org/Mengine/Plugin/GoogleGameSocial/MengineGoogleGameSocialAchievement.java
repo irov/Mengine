@@ -18,14 +18,14 @@ public final class MengineGoogleGameSocialAchievement {
     private int m_currentSteps;
     private int m_totalSteps;
 
-    public MengineGoogleGameSocialAchievement(@NonNull Achievement achievement) {
-        m_id = achievement.getAchievementId();
+    public MengineGoogleGameSocialAchievement(@NonNull Achievement _achievement) {
+        m_id = _achievement.getAchievementId();
 
-        this.updateFromAchievement(achievement);
+        this.updateFromAchievement(_achievement);
     }
 
-    private MengineGoogleGameSocialAchievement(@NonNull String achievementId) {
-        m_id = achievementId;
+    private MengineGoogleGameSocialAchievement(@NonNull String _achievementId) {
+        m_id = _achievementId;
 
         m_name = "";
         m_description = "";
@@ -37,21 +37,21 @@ public final class MengineGoogleGameSocialAchievement {
         m_totalSteps = 0;
     }
 
-    public static MengineGoogleGameSocialAchievement placeholder(@NonNull String achievementId) {
-        return new MengineGoogleGameSocialAchievement(achievementId);
+    public static MengineGoogleGameSocialAchievement placeholder(@NonNull String _achievementId) {
+        return new MengineGoogleGameSocialAchievement(_achievementId);
     }
 
-    public void updateFromAchievement(@NonNull Achievement achievement) {
-        m_name = achievement.getName();
-        m_description = achievement.getDescription();
-        m_state = achievement.getState();
-        m_type = achievement.getType();
-        m_xpValue = achievement.getXpValue();
-        m_lastUpdatedTimestamp = achievement.getLastUpdatedTimestamp();
+    public void updateFromAchievement(@NonNull Achievement _achievement) {
+        m_name = _achievement.getName();
+        m_description = _achievement.getDescription();
+        m_state = _achievement.getState();
+        m_type = _achievement.getType();
+        m_xpValue = _achievement.getXpValue();
+        m_lastUpdatedTimestamp = _achievement.getLastUpdatedTimestamp();
 
-        if (achievement.getType() == Achievement.TYPE_INCREMENTAL) {
-            m_currentSteps = achievement.getCurrentSteps();
-            m_totalSteps = achievement.getTotalSteps();
+        if (_achievement.getType() == Achievement.TYPE_INCREMENTAL) {
+            m_currentSteps = _achievement.getCurrentSteps();
+            m_totalSteps = _achievement.getTotalSteps();
         } else {
             m_currentSteps = 0;
             m_totalSteps = 0;
@@ -70,34 +70,34 @@ public final class MengineGoogleGameSocialAchievement {
         return m_id;
     }
 
-    public void markUnlocked(long timestamp) {
+    public void markUnlocked(long _timestamp) {
         m_state = Achievement.STATE_UNLOCKED;
-        m_lastUpdatedTimestamp = timestamp;
+        m_lastUpdatedTimestamp = _timestamp;
 
         if (this.isIncremental() == true) {
             m_currentSteps = m_totalSteps;
         }
     }
 
-    public void markRevealed(long timestamp) {
+    public void markRevealed(long _timestamp) {
         if (m_state == Achievement.STATE_HIDDEN) {
             m_state = Achievement.STATE_REVEALED;
         }
 
-        m_lastUpdatedTimestamp = timestamp;
+        m_lastUpdatedTimestamp = _timestamp;
     }
 
-    public void incrementSteps(int numSteps, long timestamp) {
+    public void incrementSteps(int _numSteps, long _timestamp) {
         if (this.isIncremental() == false) {
             return;
         }
 
-        if (numSteps <= 0) {
+        if (_numSteps <= 0) {
             return;
         }
 
-        m_currentSteps = Math.min(m_totalSteps, m_currentSteps + numSteps);
-        m_lastUpdatedTimestamp = timestamp;
+        m_currentSteps = Math.min(m_totalSteps, m_currentSteps + _numSteps);
+        m_lastUpdatedTimestamp = _timestamp;
 
         if (m_currentSteps >= m_totalSteps && m_totalSteps > 0) {
             m_state = Achievement.STATE_UNLOCKED;

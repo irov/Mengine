@@ -57,8 +57,8 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
     private boolean m_documentCommitted;
     private boolean m_navigationFailed;
 
-    public MengineWebViewActivityContent(MengineActivity activity) {
-        super(activity);
+    public MengineWebViewActivityContent(MengineActivity _activity) {
+        super(_activity);
     }
 
     public WebView getBrowser() {
@@ -106,26 +106,26 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         return null;
     }
 
-    private static boolean trusted(Uri uri) {
-        String scheme = uri.getScheme();
+    private static boolean trusted(Uri _uri) {
+        String scheme = _uri.getScheme();
 
         if ("https".equals(scheme) == false) {
             return false;
         }
 
-        String host = uri.getHost();
+        String host = _uri.getHost();
 
         if ("mengine.localhost".equals(host) == false) {
             return false;
         }
 
-        int port = uri.getPort();
+        int port = _uri.getPort();
 
         if (port != -1 && port != 443) {
             return false;
         }
 
-        String userInfo = uri.getUserInfo();
+        String userInfo = _uri.getUserInfo();
 
         if (userInfo != null) {
             return false;
@@ -191,33 +191,33 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void finishWithAlertDialog(String format, Object ... args) {
+    public void finishWithAlertDialog(String _format, Object ... _args) {
         String title = this.getProjectName();
 
-        MengineUI.finishActivityWithAlertDialog(m_activity, title, format, args);
+        MengineUI.finishActivityWithAlertDialog(m_activity, title, _format, _args);
     }
 
     @Override
-    public void onActivityCreate(RelativeLayout contentView) {
+    public void onActivityCreate(RelativeLayout _contentView) {
         Window window = m_activity.getWindow();
         WindowCompat.enableEdgeToEdge(window);
-        ViewCompat.setOnApplyWindowInsetsListener(contentView, (view, windowInsets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(_contentView, (_view, _windowInsets) -> {
             int ime = WindowInsetsCompat.Type.ime();
-            Insets keyboard = windowInsets.getInsets(ime);
-            view.setPadding(keyboard.left, keyboard.top, keyboard.right, keyboard.bottom);
+            Insets keyboard = _windowInsets.getInsets(ime);
+            _view.setPadding(keyboard.left, keyboard.top, keyboard.right, keyboard.bottom);
             WebView browser = m_webView;
 
             if (m_safeAreaFallback == true && browser != null) {
-                browser.post(this::updateSafeArea_);
+                browser.post(this::updateSafeArea);
             }
 
-            WindowInsetsCompat.Builder builder = new WindowInsetsCompat.Builder(windowInsets);
+            WindowInsetsCompat.Builder builder = new WindowInsetsCompat.Builder(_windowInsets);
             builder.setInsets(ime, Insets.NONE);
             WindowInsetsCompat consumed = builder.build();
 
             return consumed;
         });
-        this.createBrowser(contentView);
+        this.createBrowser(_contentView);
     }
 
     @Override
@@ -231,7 +231,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         }
     }
 
-    private static boolean isNativeSafeAreaSupported_(PackageInfo _packageInfo) {
+    private static boolean isNativeSafeAreaSupported(PackageInfo _packageInfo) {
         if (_packageInfo == null) {
             return false;
         }
@@ -255,7 +255,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         return true;
     }
 
-    private void updateSafeArea_() {
+    private void updateSafeArea() {
         if (m_safeAreaFallback == false) {
             return;
         }
@@ -337,10 +337,10 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             throw new IllegalArgumentException(error);
         }
 
-        this.receiveWebViewMessage_(message);
+        this.receiveWebViewMessage(message);
     }
 
-    private void receiveWebViewMessage_(JSONObject _message) {
+    private void receiveWebViewMessage(JSONObject _message) {
         WebView browser = m_webView;
 
         if (browser == null) {
@@ -352,9 +352,9 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         browser.evaluateJavascript(script, null);
     }
 
-    private void createBrowser(ViewGroup contentView) {
+    private void createBrowser(ViewGroup _contentView) {
         try {
-            this.initializeBrowser(contentView);
+            this.initializeBrowser(_contentView);
         } catch (RuntimeException error) {
             this.destroyBrowser();
             MengineLog.logException(TAG, error, Map.of());
@@ -363,7 +363,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         }
     }
 
-    private static WebResourceResponse loadAsset_(MengineWebViewService _service, WebViewAssetLoader.AssetsPathHandler _assets, String _path) {
+    private static WebResourceResponse loadAsset(MengineWebViewService _service, WebViewAssetLoader.AssetsPathHandler _assets, String _path) {
         WebResourceResponse response = _assets.handle(_path);
 
         if (response == null) {
@@ -440,7 +440,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         return response;
     }
 
-    private void initializeBrowser(ViewGroup contentView) {
+    private void initializeBrowser(ViewGroup _contentView) {
         boolean webMessageSupported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
 
         if (webMessageSupported == false) {
@@ -476,12 +476,12 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         WebView browser = new WebView(m_activity);
         m_webView = browser;
         PackageInfo packageInfo = WebViewCompat.getCurrentWebViewPackage(m_activity);
-        boolean nativeSafeArea = MengineWebViewActivityContent.isNativeSafeAreaSupported_(packageInfo);
+        boolean nativeSafeArea = MengineWebViewActivityContent.isNativeSafeAreaSupported(packageInfo);
         m_safeAreaFallback = nativeSafeArea == false;
 
         if (m_safeAreaFallback == true) {
-            browser.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                this.updateSafeArea_();
+            browser.addOnLayoutChangeListener((_view, _left, _top, _right, _bottom, _oldLeft, _oldTop, _oldRight, _oldBottom) -> {
+                this.updateSafeArea();
             });
         }
 
@@ -496,7 +496,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         WebViewAssetLoader.Builder loaderBuilder = new WebViewAssetLoader.Builder();
         loaderBuilder.setDomain("mengine.localhost");
         loaderBuilder.addPathHandler("/", _path -> {
-            WebResourceResponse response = MengineWebViewActivityContent.loadAsset_(webViewService, pathHandler, _path);
+            WebResourceResponse response = MengineWebViewActivityContent.loadAsset(webViewService, pathHandler, _path);
 
             return response;
         });
@@ -507,8 +507,8 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
 
         WebViewClient client = new WebViewClient() {
             @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                Uri url = request.getUrl();
+            public WebResourceResponse shouldInterceptRequest(WebView _view, WebResourceRequest _request) {
+                Uri url = _request.getUrl();
                 WebResourceResponse response = loader.shouldInterceptRequest(url);
 
                 if (response != null) {
@@ -527,12 +527,12 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             }
 
             @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                if (view != m_webView) {
+            public boolean shouldOverrideUrlLoading(WebView _view, WebResourceRequest _request) {
+                if (_view != m_webView) {
                     return true;
                 }
 
-                Uri url = request.getUrl();
+                Uri url = _request.getUrl();
 
                 if (MengineWebViewActivityContent.trusted(url) == true) {
                     return false;
@@ -541,13 +541,13 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 String scheme = url.getScheme();
 
                 // loadUrl skips this callback, so only a page that the application opened gets as far as its redirects.
-                if (request.isRedirect() == true) {
+                if (_request.isRedirect() == true) {
                     if ("https".equals(scheme) == true) {
                         return false;
                     }
                 }
 
-                if (request.isForMainFrame() == true) {
+                if (_request.isForMainFrame() == true) {
                     String externalUrl = url.toString();
                     MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.EXTERNAL, "url", externalUrl);
                 }
@@ -556,14 +556,14 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             }
 
             @Override
-            public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                if (view != m_webView) {
+            public void onPageStarted(WebView _view, String _url, Bitmap _favicon) {
+                if (_view != m_webView) {
                     return;
                 }
 
                 m_documentCommitted = false;
 
-                Uri uri = Uri.parse(url);
+                Uri uri = Uri.parse(_url);
 
                 // An HTTP error arrives before the start of the page it belongs to.
                 if (MengineWebViewActivityContent.trusted(uri) == true) {
@@ -573,51 +573,51 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 MengineWebViewService service = MengineWebViewActivityContent.this.getWebViewService();
                 m_document = service.nextWebViewDocument();
                 m_overlay.setVisibility(View.VISIBLE);
-                MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.NAVIGATION, "url", url);
+                MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.NAVIGATION, "url", _url);
             }
 
             @Override
-            public void onPageCommitVisible(WebView view, String url) {
-                if (view != m_webView) {
+            public void onPageCommitVisible(WebView _view, String _url) {
+                if (_view != m_webView) {
                     return;
                 }
 
-                Uri uri = Uri.parse(url);
+                Uri uri = Uri.parse(_url);
 
                 if (MengineWebViewActivityContent.trusted(uri) == false) {
-                    view.setOnLongClickListener(null);
+                    _view.setOnLongClickListener(null);
 
                     if (m_navigationFailed == true) {
-                        view.goBack();
+                        _view.goBack();
                     }
 
                     return;
                 }
 
-                view.setOnLongClickListener(blockLongClick);
+                _view.setOnLongClickListener(blockLongClick);
                 m_documentCommitted = true;
-                MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.LOADED, "url", url);
+                MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.LOADED, "url", _url);
             }
 
             @Override
-            public void onPageFinished(WebView view, String url) {
-                if (view != m_webView) {
+            public void onPageFinished(WebView _view, String _url) {
+                if (_view != m_webView) {
                     return;
                 }
 
-                Uri uri = Uri.parse(url);
+                Uri uri = Uri.parse(_url);
 
                 if (MengineWebViewActivityContent.trusted(uri) == true) {
-                    MengineWebViewActivityContent.this.updateSafeArea_();
+                    MengineWebViewActivityContent.this.updateSafeArea();
                 } else if (m_navigationFailed == false) {
                     m_overlay.setVisibility(View.GONE);
                 }
 
                 JSONObject history = new JSONObject();
                 try {
-                    boolean back = view.canGoBack();
+                    boolean back = _view.canGoBack();
                     history.put("back", back);
-                    boolean forward = view.canGoForward();
+                    boolean forward = _view.canGoForward();
                     history.put("forward", forward);
                 } catch (JSONException error) {
                     throw new IllegalStateException(error);
@@ -627,54 +627,54 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             }
 
             @Override
-            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (view != m_webView) {
+            public void onReceivedError(WebView _view, WebResourceRequest _request, WebResourceError _error) {
+                if (_view != m_webView) {
                     return;
                 }
 
-                if (request.isForMainFrame() == false) {
+                if (_request.isForMainFrame() == false) {
                     return;
                 }
 
-                Uri uri = request.getUrl();
-                CharSequence description = error.getDescription();
+                Uri uri = _request.getUrl();
+                CharSequence description = _error.getDescription();
                 String reason = description.toString();
-                MengineWebViewActivityContent.this.failNavigation_(uri, reason);
+                MengineWebViewActivityContent.this.failNavigation(uri, reason);
             }
 
             @Override
-            public void onReceivedHttpError(WebView view, WebResourceRequest request, WebResourceResponse response) {
-                if (view != m_webView) {
+            public void onReceivedHttpError(WebView _view, WebResourceRequest _request, WebResourceResponse _response) {
+                if (_view != m_webView) {
                     return;
                 }
 
-                if (request.isForMainFrame() == false) {
+                if (_request.isForMainFrame() == false) {
                     return;
                 }
 
-                Uri uri = request.getUrl();
-                int status = response.getStatusCode();
+                Uri uri = _request.getUrl();
+                int status = _response.getStatusCode();
                 String reason = "HTTP " + status;
-                MengineWebViewActivityContent.this.failNavigation_(uri, reason);
+                MengineWebViewActivityContent.this.failNavigation(uri, reason);
             }
 
             @Override
-            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-                handler.cancel();
+            public void onReceivedSslError(WebView _view, SslErrorHandler _handler, SslError _error) {
+                _handler.cancel();
 
                 MengineLog.logErrorException(TAG, "WebView certificate error %d: %s"
-                    , error.getPrimaryError()
-                    , error.getUrl()
+                    , _error.getPrimaryError()
+                    , _error.getUrl()
                 );
             }
 
             @Override
-            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-                if (view != m_webView) {
+            public boolean onRenderProcessGone(WebView _view, RenderProcessGoneDetail _detail) {
+                if (_view != m_webView) {
                     return true;
                 }
 
-                if (detail.didCrash() == true) {
+                if (_detail.didCrash() == true) {
                     String message = "WebView render process crashed";
                     MengineLog.logFatal(TAG, "%s", message);
                     MengineUtils.throwRuntimeException(message, null);
@@ -690,16 +690,16 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         };
         browser.setWebViewClient(client);
         Set<String> origins = Collections.singleton(ORIGIN);
-        WebViewCompat.addWebMessageListener(browser, "mengine", origins, (view, message, origin, mainFrame, reply) -> {
-            if (view != m_webView) {
+        WebViewCompat.addWebMessageListener(browser, "mengine", origins, (_view, _message, _origin, _mainFrame, _reply) -> {
+            if (_view != m_webView) {
                 return;
             }
 
-            if (mainFrame == false) {
+            if (_mainFrame == false) {
                 return;
             }
 
-            if (MengineWebViewActivityContent.trusted(origin) == false) {
+            if (MengineWebViewActivityContent.trusted(_origin) == false) {
                 return;
             }
 
@@ -707,7 +707,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 return;
             }
 
-            String data = message.getData();
+            String data = _message.getData();
 
             if (data == null) {
                 return;
@@ -747,7 +747,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 Object textSelection = envelope.opt("textSelection");
 
                 if (Boolean.TRUE.equals(textSelection) == true) {
-                    view.setOnLongClickListener(null);
+                    _view.setOnLongClickListener(null);
 
                     return;
                 }
@@ -755,12 +755,12 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 Object contextMenu = envelope.opt("contextMenu");
 
                 if (Boolean.TRUE.equals(contextMenu) == true) {
-                    view.setOnLongClickListener(null);
+                    _view.setOnLongClickListener(null);
 
                     return;
                 }
 
-                view.setOnLongClickListener(blockLongClick);
+                _view.setOnLongClickListener(blockLongClick);
 
                 return;
             }
@@ -771,17 +771,17 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         String script = "if (window.top === window) {" + bridge + "}";
         WebViewCompat.addDocumentStartJavaScript(browser, script, origins);
         ViewGroup.LayoutParams browserLayoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        contentView.addView(browser, browserLayoutParams);
+        _contentView.addView(browser, browserLayoutParams);
         m_overlay = new TextView(m_activity);
         m_overlay.setText("Loading…");
         m_overlay.setGravity(android.view.Gravity.CENTER);
         m_overlay.setBackgroundColor(0xFFFAFAFA);
         ViewGroup.LayoutParams overlayLayoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        contentView.addView(m_overlay, overlayLayoutParams);
+        _contentView.addView(m_overlay, overlayLayoutParams);
         webViewService.attachWebView(this);
     }
 
-    private void failNavigation_(Uri _uri, String _reason) {
+    private void failNavigation(Uri _uri, String _reason) {
         if (m_navigationFailed == true) {
             return;
         }
@@ -807,28 +807,28 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         );
     }
 
-    protected void queueEvent(int id, String key, Object value) {
+    protected void queueEvent(int _id, String _key, Object _value) {
         JSONObject event = new JSONObject();
         String document = Long.toString(m_document);
         try {
             event.put("document", document);
-            event.put(key, value);
+            event.put(_key, _value);
         } catch (JSONException error) {
             throw new IllegalArgumentException(error);
         }
 
         MengineWebViewService service = this.getWebViewService();
-        service.queueWebViewEvent(id, event);
+        service.queueWebViewEvent(_id, event);
     }
 
-    public void handleWebViewCommand(JSONObject command) {
+    public void handleWebViewCommand(JSONObject _command) {
         WebView browser = m_webView;
 
         if (browser == null) {
             return;
         }
 
-        String document = command.optString("document");
+        String document = _command.optString("document");
 
         if (document.isEmpty() == false) {
             String currentDocument = Long.toString(m_document);
@@ -838,9 +838,9 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             }
         }
 
-        switch (command.optString("kind")) {
+        switch (_command.optString("kind")) {
             case "open": {
-                String url = command.optString("url");
+                String url = _command.optString("url");
                 browser.loadUrl(url);
                 break;
             }
@@ -848,7 +848,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 Uri.Builder builder = new Uri.Builder();
                 builder.scheme("https");
                 builder.authority("mengine.localhost");
-                String path = "/" + command.optString("path");
+                String path = "/" + _command.optString("path");
                 builder.path(path);
                 Uri uri = builder.build();
                 String url = uri.toString();
@@ -873,18 +873,18 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             }
             case "connect": {
                 MengineWebViewService service = this.getWebViewService();
-                String generation = command.optString("generation");
+                String generation = _command.optString("generation");
                 service.connectWebViewDocument(generation);
                 String quotedGeneration = MengineUtils.jsonStringQuote(generation);
                 String script = "window.Mengine && window.Mengine.connect(" + quotedGeneration + ")";
-                browser.evaluateJavascript(script, value -> {
-                    this.updateSafeArea_();
+                browser.evaluateJavascript(script, _value -> {
+                    this.updateSafeArea();
                 });
                 break;
             }
             case "send": {
-                JSONObject message = command.optJSONObject("message");
-                this.receiveWebViewMessage_(message);
+                JSONObject message = _command.optJSONObject("message");
+                this.receiveWebViewMessage(message);
                 break;
             }
             case "appReady": {
@@ -953,22 +953,22 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void onContentLifecycle(ELifecycleState state) {
+    public void onContentLifecycle(ELifecycleState _state) {
         if (m_webView == null) {
             return;
         }
 
-        if (state == ELifecycleState.ACTIVITY_RESUME) {
+        if (_state == ELifecycleState.ACTIVITY_RESUME) {
             m_webView.onResume();
-        } else if (state == ELifecycleState.ACTIVITY_PAUSE) {
+        } else if (_state == ELifecycleState.ACTIVITY_PAUSE) {
             m_webView.onPause();
         }
     }
 
     @Override
-    public void onPlatformLifecycle(ELifecycleState state) {
+    public void onPlatformLifecycle(ELifecycleState _state) {
         int id;
-        switch (state) {
+        switch (_state) {
             case ACTIVITY_START: {
                 id = MengineWebViewEvent.ACTIVITY_START;
                 break;
@@ -994,18 +994,18 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void onPlatformFocus(boolean focus) {
-        this.queueEvent(MengineWebViewEvent.FOCUS, "focus", focus);
+    public void onPlatformFocus(boolean _focus) {
+        this.queueEvent(MengineWebViewEvent.FOCUS, "focus", _focus);
     }
 
     @Override
-    public void onPlatformIntent(Intent intent, boolean start) {
-        String url = intent.getDataString();
+    public void onPlatformIntent(Intent _intent, boolean _start) {
+        String url = _intent.getDataString();
         this.queueEvent(MengineWebViewEvent.INTENT, "url", url);
     }
 
     @Override
-    public void onPlatformLocale(String locale) {
-        this.queueEvent(MengineWebViewEvent.LOCALE, "locale", locale);
+    public void onPlatformLocale(String _locale) {
+        this.queueEvent(MengineWebViewEvent.LOCALE, "locale", _locale);
     }
 }

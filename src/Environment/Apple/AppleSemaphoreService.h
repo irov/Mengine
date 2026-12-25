@@ -7,9 +7,9 @@
 
 + (instancetype _Nonnull) sharedInstance;
 
-- (void)activateSemaphore:(NSString* _Nonnull)name withValue:(id _Nullable)value;
-- (void)deactivateSemaphore:(NSString* _Nonnull)name;
-- (void)waitSemaphore:(NSString* _Nonnull)name withListener:(AppleSemaphoreListenerNSProxy * _Nonnull)listener;
+- (void)activateSemaphore:(NSString* _Nonnull)_name withValue:(id _Nullable)_value;
+- (void)deactivateSemaphore:(NSString* _Nonnull)_name;
+- (void)waitSemaphore:(NSString* _Nonnull)_name withListener:(AppleSemaphoreListenerNSProxy * _Nonnull)_listener;
 - (void)clearSemaphores;
 
 @property (nonatomic, strong) NSMutableDictionary<NSString *, AppleSemaphore *> * _Nonnull m_semaphores;

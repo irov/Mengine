@@ -51,17 +51,17 @@ public class MengineFragmentEngine extends MengineFragment<MengineListenerEngine
         this.propagate(MengineListenerEngine::onMenginePlatformStop);
     }
 
-    public void caughtException(Throwable throwable) {
-        String message = throwable.getMessage();
+    public void caughtException(Throwable _throwable) {
+        String message = _throwable.getMessage();
 
         message = Objects.requireNonNullElse(message, "");
 
         MengineApplication.INSTANCE.setState("exception.message", message);
 
-        this.propagate(MengineListenerEngine::onMengineCaughtException, throwable);
+        this.propagate(MengineListenerEngine::onMengineCaughtException, _throwable);
     }
 
-    public void abort(String message) {
-        this.propagate(MengineListenerEngine::onMengineAbort, message);
+    public void abort(String _message) {
+        this.propagate(MengineListenerEngine::onMengineAbort, _message);
     }
 }

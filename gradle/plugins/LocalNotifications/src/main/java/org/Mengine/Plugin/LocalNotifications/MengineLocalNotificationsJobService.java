@@ -18,34 +18,34 @@ public class MengineLocalNotificationsJobService extends JobService {
     private static final int JOB_ID_PREFIX = 0x4D000000;
     private static final long JOB_DEADLINE_WINDOW_MILLIS = 10000;
 
-    public static PersistableBundle notificationBundle(int id, String title, String content){
+    public static PersistableBundle notificationBundle(int _id, String _title, String _content){
         PersistableBundle bundle = new PersistableBundle();
-        bundle.putInt(MengineLocalNotificationsConstants.KEY_ID, id);
-        bundle.putString(MengineLocalNotificationsConstants.KEY_CONTENT, content);
-        bundle.putString(MengineLocalNotificationsConstants.KEY_TITLE, title);
+        bundle.putInt(MengineLocalNotificationsConstants.KEY_ID, _id);
+        bundle.putString(MengineLocalNotificationsConstants.KEY_CONTENT, _content);
+        bundle.putString(MengineLocalNotificationsConstants.KEY_TITLE, _title);
 
         return bundle;
     }
 
-    static boolean scheduleNotification(Context context, long delayMillis, PersistableBundle bundle) {
-        int notificationId = bundle.getInt(MengineLocalNotificationsConstants.KEY_ID);
+    static boolean scheduleNotification(Context _context, long _delayMillis, PersistableBundle _bundle) {
+        int notificationId = _bundle.getInt(MengineLocalNotificationsConstants.KEY_ID);
 
         if (notificationId <= 0) {
             return false;
         }
 
-        if (delayMillis <= 0) {
+        if (_delayMillis <= 0) {
             return false;
         }
 
-        JobScheduler jobScheduler = context.getSystemService(JobScheduler.class);
+        JobScheduler jobScheduler = _context.getSystemService(JobScheduler.class);
 
         if (jobScheduler == null) {
             return false;
         }
 
         int jobId = JOB_ID_PREFIX ^ notificationId;
-        ComponentName jobService = new ComponentName(context, MengineLocalNotificationsJobService.class);
+        ComponentName jobService = new ComponentName(_context, MengineLocalNotificationsJobService.class);
         JobInfo pendingJob = jobScheduler.getPendingJob(jobId);
 
         if (pendingJob != null) {
@@ -57,14 +57,14 @@ public class MengineLocalNotificationsJobService extends JobService {
         }
 
         long maximumLatency = Long.MAX_VALUE - JOB_DEADLINE_WINDOW_MILLIS;
-        long latency = Math.min(delayMillis, maximumLatency);
+        long latency = Math.min(_delayMillis, maximumLatency);
         long deadline = latency + JOB_DEADLINE_WINDOW_MILLIS;
         JobInfo.Builder builder = new JobInfo.Builder(jobId, jobService);
         JobInfo jobInfo = builder
-            .setMinimumLatency(delayMillis)
+            .setMinimumLatency(_delayMillis)
             .setOverrideDeadline(deadline)
             .setPersisted(true)
-            .setExtras(bundle)
+            .setExtras(_bundle)
             .build();
 
         if (jobScheduler.schedule(jobInfo) != JobScheduler.RESULT_SUCCESS) {
@@ -75,8 +75,8 @@ public class MengineLocalNotificationsJobService extends JobService {
     }
 
     @Override
-    public boolean onStartJob(JobParameters params) {
-        PersistableBundle bundle = params.getExtras();
+    public boolean onStartJob(JobParameters _params) {
+        PersistableBundle bundle = _params.getExtras();
         String title = bundle.getString(MengineLocalNotificationsConstants.KEY_TITLE);
         String content = bundle.getString(MengineLocalNotificationsConstants.KEY_CONTENT);
         int id = bundle.getInt(MengineLocalNotificationsConstants.KEY_ID);
@@ -107,7 +107,7 @@ public class MengineLocalNotificationsJobService extends JobService {
     }
 
     @Override
-    public boolean onStopJob(JobParameters params) {
+    public boolean onStopJob(JobParameters _params) {
         return false;
     }
 }

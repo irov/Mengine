@@ -14,18 +14,18 @@ public class MengineFirebaseInstallationsPlugin extends MengineService implement
     public static final String SERVICE_NAME = "FBInstallations";
 
     @Override
-    public void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
+    public void onAppInit(@NonNull MengineApplication _application, boolean _isMainProcess) throws MengineServiceInvalidInitializeException {
         FirebaseInstallations.getInstance().getId()
-            .addOnCompleteListener(task -> {
-                if (task.isSuccessful() == false) {
-                    Exception exception = task.getException();
+            .addOnCompleteListener(_task -> {
+                if (_task.isSuccessful() == false) {
+                    Exception exception = _task.getException();
 
                     this.logMessage("Failed to get Firebase Installations ID: %s", exception.getMessage());
 
                     return;
                 }
 
-                String fid = task.getResult();
+                String fid = _task.getResult();
 
                 this.logMessage("Firebase Installations ID: %s", fid);
 

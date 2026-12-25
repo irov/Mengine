@@ -35,10 +35,10 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
 
 #pragma mark - iOSPluginConfigDelegateInterface
 
-- (void)onConfig:(NSDictionary *)config ids:(NSDictionary *)ids {
-    MENGINE_UNUSED( ids );
+- (void)onConfig:(NSDictionary *)_config ids:(NSDictionary *)_ids {
+    MENGINE_UNUSED( _ids );
 
-    id reviewConfig = [config objectForKey:@"in_app_review"];
+    id reviewConfig = [_config objectForKey:@"in_app_review"];
 
     if ([reviewConfig isKindOfClass:NSDictionary.class] == NO) {
         m_reviewConfig = nil;
@@ -49,11 +49,11 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
     m_reviewConfig = reviewConfig;
 }
 
-- (NSInteger)getReviewThreshold_:(NSString *)key defaultValue:(NSInteger)defaultValue {
-    id value = [m_reviewConfig objectForKey:key];
+- (NSInteger)getReviewThreshold:(NSString *)_key defaultValue:(NSInteger)_defaultValue {
+    id value = [m_reviewConfig objectForKey:_key];
 
     if (value == nil) {
-        return defaultValue;
+        return _defaultValue;
     }
 
     if ([value isKindOfClass:NSNumber.class] == NO) {
@@ -75,7 +75,7 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
     return threshold;
 }
 
-- (BOOL)isEligibleForReview_ {
+- (BOOL)isEligibleForReview {
     if (m_reviewConfig == nil) {
         return NO;
     }
@@ -86,19 +86,19 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
         return NO;
     }
 
-    NSInteger minSession = [self getReviewThreshold_:@"offset_session" defaultValue:-1];
+    NSInteger minSession = [self getReviewThreshold:@"offset_session" defaultValue:-1];
 
     if (minSession < 1) {
         return NO;
     }
 
-    NSInteger minSeconds = [self getReviewThreshold_:@"offset_time" defaultValue:-1];
+    NSInteger minSeconds = [self getReviewThreshold:@"offset_time" defaultValue:-1];
 
     if (minSeconds < 0) {
         return NO;
     }
 
-    NSInteger cooldownSeconds = [self getReviewThreshold_:@"cooldown" defaultValue:MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS];
+    NSInteger cooldownSeconds = [self getReviewThreshold:@"cooldown" defaultValue:MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS];
 
     if (cooldownSeconds < 1) {
         return NO;
@@ -137,7 +137,7 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
 
 #pragma mark - iOSStoreReviewInterface
 
-- (void)launchTheInAppReview:(BOOL)eligibility {
+- (void)launchTheInAppReview:(BOOL)_eligibility {
     [AppleDetail addMainQueueOperation:^{
         UIWindow * window = [iOSDetail getRootWindow];
 
@@ -151,8 +151,8 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
             return;
         }
 
-        if (eligibility == YES) {
-            if ([self isEligibleForReview_] == NO) {
+        if (_eligibility == YES) {
+            if ([self isEligibleForReview] == NO) {
                 return;
             }
 
@@ -193,9 +193,9 @@ static NSInteger const MENGINE_REVIEW_DEFAULT_COOLDOWN_SECONDS = 10368000;
 }
 #endif
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    (void)application;
-    (void)launchOptions;
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    (void)_application;
+    (void)_launchOptions;
 
     //ToDo
 

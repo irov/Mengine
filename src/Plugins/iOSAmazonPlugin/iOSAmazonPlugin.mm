@@ -2,9 +2,9 @@
 
 @implementation iOSAmazonPlugin
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    MENGINE_UNUSED( application );
-    MENGINE_UNUSED( launchOptions );
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _launchOptions );
 
     return YES;
 }

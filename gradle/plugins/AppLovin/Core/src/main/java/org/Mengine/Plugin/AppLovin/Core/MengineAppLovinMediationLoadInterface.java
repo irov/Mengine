@@ -5,5 +5,5 @@ import androidx.annotation.NonNull;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 
 public interface MengineAppLovinMediationLoadInterface {
-    void onAdLoad(@NonNull MengineAppLovinMediationInterface mediation, @NonNull MengineAppLovinMediationLoadedCallback callback) throws MengineServiceInvalidInitializeException;
+    void onAdLoad(@NonNull MengineAppLovinMediationInterface _mediation, @NonNull MengineAppLovinMediationLoadedCallback _callback) throws MengineServiceInvalidInitializeException;
 }

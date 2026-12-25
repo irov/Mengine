@@ -23,7 +23,7 @@ final class MengineWebViewMCPTransport {
     private static final int MAX_PAYLOAD_SIZE = 16 * 1024 * 1024;
 
     interface HandlerInterface {
-        void onWebViewMCPTransportRequest(String method, JSONObject params, int id) throws JSONException;
+        void onWebViewMCPTransportRequest(String _method, JSONObject _params, int _id) throws JSONException;
         void onWebViewMCPTransportDisconnect();
     }
 
@@ -33,16 +33,16 @@ final class MengineWebViewMCPTransport {
     private volatile Socket m_socket;
     private volatile boolean m_stopped;
 
-    MengineWebViewMCPTransport(HandlerInterface handler) {
+    MengineWebViewMCPTransport(HandlerInterface _handler) {
         Looper mainLooper = Looper.getMainLooper();
         m_main = new Handler(mainLooper);
         m_output = Executors.newSingleThreadExecutor();
-        m_handler = handler;
+        m_handler = _handler;
     }
 
-    void start(String host, int port, String token) {
+    void start(String _host, int _port, String _token) {
         new Thread(() -> {
-            try (Socket socket = new Socket(host, port)) {
+            try (Socket socket = new Socket(_host, _port)) {
                 m_socket = socket;
 
                 if (m_stopped == true) {
@@ -59,7 +59,7 @@ final class MengineWebViewMCPTransport {
                 JSONObject handshake = new JSONObject();
                 handshake.put("method", "handshake");
                 JSONObject params = new JSONObject();
-                params.put("token", token);
+                params.put("token", _token);
                 params.put("capabilities", capabilities);
                 handshake.put("params", params);
                 String handshakeJson = MengineUtils.jsonStringFromJSONObject(handshake);
@@ -155,45 +155,45 @@ final class MengineWebViewMCPTransport {
         m_output.shutdownNow();
     }
 
-    void reply(int id, Object result) {
+    void reply(int _id, Object _result) {
         JSONObject response = new JSONObject();
         try {
-            Object value = result == null ? JSONObject.NULL : result;
+            Object value = _result == null ? JSONObject.NULL : _result;
             response.put("result", value);
         } catch (JSONException error) {
-            this.error(id, "Cannot serialize MCP response");
+            this.error(_id, "Cannot serialize MCP response");
 
             return;
         }
 
-        this.sendJSON(id, response);
+        this.sendJSON(_id, response);
     }
 
-    void error(int id, String message) {
+    void error(int _id, String _message) {
         JSONObject value = new JSONObject();
         JSONObject details = new JSONObject();
         try {
             details.put("code", "execution_error");
-            details.put("message", message);
+            details.put("message", _message);
             value.put("error", details);
         } catch (JSONException error) {
             throw new IllegalStateException(error);
         }
 
-        this.sendJSON(id, value);
+        this.sendJSON(_id, value);
     }
 
-    void binary(int id, byte[] bytes) {
-        this.send(4, id, bytes);
+    void binary(int _id, byte[] _bytes) {
+        this.send(4, _id, _bytes);
     }
 
-    void afterReplies(Runnable action) {
+    void afterReplies(Runnable _action) {
         Runnable callback = () -> {
             if (m_stopped == true) {
                 return;
             }
 
-            action.run();
+            _action.run();
         };
 
         try {
@@ -205,11 +205,11 @@ final class MengineWebViewMCPTransport {
         }
     }
 
-    private void sendJSON(int id, JSONObject value) {
-        String json = MengineUtils.jsonStringFromJSONObject(value);
+    private void sendJSON(int _id, JSONObject _value) {
+        String json = MengineUtils.jsonStringFromJSONObject(_value);
 
         if (json == null) {
-            this.error(id, "Cannot serialize MCP response");
+            this.error(_id, "Cannot serialize MCP response");
 
             return;
         }
@@ -217,30 +217,30 @@ final class MengineWebViewMCPTransport {
         byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
 
         if (bytes.length > MAX_PAYLOAD_SIZE) {
-            this.error(id, "MCP response exceeds the maximum payload size");
+            this.error(_id, "MCP response exceeds the maximum payload size");
 
             return;
         }
 
-        this.send(2, id, bytes);
+        this.send(2, _id, bytes);
     }
 
-    private void send(int type, int id, byte[] payload) {
-        int frameSize = 24 + payload.length;
+    private void send(int _type, int _id, byte[] _payload) {
+        int frameSize = 24 + _payload.length;
         ByteBuffer frame = ByteBuffer.allocate(frameSize);
         frame.order(ByteOrder.LITTLE_ENDIAN);
         frame.putInt(0x50434e4d);
         short version = 1;
         frame.putShort(version);
-        byte frameType = (byte)type;
+        byte frameType = (byte)_type;
         frame.put(frameType);
-        byte flags = (byte)(type == 4 ? 2 : 3);
+        byte flags = (byte)(_type == 4 ? 2 : 3);
         frame.put(flags);
-        frame.putInt(id);
-        frame.putInt(payload.length);
+        frame.putInt(_id);
+        frame.putInt(_payload.length);
         frame.putInt(0);
         frame.putInt(1);
-        frame.put(payload);
+        frame.put(_payload);
         try {
             m_output.execute(() -> {
                 try {

@@ -11,13 +11,13 @@ import org.json.JSONObject;
 import java.util.Map;
 
 public interface MengineAppLovinNonetBannersInterface extends MengineFactorable {
-    void onAppCreate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin) throws MengineServiceInvalidInitializeException;
-    void onAppTerminate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin);
+    void onAppCreate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin) throws MengineServiceInvalidInitializeException;
+    void onAppTerminate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin);
 
-    void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids);
+    void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids);
 
-    void onActivityCreate(@NonNull MengineActivity activity);
-    void onActivityDestroy(@NonNull MengineActivity activity);
+    void onActivityCreate(@NonNull MengineActivity _activity);
+    void onActivityDestroy(@NonNull MengineActivity _activity);
 
     void show();
     void hide();

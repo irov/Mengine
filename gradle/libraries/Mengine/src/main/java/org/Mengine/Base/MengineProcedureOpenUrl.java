@@ -7,12 +7,12 @@ public class MengineProcedureOpenUrl implements MengineProcedureInterface {
 
     private final String m_url;
 
-    public MengineProcedureOpenUrl(@NonNull String url) {
-        m_url = url;
+    public MengineProcedureOpenUrl(@NonNull String _url) {
+        m_url = _url;
     }
 
     @Override
-    public boolean execute(@NonNull MengineActivity activity) {
+    public boolean execute(@NonNull MengineActivity _activity) {
         MengineLog.logInfo(TAG, "linkingOpenURL url: %s"
             , m_url
         );
@@ -23,7 +23,7 @@ public class MengineProcedureOpenUrl implements MengineProcedureInterface {
             .addParameterString("url", m_url)
             .log();
 
-        if (MengineUtils.openUrl(activity, m_url) == false) {
+        if (MengineUtils.openUrl(_activity, m_url) == false) {
             MengineAnalytics.buildEvent("mng_open_url_failed")
                 .addParameterString("url", m_url)
                 .log();

@@ -11,8 +11,8 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
 
     protected final List<L> m_listeners = new ArrayList<>();
 
-    MengineFragment(@NonNull Class<L> listenerClass) {
-        m_listenerClass = listenerClass;
+    MengineFragment(@NonNull Class<L> _listenerClass) {
+        m_listenerClass = _listenerClass;
     }
 
     public List<L> getListeners() {
@@ -21,21 +21,21 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
 
     @SuppressWarnings("unchecked")
     @Override
-    public void explainServiceListeners(@NonNull MengineServiceInterface service) {
-        if (m_listenerClass.isInstance(service)) {
-            L listener = (L) service;
+    public void explainServiceListeners(@NonNull MengineServiceInterface _service) {
+        if (m_listenerClass.isInstance(_service)) {
+            L listener = (L) _service;
 
             m_listeners.add(listener);
         }
     }
 
-    private static String buildJsonArgs(List<?> args) {
+    private static String buildJsonArgs(List<?> _args) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("[");
 
-        for (int i = 0; i != args.size(); ++i) {
-            Object arg = args.get(i);
+        for (int i = 0; i != _args.size(); ++i) {
+            Object arg = _args.get(i);
 
             if (i != 0) {
                 sb.append(",");
@@ -63,19 +63,19 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
         return sb.toString();
     }
 
-    private void logException(Object propagate, L listener, Throwable t, List<?> args) {
-        MengineTag tag = listener.getServiceTag();
+    private void logException(Object _propagate, L _listener, Throwable _t, List<?> _args) {
+        MengineTag tag = _listener.getServiceTag();
 
-        MengineLog.logException(tag, t
+        MengineLog.logException(tag, _t
             , Map.of(
-            "propagate", propagate.getClass().getSimpleName(),
-            "listener", listener.getServiceName(),
-            "args", MengineFragment.buildJsonArgs(args)
+            "propagate", _propagate.getClass().getSimpleName(),
+            "listener", _listener.getServiceName(),
+            "args", MengineFragment.buildJsonArgs(_args)
             )
         );
     }
 
-    protected void propagate(MenginePropagateV0<? super L> propagate) {
+    protected void propagate(MenginePropagateV0<? super L> _propagate) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -84,14 +84,14 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                propagate.call(listener, MengineApplication.INSTANCE);
+                _propagate.call(listener, MengineApplication.INSTANCE);
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of());
+                this.logException(_propagate, listener, exception, List.of());
             }
         }
     }
 
-    protected <A1> void propagate(MenginePropagateV1<? super L, A1> propagate, A1 a1) {
+    protected <A1> void propagate(MenginePropagateV1<? super L, A1> _propagate, A1 _a1) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -100,14 +100,14 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                propagate.call(listener, MengineApplication.INSTANCE, a1);
+                _propagate.call(listener, MengineApplication.INSTANCE, _a1);
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1));
+                this.logException(_propagate, listener, exception, List.of(_a1));
             }
         }
     }
 
-    protected <A1, A2> void propagate(MenginePropagateV2<? super L, A1, A2> propagate, A1 a1, A2 a2) {
+    protected <A1, A2> void propagate(MenginePropagateV2<? super L, A1, A2> _propagate, A1 _a1, A2 _a2) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -116,14 +116,14 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                propagate.call(listener, MengineApplication.INSTANCE, a1, a2);
+                _propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2);
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2));
             }
         }
     }
 
-    protected <A1, A2, A3> void propagate(MenginePropagateV3<? super L, A1, A2, A3> propagate, A1 a1, A2 a2, A3 a3) {
+    protected <A1, A2, A3> void propagate(MenginePropagateV3<? super L, A1, A2, A3> _propagate, A1 _a1, A2 _a2, A3 _a3) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -132,14 +132,14 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                propagate.call(listener, MengineApplication.INSTANCE, a1, a2, a3);
+                _propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2, _a3);
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2, a3));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2, _a3));
             }
         }
     }
 
-    protected <A1, A2, A3, A4> void propagate(MenginePropagateV4<? super L, A1, A2, A3, A4> propagate, A1 a1, A2 a2, A3 a3, A4 a4) {
+    protected <A1, A2, A3, A4> void propagate(MenginePropagateV4<? super L, A1, A2, A3, A4> _propagate, A1 _a1, A2 _a2, A3 _a3, A4 _a4) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -148,14 +148,14 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                propagate.call(listener, MengineApplication.INSTANCE, a1, a2, a3, a4);
+                _propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2, _a3, _a4);
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2, a3, a4));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2, _a3, _a4));
             }
         }
     }
 
-    protected <A1, A2, A3, A4, A5> void propagate(MenginePropagateV5<? super L, A1, A2, A3, A4, A5> propagate, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5) {
+    protected <A1, A2, A3, A4, A5> void propagate(MenginePropagateV5<? super L, A1, A2, A3, A4, A5> _propagate, A1 _a1, A2 _a2, A3 _a3, A4 _a4, A5 _a5) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -164,14 +164,14 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                propagate.call(listener, MengineApplication.INSTANCE, a1, a2, a3, a4, a5);
+                _propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2, _a3, _a4, _a5);
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2, a3, a4, a5));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2, _a3, _a4, _a5));
             }
         }
     }
 
-    protected boolean propagateB(MenginePropagateB0<? super L> propagate) {
+    protected boolean propagateB(MenginePropagateB0<? super L> _propagate) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -180,18 +180,18 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                if (propagate.call(listener, MengineApplication.INSTANCE) == true) {
+                if (_propagate.call(listener, MengineApplication.INSTANCE) == true) {
                     return true;
                 }
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of());
+                this.logException(_propagate, listener, exception, List.of());
             }
         }
 
         return false;
     }
 
-    protected <A1> boolean propagateB(MenginePropagateB1<? super L, A1> propagate, A1 a1) {
+    protected <A1> boolean propagateB(MenginePropagateB1<? super L, A1> _propagate, A1 _a1) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -200,18 +200,18 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                if (propagate.call(listener, MengineApplication.INSTANCE, a1) == true) {
+                if (_propagate.call(listener, MengineApplication.INSTANCE, _a1) == true) {
                     return true;
                 }
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1));
+                this.logException(_propagate, listener, exception, List.of(_a1));
             }
         }
 
         return false;
     }
 
-    protected <A1, A2> boolean propagateB(MenginePropagateB2<? super L, A1, A2> propagate, A1 a1, A2 a2) {
+    protected <A1, A2> boolean propagateB(MenginePropagateB2<? super L, A1, A2> _propagate, A1 _a1, A2 _a2) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -220,18 +220,18 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                if (propagate.call(listener, MengineApplication.INSTANCE, a1, a2) == true) {
+                if (_propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2) == true) {
                     return true;
                 }
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2));
             }
         }
 
         return false;
     }
 
-    protected <A1, A2, A3> boolean propagateB(MenginePropagateB3<? super L, A1, A2, A3> propagate, A1 a1, A2 a2, A3 a3) {
+    protected <A1, A2, A3> boolean propagateB(MenginePropagateB3<? super L, A1, A2, A3> _propagate, A1 _a1, A2 _a2, A3 _a3) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -240,18 +240,18 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                if (propagate.call(listener, MengineApplication.INSTANCE, a1, a2, a3) == true) {
+                if (_propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2, _a3) == true) {
                     return true;
                 }
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2, a3));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2, _a3));
             }
         }
 
         return false;
     }
 
-    protected <A1, A2, A3, A4> boolean propagateB(MenginePropagateB4<? super L, A1, A2, A3, A4> propagate, A1 a1, A2 a2, A3 a3, A4 a4) {
+    protected <A1, A2, A3, A4> boolean propagateB(MenginePropagateB4<? super L, A1, A2, A3, A4> _propagate, A1 _a1, A2 _a2, A3 _a3, A4 _a4) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -260,18 +260,18 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                if (propagate.call(listener, MengineApplication.INSTANCE, a1, a2, a3, a4) == true) {
+                if (_propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2, _a3, _a4) == true) {
                     return true;
                 }
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2, a3, a4));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2, _a3, _a4));
             }
         }
 
         return false;
     }
 
-    protected <A1, A2, A3, A4, A5> boolean propagateB(MenginePropagateB5<? super L, A1, A2, A3, A4, A5> propagate, A1 a1, A2 a2, A3 a3, A4 a4, A5 a5) {
+    protected <A1, A2, A3, A4, A5> boolean propagateB(MenginePropagateB5<? super L, A1, A2, A3, A4, A5> _propagate, A1 _a1, A2 _a2, A3 _a3, A4 _a4, A5 _a5) {
         List<L> listeners = this.getListeners();
 
         for (L listener : listeners) {
@@ -280,11 +280,11 @@ public class MengineFragment<L extends MengineServiceInterface> implements Mengi
             }
 
             try {
-                if (propagate.call(listener, MengineApplication.INSTANCE, a1, a2, a3, a4, a5) == true) {
+                if (_propagate.call(listener, MengineApplication.INSTANCE, _a1, _a2, _a3, _a4, _a5) == true) {
                     return true;
                 }
             } catch (Throwable exception) {
-                this.logException(propagate, listener, exception, List.of(a1, a2, a3, a4, a5));
+                this.logException(_propagate, listener, exception, List.of(_a1, _a2, _a3, _a4, _a5));
             }
         }
 

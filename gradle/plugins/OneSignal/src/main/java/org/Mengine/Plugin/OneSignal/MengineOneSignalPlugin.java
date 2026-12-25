@@ -26,7 +26,7 @@ public class MengineOneSignalPlugin extends MengineService implements MengineLis
     public static final @StringRes int METADATA_APP_ID = R.string.mengine_onesignal_app_id;
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
         String MengineOneSignalPlugin_AppId = this.getResourceString(METADATA_APP_ID);
 
         this.logInfo("%s: %s"
@@ -41,27 +41,27 @@ public class MengineOneSignalPlugin extends MengineService implements MengineLis
         }
 
         OneSignal.setConsentRequired(true);
-        OneSignal.initWithContext(application, MengineOneSignalPlugin_AppId);
+        OneSignal.initWithContext(_application, MengineOneSignalPlugin_AppId);
 
-        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
-        this.onMengineTransparencyConsent(application, consent);
+        MengineParamTransparencyConsent consent = _application.getTransparencyConsent();
+        this.onMengineTransparencyConsent(_application, consent);
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
-        activity.checkPermissionPostNotifications();
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
+        _activity.checkPermissionPostNotifications();
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent consent) {
-        boolean consentGiven = consent.getPurposeConsentArguments(List.of(0, 3, 4));
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _consent) {
+        boolean consentGiven = _consent.getPurposeConsentArguments(List.of(0, 3, 4));
         OneSignal.setConsentGiven(consentGiven);
 
         if (consentGiven == false) {
             return;
         }
 
-        String userId = application.getUserId();
+        String userId = _application.getUserId();
         OneSignal.login(userId);
     }
 }

@@ -7,10 +7,10 @@ import org.Mengine.Base.MengineOperation;
 final class MengineGooglePlayBillingBuyInApp extends MengineOperation<Runnable> {
     private final String m_productId;
 
-    MengineGooglePlayBillingBuyInApp(@NonNull String productId) {
-        super("buyInApp %s", productId);
+    MengineGooglePlayBillingBuyInApp(@NonNull String _productId) {
+        super("buyInApp %s", _productId);
 
-        m_productId = productId;
+        m_productId = _productId;
     }
 
     @NonNull
@@ -19,7 +19,7 @@ final class MengineGooglePlayBillingBuyInApp extends MengineOperation<Runnable> 
     }
 
     @Override
-    protected void onComplete(@NonNull Runnable completion) {
-        completion.run();
+    protected void onComplete(@NonNull Runnable _completion) {
+        _completion.run();
     }
 }

@@ -56,15 +56,15 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
 
     protected MengineRunnablePeriodically m_refreshTimer;
 
-    protected MengineAnalyticsEventBuilderInterface buildNonetBannersEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = m_plugin.buildEvent("mng_applovin_nonet_banners_" + event);
+    protected MengineAnalyticsEventBuilderInterface buildNonetBannersEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = m_plugin.buildEvent("mng_applovin_nonet_banners_" + _event);
 
         return builder;
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin) throws MengineServiceInvalidInitializeException {
-        m_plugin = plugin;
+    public void onAppCreate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin) throws MengineServiceInvalidInitializeException {
+        m_plugin = _plugin;
 
         m_banners = new ArrayList<>();
 
@@ -73,7 +73,7 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
 
         m_plugin.logMessage("[NONET_BANNERS] initialize");
 
-        Resources resources = application.getResources();
+        Resources resources = _application.getResources();
 
         m_showBannerDurationTime = 30000;
 
@@ -129,15 +129,15 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin) {
+    public void onAppTerminate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin) {
         m_banners = null;
 
         m_plugin = null;
     }
 
     @Override
-    public void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids) {
-        JSONObject applovin_nonetbanner = configs.getOrDefault("applovin_nonetbanner", null);
+    public void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids) {
+        JSONObject applovin_nonetbanner = _configs.getOrDefault("applovin_nonetbanner", null);
 
         if (applovin_nonetbanner != null) {
             m_showBannersEnabled = applovin_nonetbanner.optBoolean("enable", false);
@@ -146,7 +146,7 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
         if (m_showBannersEnabled == false) {
             return;
         }
@@ -173,7 +173,7 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
 
                 NonetBanner oldBanner = m_showBanner;
 
-                ViewGroup viewGroup = activity.getContentViewGroup();
+                ViewGroup viewGroup = _activity.getContentViewGroup();
 
                 if (m_showBannerView != null) {
                     viewGroup.removeView(m_showBannerView);
@@ -181,7 +181,7 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
 
                 NonetBanner newBanner = this.getCurrentBanner();
 
-                ImageView view = this.createNonetBannerView(activity, newBanner.image, newBanner.url);
+                ImageView view = this.createNonetBannerView(_activity, newBanner.image, newBanner.url);
 
                 viewGroup.addView(view);
 
@@ -214,7 +214,7 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
         if (m_refreshTimer != null) {
             m_refreshTimer.cancel();
             m_refreshTimer = null;
@@ -222,7 +222,7 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
 
         synchronized (m_showBannerLock) {
             if (m_showBannerView != null) {
-                ViewGroup viewGroup = activity.getContentViewGroup();
+                ViewGroup viewGroup = _activity.getContentViewGroup();
                 viewGroup.removeView(m_showBannerView);
 
                 m_showBannerView = null;
@@ -230,16 +230,16 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
         }
     }
 
-    protected ImageView createNonetBannerView(@NonNull MengineActivity activity, String image, String url) {
-        Resources resources = activity.getResources();
-        Context context = activity.getBaseContext();
-        String packageName = activity.getPackageName();
+    protected ImageView createNonetBannerView(@NonNull MengineActivity _activity, String _image, String _url) {
+        Resources resources = _activity.getResources();
+        Context context = _activity.getBaseContext();
+        String packageName = _activity.getPackageName();
 
-        int resId = resources.getIdentifier(image, "drawable", packageName);
+        int resId = resources.getIdentifier(_image, "drawable", packageName);
 
         if (resId == 0) {
             m_plugin.logError("[NONET_BANNERS] not found image: %s"
-                , image
+                , _image
             );
 
             return null;
@@ -255,8 +255,8 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
         params.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
         view.setLayoutParams(params);
 
-        view.setOnClickListener(v -> {
-            if (activity == null) {
+        view.setOnClickListener(_v -> {
+            if (_activity == null) {
                 m_plugin.logError("[NONET_BANNERS] click banner invalid activity");
 
                 return;
@@ -264,19 +264,19 @@ public class MengineAppLovinNonetBanners implements MengineAppLovinNonetBannersI
 
             m_plugin.logMessage("[NONET_BANNERS] click banner request: %d url: %s"
                 , m_requestId
-                , url
+                , _url
             );
 
             this.buildNonetBannersEvent("clicked")
-                .addParameterString("url", url)
+                .addParameterString("url", _url)
                 .addParameterLong("request_id", m_requestId)
                 .log();
 
-            MengineUtils.openUrl(activity, url);
+            MengineUtils.openUrl(_activity, _url);
         });
 
         m_plugin.logInfo("[NONET_BANNERS] add banner url: %s"
-            , url
+            , _url
         );
 
         return view;

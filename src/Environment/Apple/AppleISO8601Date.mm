@@ -2,8 +2,8 @@
 
 @implementation AppleISO8601Date
 
-+ (NSTimeInterval)NSTimeIntervalFromISO8601Duration:(NSString *)date {
-    if (date.length == 0) {
++ (NSTimeInterval)NSTimeIntervalFromISO8601Duration:(NSString *)_date {
+    if (_date.length == 0) {
         return NAN;
     }
 
@@ -34,21 +34,21 @@
                                                     error:nil];
 
     NSTextCheckingResult * match =
-        [re firstMatchInString:date
+        [re firstMatchInString:_date
                        options:0
-                         range:NSMakeRange(0, date.length)];
+                         range:NSMakeRange(0, _date.length)];
 
     if (match == nil) {
         return NAN; // Invalid format
     }
 
     // Helper to convert a captured group into double; returns 0 if empty.
-    double (^valueAt)(NSInteger) = ^double (NSInteger idx) {
-        NSRange r = [match rangeAtIndex:idx];
+    double (^valueAt)(NSInteger) = ^double (NSInteger _idx) {
+        NSRange r = [match rangeAtIndex:_idx];
         if (r.location == NSNotFound || r.length == 0) {
             return 0.0;
         }
-        return [[date substringWithRange:r] doubleValue];
+        return [[_date substringWithRange:r] doubleValue];
     };
 
     const double kSecondsPerMinute = 60.0;

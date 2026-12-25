@@ -71,55 +71,55 @@
     return YES;
 }
 
-- (void)setProvider:(id<iOSAdvertisementProviderInterface>)provider {
+- (void)setProvider:(id<iOSAdvertisementProviderInterface>)_provider {
     [self.m_provider hideBanner];
     [self.m_provider hideTopper];
-    self.m_provider = provider;
+    self.m_provider = _provider;
 }
 
 - (id<iOSAdvertisementProviderInterface>)getProvider {
     return self.m_provider;
 }
 
-- (void)readyAdProvider:(BOOL)successful {
-    [AppleSemaphoreService.sharedInstance activateSemaphore:@"AdServiceReady" withValue:@(successful)];
+- (void)readyAdProvider:(BOOL)_successful {
+    [AppleSemaphoreService.sharedInstance activateSemaphore:@"AdServiceReady" withValue:@(_successful)];
 }
 
-- (void)setBannerCallback:(id<iOSAdvertisementCallbackInterface>)callback {
-    self.m_bannerCallback = callback;
+- (void)setBannerCallback:(id<iOSAdvertisementCallbackInterface>)_callback {
+    self.m_bannerCallback = _callback;
 }
 
 - (id<iOSAdvertisementCallbackInterface>)getBannerCallback {
     return self.m_bannerCallback;
 }
 
-- (void)setInterstitialCallback:(id<iOSAdvertisementCallbackInterface>)callback {
-    self.m_interstitialCallback = callback;
+- (void)setInterstitialCallback:(id<iOSAdvertisementCallbackInterface>)_callback {
+    self.m_interstitialCallback = _callback;
 }
 
 - (id<iOSAdvertisementCallbackInterface>)getInterstitialCallback {
     return self.m_interstitialCallback;
 }
 
-- (void)setRewardedCallback:(id<iOSAdvertisementCallbackInterface>)callback {
-    self.m_rewardedCallback = callback;
+- (void)setRewardedCallback:(id<iOSAdvertisementCallbackInterface>)_callback {
+    self.m_rewardedCallback = _callback;
 }
 
 - (id<iOSAdvertisementCallbackInterface>)getRewardedCallback {
     return self.m_rewardedCallback;
 }
 
-- (void)setAdFreeze:(NSString *)adName freeze:(BOOL)freeze {
-    Mengine::ConstString adNameConst = [AppleString NSStringToConstString:adName];
+- (void)setAdFreeze:(NSString *)_adName freeze:(BOOL)_freeze {
+    Mengine::ConstString adNameConst = [AppleString NSStringToConstString:_adName];
 
     APPLICATION_SERVICE()
-        ->setUpdateFreeze( adNameConst, freeze );
+        ->setUpdateFreeze( adNameConst, _freeze );
 
     APPLICATION_SERVICE()
-        ->setRenderFreeze( adNameConst, freeze );
+        ->setRenderFreeze( adNameConst, _freeze );
 
     SOUND_SERVICE()
-        ->setMute( adNameConst, freeze );
+        ->setMute( adNameConst, _freeze );
 }
 
 #pragma mark - iOSAdvertisementProviderInterface
@@ -178,7 +178,7 @@
     [self.m_provider hideBanner];
 }
 
-- (BOOL)getBannerWidth:(uint32_t *)width height:(uint32_t *)height {
+- (BOOL)getBannerWidth:(uint32_t *)_width height:(uint32_t *)_height {
     if (self.m_provider == nil) {
         return NO;
     }
@@ -189,7 +189,7 @@
         return NO;
     }
 
-    if ([self.m_provider getBannerWidth:width height:height] == NO) {
+    if ([self.m_provider getBannerWidth:_width height:_height] == NO) {
         return NO;
     }
 
@@ -250,7 +250,7 @@
     [self.m_provider hideTopper];
 }
 
-- (BOOL)getTopperWidth:(uint32_t *)width height:(uint32_t *)height {
+- (BOOL)getTopperWidth:(uint32_t *)_width height:(uint32_t *)_height {
     if (self.m_provider == nil) {
         return NO;
     }
@@ -261,7 +261,7 @@
         return NO;
     }
 
-    if ([self.m_provider getTopperWidth:width height:height] == NO) {
+    if ([self.m_provider getTopperWidth:_width height:_height] == NO) {
         return NO;
     }
 
@@ -286,15 +286,15 @@
     return YES;
 }
 
-- (BOOL)canYouShowInterstitial:(NSString *)placement {
+- (BOOL)canYouShowInterstitial:(NSString *)_placement {
     if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
-    iOSAdvertisementInterstitialPoint * adPoint = [self getAdInterstitialPoint:placement];
+    iOSAdvertisementInterstitialPoint * adPoint = [self getAdInterstitialPoint:_placement];
 
     if (adPoint == nil) {
-        IOS_LOGGER_ERROR(@"interstitial ad point '%@' not found", placement);
+        IOS_LOGGER_ERROR(@"interstitial ad point '%@' not found", _placement);
 
         return NO;
     }
@@ -313,22 +313,22 @@
         return NO;
     }
 
-    if ([self.m_provider canYouShowInterstitial:placement] == NO) {
+    if ([self.m_provider canYouShowInterstitial:_placement] == NO) {
         return NO;
     }
 
     return YES;
 }
 
-- (BOOL)showInterstitial:(NSString *)placement {
+- (BOOL)showInterstitial:(NSString *)_placement {
     if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
-    iOSAdvertisementInterstitialPoint * adPoint = [self getAdInterstitialPoint:placement];
+    iOSAdvertisementInterstitialPoint * adPoint = [self getAdInterstitialPoint:_placement];
 
     if (adPoint == nil) {
-        IOS_LOGGER_ERROR(@"interstitial ad point '%@' not found", placement);
+        IOS_LOGGER_ERROR(@"interstitial ad point '%@' not found", _placement);
 
         return NO;
     }
@@ -343,7 +343,7 @@
         return NO;
     }
 
-    if ([self.m_provider showInterstitial:placement] == NO) {
+    if ([self.m_provider showInterstitial:_placement] == NO) {
         return NO;
     }
 
@@ -407,8 +407,8 @@
     return YES;
 }
 
-- (BOOL)canOfferRewarded:(NSString *)placement {
-    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:placement];
+- (BOOL)canOfferRewarded:(NSString *)_placement {
+    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:_placement];
 
     if (self.m_provider == nil) {
         return NO;
@@ -426,13 +426,13 @@
         return NO;
     }
 
-    BOOL canOffer = [self.m_provider canOfferRewarded:placement];
+    BOOL canOffer = [self.m_provider canOfferRewarded:_placement];
 
     return canOffer;
 }
 
-- (BOOL)canYouShowRewarded:(NSString *)placement {
-    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:placement];
+- (BOOL)canYouShowRewarded:(NSString *)_placement {
+    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:_placement];
 
     if (self.m_provider == nil) {
         return NO;
@@ -450,13 +450,13 @@
         return NO;
     }
 
-    BOOL canShow = [self.m_provider canYouShowRewarded:placement];
+    BOOL canShow = [self.m_provider canYouShowRewarded:_placement];
 
     return canShow;
 }
 
-- (BOOL)showRewarded:(NSString *)placement {
-    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:placement];
+- (BOOL)showRewarded:(NSString *)_placement {
+    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:_placement];
 
     if (self.m_provider == nil) {
         return NO;
@@ -474,7 +474,7 @@
         return NO;
     }
 
-    if ([self.m_provider showRewarded:placement] == NO) {
+    if ([self.m_provider showRewarded:_placement] == NO) {
         return NO;
     }
 
@@ -485,8 +485,8 @@
     return YES;
 }
 
-- (void)onAdUserRewarded:(NSString *)placement {
-    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:placement];
+- (void)onAdUserRewarded:(NSString *)_placement {
+    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:_placement];
     [adPoint recordShown];
 }
 
@@ -512,15 +512,15 @@
     return hasRewardedInterstitial;
 }
 
-- (BOOL)canYouShowRewardedInterstitial:(NSString *)placement {
+- (BOOL)canYouShowRewardedInterstitial:(NSString *)_placement {
     if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
-    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:placement];
+    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:_placement];
 
     if (adPoint == nil) {
-        IOS_LOGGER_ERROR(@"rewarded interstitial ad point '%@' not found", placement);
+        IOS_LOGGER_ERROR(@"rewarded interstitial ad point '%@' not found", _placement);
         return NO;
     }
 
@@ -528,17 +528,17 @@
         return NO;
     }
 
-    BOOL canShow = [self.m_provider canYouShowRewardedInterstitial:placement];
+    BOOL canShow = [self.m_provider canYouShowRewardedInterstitial:_placement];
 
     return canShow;
 }
 
-- (BOOL)showRewardedInterstitial:(NSString *)placement {
+- (BOOL)showRewardedInterstitial:(NSString *)_placement {
     if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
-    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:placement];
+    iOSAdvertisementRewardedPoint * adPoint = [self getAdRewardedPoint:_placement];
 
     if (adPoint == nil) {
         return NO;
@@ -552,7 +552,7 @@
         return NO;
     }
 
-    if ([self.m_provider showRewardedInterstitial:placement] == NO) {
+    if ([self.m_provider showRewardedInterstitial:_placement] == NO) {
         return NO;
     }
 
@@ -572,20 +572,20 @@
 
 #pragma mark - iOSPluginConfigDelegateInterface
 
-- (iOSAdvertisementInterstitialPoint *)getAdInterstitialPoint:(NSString *)placement {
+- (iOSAdvertisementInterstitialPoint *)getAdInterstitialPoint:(NSString *)_placement {
     @synchronized (self) {
-        return [self.m_interstitialPoints objectForKey:placement];
+        return [self.m_interstitialPoints objectForKey:_placement];
     }
 }
 
-- (iOSAdvertisementRewardedPoint *)getAdRewardedPoint:(NSString *)placement {
+- (iOSAdvertisementRewardedPoint *)getAdRewardedPoint:(NSString *)_placement {
     @synchronized (self) {
-        return [self.m_rewardedPoints objectForKey:placement];
+        return [self.m_rewardedPoints objectForKey:_placement];
     }
 }
 
-- (void)setupAdBasePointAttemts:(iOSAdvertisementBasePoint *)point {
-    NSString * name = [point getName];
+- (void)setupAdBasePointAttemts:(iOSAdvertisementBasePoint *)_point {
+    NSString * name = [_point getName];
 
     iOSAdvertisementAttempts * attempts = [self.m_attempts objectForKey:name];
 
@@ -596,23 +596,23 @@
         [self.m_attempts setObject:attempts forKey:name];
     }
 
-    [point setAttempts:attempts];
+    [_point setAttempts:attempts];
 }
 
-- (void)setupAdBasePointCooldown:(iOSAdvertisementBasePoint *)point {
-    NSString * cooldownGroupName = [point getCooldownGroupName];
+- (void)setupAdBasePointCooldown:(iOSAdvertisementBasePoint *)_point {
+    NSString * cooldownGroupName = [_point getCooldownGroupName];
     NSString * preferenceKey = nil;
 
     if (cooldownGroupName != nil) {
         preferenceKey = [@"mengine.ad.cooldown.group." stringByAppendingString:cooldownGroupName];
-    } else if ([point isKindOfClass:iOSAdvertisementInterstitialPoint.class] == YES) {
-        NSString * pointName = [point getName];
+    } else if ([_point isKindOfClass:iOSAdvertisementInterstitialPoint.class] == YES) {
+        NSString * pointName = [_point getName];
         preferenceKey = [@"mengine.ad.cooldown.interstitial." stringByAppendingString:pointName];
     }
 
     if (preferenceKey == nil) {
         iOSAdvertisementCooldown * cooldown = [[iOSAdvertisementCooldown alloc] initWithPreferenceKey:nil];
-        [point setCooldown:cooldown];
+        [_point setCooldown:cooldown];
 
         return;
     }
@@ -625,50 +625,50 @@
         [self.m_cooldowns setObject:cooldown forKey:preferenceKey];
     }
 
-    [point setCooldown:cooldown];
+    [_point setCooldown:cooldown];
 }
 
-- (void)parseAdInterstitialAdPoint:(NSMutableDictionary *)points withName:(NSString *)name withJson:(NSDictionary *)json {
-    if ([points objectForKey:name] != nil) {
-        IOS_LOGGER_ERROR(@"already exist interstitial ad point '%@'", name);
+- (void)parseAdInterstitialAdPoint:(NSMutableDictionary *)_points withName:(NSString *)_name withJson:(NSDictionary *)_json {
+    if ([_points objectForKey:_name] != nil) {
+        IOS_LOGGER_ERROR(@"already exist interstitial ad point '%@'", _name);
 
         return;
     }
 
-    iOSAdvertisementInterstitialPoint * point = [[iOSAdvertisementInterstitialPoint alloc] initWithName:name withJson:json];
+    iOSAdvertisementInterstitialPoint * point = [[iOSAdvertisementInterstitialPoint alloc] initWithName:_name withJson:_json];
 
     [self setupAdBasePointCooldown:point];
     [self setupAdBasePointAttemts:point];
 
-    [points setObject:point forKey:name];
+    [_points setObject:point forKey:_name];
 }
 
-- (void)parseAdRewardedAdPoint:(NSMutableDictionary *)points withName:(NSString *)name withJson:(NSDictionary *)json {
-    if ([points objectForKey:name] != nil) {
-        IOS_LOGGER_ERROR(@"already exist rewarded ad point '%@'", name);
+- (void)parseAdRewardedAdPoint:(NSMutableDictionary *)_points withName:(NSString *)_name withJson:(NSDictionary *)_json {
+    if ([_points objectForKey:_name] != nil) {
+        IOS_LOGGER_ERROR(@"already exist rewarded ad point '%@'", _name);
 
         return;
     }
 
-    iOSAdvertisementRewardedPoint * point = [[iOSAdvertisementRewardedPoint alloc] initWithName:name withJson:json];
+    iOSAdvertisementRewardedPoint * point = [[iOSAdvertisementRewardedPoint alloc] initWithName:_name withJson:_json];
 
     [self setupAdBasePointCooldown:point];
     [self setupAdBasePointAttemts:point];
 
-    iOSAdvertisementFrequency * frequency = [self.m_rewardedFrequencies objectForKey:name];
+    iOSAdvertisementFrequency * frequency = [self.m_rewardedFrequencies objectForKey:_name];
 
     if (frequency == nil) {
-        frequency = [[iOSAdvertisementFrequency alloc] initWithPlacement:name];
+        frequency = [[iOSAdvertisementFrequency alloc] initWithPlacement:_name];
 
-        [self.m_rewardedFrequencies setObject:frequency forKey:name];
+        [self.m_rewardedFrequencies setObject:frequency forKey:_name];
     }
 
     [point setFrequency:frequency];
 
-    [points setObject:point forKey:name];
+    [_points setObject:point forKey:_name];
 }
 
-- (void)onConfig:(NSDictionary * _Nonnull)config ids:(NSDictionary * _Nonnull)ids {
+- (void)onConfig:(NSDictionary * _Nonnull)_config ids:(NSDictionary * _Nonnull)_ids {
     @synchronized (self) {
         NSMutableDictionary * interstitialPoints = [NSMutableDictionary dictionary];
         NSMutableDictionary * rewardedPoints = [NSMutableDictionary dictionary];
@@ -676,8 +676,8 @@
         NSString * adInterstitialPrefix = @"ad_interstitial_";
         NSString * adRewardedPrefix = @"ad_rewarded_";
 
-        for (NSString * key in config) {
-            id adPointConfig = [config objectForKey:key];
+        for (NSString * key in _config) {
+            id adPointConfig = [_config objectForKey:key];
 
             if ([key hasPrefix:adInterstitialPrefix]) {
                 NSString * adPointName = [key substringFromIndex:adInterstitialPrefix.length];
@@ -714,13 +714,13 @@
 #endif
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
 
     return YES;
 }
 
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    MENGINE_UNUSED( application );
+- (void)applicationDidEnterBackground:(UIApplication *)_application {
+    MENGINE_UNUSED( _application );
 
     @synchronized (self) {
         for (iOSAdvertisementAttempts * attempts in [self.m_attempts objectEnumerator]) {

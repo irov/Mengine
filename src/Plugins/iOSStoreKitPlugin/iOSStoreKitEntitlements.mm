@@ -34,33 +34,33 @@
     return self;
 }
 
-- (void)add:(NSString * _Nonnull)productIdentifier {
+- (void)add:(NSString * _Nonnull)_productIdentifier {
     @synchronized (self) {
-        if ([self.m_entitlements containsObject:productIdentifier] == YES) {
+        if ([self.m_entitlements containsObject:_productIdentifier] == YES) {
             return;
         }
 
-        [self.m_entitlements addObject:productIdentifier];
+        [self.m_entitlements addObject:_productIdentifier];
 
         [AppleKeyChain setSetForKey:IOS_STOREKIT_ENTITLEMENTS_KEY value:self.m_entitlements];
     }
 }
 
-- (void)remove:(NSString * _Nonnull)productIdentifier {
+- (void)remove:(NSString * _Nonnull)_productIdentifier {
     @synchronized (self) {
-        if ([self.m_entitlements containsObject:productIdentifier] == NO) {
+        if ([self.m_entitlements containsObject:_productIdentifier] == NO) {
             return;
         }
 
-        [self.m_entitlements removeObject:productIdentifier];
+        [self.m_entitlements removeObject:_productIdentifier];
 
         [AppleKeyChain setSetForKey:IOS_STOREKIT_ENTITLEMENTS_KEY value:self.m_entitlements];
     }
 }
 
-- (BOOL)isPurchased:(NSString * _Nonnull)productIdentifier {
+- (BOOL)isPurchased:(NSString * _Nonnull)_productIdentifier {
     @synchronized (self) {
-        if ([self.m_entitlements containsObject:productIdentifier] == NO) {
+        if ([self.m_entitlements containsObject:_productIdentifier] == NO) {
             return NO;
         }
 

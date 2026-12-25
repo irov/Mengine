@@ -21,28 +21,28 @@ public final class MengineFullscreenAdShow {
     private final class ShowOperation extends MengineOperation<Integer> {
         private final String m_placement;
 
-        ShowOperation(@NonNull String placement) {
-            super("show fullscreen ad '%s'", placement);
+        ShowOperation(@NonNull String _placement) {
+            super("show fullscreen ad '%s'", _placement);
 
-            m_placement = placement;
+            m_placement = _placement;
         }
 
         @Override
-        protected void onComplete(@Nullable Integer errorCode) {
-            if (errorCode == null) {
+        protected void onComplete(@Nullable Integer _errorCode) {
+            if (_errorCode == null) {
                 m_response.onAdShowSuccess(m_mediation, m_format, m_placement);
             } else {
-                m_response.onAdShowFailed(m_mediation, m_format, m_placement, errorCode);
+                m_response.onAdShowFailed(m_mediation, m_format, m_placement, _errorCode);
             }
         }
     }
 
-    public MengineFullscreenAdShow(@NonNull MengineAdResponseInterface response, @NonNull MengineAdMediation mediation, @NonNull MengineAdFormat format, @NonNull Predicate<MengineActivity> canShowInActivity, @Nullable Predicate<Runnable> scheduleShow) {
-        m_response = response;
-        m_mediation = mediation;
-        m_format = format;
-        m_canShowInActivity = canShowInActivity;
-        m_scheduleShow = scheduleShow;
+    public MengineFullscreenAdShow(@NonNull MengineAdResponseInterface _response, @NonNull MengineAdMediation _mediation, @NonNull MengineAdFormat _format, @NonNull Predicate<MengineActivity> _canShowInActivity, @Nullable Predicate<Runnable> _scheduleShow) {
+        m_response = _response;
+        m_mediation = _mediation;
+        m_format = _format;
+        m_canShowInActivity = _canShowInActivity;
+        m_scheduleShow = _scheduleShow;
     }
 
     public boolean isShowing() {
@@ -64,7 +64,7 @@ public final class MengineFullscreenAdShow {
         this.finishShow(ERROR_SHOW_CANCELED);
     }
 
-    public void finishShow(@Nullable Integer errorCode) {
+    public void finishShow(@Nullable Integer _errorCode) {
         ShowOperation show;
 
         synchronized (this) {
@@ -78,12 +78,12 @@ public final class MengineFullscreenAdShow {
             MenginePlatformEventQueue.pushUnfreezeEvent(MenginePlatformEventQueue.FREEZE_ALL);
         }
 
-        show.complete(errorCode);
+        show.complete(_errorCode);
     }
 
-    private void runShow(@NonNull Runnable showAd) {
+    private void runShow(@NonNull Runnable _showAd) {
         try {
-            showAd.run();
+            _showAd.run();
         } catch (final RuntimeException e) {
             this.cancelShow();
 
@@ -91,17 +91,17 @@ public final class MengineFullscreenAdShow {
         }
     }
 
-    public boolean show(@NonNull MengineActivity activity, @NonNull String placement, @NonNull BooleanSupplier isCurrentAd, @NonNull Runnable showAd) {
+    public boolean show(@NonNull MengineActivity _activity, @NonNull String _placement, @NonNull BooleanSupplier _isCurrentAd, @NonNull Runnable _showAd) {
         synchronized (this) {
             if (m_show != null) {
                 return false;
             }
 
-            if (isCurrentAd.getAsBoolean() == false) {
+            if (_isCurrentAd.getAsBoolean() == false) {
                 return false;
             }
 
-            if (m_canShowInActivity.test(activity) == false) {
+            if (m_canShowInActivity.test(_activity) == false) {
                 return false;
             }
 
@@ -109,7 +109,7 @@ public final class MengineFullscreenAdShow {
                 return false;
             }
 
-            ShowOperation show = new ShowOperation(placement);
+            ShowOperation show = new ShowOperation(_placement);
             m_show = show;
 
             if (m_scheduleShow != null) {
@@ -118,19 +118,19 @@ public final class MengineFullscreenAdShow {
                         return;
                     }
 
-                    if (isCurrentAd.getAsBoolean() == false) {
+                    if (_isCurrentAd.getAsBoolean() == false) {
                         this.cancelShow();
 
                         return;
                     }
 
-                    if (m_canShowInActivity.test(activity) == false) {
+                    if (m_canShowInActivity.test(_activity) == false) {
                         this.cancelShow();
 
                         return;
                     }
 
-                    this.runShow(showAd);
+                    this.runShow(_showAd);
                 });
 
                 if (scheduled == false) {
@@ -144,7 +144,7 @@ public final class MengineFullscreenAdShow {
             }
         }
 
-        this.runShow(showAd);
+        this.runShow(_showAd);
 
         return true;
     }

@@ -8,8 +8,8 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     iOSConsentFlowUserGeography m_userGeography;
 }
 
-+ (NSString *)readConsentString:(NSUserDefaults *)defaults key:(NSString *)key {
-    id value = [defaults objectForKey:key];
++ (NSString *)readConsentString:(NSUserDefaults *)_defaults key:(NSString *)_key {
+    id value = [_defaults objectForKey:_key];
 
     if ([value isKindOfClass:NSString.class] == NO) {
         return @"";
@@ -18,8 +18,8 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     return value;
 }
 
-+ (NSInteger)readConsentInteger:(NSUserDefaults *)defaults key:(NSString *)key {
-    id value = [defaults objectForKey:key];
++ (NSInteger)readConsentInteger:(NSUserDefaults *)_defaults key:(NSString *)_key {
+    id value = [_defaults objectForKey:_key];
 
     if (value == nil) {
         return 0;
@@ -34,9 +34,9 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     return number;
 }
 
-+ (NSString *)readConsentDigits:(NSUserDefaults *)defaults key:(NSString *)key digits:(NSString *)digits {
-    NSString * value = [iOSTransparencyConsentParam readConsentString:defaults key:key];
-    NSCharacterSet * valid = [NSCharacterSet characterSetWithCharactersInString:digits];
++ (NSString *)readConsentDigits:(NSUserDefaults *)_defaults key:(NSString *)_key digits:(NSString *)_digits {
+    NSString * value = [iOSTransparencyConsentParam readConsentString:_defaults key:_key];
+    NSCharacterSet * valid = [NSCharacterSet characterSetWithCharactersInString:_digits];
     NSCharacterSet * invalid = [valid invertedSet];
     NSRange range = [value rangeOfCharacterFromSet:invalid];
 
@@ -47,14 +47,14 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     return value;
 }
 
-- (instancetype _Nonnull)initWithState:(iOSTransparencyConsentState)state previousGeography:(iOSConsentFlowUserGeography)previous {
+- (instancetype _Nonnull)initWithState:(iOSTransparencyConsentState)_state previousGeography:(iOSConsentFlowUserGeography)_previous {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    m_consentState = state;
+    m_consentState = _state;
 
     NSUserDefaults * defaults = NSUserDefaults.standardUserDefaults;
 
@@ -84,9 +84,9 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     _TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS = [defaults stringForKey:@"IABTCF_PublisherCustomPurposesConsents"] ?: @"";
     _TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS = [defaults stringForKey:@"IABTCF_PublisherCustomPurposesLegitimateInterests"] ?: @"";
 
-    if (state == iOSTransparencyConsentStateNotRequired) {
+    if (_state == iOSTransparencyConsentStateNotRequired) {
         m_userGeography = iOSConsentFlowUserGeographyOther;
-    } else if (state == iOSTransparencyConsentStateObtained) {
+    } else if (_state == iOSTransparencyConsentStateObtained) {
         if (_TRANSPARENCYCONSENT_GDPRAPPLIES == 1) {
             m_userGeography = iOSConsentFlowUserGeographyGDPR;
         } else if (_TRANSPARENCYCONSENT_TCSTRING.length != 0) {
@@ -95,7 +95,7 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
             m_userGeography = iOSConsentFlowUserGeographyOther;
         }
     } else {
-        m_userGeography = previous;
+        m_userGeography = _previous;
     }
 
     return self;
@@ -163,8 +163,8 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     return YES;
 }
 
-- (BOOL)getPurposeConsentArgument:(NSInteger)index {
-    if (index < 0 || index >= TCF_PURPOSE_COUNT) {
+- (BOOL)getPurposeConsentArgument:(NSInteger)_index {
+    if (_index < 0 || _index >= TCF_PURPOSE_COUNT) {
         return NO;
     }
 
@@ -184,24 +184,24 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
         return NO;
     }
 
-    if (self.TRANSPARENCYCONSENT_PURPOSECONSENTS.length <= (NSUInteger)index) {
+    if (self.TRANSPARENCYCONSENT_PURPOSECONSENTS.length <= (NSUInteger)_index) {
         return NO;
     }
 
-    if ([self.TRANSPARENCYCONSENT_PURPOSECONSENTS characterAtIndex:index] != '1') {
+    if ([self.TRANSPARENCYCONSENT_PURPOSECONSENTS characterAtIndex:_index] != '1') {
         return NO;
     }
 
     return YES;
 }
 
-- (unichar)getConsentModeValue:(iOSConsentPurpose)purpose {
+- (unichar)getConsentModeValue:(iOSConsentPurpose)_purpose {
     if ([self isPending] == YES) {
         return '0';
     }
 
     // An absent key is equivalent to Consent Mode being unconfigured for each purpose.
-    unichar value = m_consentModeValues.length == 0 ? '4' : [m_consentModeValues characterAtIndex:purpose];
+    unichar value = m_consentModeValues.length == 0 ? '4' : [m_consentModeValues characterAtIndex:_purpose];
 
     if ([self isEEA] == NO) {
         if (value == '3' || value == '4') {
@@ -218,8 +218,8 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     return value;
 }
 
-- (iOSConsentDecision)getConsentDecision:(iOSConsentPurpose)purpose {
-    unichar value = [self getConsentModeValue:purpose];
+- (iOSConsentDecision)getConsentDecision:(iOSConsentPurpose)_purpose {
+    unichar value = [self getConsentModeValue:_purpose];
 
     if (value == '1') {
         return iOSConsentDecisionGranted;
@@ -230,7 +230,7 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     }
 
     // Only advertising purposes have a TCF fallback.
-    if (value != '4' || purpose == iOSConsentPurposeAnalyticsStorage) {
+    if (value != '4' || _purpose == iOSConsentPurposeAnalyticsStorage) {
         return iOSConsentDecisionUnknown;
     }
 
@@ -243,7 +243,7 @@ static NSInteger const TCF_PURPOSE_COUNT = 11;
     NSInteger personalizedAdsIndex = 3;
     NSInteger adMeasurementIndex = 6;
 
-    switch (purpose) {
+    switch (_purpose) {
         case iOSConsentPurposeAdStorage:
             if (self.TRANSPARENCYCONSENT_PURPOSECONSENTS.length <= (NSUInteger)deviceStorageIndex) {
                 return iOSConsentDecisionUnknown;

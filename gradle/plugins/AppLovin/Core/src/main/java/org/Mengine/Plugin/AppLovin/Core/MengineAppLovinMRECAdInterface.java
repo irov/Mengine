@@ -9,6 +9,6 @@ public interface MengineAppLovinMRECAdInterface extends MengineAppLovinAdInterfa
 
     boolean canYouShow();
 
-    void show(int leftMargin, int topMargin);
+    void show(int _leftMargin, int _topMargin);
     void hide();
 }

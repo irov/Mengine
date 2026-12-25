@@ -11,32 +11,32 @@
 
 @implementation iOSAppLovinBannerDelegate
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId
-                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement
-                                          placement:(NSString * _Nonnull)placement
-                                             anchor:(EiOSAdvertisementBannerAnchor)anchor
-                                           adaptive:(BOOL)adaptive {
-    self = [super initWithAdUnitIdentifier:adUnitId adFormat:MAAdFormat.banner advertisement:advertisement];
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId
+                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement
+                                          placement:(NSString * _Nonnull)_placement
+                                             anchor:(EiOSAdvertisementBannerAnchor)_anchor
+                                           adaptive:(BOOL)_adaptive {
+    self = [super initWithAdUnitIdentifier:_adUnitId adFormat:MAAdFormat.banner advertisement:_advertisement];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_bannerAdaptive = adaptive;
+    self.m_bannerAdaptive = _adaptive;
     self.m_bannerLoaded = NO;
     self.m_bannerShowRequested = NO;
 
     MAAdView * adView;
 
     @try {
-        MAAdViewConfiguration * configuration = [MAAdViewConfiguration configurationWithBuilderBlock:^(MAAdViewConfigurationBuilder *builder) {
-            builder.adaptiveType = MAAdViewAdaptiveTypeAnchored;
+        MAAdViewConfiguration * configuration = [MAAdViewConfiguration configurationWithBuilderBlock:^(MAAdViewConfigurationBuilder *_builder) {
+            _builder.adaptiveType = MAAdViewAdaptiveTypeAnchored;
           }];
 
-        adView = [[MAAdView alloc] initWithAdUnitIdentifier:adUnitId adFormat:MAAdFormat.banner configuration:configuration];
+        adView = [[MAAdView alloc] initWithAdUnitIdentifier:_adUnitId adFormat:MAAdFormat.banner configuration:configuration];
     } @catch (NSException * ex) {
         IOS_LOGGER_ERROR(@"[Error] iOSAppLovinBannerDelegate invalid create MAAdView adUnitId: %@ exception: %@ [%@]"
-            , adUnitId
+            , _adUnitId
             , ex.reason
             , ex.name
         );
@@ -44,7 +44,7 @@
         return nil;
     }
 
-    [adView setPlacement:placement];
+    [adView setPlacement:_placement];
 
     adView.delegate = self;
     adView.revenueDelegate = self;
@@ -68,7 +68,7 @@
 
     NSLayoutConstraint * edgeConstraint;
 
-    switch (anchor) {
+    switch (_anchor) {
     case IOS_ADVERTISEMENT_BANNER_ANCHOR_BOTTOM:
         edgeConstraint = [adView.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor];
         break;
@@ -116,8 +116,8 @@
     }
 }
 
-- (void) eventBanner:(NSString * _Nonnull) eventName params:(NSDictionary<NSString *, id> * _Nullable) params {
-    [self event:[@"mng_applovin_banner_" stringByAppendingString:eventName] params:params];
+- (void) eventBanner:(NSString * _Nonnull) _eventName params:(NSDictionary<NSString *, id> * _Nullable) _params {
+    [self event:[@"mng_applovin_banner_" stringByAppendingString:_eventName] params:_params];
 }
 
 - (void) show {
@@ -197,7 +197,7 @@
 
 #pragma mark - MAAdRequestDelegate
 
-- (void) didStartAdRequestForAdUnitIdentifier:(NSString *)adUnitIdentifier {
+- (void) didStartAdRequestForAdUnitIdentifier:(NSString *)_adUnitIdentifier {
     [self increaseRequestId];
 
     [self log:@"didStartAdRequestForAdUnitIdentifier"];
@@ -207,103 +207,103 @@
 
 #pragma mark - MAAdDelegate
 
-- (void) didLoadAd:(MAAd *)ad {
+- (void) didLoadAd:(MAAd *)_ad {
     self.m_bannerLoaded = YES;
     self.m_adView.hidden = self.m_bannerShowRequested == NO;
 
-    [self log:@"didLoadAd" withMAAd:ad];
+    [self log:@"didLoadAd" withMAAd:_ad];
 
     [self eventBanner:@"loaded" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 
     self.m_requestAttempt = 0;
 }
 
-- (void) didFailToLoadAdForAdUnitIdentifier:(NSString *)adUnitIdentifier withError:(MAError *)error {
+- (void) didFailToLoadAdForAdUnitIdentifier:(NSString *)_adUnitIdentifier withError:(MAError *)_error {
     self.m_bannerLoaded = NO;
     self.m_adView.hidden = YES;
 
-    [self log:@"didFailToLoadAdForAdUnitIdentifier" withMAError:error];
+    [self log:@"didFailToLoadAdForAdUnitIdentifier" withMAError:_error];
 
     [self eventBanner:@"load_failed" params:@{
-        @"error": [self getMAErrorParams:error],
-        @"error_code": @(error.code)
+        @"error": [self getMAErrorParams:_error],
+        @"error_code": @(_error.code)
     }];
 
     self.m_requestAttempt++;
 }
 
-- (void) didDisplayAd:(MAAd *)ad {
-    [self log:@"didDisplayAd" withMAAd:ad];
+- (void) didDisplayAd:(MAAd *)_ad {
+    [self log:@"didDisplayAd" withMAAd:_ad];
 
     [self eventBanner:@"displayed" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
-- (void) didHideAd:(MAAd *)ad {
-    [self log:@"didHideAd" withMAAd:ad];
+- (void) didHideAd:(MAAd *)_ad {
+    [self log:@"didHideAd" withMAAd:_ad];
 
     [self eventBanner:@"hidden" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
-- (void) didClickAd:(MAAd *)ad {
-    [self log:@"didClickAd" withMAAd:ad];
+- (void) didClickAd:(MAAd *)_ad {
+    [self log:@"didClickAd" withMAAd:_ad];
 
     [self eventBanner:@"clicked" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
-- (void) didFailToDisplayAd:(MAAd *)ad withError:(MAError *)error {
-    [self log:@"didFailToDisplayAd" withMAAd:ad withMAError:error];
+- (void) didFailToDisplayAd:(MAAd *)_ad withError:(MAError *)_error {
+    [self log:@"didFailToDisplayAd" withMAAd:_ad withMAError:_error];
 
     [self eventBanner:@"display_failed" params:@{
-        @"error": [self getMAErrorParams:error],
-        @"error_code": @(error.code),
-        @"ad": [self getMAAdParams:ad]
+        @"error": [self getMAErrorParams:_error],
+        @"error_code": @(_error.code),
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
 
 #pragma mark - MAAdViewAdDelegate
 
-- (void) didExpandAd:(MAAd *)ad {
-    [self log:@"didExpandAd" withMAAd:ad];
+- (void) didExpandAd:(MAAd *)_ad {
+    [self log:@"didExpandAd" withMAAd:_ad];
 
     [self eventBanner:@"expand" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
-- (void) didCollapseAd:(MAAd *)ad {
-    [self log:@"didCollapseAd" withMAAd:ad];
+- (void) didCollapseAd:(MAAd *)_ad {
+    [self log:@"didCollapseAd" withMAAd:_ad];
 
     [self eventBanner:@"collapse" params:@{
-        @"ad": [self getMAAdParams:ad]
+        @"ad": [self getMAAdParams:_ad]
     }];
 }
 
 #pragma mark - MAAdRevenueDelegate
 
-- (void) didPayRevenueForAd:(MAAd *)ad {
-    [self log:@"didPayRevenueForAd" withMAAd:ad];
+- (void) didPayRevenueForAd:(MAAd *)_ad {
+    [self log:@"didPayRevenueForAd" withMAAd:_ad];
 
-    [self eventRevenue:ad];
+    [self eventRevenue:_ad];
 
     id<iOSAdvertisementCallbackInterface> callback = [[iOSAppLovinPlugin sharedInstance] getAdvertisementBannerCallback];
 
     if (callback != nil) {
-        [callback oniOSAdvertisementRevenuePaid:ad.placement withRevenue:ad.revenue];
+        [callback oniOSAdvertisementRevenuePaid:_ad.placement withRevenue:_ad.revenue];
     }
 }
 
 #pragma mark - MAAdReviewDelegate
 
-- (void) didGenerateCreativeIdentifier:(NSString *)creativeIdentifier forAd:(MAAd *)ad {
+- (void) didGenerateCreativeIdentifier:(NSString *)_creativeIdentifier forAd:(MAAd *)_ad {
     //ToDo
 }
 

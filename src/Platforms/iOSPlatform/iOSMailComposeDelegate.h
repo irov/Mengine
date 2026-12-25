@@ -8,7 +8,7 @@
 typedef void (^FBlockMailComposeCompletion)(void);
 
 @interface iOSMailComposeDelegate : NSObject<MFMailComposeViewControllerDelegate>
-- (nullable instancetype)initWithCompletion:(FBlockMailComposeCompletion _Nonnull)completion;
+- (nullable instancetype)initWithCompletion:(FBlockMailComposeCompletion _Nonnull)_completion;
 
 @property(nonatomic, copy, nonnull) FBlockMailComposeCompletion m_completion;
 @end

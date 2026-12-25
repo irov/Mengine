@@ -6,6 +6,6 @@
 
 @protocol iOSPluginAppTrackingTransparencyDelegateInterface <NSObject>
 
-- (void)onAppTrackingTransparency:(iOSAppTrackingTransparencyParam *)param;
+- (void)onAppTrackingTransparency:(iOSAppTrackingTransparencyParam *)_param;
 
 @end

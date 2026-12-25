@@ -42,9 +42,9 @@ typedef NSMutableDictionary<NSString *, iOSNativePythonMethods *> iOSNativePytho
     return self;
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    (void)application;
-    (void)launchOptions;
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    (void)_application;
+    (void)_launchOptions;
 
     return YES;
 }
@@ -67,66 +67,66 @@ typedef NSMutableDictionary<NSString *, iOSNativePythonMethods *> iOSNativePytho
 }
 #endif
 
-- (pybind::object)addAppleCallback:(NSString *)plugin
-                             method:(NSString *)method
-                           callback:(const pybind::object &)cb
-                               args:(const pybind::args &)args {
-    if (plugin == nil) {
-        plugin = @"";
+- (pybind::object)addAppleCallback:(NSString *)_plugin
+                             method:(NSString *)_method
+                           callback:(const pybind::object &)_cb
+                               args:(const pybind::args &)_args {
+    if (_plugin == nil) {
+        _plugin = @"";
     }
 
-    if (method == nil) {
-        method = @"";
+    if (_method == nil) {
+        _method = @"";
     }
 
-    iOSNativePythonMethods * pluginMethods = m_callbacks[plugin];
+    iOSNativePythonMethods * pluginMethods = m_callbacks[_plugin];
 
     if (pluginMethods == nil) {
         pluginMethods = [NSMutableDictionary dictionary];
-        m_callbacks[plugin] = pluginMethods;
+        m_callbacks[_plugin] = pluginMethods;
     }
 
-    iOSNativePythonCallbacks * callbacks = pluginMethods[method];
+    iOSNativePythonCallbacks * callbacks = pluginMethods[_method];
 
     if (callbacks == nil) {
         callbacks = [NSMutableArray array];
-        pluginMethods[method] = callbacks;
+        pluginMethods[_method] = callbacks;
     }
 
-    iOSNativePythonCallbackDesc * desc = [[iOSNativePythonCallbackDesc alloc] initWithCallback:cb args:args];
+    iOSNativePythonCallbackDesc * desc = [[iOSNativePythonCallbackDesc alloc] initWithCallback:_cb args:_args];
     [callbacks addObject:desc];
 
-    return cb;
+    return _cb;
 }
 
-- (void)removeAppleCallback:(NSString *)plugin
-                     method:(NSString *)method
-                   callback:(const pybind::object &)cb {
-    if (plugin == nil) {
-        plugin = @"";
+- (void)removeAppleCallback:(NSString *)_plugin
+                     method:(NSString *)_method
+                   callback:(const pybind::object &)_cb {
+    if (_plugin == nil) {
+        _plugin = @"";
     }
 
-    if (method == nil) {
-        method = @"";
+    if (_method == nil) {
+        _method = @"";
     }
 
-    iOSNativePythonMethods * pluginMethods = m_callbacks[plugin];
+    iOSNativePythonMethods * pluginMethods = m_callbacks[_plugin];
 
     if (pluginMethods == nil) {
         IOS_LOGGER_ERROR( @"invalid remove iOS callback plugin '%@' method '%@' not found"
-            , plugin
-            , method
+            , _plugin
+            , _method
         );
 
         return;
     }
 
-    iOSNativePythonCallbacks * callbacks = pluginMethods[method];
+    iOSNativePythonCallbacks * callbacks = pluginMethods[_method];
 
     if (callbacks == nil) {
         IOS_LOGGER_ERROR( @"invalid remove iOS callback plugin '%@' method '%@' not found"
-            , plugin
-            , method
+            , _plugin
+            , _method
         );
 
         return;
@@ -136,7 +136,7 @@ typedef NSMutableDictionary<NSString *, iOSNativePythonMethods *> iOSNativePytho
     for (NSUInteger i = 0; i != callbacks.count; ++i) {
         iOSNativePythonCallbackDesc * desc = callbacks[i];
 
-        if (desc->m_cb.ptr() == cb.ptr()) {
+        if (desc->m_cb.ptr() == _cb.ptr()) {
             index = i;
             break;
         }
@@ -144,8 +144,8 @@ typedef NSMutableDictionary<NSString *, iOSNativePythonMethods *> iOSNativePytho
 
     if (index == NSNotFound) {
         IOS_LOGGER_ERROR( @"invalid remove iOS callback plugin '%@' method '%@' not found [cb]"
-            , plugin
-            , method
+            , _plugin
+            , _method
         );
 
         return;
@@ -154,33 +154,33 @@ typedef NSMutableDictionary<NSString *, iOSNativePythonMethods *> iOSNativePytho
     [callbacks removeObjectAtIndex:index];
 
     if (callbacks.count == 0) {
-        [pluginMethods removeObjectForKey:method];
+        [pluginMethods removeObjectForKey:_method];
     }
 
     if (pluginMethods.count == 0) {
-        [m_callbacks removeObjectForKey:plugin];
+        [m_callbacks removeObjectForKey:_plugin];
     }
 }
 
-- (void)activateSemaphore:(NSString * _Nonnull)name withValue:(id _Nullable)value {
+- (void)activateSemaphore:(NSString * _Nonnull)_name withValue:(id _Nullable)_value {
     IOS_LOGGER_INFO( @"ios", @"activate semaphore '%@'"
-        , name
+        , _name
     );
 
-    [AppleSemaphoreService.sharedInstance activateSemaphore:name withValue:value];
+    [AppleSemaphoreService.sharedInstance activateSemaphore:_name withValue:_value];
 }
 
-- (Mengine::AppleSemaphoreListenerInterfacePtr)waitSemaphore:(NSString * _Nonnull)name
-                                                    listener:(const Mengine::AppleSemaphoreListenerInterfacePtr &)listener {
+- (Mengine::AppleSemaphoreListenerInterfacePtr)waitSemaphore:(NSString * _Nonnull)_name
+                                                    listener:(const Mengine::AppleSemaphoreListenerInterfacePtr &)_listener {
     IOS_LOGGER_INFO( @"ios", @"wait semaphore '%@'"
-        , name
+        , _name
     );
 
-    AppleSemaphoreListenerNSProxy * proxy = [[AppleSemaphoreListenerNSProxy alloc] initWithListener:listener];
+    AppleSemaphoreListenerNSProxy * proxy = [[AppleSemaphoreListenerNSProxy alloc] initWithListener:_listener];
 
-    [AppleSemaphoreService.sharedInstance waitSemaphore:name withListener:proxy];
+    [AppleSemaphoreService.sharedInstance waitSemaphore:_name withListener:proxy];
 
-    return listener;
+    return _listener;
 }
 
 @end

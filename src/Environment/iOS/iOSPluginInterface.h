@@ -8,10 +8,10 @@
 
 #pragma mark - UIApplicationDelegate
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions;
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions;
 
 @optional
-- (void)onBootstrapBegin:(NSArray<NSString *> *)arguments;
+- (void)onBootstrapBegin:(NSArray<NSString *> *)_arguments;
 - (void)onBootstrapEnd;
 - (void)onRunBegin;
 - (void)onRunEnd;
@@ -24,21 +24,21 @@
 #pragma mark - UISceneSession
 
 @optional
-- (BOOL)application:(UIApplication *)application didPostLaunchingWithOptions:(NSDictionary *)launchOptions;
+- (BOOL)application:(UIApplication *)_application didPostLaunchingWithOptions:(NSDictionary *)_launchOptions;
 
-- (void)applicationWillResignActive:(UIApplication *)application;
-- (void)applicationDidEnterBackground:(UIApplication *)application;
-- (void)applicationWillEnterForeground:(UIApplication *)application;
-- (void)applicationDidBecomeActive:(UIApplication *)application;
-- (void)applicationWillTerminate:(UIApplication *)application;
+- (void)applicationWillResignActive:(UIApplication *)_application;
+- (void)applicationDidEnterBackground:(UIApplication *)_application;
+- (void)applicationWillEnterForeground:(UIApplication *)_application;
+- (void)applicationDidBecomeActive:(UIApplication *)_application;
+- (void)applicationWillTerminate:(UIApplication *)_application;
 
-- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken;
-- (void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))completionHandler;
+- (void)application:(UIApplication *)_application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)_deviceToken;
+- (void)application:(UIApplication *)_application didReceiveRemoteNotification:(NSDictionary *)_userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))_completionHandler;
 
 // opened is YES only for the default action on a remote notification.
-- (BOOL)handleRemoteNotification:(NSDictionary *)userInfo opened:(BOOL)opened;
+- (BOOL)handleRemoteNotification:(NSDictionary *)_userInfo opened:(BOOL)_opened;
 
-- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary *)options;
-- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * restorableObjects))restorationHandler;
+- (BOOL)application:(UIApplication *)_application openURL:(NSURL *)_url options:(NSDictionary *)_options;
+- (BOOL)application:(UIApplication *)_application continueUserActivity:(NSUserActivity *)_userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _restorableObjects))_restorationHandler;
 
 @end

@@ -5,8 +5,8 @@ import androidx.annotation.NonNull;
 import org.Mengine.Base.MengineActivity;
 
 public interface MengineAppLovinRewardedAdInterface extends MengineAppLovinAdInterface {
-    boolean canOfferRewarded(String placement);
-    boolean canYouShowRewarded(String placement);
-    boolean showRewarded(@NonNull MengineActivity activity, String placement);
+    boolean canOfferRewarded(String _placement);
+    boolean canYouShowRewarded(String _placement);
+    boolean showRewarded(@NonNull MengineActivity _activity, String _placement);
     boolean isShowingRewarded();
 }

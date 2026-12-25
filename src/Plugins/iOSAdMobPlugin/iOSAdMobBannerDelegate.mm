@@ -11,21 +11,21 @@
 
 @implementation iOSAdMobBannerDelegate
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId
-                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement
-                                          placement:(NSString * _Nonnull)placement
-                                             anchor:(EiOSAdvertisementBannerAnchor)anchor
-                                           adaptive:(BOOL)adaptive {
-    self = [super initWithAdUnitIdentifier:adUnitId adFormat:@"banner" advertisement:advertisement];
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId
+                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement
+                                          placement:(NSString * _Nonnull)_placement
+                                             anchor:(EiOSAdvertisementBannerAnchor)_anchor
+                                           adaptive:(BOOL)_adaptive {
+    self = [super initWithAdUnitIdentifier:_adUnitId adFormat:@"banner" advertisement:_advertisement];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_bannerAdaptive = adaptive;
+    self.m_bannerAdaptive = _adaptive;
     self.m_bannerLoaded = NO;
     self.m_bannerShowRequested = NO;
-    self.m_placement = placement;
+    self.m_placement = _placement;
 
     GADAdSize adSize;
     if (self.m_bannerAdaptive == YES) {
@@ -45,10 +45,10 @@
 
     @try {
         bannerView = [[GADBannerView alloc] initWithAdSize:adSize];
-        bannerView.adUnitID = adUnitId;
+        bannerView.adUnitID = _adUnitId;
     } @catch (NSException * ex) {
         IOS_LOGGER_ERROR(@"[Error] iOSAdMobBannerDelegate invalid create GADBannerView adUnitId: %@ exception: %@ [%@]"
-            , adUnitId
+            , _adUnitId
             , ex.reason
             , ex.name
         );
@@ -59,13 +59,13 @@
     UIViewController * viewController = [iOSDetail getRootViewController];
 
     if (viewController == nil) {
-        IOS_LOGGER_ERROR(@"[Error] iOSAdMobBannerDelegate invalid root view controller for adUnitId: %@", adUnitId);
+        IOS_LOGGER_ERROR(@"[Error] iOSAdMobBannerDelegate invalid root view controller for adUnitId: %@", _adUnitId);
 
         return nil;
     }
 
     if (viewController.view == nil) {
-        IOS_LOGGER_ERROR(@"[Error] iOSAdMobBannerDelegate invalid root view controller for adUnitId: %@", adUnitId);
+        IOS_LOGGER_ERROR(@"[Error] iOSAdMobBannerDelegate invalid root view controller for adUnitId: %@", _adUnitId);
 
         return nil;
     }
@@ -84,7 +84,7 @@
 
     NSLayoutConstraint * edgeConstraint;
 
-    switch (anchor) {
+    switch (_anchor) {
     case IOS_ADVERTISEMENT_BANNER_ANCHOR_BOTTOM:
         edgeConstraint = [bannerView.bottomAnchor constraintEqualToAnchor:safeArea.bottomAnchor];
         break;
@@ -113,8 +113,8 @@
     }
 }
 
-- (void) eventBanner:(NSString * _Nonnull) eventName params:(NSDictionary<NSString *, id> * _Nullable) params {
-    [self event:[@"mng_admob_banner_" stringByAppendingString:eventName] params:params];
+- (void) eventBanner:(NSString * _Nonnull) _eventName params:(NSDictionary<NSString *, id> * _Nullable) _params {
+    [self event:[@"mng_admob_banner_" stringByAppendingString:_eventName] params:_params];
 }
 
 - (BOOL) shouldShowBanner {
@@ -216,11 +216,11 @@
 
 #pragma mark - GADBannerViewDelegate
 
-- (void)bannerViewDidReceiveAd:(GADBannerView *)bannerView {
+- (void)bannerViewDidReceiveAd:(GADBannerView *)_bannerView {
     self.m_bannerLoaded = YES;
     [self updateVisible];
 
-    NSDictionary<NSString *, id> * responseParams = [self getGADResponseInfoParams:bannerView.responseInfo];
+    NSDictionary<NSString *, id> * responseParams = [self getGADResponseInfoParams:_bannerView.responseInfo];
 
     [self log:@"bannerViewDidReceiveAd" withParams:responseParams];
 
@@ -231,22 +231,22 @@
     self.m_requestAttempt = 0;
 }
 
-- (void)bannerView:(GADBannerView *)bannerView didFailToReceiveAdWithError:(NSError *)error {
+- (void)bannerView:(GADBannerView *)_bannerView didFailToReceiveAdWithError:(NSError *)_error {
     self.m_bannerLoaded = NO;
     [self updateVisible];
 
-    [self log:@"bannerView:didFailToReceiveAdWithError" withError:error];
+    [self log:@"bannerView:didFailToReceiveAdWithError" withError:_error];
 
     [self eventBanner:@"load_failed" params:@{
-        @"error": [self getGADAdErrorParams:error],
-        @"error_code": @(error.code)
+        @"error": [self getGADAdErrorParams:_error],
+        @"error_code": @(_error.code)
     }];
 
     IOS_LOGGER_WARNING(@"[AdMob] banner unavailable: adUnitId=%@ domain=%@ code=%ld reason=%@; retry scheduled"
         , self.m_adUnitId
-        , error.domain
-        , (long)error.code
-        , error.localizedDescription
+        , _error.domain
+        , (long)_error.code
+        , _error.localizedDescription
     );
 
     [self retryLoadAd];
@@ -273,31 +273,31 @@
     [callback oniOSAdvertisementRevenuePaid:placement withRevenue:revenue];
 }
 
-- (void)bannerViewDidRecordImpression:(GADBannerView *)bannerView {
+- (void)bannerViewDidRecordImpression:(GADBannerView *)_bannerView {
     [self log:@"bannerViewDidRecordImpression"];
 
     [self eventBanner:@"impression" params:@{}];
 }
 
-- (void)bannerViewDidRecordClick:(GADBannerView *)bannerView {
+- (void)bannerViewDidRecordClick:(GADBannerView *)_bannerView {
     [self log:@"bannerViewDidRecordClick"];
 
     [self eventBanner:@"clicked" params:@{}];
 }
 
-- (void)bannerViewWillPresentScreen:(GADBannerView *)bannerView {
+- (void)bannerViewWillPresentScreen:(GADBannerView *)_bannerView {
     [self log:@"bannerViewWillPresentScreen"];
 
     [self eventBanner:@"will_present" params:@{}];
 }
 
-- (void)bannerViewWillDismissScreen:(GADBannerView *)bannerView {
+- (void)bannerViewWillDismissScreen:(GADBannerView *)_bannerView {
     [self log:@"bannerViewWillDismissScreen"];
 
     [self eventBanner:@"will_dismiss" params:@{}];
 }
 
-- (void)bannerViewDidDismissScreen:(GADBannerView *)bannerView {
+- (void)bannerViewDidDismissScreen:(GADBannerView *)_bannerView {
     [self log:@"bannerViewDidDismissScreen"];
 
     [self eventBanner:@"dismissed" params:@{}];
@@ -305,10 +305,10 @@
 
 #pragma mark - GADAdSizeDelegate
 
-- (void)adView:(GADBannerView *)bannerView willChangeAdSizeTo:(GADAdSize)size {
+- (void)adView:(GADBannerView *)_bannerView willChangeAdSizeTo:(GADAdSize)_size {
     NSDictionary<NSString *, id> * params = @{
-        @"width": @(size.size.width),
-        @"height": @(size.size.height)
+        @"width": @(_size.size.width),
+        @"height": @(_size.size.height)
     };
 
     [self log:@"adView:willChangeAdSizeTo" withParams:params];

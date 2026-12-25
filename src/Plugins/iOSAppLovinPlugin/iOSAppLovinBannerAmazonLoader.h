@@ -6,7 +6,7 @@
 
 @interface iOSAppLovinBannerAmazonLoader : NSObject<DTBAdCallback>
 
-- (instancetype _Nonnull) initWithSlotId:(NSString * _Nullable) amazonAdSlotId adView:(MAAdView * _Nonnull) adView rect:(CGRect) rect;
+- (instancetype _Nonnull) initWithSlotId:(NSString * _Nullable) _amazonAdSlotId adView:(MAAdView * _Nonnull) _adView rect:(CGRect) _rect;
 
 @property (nonatomic, strong) MAAdView * _Nonnull m_adView;
 

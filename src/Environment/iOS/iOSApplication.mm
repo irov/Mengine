@@ -30,7 +30,7 @@ static NSString * const kMenginePlayTimeKey = @"mengine.app.play_time";
     return sharedInstance;
 }
 
-- (BOOL)didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions {
+- (BOOL)didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)_launchOptions {
     iOSTransparencyConsentState consentState = [self hasTransparencyConsentProvider] == YES
         ? iOSTransparencyConsentStatePending
         : iOSTransparencyConsentStateNoProvider;
@@ -122,23 +122,23 @@ static NSString * const kMenginePlayTimeKey = @"mengine.app.play_time";
     return provider != nil;
 }
 
-- (void)updateCachedTransparencyConsent:(iOSTransparencyConsentState)state {
+- (void)updateCachedTransparencyConsent:(iOSTransparencyConsentState)_state {
     iOSTransparencyConsentParam * current = self.m_transparencyConsent;
 
     if ([current isPending] == NO) {
         return;
     }
 
-    if (state == iOSTransparencyConsentStateNotRequired && [current isEEA] == YES) {
-        state = iOSTransparencyConsentStateAdsOnly;
+    if (_state == iOSTransparencyConsentStateNotRequired && [current isEEA] == YES) {
+        _state = iOSTransparencyConsentStateAdsOnly;
     }
 
-    [self updateTransparencyConsent:state];
+    [self updateTransparencyConsent:_state];
 }
 
-- (void)updateTransparencyConsent:(iOSTransparencyConsentState)state {
+- (void)updateTransparencyConsent:(iOSTransparencyConsentState)_state {
     iOSConsentFlowUserGeography previous = (iOSConsentFlowUserGeography)[AppleKeyChain getIntegerForKey:@"mengine.consent.user_geography" defaultValue:iOSConsentFlowUserGeographyUnknown];
-    iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initWithState:state previousGeography:previous];
+    iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initWithState:_state previousGeography:previous];
     iOSConsentFlowUserGeography geography = [consent getConsentFlowUserGeography];
 
     if (geography != previous) {
@@ -157,12 +157,12 @@ static NSString * const kMenginePlayTimeKey = @"mengine.app.play_time";
     }];
 }
 
-- (void)setUserId:(NSString * _Nonnull)userId {
-    if ([self.m_userId isEqualToString:userId] == YES) {
+- (void)setUserId:(NSString * _Nonnull)_userId {
+    if ([self.m_userId isEqualToString:_userId] == YES) {
         return;
     }
     
-    self.m_userId = userId;
+    self.m_userId = _userId;
     
     [AppleKeyChain setStringForKey:@"mengine.app.user_id" value:self.m_userId];
     

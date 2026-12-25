@@ -52,44 +52,44 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
     private static final class AdjustLifecycleCallbacks implements Application.ActivityLifecycleCallbacks {
         @Override
-        public void onActivityCreated(@NonNull Activity activity, Bundle savedInstanceState) {
+        public void onActivityCreated(@NonNull Activity _activity, Bundle _savedInstanceState) {
             //Empty
         }
 
         @Override
-        public void onActivityStarted(@NonNull Activity activity) {
+        public void onActivityStarted(@NonNull Activity _activity) {
             //Empty
         }
 
         @Override
-        public void onActivityResumed(@NonNull Activity activity) {
+        public void onActivityResumed(@NonNull Activity _activity) {
             Adjust.onResume();
         }
 
         @Override
-        public void onActivityPaused(@NonNull Activity activity) {
+        public void onActivityPaused(@NonNull Activity _activity) {
             Adjust.onPause();
         }
 
         @Override
-        public void onActivityStopped(@NonNull Activity activity) {
+        public void onActivityStopped(@NonNull Activity _activity) {
             //Empty
         }
 
         @Override
-        public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {
+        public void onActivitySaveInstanceState(@NonNull Activity _activity, @NonNull Bundle _outState) {
             //Empty
         }
 
         @Override
-        public void onActivityDestroyed(@NonNull Activity activity) {
+        public void onActivityDestroyed(@NonNull Activity _activity) {
             //Empty
         }
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
         if (tcParam.isPending() == true) {
             this.logInfo("start postponed: transparency consent pending");
@@ -97,11 +97,11 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
             return;
         }
 
-        this.updateConsent(application, tcParam);
+        this.updateConsent(_application, tcParam);
     }
 
-    private void updateConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean attributionAllowed = tcParam.getConsentAttribution();
+    private void updateConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean attributionAllowed = _tcParam.getConsentAttribution();
 
         this.logInfo("consent attributionAllowed: %s"
             , attributionAllowed
@@ -110,12 +110,12 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         if (attributionAllowed == false) {
             m_attributionAllowed = false;
 
-            if (tcParam.isPending() == false) {
+            if (_tcParam.isPending() == false) {
                 m_pendingDeeplink = null;
             }
 
             if (m_started == true) {
-                this.trackThirdPartySharing(tcParam);
+                this.trackThirdPartySharing(_tcParam);
                 Adjust.disable();
             }
 
@@ -123,7 +123,7 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         }
 
         // The SDK must receive sharing preferences before the first session.
-        this.trackThirdPartySharing(tcParam);
+        this.trackThirdPartySharing(_tcParam);
 
         // The SDK remembers that it was disabled between the launches.
         Adjust.enable();
@@ -131,7 +131,7 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         if (m_started == false) {
             m_started = true;
 
-            this.startAdjust(application);
+            this.startAdjust(_application);
         }
 
         m_attributionAllowed = true;
@@ -140,29 +140,29 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
             Uri data = m_pendingDeeplink;
             m_pendingDeeplink = null;
 
-            this.processDeeplink(application, data);
+            this.processDeeplink(_application, data);
         }
 
         if (m_pushToken == null) {
             return;
         }
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
         Adjust.setPushToken(m_pushToken, context);
     }
 
     @Override
-    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+    public void onMengineChangeUserId(@NonNull MengineApplication _application, String _oldUserId, String _newUserId) {
         //Empty
     }
 
     @Override
-    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+    public void onMengineRemoveUserData(@NonNull MengineApplication _application) {
         m_pushToken = null;
         m_pendingDeeplink = null;
     }
 
-    private void startAdjust(@NonNull MengineApplication application) {
+    private void startAdjust(@NonNull MengineApplication _application) {
         String environment = (BuildConfig.DEBUG == true) ? AdjustConfig.ENVIRONMENT_SANDBOX : AdjustConfig.ENVIRONMENT_PRODUCTION;
 
         String MengineAdjustPlugin_AppToken = this.getResourceString(METADATA_APP_TOKEN);
@@ -172,78 +172,78 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
             , MengineUtils.getRedactedValue(MengineAdjustPlugin_AppToken)
         );
 
-        AdjustConfig config = new AdjustConfig(application, MengineAdjustPlugin_AppToken, environment);
+        AdjustConfig config = new AdjustConfig(_application, MengineAdjustPlugin_AppToken, environment);
 
         if (BuildConfig.DEBUG == true) {
             config.setLogLevel(LogLevel.INFO);
         }
 
-        Adjust.getAdid(adid -> {
+        Adjust.getAdid(_adid -> {
             if (m_attributionAllowed == false) {
                 return;
             }
 
             this.logInfo("Adjust adid: %s"
-                , MengineUtils.getRedactedValue(adid)
+                , MengineUtils.getRedactedValue(_adid)
             );
 
-            application.setADID(adid);
+            _application.setADID(_adid);
         });
 
-        config.setOnAttributionChangedListener(attribution -> {
+        config.setOnAttributionChangedListener(_attribution -> {
             if (m_attributionAllowed == false) {
                 return;
             }
 
             this.logInfo("Adjust attribution changed: %s"
-                , attribution
+                , _attribution
             );
 
-            if (attribution == null) {
+            if (_attribution == null) {
                 return;
             }
 
-            String network = attribution.network;
-            String campaign = attribution.campaign;
+            String network = _attribution.network;
+            String campaign = _attribution.campaign;
 
-            application.setAcquisitionCampaign(network, campaign);
+            _application.setAcquisitionCampaign(network, campaign);
         });
 
-        config.setOnEventTrackingSucceededListener(eventSuccess -> {
+        config.setOnEventTrackingSucceededListener(_eventSuccess -> {
             this.logInfo("Adjust event tracking succeeded: %s"
-                , eventSuccess
+                , _eventSuccess
             );
 
             //ToDo
         });
 
-        config.setOnEventTrackingFailedListener(eventFailure -> {
+        config.setOnEventTrackingFailedListener(_eventFailure -> {
             this.logInfo("Adjust event tracking failed: %s"
-                , eventFailure
+                , _eventFailure
             );
 
             //ToDo
         });
 
-        config.setOnSessionTrackingSucceededListener(sessionSuccess -> {
+        config.setOnSessionTrackingSucceededListener(_sessionSuccess -> {
             this.logInfo("Adjust session tracking succeeded: %s"
-                , sessionSuccess
+                , _sessionSuccess
             );
 
             //ToDo
         });
 
-        config.setOnSessionTrackingFailedListener(sessionFailure -> {
+        config.setOnSessionTrackingFailedListener(_sessionFailure -> {
             this.logInfo("Adjust session tracking failed: %s"
-                , sessionFailure
+                , _sessionFailure
             );
 
             //ToDo
         });
 
-        config.setOnDeferredDeeplinkResponseListener(deeplink -> {
+        config.setOnDeferredDeeplinkResponseListener(_deeplink -> {
             this.logInfo("Adjust deferred deep link callback called: %s"
-                , deeplink
+                , _deeplink
             );
 
             return true;
@@ -251,24 +251,24 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
         Adjust.initSdk(config);
 
-        application.registerActivityLifecycleCallbacks(new MengineAdjustPlugin.AdjustLifecycleCallbacks());
+        _application.registerActivityLifecycleCallbacks(new MengineAdjustPlugin.AdjustLifecycleCallbacks());
     }
 
     @Override
-    public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
-        if (savedInstanceState != null) {
+    public void onCreate(@NonNull MengineActivity _activity, Bundle _savedInstanceState) throws MengineServiceInvalidInitializeException {
+        if (_savedInstanceState != null) {
             return;
         }
 
-        Intent intent = activity.getIntent();
+        Intent intent = _activity.getIntent();
         if (intent != null) {
-            this.onNewIntent(activity, intent);
+            this.onNewIntent(_activity, intent);
         }
     }
 
     @Override
-    public void onNewIntent(@NonNull MengineActivity activity, Intent intent) {
-        Uri data = intent.getData();
+    public void onNewIntent(@NonNull MengineActivity _activity, Intent _intent) {
+        Uri data = _intent.getData();
         if (data == null) {
             return;
         }
@@ -288,15 +288,15 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         this.processDeeplink(application, data);
     }
 
-    private void processDeeplink(@NonNull MengineApplication application, @NonNull Uri data) {
-        AdjustDeeplink deeplink = new AdjustDeeplink(data);
-        Context context = application.getApplicationContext();
+    private void processDeeplink(@NonNull MengineApplication _application, @NonNull Uri _data) {
+        AdjustDeeplink deeplink = new AdjustDeeplink(_data);
+        Context context = _application.getApplicationContext();
 
         Adjust.processDeeplink(deeplink, context);
     }
 
-    private static String getAdjustMediation(@NonNull MengineAdMediation adMediation) {
-        if (adMediation == MengineAdMediation.ADMEDIATION_APPLOVINMAX) {
+    private static String getAdjustMediation(@NonNull MengineAdMediation _adMediation) {
+        if (_adMediation == MengineAdMediation.ADMEDIATION_APPLOVINMAX) {
             return "applovin_max_sdk";
         }
 
@@ -304,38 +304,38 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
     }
 
     // The SDK writes the token to the device even before the start.
-    private void updatePushToken(@NonNull MengineApplication application, String token) {
-        m_pushToken = token;
+    private void updatePushToken(@NonNull MengineApplication _application, String _token) {
+        m_pushToken = _token;
 
         if (m_attributionAllowed == false) {
             return;
         }
 
-        Context context = application.getApplicationContext();
+        Context context = _application.getApplicationContext();
 
-        Adjust.setPushToken(token, context);
+        Adjust.setPushToken(_token, context);
     }
 
     @Override
-    public void onMengineChangePushToken(@NonNull MengineApplication application, String token) {
-        this.updatePushToken(application, token);
+    public void onMengineChangePushToken(@NonNull MengineApplication _application, String _token) {
+        this.updatePushToken(_application, _token);
     }
 
     @Override
-    public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+    public void onMengineAdRevenue(@NonNull MengineApplication _application, @NonNull MengineParamAdRevenue _revenue) {
         if (m_attributionAllowed == false) {
             return;
         }
 
-        MengineAdMediation mediation = revenue.ADREVENUE_MEDIATION;
+        MengineAdMediation mediation = _revenue.ADREVENUE_MEDIATION;
         String AdjustMediation = MengineAdjustPlugin.getAdjustMediation(mediation);
-        String network = revenue.ADREVENUE_NETWORK;
-        MengineAdFormat adType = revenue.ADREVENUE_FORMAT;
-        String adUnitId = revenue.ADREVENUE_ADUNITID;
-        String placement = revenue.ADREVENUE_PLACEMENT;
-        double revenueValue = revenue.ADREVENUE_REVENUE_VALUE;
-        String revenuePrecision = revenue.ADREVENUE_REVENUE_PRECISION;
-        String revenueCurrency = revenue.ADREVENUE_REVENUE_CURRENCY;
+        String network = _revenue.ADREVENUE_NETWORK;
+        MengineAdFormat adType = _revenue.ADREVENUE_FORMAT;
+        String adUnitId = _revenue.ADREVENUE_ADUNITID;
+        String placement = _revenue.ADREVENUE_PLACEMENT;
+        double revenueValue = _revenue.ADREVENUE_REVENUE_VALUE;
+        String revenuePrecision = _revenue.ADREVENUE_REVENUE_PRECISION;
+        String revenueCurrency = _revenue.ADREVENUE_REVENUE_CURRENCY;
 
         AdjustAdRevenue adjustAdRevenue = new AdjustAdRevenue(AdjustMediation);
         adjustAdRevenue.setRevenue(revenueValue, revenueCurrency);
@@ -347,15 +347,15 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        this.updateConsent(application, tcParam);
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        this.updateConsent(_application, _tcParam);
     }
 
-    private void trackThirdPartySharing(@NonNull MengineParamTransparencyConsent tcParam) {
+    private void trackThirdPartySharing(@NonNull MengineParamTransparencyConsent _tcParam) {
         // Here it is the region itself, the player may be asked outside of it too.
-        boolean EEA = tcParam.isEEA() == true && tcParam.TRANSPARENCYCONSENT_GDPRAPPLIES == 1;
-        boolean AD_PERSONALIZATION = tcParam.getConsentAdPersonalization();
-        boolean AD_USER_DATA = tcParam.getConsentAdUserData();
+        boolean EEA = _tcParam.isEEA() == true && _tcParam.TRANSPARENCYCONSENT_GDPRAPPLIES == 1;
+        boolean AD_PERSONALIZATION = _tcParam.getConsentAdPersonalization();
+        boolean AD_USER_DATA = _tcParam.getConsentAdUserData();
 
         AdjustThirdPartySharing adjustThirdPartySharing = new AdjustThirdPartySharing(null);
         adjustThirdPartySharing.addGranularOption("google_dma", "eea", EEA ? "1" : "0");
@@ -370,37 +370,37 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
     }
 
     @Override
-    public void onMengineRemoteMessageNewToken(@NonNull MengineApplication application, String token) {
-        this.updatePushToken(application, token);
+    public void onMengineRemoteMessageNewToken(@NonNull MengineApplication _application, String _token) {
+        this.updatePushToken(_application, _token);
     }
 
-    public void eventTracking(String token) {
+    public void eventTracking(String _token) {
         if (m_attributionAllowed == false) {
             return;
         }
 
         this.logInfo("eventTracking token: %s"
-            , token
+            , _token
         );
 
-        AdjustEvent adjustEvent = new AdjustEvent(token);
+        AdjustEvent adjustEvent = new AdjustEvent(_token);
 
         Adjust.trackEvent(adjustEvent);
     }
 
-    public void revenueTracking(String token, double amount, String currency) {
+    public void revenueTracking(String _token, double _amount, String _currency) {
         if (m_attributionAllowed == false) {
             return;
         }
 
         this.logInfo("revenueTracking token: %s amount: %f currency: %s"
-            , token
-            , amount
-            , currency
+            , _token
+            , _amount
+            , _currency
         );
 
-        AdjustEvent adjustEvent = new AdjustEvent(token);
-        adjustEvent.setRevenue(amount, currency);
+        AdjustEvent adjustEvent = new AdjustEvent(_token);
+        adjustEvent.setRevenue(_amount, _currency);
 
         Adjust.trackEvent(adjustEvent);
     }

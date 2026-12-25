@@ -15,9 +15,9 @@ import java.util.Map;
 
 public class MengineOneSignalNotificationServiceExtension implements INotificationServiceExtension {
     @Override
-    public void onNotificationReceived(@NonNull INotificationReceivedEvent event) {
+    public void onNotificationReceived(@NonNull INotificationReceivedEvent _event) {
 
-        IDisplayableMutableNotification notification = event.getNotification();
+        IDisplayableMutableNotification notification = _event.getNotification();
 
         String notificationId = notification.getNotificationId();
         String collapseId = notification.getCollapseId();

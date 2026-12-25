@@ -42,35 +42,35 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
     protected volatile boolean m_visible = false;
     protected volatile boolean m_loaded = false;
 
-    public MengineAppLovinBannerAd(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull String adUnitId) throws MengineServiceInvalidInitializeException {
-        super(adService, plugin, MaxAdFormat.BANNER, adUnitId);
+    public MengineAppLovinBannerAd(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull String _adUnitId) throws MengineServiceInvalidInitializeException {
+        super(_adService, _plugin, MaxAdFormat.BANNER, _adUnitId);
 
-        String MengineAppLovinPlugin_Banner_Placement = plugin.getResourceString(METADATA_BANNER_PLACEMENT);
+        String MengineAppLovinPlugin_Banner_Placement = _plugin.getResourceString(METADATA_BANNER_PLACEMENT);
 
         m_placement = MengineAppLovinPlugin_Banner_Placement;
     }
 
-    public MengineAppLovinBannerAd(@NonNull MengineAdService adService, @NonNull MengineAppLovinPluginInterface plugin, @NonNull String adUnitId, @NonNull String placement) {
-        super(adService, plugin, MaxAdFormat.BANNER, adUnitId);
+    public MengineAppLovinBannerAd(@NonNull MengineAdService _adService, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull String _adUnitId, @NonNull String _placement) {
+        super(_adService, _plugin, MaxAdFormat.BANNER, _adUnitId);
 
-        m_placement = placement;
+        m_placement = _placement;
     }
 
-    protected AppLovinSdkUtils.Size getBannerSize(@NonNull MengineActivity activity) {
-        AppLovinSdkUtils.Size size = MaxAdFormat.BANNER.getAdaptiveSize(activity);
+    protected AppLovinSdkUtils.Size getBannerSize(@NonNull MengineActivity _activity) {
+        AppLovinSdkUtils.Size size = MaxAdFormat.BANNER.getAdaptiveSize(_activity);
 
         return size;
     }
 
-    protected MengineAnalyticsEventBuilderInterface buildBannerAdEvent(@Size(min = 1, max = 40) String event) {
-        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_banner_" + event)
+    protected MengineAnalyticsEventBuilderInterface buildBannerAdEvent(@Size(min = 1, max = 40) String _event) {
+        MengineAnalyticsEventBuilderInterface builder = this.buildAdEvent("mng_applovin_banner_" + _event)
             .addParameterString("placement", m_placement);
 
         return builder;
     }
 
-    protected void setBannerState(@NonNull String state) {
-        this.setState("applovin.banner.state." + m_adUnitId, state);
+    protected void setBannerState(@NonNull String _state) {
+        this.setState("applovin.banner.state." + m_adUnitId, _state);
     }
 
     public int getWidthPx() {
@@ -104,8 +104,8 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
     }
 
     @Override
-    public void onActivityCreate(@NonNull MengineActivity activity) {
-        super.onActivityCreate(activity);
+    public void onActivityCreate(@NonNull MengineActivity _activity) {
+        super.onActivityCreate(_activity);
 
         MaxAdViewConfiguration adConfig = MaxAdViewConfiguration.builder()
                 .setAdaptiveType(MaxAdViewConfiguration.AdaptiveType.ANCHORED)
@@ -120,13 +120,13 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
         adView.setRevenueListener(this);
         adView.setAdReviewListener(this);
 
-        AppLovinSdkUtils.Size size = this.getBannerSize(activity);
+        AppLovinSdkUtils.Size size = this.getBannerSize(_activity);
 
         int widthDp = size.getWidth();
         int heightDp = size.getHeight();
 
-        int widthPx = AppLovinSdkUtils.dpToPx(activity, widthDp);
-        int heightPx = AppLovinSdkUtils.dpToPx(activity, heightDp);
+        int widthPx = AppLovinSdkUtils.dpToPx(_activity, widthDp);
+        int heightPx = AppLovinSdkUtils.dpToPx(_activity, heightDp);
 
         RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, heightPx);
         if (m_placement.equals("topper") == true) {
@@ -146,18 +146,18 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
 
         this.setBannerState("init." + m_placement);
 
-        this.firstLoadAd((mediation, callback) -> {
-            mediation.loadMediatorBanner(activity, m_plugin, m_adView, callback);
+        this.firstLoadAd((_mediation, _callback) -> {
+            _mediation.loadMediatorBanner(_activity, m_plugin, m_adView, _callback);
         });
 
-        ViewGroup viewGroup = activity.getContentViewGroup();
+        ViewGroup viewGroup = _activity.getContentViewGroup();
 
         viewGroup.addView(m_adView);
     }
 
     @Override
-    public void onActivityDestroy(@NonNull MengineActivity activity) {
-        super.onActivityDestroy(activity);
+    public void onActivityDestroy(@NonNull MengineActivity _activity) {
+        super.onActivityDestroy(_activity);
 
         m_loaded = false;
         m_visible = false;
@@ -168,7 +168,7 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
             m_adView.setRevenueListener(null);
             m_adView.setAdReviewListener(null);
 
-            ViewGroup viewGroup = activity.getContentViewGroup();
+            ViewGroup viewGroup = _activity.getContentViewGroup();
             viewGroup.removeView(m_adView);
 
             m_adView.destroy();
@@ -213,8 +213,8 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
         }
     }
 
-    protected void enableAdView(@NonNull MaxAdView adView) {
-        if (adView.getVisibility() == View.VISIBLE) {
+    protected void enableAdView(@NonNull MaxAdView _adView) {
+        if (_adView.getVisibility() == View.VISIBLE) {
             return;
         }
 
@@ -224,14 +224,14 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
 
         m_plugin.logInfo("[Banner] show adView: %s", m_adUnitId);
 
-        adView.setVisibility(View.VISIBLE);
-        adView.requestLayout();
+        _adView.setVisibility(View.VISIBLE);
+        _adView.requestLayout();
 
-        adView.startAutoRefresh();
+        _adView.startAutoRefresh();
     }
 
-    protected void disableAdView(@NonNull MaxAdView adView) {
-        if (adView.getVisibility() == View.GONE) {
+    protected void disableAdView(@NonNull MaxAdView _adView) {
+        if (_adView.getVisibility() == View.GONE) {
             return;
         }
 
@@ -241,11 +241,11 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
 
         m_plugin.logInfo("[Banner] hide adView: %s", m_adUnitId);
 
-        adView.setVisibility(View.GONE);
-        adView.requestLayout();
+        _adView.setVisibility(View.GONE);
+        _adView.requestLayout();
 
-        adView.setExtraParameter( "allow_pause_auto_refresh_immediately", "true" );
-        adView.stopAutoRefresh();
+        _adView.setExtraParameter( "allow_pause_auto_refresh_immediately", "true" );
+        _adView.stopAutoRefresh();
     }
 
     private MengineAppLovinNonetBannersInterface getNonetBanners() {
@@ -335,7 +335,7 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
     }
 
     @Override
-    public void onAdRequestStarted(@NonNull String adUnitId) {
+    public void onAdRequestStarted(@NonNull String _adUnitId) {
         this.increaseRequestId();
 
         this.log("onAdRequestStarted");
@@ -347,65 +347,65 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
     }
 
     @Override
-    public void onAdLoaded(@NonNull MaxAd ad) {
+    public void onAdLoaded(@NonNull MaxAd _ad) {
         m_loaded = true;
 
-        this.logMaxAd("onAdLoaded", ad);
+        this.logMaxAd("onAdLoaded", _ad);
 
         this.buildBannerAdEvent("loaded")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
         m_requestAttempt = 0;
 
-        this.setBannerState("loaded." + m_placement + "." + ad.getNetworkName());
+        this.setBannerState("loaded." + m_placement + "." + _ad.getNetworkName());
 
         this.updateVisible();
     }
 
     @Override
-    public void onAdDisplayed(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdDisplayed", ad);
+    public void onAdDisplayed(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdDisplayed", _ad);
 
         this.buildBannerAdEvent("displayed")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setBannerState("displayed." + m_placement + "." + ad.getNetworkName());
+        this.setBannerState("displayed." + m_placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdHidden(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdHidden", ad);
+    public void onAdHidden(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdHidden", _ad);
 
         this.buildBannerAdEvent("hidden")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setBannerState("hidden." + m_placement + "." + ad.getNetworkName());
+        this.setBannerState("hidden." + m_placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdClicked(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdClicked", ad);
+    public void onAdClicked(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdClicked", _ad);
 
         this.buildBannerAdEvent("clicked")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setBannerState("clicked." + m_placement + "." + ad.getNetworkName());
+        this.setBannerState("clicked." + m_placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdLoadFailed(@NonNull String adUnitId, @NonNull MaxError error) {
+    public void onAdLoadFailed(@NonNull String _adUnitId, @NonNull MaxError _error) {
         m_loaded = false;
 
-        this.logMaxError("onAdLoadFailed", error);
+        this.logMaxError("onAdLoadFailed", _error);
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildBannerAdEvent("load_failed")
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
@@ -417,51 +417,51 @@ public class MengineAppLovinBannerAd extends MengineAppLovinBase implements Meng
     }
 
     @Override
-    public void onAdDisplayFailed(@NonNull MaxAd ad, @NonNull MaxError error) {
-        this.logMaxError("onAdDisplayFailed", error);
+    public void onAdDisplayFailed(@NonNull MaxAd _ad, @NonNull MaxError _error) {
+        this.logMaxError("onAdDisplayFailed", _error);
 
-        int errorCode = error.getCode();
+        int errorCode = _error.getCode();
 
         this.buildBannerAdEvent("display_failed")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
-            .addParameterJSON("error", this.getMaxErrorParams(error))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
+            .addParameterJSON("error", this.getMaxErrorParams(_error))
             .addParameterLong("error_code", errorCode)
             .log();
 
-        this.setBannerState("display_failed." + m_placement + "." + ad.getNetworkName() + "." + errorCode);
+        this.setBannerState("display_failed." + m_placement + "." + _ad.getNetworkName() + "." + errorCode);
     }
 
     @Override
-    public void onAdExpanded(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdExpanded", ad);
+    public void onAdExpanded(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdExpanded", _ad);
 
         this.buildBannerAdEvent("expanded")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setBannerState("expanded." + m_placement + "." + ad.getNetworkName());
+        this.setBannerState("expanded." + m_placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdCollapsed(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdCollapsed", ad);
+    public void onAdCollapsed(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdCollapsed", _ad);
 
         this.buildBannerAdEvent("collapsed")
-            .addParameterJSON("ad", this.getMAAdParams(ad))
+            .addParameterJSON("ad", this.getMAAdParams(_ad))
             .log();
 
-        this.setBannerState("collapsed." + m_placement + "." + ad.getNetworkName());
+        this.setBannerState("collapsed." + m_placement + "." + _ad.getNetworkName());
     }
 
     @Override
-    public void onAdRevenuePaid(@NonNull MaxAd ad) {
-        this.logMaxAd("onAdRevenuePaid", ad);
+    public void onAdRevenuePaid(@NonNull MaxAd _ad) {
+        this.logMaxAd("onAdRevenuePaid", _ad);
 
-        this.revenuePaid(ad);
+        this.revenuePaid(_ad);
     }
 
     @Override
-    public void onCreativeIdGenerated(@NonNull String creativeId, @NonNull MaxAd ad) {
+    public void onCreativeIdGenerated(@NonNull String _creativeId, @NonNull MaxAd _ad) {
         //ToDo
     }
 }

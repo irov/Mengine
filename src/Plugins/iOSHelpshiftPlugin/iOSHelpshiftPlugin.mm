@@ -36,9 +36,9 @@
 
 #pragma mark - iOSPluginInterface
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    MENGINE_UNUSED( application );
-    MENGINE_UNUSED( launchOptions );
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _launchOptions );
 
     NSDictionary * config = @{
         @"enableLogging": MENGINE_DEBUG_VALUE(@YES, @NO),
@@ -92,8 +92,8 @@
 
 #pragma mark - iOSHelpshiftInterface
 
-- (void)setProvider:(id<iOSHelpshiftProviderInterface>)provider {
-    self.m_provider = provider;
+- (void)setProvider:(id<iOSHelpshiftProviderInterface>)_provider {
+    self.m_provider = _provider;
 }
 
 - (id<iOSHelpshiftProviderInterface>)getProvider {
@@ -112,20 +112,20 @@
     [Helpshift showFAQsWithConfig:configDictionary];
 }
 
-- (void)showFAQSection:(NSString *)sectionId {
+- (void)showFAQSection:(NSString *)_sectionId {
     NSDictionary * configDictionary = nil;
 
-    [Helpshift showFAQSection:sectionId withConfig:configDictionary];
+    [Helpshift showFAQSection:_sectionId withConfig:configDictionary];
 }
 
-- (void)showSingleFAQ:(NSString *)faqId {
+- (void)showSingleFAQ:(NSString *)_faqId {
     NSDictionary * configDictionary = nil;
 
-    [Helpshift showSingleFAQ:faqId withConfig:configDictionary];
+    [Helpshift showSingleFAQ:_faqId withConfig:configDictionary];
 }
 
-- (void)setLanguage:(NSString *)language {
-    [Helpshift setLanguage:language];
+- (void)setLanguage:(NSString *)_language {
+    [Helpshift setLanguage:_language];
 }
 
 @end

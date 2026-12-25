@@ -9,8 +9,8 @@ public class MengineFragmentRemoteMessage extends MengineFragment<MengineListene
         INSTANCE = this;
     }
 
-    public boolean remoteMessageReceived(MengineParamRemoteMessage message) {
-        if( this.propagateB(MengineListenerRemoteMessage::onMengineRemoteMessageReceived, message) == true ) {
+    public boolean remoteMessageReceived(MengineParamRemoteMessage _message) {
+        if( this.propagateB(MengineListenerRemoteMessage::onMengineRemoteMessageReceived, _message) == true ) {
             return true;
         }
 
@@ -21,7 +21,7 @@ public class MengineFragmentRemoteMessage extends MengineFragment<MengineListene
         this.propagate(MengineListenerRemoteMessage::onMengineRemoteMessageDeleted);
     }
 
-    public void remoteMessageNewToken(String token) {
-        this.propagate(MengineListenerRemoteMessage::onMengineRemoteMessageNewToken, token);
+    public void remoteMessageNewToken(String _token) {
+        this.propagate(MengineListenerRemoteMessage::onMengineRemoteMessageNewToken, _token);
     }
 }

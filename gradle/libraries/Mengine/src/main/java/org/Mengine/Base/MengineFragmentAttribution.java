@@ -24,17 +24,17 @@ public class MengineFragmentAttribution extends MengineFragment<MengineListenerA
         MengineFragmentAttribution.nativeClearProject();
     }
 
-    public void setAttribution(@NonNull String name, @Nullable Object value) {
+    public void setAttribution(@NonNull String _name, @Nullable Object _value) {
         MengineUtils.performOnMainThread(() -> {
             synchronized (this) {
-                if (m_values.containsKey(name) == true && Objects.equals(m_values.get(name), value) == true) {
+                if (m_values.containsKey(_name) == true && Objects.equals(m_values.get(_name), _value) == true) {
                     return;
                 }
 
-                m_values.put(name, value);
+                m_values.put(_name, _value);
             }
 
-            this.propagate(MengineListenerAttribution::onMengineAttribution, name, value);
+            this.propagate(MengineListenerAttribution::onMengineAttribution, _name, _value);
         });
     }
 }

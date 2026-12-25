@@ -11,9 +11,9 @@
 
 @interface iOSAdMobBaseDelegate : NSObject
 
-- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId
-                                           adFormat:(NSString * _Nonnull)adFormat
-                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement;
+- (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)_adUnitId
+                                           adFormat:(NSString * _Nonnull)_adFormat
+                                      advertisement:(id<iOSAdvertisementInterface> _Nonnull)_advertisement;
 
 - (void) loadAd;
 - (void) requestAd;
@@ -23,20 +23,20 @@
 - (NSInteger) increaseRequestId;
 - (NSInteger) getRequestTimeMillisec;
 
-- (NSDictionary * _Nonnull) getGADResponseInfoParams:(GADResponseInfo * _Nullable) responseInfo;
-- (NSDictionary * _Nonnull) getGADAdErrorParams:(NSError * _Nonnull) error;
+- (NSDictionary * _Nonnull) getGADResponseInfoParams:(GADResponseInfo * _Nullable) _responseInfo;
+- (NSDictionary * _Nonnull) getGADAdErrorParams:(NSError * _Nonnull) _error;
 
-- (void) log:(NSString * _Nonnull) callback;
-- (void) log:(NSString * _Nonnull) callback withParams:(NSDictionary * _Nonnull) params;
-- (void) log:(NSString * _Nonnull) callback withError:(NSError * _Nonnull) error;
+- (void) log:(NSString * _Nonnull) _callback;
+- (void) log:(NSString * _Nonnull) _callback withParams:(NSDictionary * _Nonnull) _params;
+- (void) log:(NSString * _Nonnull) _callback withError:(NSError * _Nonnull) _error;
 
-- (void) event:(NSString * _Nonnull)name params:(NSDictionary<NSString*, id> * _Nonnull)params;
+- (void) event:(NSString * _Nonnull)_name params:(NSDictionary<NSString*, id> * _Nonnull)_params;
 
-- (void) eventRevenue:(GADAdValue * _Nonnull)adValue responseInfo:(GADResponseInfo * _Nullable)responseInfo placement:(NSString * _Nullable)placement format:(NSString * _Nonnull)format;
+- (void) eventRevenue:(GADAdValue * _Nonnull)_adValue responseInfo:(GADResponseInfo * _Nullable)_responseInfo placement:(NSString * _Nullable)_placement format:(NSString * _Nonnull)_format;
 
 - (GADRequest * _Nonnull) createAdRequest;
 
-- (void) setAdFreeze:(BOOL)freeze;
+- (void) setAdFreeze:(BOOL)_freeze;
 
 @property (nonatomic, strong) NSString * _Nonnull m_adUnitId;
 @property (nonatomic, strong) NSString * _Nonnull m_adFormat;

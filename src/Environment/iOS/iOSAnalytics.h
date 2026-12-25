@@ -5,10 +5,10 @@
 
 @interface iOSAnalytics : NSObject
 
-+(void)event:(NSString * _Nonnull)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary * _Nonnull)params;
-+(void)eventSystem:(NSString * _Nonnull)event params:(NSDictionary * _Nonnull)params;
-+(void)eventCustom:(NSString * _Nonnull)event params:(NSDictionary * _Nonnull)params;
-+(void)screen:(NSString * _Nonnull)name type:(NSString * _Nonnull)type;
++(void)event:(NSString * _Nonnull)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary * _Nonnull)_params;
++(void)eventSystem:(NSString * _Nonnull)_event params:(NSDictionary * _Nonnull)_params;
++(void)eventCustom:(NSString * _Nonnull)_event params:(NSDictionary * _Nonnull)_params;
++(void)screen:(NSString * _Nonnull)_name type:(NSString * _Nonnull)_type;
 +(void)flush;
 
 @end

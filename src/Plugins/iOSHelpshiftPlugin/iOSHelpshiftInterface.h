@@ -6,12 +6,12 @@
 
 - (void)sessionStarted;
 - (void)sessionEnded;
-- (void)receivedUnreadMessage:(NSInteger)count countInCache:(NSInteger)countInCache;
-- (void)conversationStatus:(NSString *)issueId publishId:(NSString *)publishId issueOpen:(BOOL)issueOpen;
-- (void)eventWidgetToggle:(BOOL)visible;
-- (void)eventMessageAdd:(NSString *)body type:(NSString *)type;
-- (void)converstationStart:(NSString *)text;
-- (void)eventCSATSubmit:(NSString *)rating feedback:(NSString *)feedback;
+- (void)receivedUnreadMessage:(NSInteger)_count countInCache:(NSInteger)_countInCache;
+- (void)conversationStatus:(NSString *)_issueId publishId:(NSString *)_publishId issueOpen:(BOOL)_issueOpen;
+- (void)eventWidgetToggle:(BOOL)_visible;
+- (void)eventMessageAdd:(NSString *)_body type:(NSString *)_type;
+- (void)converstationStart:(NSString *)_text;
+- (void)eventCSATSubmit:(NSString *)_rating feedback:(NSString *)_feedback;
 - (void)converstationEnded;
 - (void)converstationRejected;
 - (void)converstationResolved;
@@ -27,13 +27,13 @@
 
 + (instancetype)sharedInstance;
 
-- (void)setProvider:(id<iOSHelpshiftProviderInterface>)provider;
+- (void)setProvider:(id<iOSHelpshiftProviderInterface>)_provider;
 - (id<iOSHelpshiftProviderInterface>)getProvider;
 
 - (void)showFAQs;
 - (void)showConversation;
-- (void)showFAQSection:(NSString *)sectionId;
-- (void)showSingleFAQ:(NSString *)faqId;
-- (void)setLanguage:(NSString *)language;
+- (void)showFAQSection:(NSString *)_sectionId;
+- (void)showSingleFAQ:(NSString *)_faqId;
+- (void)setLanguage:(NSString *)_language;
 
 @end

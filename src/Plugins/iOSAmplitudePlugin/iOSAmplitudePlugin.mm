@@ -20,9 +20,9 @@
 
 #pragma mark - UIApplicationDelegate
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    MENGINE_UNUSED( application );
-    MENGINE_UNUSED( launchOptions );
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    MENGINE_UNUSED( _application );
+    MENGINE_UNUSED( _launchOptions );
 
     if ([AppleBundle hasPluginConfig:@PLUGIN_BUNDLE_NAME] == NO) {
         IOS_LOGGER_ERROR( @"[iOSAmplitude] plugin config '%s' not found", PLUGIN_BUNDLE_NAME );
@@ -45,12 +45,12 @@
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
     if (self.m_apiKey == nil) {
         return;
     }
 
-    BOOL analyticsAllowed = [consent getConsentAnalyticsWithTCF];
+    BOOL analyticsAllowed = [_consent getConsentAnalyticsWithTCF];
 
     IOS_LOGGER_MESSAGE( @"[iOSAmplitude] consent ANALYTICS_STORAGE: %@"
         , analyticsAllowed == YES ? @"YES" : @"NO"
@@ -116,12 +116,12 @@
 
 #pragma mark - iOSPluginUserIdDelegateInterface
 
-- (void)onUserId:(iOSUserParam *)user {
+- (void)onUserId:(iOSUserParam *)_user {
     if (self.m_started == NO) {
         return;
     }
 
-    [[Amplitude instance] setUserId:user.USER_ID];
+    [[Amplitude instance] setUserId:_user.USER_ID];
 }
 
 - (void)onRemoveUserData {
@@ -137,7 +137,7 @@
 
 #pragma mark - iOSPluginAdRevenueDelegateInterface
 
-- (void)onAdRevenue:(iOSAdRevenueParam *)revenue {
+- (void)onAdRevenue:(iOSAdRevenueParam *)_revenue {
     if (m_analyticsAllowed == NO) {
         return;
     }
@@ -145,44 +145,44 @@
     AMPRevenue * ampRevenue = [AMPRevenue revenue];
 
     [ampRevenue setQuantity:1];
-    [ampRevenue setPrice:revenue.REVENUE_VALUE];
+    [ampRevenue setPrice:_revenue.REVENUE_VALUE];
 
-    if (revenue.REVENUE_FORMAT != nil) {
-        [ampRevenue setRevenueType:revenue.REVENUE_FORMAT];
+    if (_revenue.REVENUE_FORMAT != nil) {
+        [ampRevenue setRevenueType:_revenue.REVENUE_FORMAT];
     }
 
     NSMutableDictionary<NSString *, id> * properties = [NSMutableDictionary dictionary];
 
-    if (revenue.REVENUE_PLATFORM != nil) {
-        properties[@"ad_platform"] = revenue.REVENUE_PLATFORM;
+    if (_revenue.REVENUE_PLATFORM != nil) {
+        properties[@"ad_platform"] = _revenue.REVENUE_PLATFORM;
     }
 
-    if (revenue.REVENUE_SOURCE != nil) {
-        properties[@"ad_source"] = revenue.REVENUE_SOURCE;
+    if (_revenue.REVENUE_SOURCE != nil) {
+        properties[@"ad_source"] = _revenue.REVENUE_SOURCE;
     }
 
-    if (revenue.REVENUE_FORMAT != nil) {
-        properties[@"ad_format"] = revenue.REVENUE_FORMAT;
+    if (_revenue.REVENUE_FORMAT != nil) {
+        properties[@"ad_format"] = _revenue.REVENUE_FORMAT;
     }
 
-    if (revenue.REVENUE_UNIT != nil) {
-        properties[@"ad_unit_id"] = revenue.REVENUE_UNIT;
+    if (_revenue.REVENUE_UNIT != nil) {
+        properties[@"ad_unit_id"] = _revenue.REVENUE_UNIT;
     }
 
-    if (revenue.REVENUE_PLACEMENT != nil) {
-        properties[@"placement"] = revenue.REVENUE_PLACEMENT;
+    if (_revenue.REVENUE_PLACEMENT != nil) {
+        properties[@"placement"] = _revenue.REVENUE_PLACEMENT;
     }
 
-    if (revenue.REVENUE_NETWORK_PLACEMENT != nil) {
-        properties[@"network_placement"] = revenue.REVENUE_NETWORK_PLACEMENT;
+    if (_revenue.REVENUE_NETWORK_PLACEMENT != nil) {
+        properties[@"network_placement"] = _revenue.REVENUE_NETWORK_PLACEMENT;
     }
 
-    if (revenue.REVENUE_COUNTRY_CODE != nil) {
-        properties[@"country_code"] = revenue.REVENUE_COUNTRY_CODE;
+    if (_revenue.REVENUE_COUNTRY_CODE != nil) {
+        properties[@"country_code"] = _revenue.REVENUE_COUNTRY_CODE;
     }
 
-    if (revenue.REVENUE_CURRENCY != nil) {
-        properties[@"currency"] = revenue.REVENUE_CURRENCY;
+    if (_revenue.REVENUE_CURRENCY != nil) {
+        properties[@"currency"] = _revenue.REVENUE_CURRENCY;
     }
 
     if (properties.count != 0) {
@@ -194,26 +194,26 @@
 
 #pragma mark - iOSPluginAnalyticDelegateInterface
 
-- (void)onAnalyticEvent:(NSString *)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary *)params {
+- (void)onAnalyticEvent:(NSString *)_event category:(iOSAnalyticsEventCategory)_category params:(NSDictionary *)_params {
     if (m_analyticsAllowed == NO) {
         return;
     }
 
-    if (category == iOSAnalyticsEventCategory_System) {
+    if (_category == iOSAnalyticsEventCategory_System) {
         return;
     }
 
-    [[Amplitude instance] logEvent:event withEventProperties:params];
+    [[Amplitude instance] logEvent:_event withEventProperties:_params];
 }
 
-- (void)onAnalyticScreen:(NSString *)screen type:(NSString *)type {
+- (void)onAnalyticScreen:(NSString *)_screen type:(NSString *)_type {
     if (m_analyticsAllowed == NO) {
         return;
     }
 
     [[Amplitude instance] logEvent:@"screen_view" withEventProperties:@{
-        @"screen_name": screen,
-        @"screen_type": type
+        @"screen_name": _screen,
+        @"screen_type": _type
     }];
 }
 

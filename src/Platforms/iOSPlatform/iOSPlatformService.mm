@@ -601,7 +601,7 @@ namespace Mengine
 
         [[UIApplication sharedApplication] openURL:ns_url
                                            options:@{}
-                                 completionHandler:^(BOOL success) {
+                                 completionHandler:^(BOOL _success) {
             //ToDo callback
         }];
 
@@ -834,7 +834,7 @@ namespace Mengine
 
             UIAlertAction * cancelAction = [UIAlertAction actionWithTitle:cancelText
                                                                     style:UIAlertActionStyleCancel
-                                                                  handler:^(UIAlertAction * action) {
+                                                                  handler:^(UIAlertAction * _action) {
                 Helper::dispatchMainThreadEvent([canceled]() {
                     canceled();
                 });
@@ -842,18 +842,18 @@ namespace Mengine
 
             UIAlertAction * deleteAction = [UIAlertAction actionWithTitle:deleteText
                                                                     style:UIAlertActionStyleDestructive
-                                                                  handler:^(UIAlertAction * action) {
+                                                                  handler:^(UIAlertAction * _action) {
                 UIAlertController * reasonAlert = [UIAlertController alertControllerWithTitle:reasonTitle
                                                                                        message:nil
                                                                                 preferredStyle:UIAlertControllerStyleActionSheet];
 
-                [reasonIds enumerateObjectsUsingBlock:^(NSNumber * reasonId, NSUInteger index, BOOL * stop) {
-                    NSString * reasonText = reasonTexts[reasonId];
+                [reasonIds enumerateObjectsUsingBlock:^(NSNumber * _reasonId, NSUInteger _index, BOOL * _stop) {
+                    NSString * reasonText = reasonTexts[_reasonId];
 
                     UIAlertAction * reasonAction = [UIAlertAction actionWithTitle:reasonText
                                                                            style:UIAlertActionStyleDefault
-                                                                         handler:^(UIAlertAction * selectedAction) {
-                        int64_t reasonIdValue = reasonId.longLongValue;
+                                                                         handler:^(UIAlertAction * _selectedAction) {
+                        int64_t reasonIdValue = _reasonId.longLongValue;
 
                         ANALYTICS_SERVICE()
                             ->buildEvent( AEEC_SYSTEM, STRINGIZE_STRING_LOCAL( "mng_delete_account_option_accept" ), MENGINE_DOCUMENT_FACTORABLE )
@@ -893,7 +893,7 @@ namespace Mengine
 
                 UIAlertAction * reasonCancelAction = [UIAlertAction actionWithTitle:cancelText
                                                                                style:UIAlertActionStyleCancel
-                                                                             handler:^(UIAlertAction * selectedAction) {
+                                                                             handler:^(UIAlertAction * _selectedAction) {
                     Helper::dispatchMainThreadEvent([canceled]() {
                         canceled();
                     });

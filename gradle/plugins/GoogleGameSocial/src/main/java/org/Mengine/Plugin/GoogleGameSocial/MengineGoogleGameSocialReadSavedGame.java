@@ -14,12 +14,12 @@ import java.util.SortedMap;
 import java.util.concurrent.ExecutionException;
 
 final class MengineGoogleGameSocialReadSavedGame extends MengineGoogleGameSocialSavedGameOperation {
-    MengineGoogleGameSocialReadSavedGame(MengineGoogleGameSocialPlugin plugin, int requestId, String slot, String owner) {
-        super("readSavedGame", plugin, requestId, slot, owner, true);
+    MengineGoogleGameSocialReadSavedGame(MengineGoogleGameSocialPlugin _plugin, int _requestId, String _slot, String _owner) {
+        super("readSavedGame", _plugin, _requestId, _slot, _owner, true);
     }
 
     @Override
-    protected Result execute(String player) throws ExecutionException, InterruptedException, IOException, NoSuchAlgorithmException {
+    protected Result execute(String _player) throws ExecutionException, InterruptedException, IOException, NoSuchAlgorithmException {
         SortedMap<String, byte[]> contents;
 
         try (OpenedSnapshots opened = this.openSnapshots(false)) {
@@ -40,7 +40,7 @@ final class MengineGoogleGameSocialReadSavedGame extends MengineGoogleGameSocial
 
         String fingerprint = MengineGoogleGameSocialSavedGameOperation.getFingerprint(contents);
 
-        Result result = new Result(ESavedGameStatus.OK, player, fingerprint, saves);
+        Result result = new Result(ESavedGameStatus.OK, _player, fingerprint, saves);
 
         return result;
     }

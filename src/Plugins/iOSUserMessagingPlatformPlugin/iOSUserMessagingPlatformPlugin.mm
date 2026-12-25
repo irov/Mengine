@@ -68,7 +68,7 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
     }];
 }
 
-- (void)notifyTransparencyConsent:(NSError * _Nullable)error {
+- (void)notifyTransparencyConsent:(NSError * _Nullable)_error {
     UMPConsentInformation * information = UMPConsentInformation.sharedInstance;
     iOSApplication * application = iOSApplication.sharedInstance;
 
@@ -88,11 +88,11 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
             state = iOSTransparencyConsentStateObtained;
             break;
         default:
-            state = error != nil ? iOSTransparencyConsentStateAdsOnly : iOSTransparencyConsentStatePending;
+            state = _error != nil ? iOSTransparencyConsentStateAdsOnly : iOSTransparencyConsentStatePending;
             break;
     }
 
-    if (error != nil) {
+    if (_error != nil) {
         [application updateCachedTransparencyConsent:state];
 
         return;
@@ -150,13 +150,13 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
     } afterSeconds:delaySec];
 }
 
-- (void)waitForConsentCompletion:(void (^ _Nonnull)(void))completion {
+- (void)waitForConsentCompletion:(void (^ _Nonnull)(void))_completion {
     if (self.m_completed == YES) {
-        [AppleDetail addMainQueueOperation:completion];
+        [AppleDetail addMainQueueOperation:_completion];
         return;
     }
 
-    [self.m_completionHandlers addObject:[completion copy]];
+    [self.m_completionHandlers addObject:[_completion copy]];
 }
 
 - (void)showConsentFlow {
@@ -168,12 +168,12 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
         return;
     }
 
-    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull completion)(void)) {
+    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull _completion)(void)) {
         UIViewController * rootVC = [iOSDetail getRootViewController];
 
-        [UMPConsentForm presentPrivacyOptionsFormFromViewController:rootVC completionHandler:^(NSError * _Nullable error) {
-            if (error != nil) {
-                IOS_LOGGER_MESSAGE(@"[UMP] presentPrivacyOptionsFormFromViewController error: %@", error);
+        [UMPConsentForm presentPrivacyOptionsFormFromViewController:rootVC completionHandler:^(NSError * _Nullable _error) {
+            if (_error != nil) {
+                IOS_LOGGER_MESSAGE(@"[UMP] presentPrivacyOptionsFormFromViewController error: %@", _error);
             } else {
                 IOS_LOGGER_MESSAGE(@"[UMP] presentPrivacyOptionsFormFromViewController completed");
 
@@ -182,7 +182,7 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
                 [self notifyTransparencyConsent:nil];
             }
 
-            completion();
+            _completion();
         }];
     }];
 }
@@ -215,13 +215,13 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
     [self.m_completionHandlers removeAllObjects];
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
     [self requestConsentInfoUpdate];
 
     return YES;
 }
 
-- (void)applicationDidBecomeActive:(UIApplication *)application {
+- (void)applicationDidBecomeActive:(UIApplication *)_application {
     if (self.m_retryAttempt < MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS) {
         return;
     }
@@ -246,17 +246,17 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
 
     __weak iOSUserMessagingPlatformPlugin * weakSelf = self;
 
-    [UMPConsentInformation.sharedInstance requestConsentInfoUpdateWithParameters:parameters completionHandler:^(NSError * _Nullable error) {
+    [UMPConsentInformation.sharedInstance requestConsentInfoUpdateWithParameters:parameters completionHandler:^(NSError * _Nullable _error) {
         iOSUserMessagingPlatformPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
             return;
         }
 
-        if (error != nil) {
-            IOS_LOGGER_WARNING(@"[UMP] requestConsentInfoUpdate error: %@", error);
+        if (_error != nil) {
+            IOS_LOGGER_WARNING(@"[UMP] requestConsentInfoUpdate error: %@", _error);
 
-            [strongSelf completedConsent:error];
+            [strongSelf completedConsent:_error];
 
             return;
         }
@@ -265,22 +265,22 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
             [strongSelf notifyTransparencyConsent:nil];
         }
 
-        [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull completion)(void)) {
+        [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull _completion)(void)) {
             iOSUserMessagingPlatformPlugin * strongSelf2 = weakSelf;
 
             if (strongSelf2 == nil) {
-                completion();
+                _completion();
                 return;
             }
 
             UIViewController * rootVC = [iOSDetail getRootViewController];
 
-            [UMPConsentForm loadAndPresentIfRequiredFromViewController:rootVC completionHandler:^(NSError * _Nullable loadError) {
-                if (loadError != nil) {
-                    IOS_LOGGER_WARNING(@"[UMP] loadAndPresentIfRequiredFromViewController error: %@", loadError);
+            [UMPConsentForm loadAndPresentIfRequiredFromViewController:rootVC completionHandler:^(NSError * _Nullable _loadError) {
+                if (_loadError != nil) {
+                    IOS_LOGGER_WARNING(@"[UMP] loadAndPresentIfRequiredFromViewController error: %@", _loadError);
 
-                    [strongSelf2 completedConsent:loadError];
-                    completion();
+                    [strongSelf2 completedConsent:_loadError];
+                    _completion();
 
                     return;
                 }
@@ -288,7 +288,7 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
                 IOS_LOGGER_MESSAGE(@"[UMP] loadAndPresentIfRequiredFromViewController completed");
 
                 [strongSelf2 completedConsent:nil];
-                completion();
+                _completion();
             }];
         }];
     }];

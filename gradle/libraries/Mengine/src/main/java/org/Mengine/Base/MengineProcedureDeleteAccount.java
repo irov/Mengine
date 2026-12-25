@@ -28,10 +28,10 @@ public class MengineProcedureDeleteAccount implements MengineProcedureInterface 
     );
 
     @Override
-    public boolean execute(@NonNull MengineActivity activity) {
+    public boolean execute(@NonNull MengineActivity _activity) {
         MengineLog.logInfo(TAG, "request delete account");
 
-        MengineUI.showAreYouSureAlertDialogRes(activity
+        MengineUI.showAreYouSureAlertDialogRes(_activity
             , () -> { //Yes
                 MengineLog.logInfo(TAG, "delete account [YES]");
 
@@ -44,12 +44,12 @@ public class MengineProcedureDeleteAccount implements MengineProcedureInterface 
                     reasonStringIds.add(reason.m_stringId);
                 }
 
-                MengineUI.showChooseOptionDialogRes(activity
-                    , (optionIndex) -> {
-                        DeleteAccountReason reason = DELETE_ACCOUNT_REASONS.get(optionIndex);
+                MengineUI.showChooseOptionDialogRes(_activity
+                    , (_optionIndex) -> {
+                        DeleteAccountReason reason = DELETE_ACCOUNT_REASONS.get(_optionIndex);
 
                         MengineLog.logInfo(TAG, "select delete account [YES] option index: %d id: %d"
-                            , optionIndex
+                            , _optionIndex
                             , reason.m_id
                         );
 
@@ -57,7 +57,7 @@ public class MengineProcedureDeleteAccount implements MengineProcedureInterface 
                             .addParameterLong("option", reason.m_id)
                             .log();
 
-                        activity.showDeleteAccountProgressDialog();
+                        _activity.showDeleteAccountProgressDialog();
                         MengineNative.AndroidPlatform_deleteAccountAccepted();
                     }
                     , () -> {
@@ -66,7 +66,7 @@ public class MengineProcedureDeleteAccount implements MengineProcedureInterface 
                         MengineAnalytics.buildEvent("mng_delete_account_option_cancel")
                             .log();
 
-                        activity.cancelDeleteAccountFlow();
+                        _activity.cancelDeleteAccountFlow();
                         MengineNative.AndroidPlatform_deleteAccountCanceled();
                     }
                     , reasonStringIds
@@ -79,7 +79,7 @@ public class MengineProcedureDeleteAccount implements MengineProcedureInterface 
                 MengineAnalytics.buildEvent("mng_delete_account_cancel")
                     .log();
 
-                activity.cancelDeleteAccountFlow();
+                _activity.cancelDeleteAccountFlow();
                 MengineNative.AndroidPlatform_deleteAccountCanceled();
             }
             , 3000

@@ -12,8 +12,8 @@ public class MengineNativeActivityContent extends MengineActivityContent {
     private MengineSurfaceView m_surfaceView;
     private MengineSoftInput m_softInput;
 
-    public MengineNativeActivityContent(MengineActivity activity) {
-        super(activity);
+    public MengineNativeActivityContent(MengineActivity _activity) {
+        super(_activity);
     }
 
     @Override
@@ -85,14 +85,14 @@ public class MengineNativeActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void finishWithAlertDialog(String format, Object ... args) {
+    public void finishWithAlertDialog(String _format, Object ... _args) {
         if (BuildConfig.DEBUG == true) {
-            MengineUI.finishActivityWithAlertDialog(m_activity, "MengineActivity", format, args);
+            MengineUI.finishActivityWithAlertDialog(m_activity, "MengineActivity", _format, _args);
 
             return;
         }
 
-        MengineLog.logError(TAG, format, args);
+        MengineLog.logError(TAG, _format, _args);
 
         MengineUtils.performOnMainThreadDelayed(() -> {
             m_activity.finishAndRemoveTask();
@@ -100,11 +100,11 @@ public class MengineNativeActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void onActivityCreate(RelativeLayout contentView) {
+    public void onActivityCreate(RelativeLayout _contentView) {
         m_surfaceView = new MengineSurfaceView(m_activity);
-        contentView.addView(m_surfaceView);
+        _contentView.addView(m_surfaceView);
         m_softInput = new MengineSoftInput(m_activity, m_surfaceView);
-        contentView.addView(m_softInput);
+        _contentView.addView(m_softInput);
     }
 
     @Override
@@ -133,12 +133,12 @@ public class MengineNativeActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void onContentLifecycle(ELifecycleState state) {
+    public void onContentLifecycle(ELifecycleState _state) {
         if (m_surfaceView == null) {
             return;
         }
 
-        switch (state) {
+        switch (_state) {
             case ACTIVITY_START: {
                 m_surfaceView.handleStart();
                 break;
@@ -162,8 +162,8 @@ public class MengineNativeActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void onPlatformLifecycle(ELifecycleState state) {
-        switch (state) {
+    public void onPlatformLifecycle(ELifecycleState _state) {
+        switch (_state) {
             case ACTIVITY_START: {
                 MenginePlatformEventQueue.pushStartEvent();
                 break;
@@ -199,21 +199,21 @@ public class MengineNativeActivityContent extends MengineActivityContent {
     }
 
     @Override
-    public void onPlatformFocus(boolean focus) {
-        MenginePlatformEventQueue.pushWindowFocusChangedEvent(focus);
+    public void onPlatformFocus(boolean _focus) {
+        MenginePlatformEventQueue.pushWindowFocusChangedEvent(_focus);
     }
 
     @Override
-    public void onPlatformIntent(Intent intent, boolean start) {
-        if (start == true) {
-            MenginePlatformEventQueue.pushIntentStartEvent(intent);
+    public void onPlatformIntent(Intent _intent, boolean _start) {
+        if (_start == true) {
+            MenginePlatformEventQueue.pushIntentStartEvent(_intent);
         } else {
-            MenginePlatformEventQueue.pushIntentNewEvent(intent);
+            MenginePlatformEventQueue.pushIntentNewEvent(_intent);
         }
     }
 
     @Override
-    public void onPlatformLocale(String locale) {
-        MenginePlatformEventQueue.pushChangeLocaleEvent(locale);
+    public void onPlatformLocale(String _locale) {
+        MenginePlatformEventQueue.pushChangeLocaleEvent(_locale);
     }
 }

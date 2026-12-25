@@ -54,16 +54,16 @@
     self.m_userId = nil;
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    [FBSDKApplicationDelegate.sharedInstance application:application didFinishLaunchingWithOptions:launchOptions];
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
+    [FBSDKApplicationDelegate.sharedInstance application:_application didFinishLaunchingWithOptions:_launchOptions];
 
     return YES;
 }
 
 #pragma mark - UISceneSession lifecycle
 
-- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<NSString *, id> *)options {
-    BOOL result = [FBSDKApplicationDelegate.sharedInstance application:application openURL:url options:options];
+- (BOOL)application:(UIApplication *)_application openURL:(NSURL *)_url options:(NSDictionary<NSString *, id> *)_options {
+    BOOL result = [FBSDKApplicationDelegate.sharedInstance application:_application openURL:_url options:_options];
 
     return result;
 }
@@ -80,26 +80,26 @@
     return sharedInstance;
 }
 
-- (void)setProvider:(id<iOSFacebookProviderInterface>)provider {
-    self.m_provider = provider;
+- (void)setProvider:(id<iOSFacebookProviderInterface>)_provider {
+    self.m_provider = _provider;
 }
 
 - (id<iOSFacebookProviderInterface>)getProvider {
     return self.m_provider;
 }
 
-- (BOOL)login:(NSArray<NSString *> *)permissions {
+- (BOOL)login:(NSArray<NSString *> *)_permissions {
     UIViewController * viewController = [iOSDetail getRootViewController];
 
     NSString * sessionId = [iOSApplication.sharedInstance getSessionId];
 
-    FBSDKLoginConfiguration * configuration = [[FBSDKLoginConfiguration alloc] initWithPermissions:permissions
+    FBSDKLoginConfiguration * configuration = [[FBSDKLoginConfiguration alloc] initWithPermissions:_permissions
                                                                                             tracking:FBSDKLoginTrackingLimited
                                                                                                nonce:sessionId];
 
     __weak iOSFacebookPlugin * weakSelf = self;
 
-    [self.m_loginManager logInFromViewController:viewController configuration:configuration completion:^(FBSDKLoginManagerLoginResult * _Nullable result, NSError * _Nullable error) {
+    [self.m_loginManager logInFromViewController:viewController configuration:configuration completion:^(FBSDKLoginManagerLoginResult * _Nullable _result, NSError * _Nullable _error) {
         iOSFacebookPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
@@ -108,8 +108,8 @@
 
         id<iOSFacebookProviderInterface> provider = strongSelf.m_provider;
 
-        if (error != nil) {
-            NSString * errorMessage = [AppleDetail getMessageFromNSError:error];
+        if (_error != nil) {
+            NSString * errorMessage = [AppleDetail getMessageFromNSError:_error];
 
             IOS_LOGGER_ERROR( @"Facebook login error: %@", errorMessage );
 
@@ -122,7 +122,7 @@
             return;
         }
 
-        if (result.isCancelled == YES) {
+        if (_result.isCancelled == YES) {
             IOS_LOGGER_MESSAGE( @"Facebook login cancel" );
 
             if (provider != nil) {
@@ -246,11 +246,11 @@
     return user;
 }
 
-- (void)shareLink:(NSString *)link picture:(NSString *)picture {
+- (void)shareLink:(NSString *)_link picture:(NSString *)_picture {
     id<iOSFacebookProviderInterface> provider = self.m_provider;
 
-    NSString * strPicture = picture != nil ? picture : @"";
-    NSString * strLink = link != nil ? link : @"";
+    NSString * strPicture = _picture != nil ? _picture : @"";
+    NSString * strLink = _link != nil ? _link : @"";
 
     if (strLink.length <= 0 && strPicture.length <= 0) {
         IOS_LOGGER_ERROR( @"Facebook link and picture is empty" );
@@ -313,10 +313,10 @@
     }
 
     NSURLSessionDataTask * task = [[NSURLSession sharedSession] dataTaskWithURL:url
-                                                               completionHandler:^(NSData * _Nullable data, NSURLResponse * _Nullable response, NSError * _Nullable error) {
-        (void)response;
+                                                               completionHandler:^(NSData * _Nullable _data, NSURLResponse * _Nullable _response, NSError * _Nullable _error) {
+        (void)_response;
 
-        if (error != nil || data == nil) {
+        if (_error != nil || _data == nil) {
             IOS_LOGGER_ERROR( @"Facebook picture not convert to NSData" );
 
             if (provider != nil) {
@@ -328,7 +328,7 @@
             return;
         }
 
-        UIImage * img = [UIImage imageWithData:data];
+        UIImage * img = [UIImage imageWithData:_data];
 
         if (img == nil) {
             IOS_LOGGER_ERROR( @"Facebook picture not convert to UIImage" );
@@ -401,18 +401,18 @@
         return;
     }
 
-    [FBSDKProfile loadCurrentProfileWithCompletion:^(FBSDKProfile * _Nullable loadedProfile, NSError * _Nullable error) {
-        if (error != nil) {
-            IOS_LOGGER_ERROR( @"Facebook get picture error: %@", [AppleDetail getMessageFromNSError:error] );
+    [FBSDKProfile loadCurrentProfileWithCompletion:^(FBSDKProfile * _Nullable _loadedProfile, NSError * _Nullable _error) {
+        if (_error != nil) {
+            IOS_LOGGER_ERROR( @"Facebook get picture error: %@", [AppleDetail getMessageFromNSError:_error] );
 
             [AppleDetail addMainQueueOperation:^{
-                [provider onFacebookProfilePictureLinkGetError:error.code message:error.description];
+                [provider onFacebookProfilePictureLinkGetError:_error.code message:_error.description];
             }];
 
             return;
         }
 
-        if (loadedProfile == nil) {
+        if (_loadedProfile == nil) {
             IOS_LOGGER_ERROR( @"Facebook profile is nil" );
 
             [AppleDetail addMainQueueOperation:^{
@@ -422,7 +422,7 @@
             return;
         }
 
-        if (loadedProfile.imageURL == nil) {
+        if (_loadedProfile.imageURL == nil) {
             IOS_LOGGER_ERROR( @"Facebook profile image URL is nil" );
 
             [AppleDetail addMainQueueOperation:^{
@@ -432,7 +432,7 @@
             return;
         }
 
-        if (loadedProfile.imageURL.absoluteURL == nil) {
+        if (_loadedProfile.imageURL.absoluteURL == nil) {
             IOS_LOGGER_ERROR( @"Facebook profile image URL absolute is nil" );
 
             [AppleDetail addMainQueueOperation:^{
@@ -442,14 +442,14 @@
             return;
         }
 
-        NSString * userId = loadedProfile.userID != nil ? loadedProfile.userID : @"";
+        NSString * userId = _loadedProfile.userID != nil ? _loadedProfile.userID : @"";
 
         if (userId.length > 0) {
             self.m_userId = userId;
         }
 
-        NSString * imageURL = loadedProfile.imageURL.absoluteURL.absoluteString != nil
-            ? loadedProfile.imageURL.absoluteURL.absoluteString
+        NSString * imageURL = _loadedProfile.imageURL.absoluteURL.absoluteString != nil
+            ? _loadedProfile.imageURL.absoluteURL.absoluteString
             : @"";
 
         [AppleDetail addMainQueueOperation:^{

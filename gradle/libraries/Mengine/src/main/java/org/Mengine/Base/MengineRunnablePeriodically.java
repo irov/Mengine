@@ -7,14 +7,14 @@ public class MengineRunnablePeriodically implements Runnable {
     private final Runnable runnable;
     private final long period;
 
-    MengineRunnablePeriodically(Handler handler, Runnable runnable, long period) {
-        this.handler = handler;
-        this.runnable = runnable;
-        this.period = period;
+    MengineRunnablePeriodically(Handler _handler, Runnable _runnable, long _period) {
+        this.handler = _handler;
+        this.runnable = _runnable;
+        this.period = _period;
     }
 
-    public void start(long delay) {
-        handler.postDelayed(this, delay);
+    public void start(long _delay) {
+        handler.postDelayed(this, _delay);
     }
 
     @Override

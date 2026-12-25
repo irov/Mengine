@@ -37,8 +37,8 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
     private boolean m_advertisingConsentGranted = false;
 
     @Override
-    public boolean onAvailable(@NonNull MengineApplication application) {
-        if (MengineGoogleServicePlugin.isGooglePlayServicesAvailable(application) == false) {
+    public boolean onAvailable(@NonNull MengineApplication _application) {
+        if (MengineGoogleServicePlugin.isGooglePlayServicesAvailable(_application) == false) {
             return false;
         }
 
@@ -46,7 +46,7 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
     }
 
     @Override
-    public MengineBundle onSave(@NonNull MengineApplication application) {
+    public MengineBundle onSave(@NonNull MengineApplication _application) {
         MengineBundle bundle = new MengineBundle();
 
         bundle.putInt("version", SAVE_VERSION);
@@ -61,36 +61,36 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
     }
 
     @Override
-    public void onLoad(@NonNull MengineApplication application, @NonNull MengineBundle bundle) {
-        int version = bundle.getInt("version", 0);
+    public void onLoad(@NonNull MengineApplication _application, @NonNull MengineBundle _bundle) {
+        int version = _bundle.getInt("version", 0);
 
         synchronized (m_synchronizationAdvertising) {
-            m_advertisingId = bundle.getString("advertisingId", MengineFragmentAdvertisingId.LIMIT_ADVERTISING_ID);
-            m_advertisingLimitTrackingEnabled = bundle.getBoolean("advertisingLimitTrackingEnabled", true);
-            m_advertisingLimitTrackingFetch = bundle.getBoolean("advertisingLimitTrackingFetch", false);
+            m_advertisingId = _bundle.getString("advertisingId", MengineFragmentAdvertisingId.LIMIT_ADVERTISING_ID);
+            m_advertisingLimitTrackingEnabled = _bundle.getBoolean("advertisingLimitTrackingEnabled", true);
+            m_advertisingLimitTrackingFetch = _bundle.getBoolean("advertisingLimitTrackingFetch", false);
         }
     }
 
     @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+    public void onAppCreate(@NonNull MengineApplication _application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = _application.getTransparencyConsent();
 
-        this.onMengineTransparencyConsent(application, tcParam);
+        this.onMengineTransparencyConsent(_application, tcParam);
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean attributionAllowed = tcParam.getConsentAttribution();
+    public void onMengineTransparencyConsent(@NonNull MengineApplication _application, @NonNull MengineParamTransparencyConsent _tcParam) {
+        boolean attributionAllowed = _tcParam.getConsentAttribution();
 
-        this.updateAdvertisingConsent(application, attributionAllowed);
+        this.updateAdvertisingConsent(_application, attributionAllowed);
     }
 
-    private void updateAdvertisingConsent(@NonNull MengineApplication application, boolean attributionAllowed) {
+    private void updateAdvertisingConsent(@NonNull MengineApplication _application, boolean _attributionAllowed) {
         synchronized (m_synchronizationAdvertising) {
-            m_advertisingConsentGranted = attributionAllowed;
+            m_advertisingConsentGranted = _attributionAllowed;
         }
 
-        if (attributionAllowed == false) {
+        if (_attributionAllowed == false) {
             this.logInfo("AdvertisingId disabled by attribution consent");
 
             synchronized (m_synchronizationAdvertising) {
@@ -111,10 +111,10 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
             return;
         }
 
-        this.requestAdvertisingId(application);
+        this.requestAdvertisingId(_application);
     }
 
-    private void requestAdvertisingId(@NonNull MengineApplication application) {
+    private void requestAdvertisingId(@NonNull MengineApplication _application) {
         final long requestId;
 
         synchronized (m_synchronizationAdvertising) {
@@ -136,7 +136,7 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
         }
 
         Runnable task = () -> {
-            Context context = application.getApplicationContext();
+            Context context = _application.getApplicationContext();
 
             AdvertisingIdClient.Info adInfo = null;
 
@@ -174,7 +174,7 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public void onAppTerminate(@NonNull MengineApplication _application) {
         synchronized (m_synchronizationAdvertising) {
             m_advertisingConsentGranted = false;
             m_advertisingRequestId += 1L;
@@ -186,23 +186,23 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
         }
     }
 
-    private void postAdInfo(long requestId, AdvertisingIdClient.Info adInfo) {
+    private void postAdInfo(long _requestId, AdvertisingIdClient.Info _adInfo) {
         synchronized (m_synchronizationAdvertising) {
-            if (requestId != m_advertisingRequestId || m_advertisingConsentGranted == false) {
+            if (_requestId != m_advertisingRequestId || m_advertisingConsentGranted == false) {
                 return;
             }
 
             String newAdvertisingId;
             boolean newAdvertisingLimitTrackingEnabled;
 
-            if (adInfo == null) {
+            if (_adInfo == null) {
                 newAdvertisingId = MengineFragmentAdvertisingId.LIMIT_ADVERTISING_ID;
                 newAdvertisingLimitTrackingEnabled = true;
-            } else if (adInfo.isLimitAdTrackingEnabled() == true) {
+            } else if (_adInfo.isLimitAdTrackingEnabled() == true) {
                 newAdvertisingId = MengineFragmentAdvertisingId.LIMIT_ADVERTISING_ID;
                 newAdvertisingLimitTrackingEnabled = true;
             } else {
-                String adInfoAdvertisingId = adInfo.getId();
+                String adInfoAdvertisingId = _adInfo.getId();
 
                 adInfoAdvertisingId = Objects.requireNonNullElse(adInfoAdvertisingId, MengineFragmentAdvertisingId.LIMIT_ADVERTISING_ID);
 

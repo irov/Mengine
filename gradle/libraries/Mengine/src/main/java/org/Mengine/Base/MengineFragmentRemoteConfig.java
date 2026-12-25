@@ -22,9 +22,9 @@ public class MengineFragmentRemoteConfig extends MengineFragment<MengineListener
         INSTANCE = this;
     }
 
-    public void setInstallationId(@NonNull String installationId) {
+    public void setInstallationId(@NonNull String _installationId) {
         synchronized (m_syncronizationConfigs) {
-            m_installationId = installationId;
+            m_installationId = _installationId;
         }
     }
 
@@ -46,291 +46,291 @@ public class MengineFragmentRemoteConfig extends MengineFragment<MengineListener
         }
     }
 
-    public boolean hasRemoteConfig(@NonNull String name) {
+    public boolean hasRemoteConfig(@NonNull String _name) {
         synchronized (m_syncronizationConfigs) {
-            return m_configs.containsKey(name);
+            return m_configs.containsKey(_name);
         }
     }
 
-    public JSONObject getRemoteConfig(@NonNull String name) {
+    public JSONObject getRemoteConfig(@NonNull String _name) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             return config;
         }
     }
 
-    public boolean hasRemoteConfigKey(@NonNull String name, @NonNull String key) {
+    public boolean hasRemoteConfigKey(@NonNull String _name, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return false;
             }
 
-            return config.has(key);
+            return config.has(_key);
         }
     }
 
-    public boolean getRemoteConfigValueBoolean(@NonNull String name, @NonNull String key, boolean defaultValue) {
+    public boolean getRemoteConfigValueBoolean(@NonNull String _name, @NonNull String _key, boolean _defaultValue) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
-                return defaultValue;
+                return _defaultValue;
             }
 
-            return config.optBoolean(key, defaultValue);
+            return config.optBoolean(_key, _defaultValue);
         }
     }
 
-    public int getRemoteConfigValueInteger(@NonNull String name, @NonNull String key, int defaultValue) {
+    public int getRemoteConfigValueInteger(@NonNull String _name, @NonNull String _key, int _defaultValue) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
-                return defaultValue;
+                return _defaultValue;
             }
 
-            return config.optInt(key, defaultValue);
+            return config.optInt(_key, _defaultValue);
         }
     }
 
-    public long getRemoteConfigValueLong(@NonNull String name, @NonNull String key, long defaultValue) {
+    public long getRemoteConfigValueLong(@NonNull String _name, @NonNull String _key, long _defaultValue) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
-                return defaultValue;
+                return _defaultValue;
             }
 
-            return config.optLong(key, defaultValue);
+            return config.optLong(_key, _defaultValue);
         }
     }
 
-    public double getRemoteConfigValueDouble(@NonNull String name, @NonNull String key, double defaultValue) {
+    public double getRemoteConfigValueDouble(@NonNull String _name, @NonNull String _key, double _defaultValue) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
-                return defaultValue;
+                return _defaultValue;
             }
 
-            return config.optDouble(key, defaultValue);
+            return config.optDouble(_key, _defaultValue);
         }
     }
 
-    public String getRemoteConfigValueString(@NonNull String name, @NonNull String key, String defaultValue) {
+    public String getRemoteConfigValueString(@NonNull String _name, @NonNull String _key, String _defaultValue) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
-                return defaultValue;
+                return _defaultValue;
             }
 
-            return config.optString(key, defaultValue);
+            return config.optString(_key, _defaultValue);
         }
     }
 
-    public JSONObject getRemoteConfigValueJSONObject(@NonNull String name, @NonNull String key) {
+    public JSONObject getRemoteConfigValueJSONObject(@NonNull String _name, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
-
-            if (config == null) {
-                return null;
-            }
-
-            return config.optJSONObject(key);
-        }
-    }
-
-    public JSONArray getRemoteConfigValueJSONArray(@NonNull String name, @NonNull String key) {
-        synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            return config.optJSONArray(key);
+            return config.optJSONObject(_key);
         }
     }
 
-    public boolean hasRemoteConfigSectionKey(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public JSONArray getRemoteConfigValueJSONArray(@NonNull String _name, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
+
+            if (config == null) {
+                return null;
+            }
+
+            return config.optJSONArray(_key);
+        }
+    }
+
+    public boolean hasRemoteConfigSectionKey(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
+        synchronized (m_syncronizationConfigs) {
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return false;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return false;
             }
 
-            return value.has(key);
+            return value.has(_key);
         }
     }
 
-    public Boolean getRemoteConfigSectionValueBoolean(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public Boolean getRemoteConfigSectionValueBoolean(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            if (value.has(key) == false) {
+            if (value.has(_key) == false) {
                 return null;
             }
 
-            return value.optBoolean(key);
+            return value.optBoolean(_key);
         }
     }
 
-    public Integer getRemoteConfigSectionValueInteger(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public Integer getRemoteConfigSectionValueInteger(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            if (value.has(key) == false) {
+            if (value.has(_key) == false) {
                 return null;
             }
 
-            return value.optInt(key);
+            return value.optInt(_key);
         }
     }
 
-    public Long getRemoteConfigSectionValueLong(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public Long getRemoteConfigSectionValueLong(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            if (value.has(key) == false) {
+            if (value.has(_key) == false) {
                 return null;
             }
 
-            return value.optLong(key);
+            return value.optLong(_key);
         }
     }
 
-    public Double getRemoteConfigSectionValueDouble(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public Double getRemoteConfigSectionValueDouble(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            if (value.has(key) == false) {
+            if (value.has(_key) == false) {
                 return null;
             }
 
-            return value.optDouble(key);
+            return value.optDouble(_key);
         }
     }
 
-    public String getRemoteConfigSectionValueString(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public String getRemoteConfigSectionValueString(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            if (value.has(key) == false) {
+            if (value.has(_key) == false) {
                 return null;
             }
 
-            return value.optString(key, null);
+            return value.optString(_key, null);
         }
     }
 
-    public JSONObject getRemoteConfigSectionValueJSONObject(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public JSONObject getRemoteConfigSectionValueJSONObject(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            return value.optJSONObject(key);
+            return value.optJSONObject(_key);
         }
     }
 
-    public JSONArray getRemoteConfigSectionValueJSONArray(@NonNull String name, @NonNull String section, @NonNull String key) {
+    public JSONArray getRemoteConfigSectionValueJSONArray(@NonNull String _name, @NonNull String _section, @NonNull String _key) {
         synchronized (m_syncronizationConfigs) {
-            JSONObject config = m_configs.get(name);
+            JSONObject config = m_configs.get(_name);
 
             if (config == null) {
                 return null;
             }
 
-            JSONObject value = config.optJSONObject(section);
+            JSONObject value = config.optJSONObject(_section);
 
             if (value == null) {
                 return null;
             }
 
-            return value.optJSONArray(key);
+            return value.optJSONArray(_key);
         }
     }
 
-    public void remoteConfigFetch(@NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids) {
+    public void remoteConfigFetch(@NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids) {
         synchronized (m_syncronizationConfigs) {
-            m_configs = configs;
-            m_ids = ids;
+            m_configs = _configs;
+            m_ids = _ids;
         }
     }
 
-    public void remoteConfigPropagate(boolean updated) {
+    public void remoteConfigPropagate(boolean _updated) {
         Map<String, JSONObject> configs = this.getRemoteConfigs();
         Map<String, Integer> ids = this.getRemoteConfigIds();
 
-        this.propagate(MengineListenerRemoteConfig::onMengineRemoteConfigFetch, updated, configs, ids);
+        this.propagate(MengineListenerRemoteConfig::onMengineRemoteConfigFetch, _updated, configs, ids);
     }
 }

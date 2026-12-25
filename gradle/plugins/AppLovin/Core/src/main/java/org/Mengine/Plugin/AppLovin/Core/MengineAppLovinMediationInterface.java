@@ -17,15 +17,15 @@ import com.applovin.mediation.nativeAds.MaxNativeAdLoader;
 import java.util.Map;
 
 public interface MengineAppLovinMediationInterface extends MengineFactorable {
-    void onAppCreate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin);
-    void onAppTerminate(@NonNull MengineApplication application, @NonNull MengineAppLovinPluginInterface plugin);
+    void onAppCreate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin);
+    void onAppTerminate(@NonNull MengineApplication _application, @NonNull MengineAppLovinPluginInterface _plugin);
 
-    void onMengineRemoteConfigFetch(@NonNull MengineApplication application, boolean updated, @NonNull Map<String, JSONObject> configs, @NonNull Map<String, Integer> ids);
+    void onMengineRemoteConfigFetch(@NonNull MengineApplication _application, boolean _updated, @NonNull Map<String, JSONObject> _configs, @NonNull Map<String, Integer> _ids);
 
-    void loadMediatorBanner(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAdView adView, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException;
-    void loadMediatorInterstitial(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxInterstitialAd interstitialAd, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException;
-    void loadMediatorRewarded(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxRewardedAd rewardedAd, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException;
-    void loadMediatorMREC(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAdView adView, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException;
-    void loadMediatorNative(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxNativeAdLoader adLoader, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException;
-    void loadMediatorAppOpen(@NonNull MengineActivity activity, @NonNull MengineAppLovinPluginInterface plugin, @NonNull MaxAppOpenAd appOpenAd, MengineAppLovinMediationLoadedCallback loadAdCallback) throws MengineServiceInvalidInitializeException;
+    void loadMediatorBanner(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAdView _adView, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException;
+    void loadMediatorInterstitial(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxInterstitialAd _interstitialAd, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException;
+    void loadMediatorRewarded(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxRewardedAd _rewardedAd, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException;
+    void loadMediatorMREC(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAdView _adView, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException;
+    void loadMediatorNative(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxNativeAdLoader _adLoader, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException;
+    void loadMediatorAppOpen(@NonNull MengineActivity _activity, @NonNull MengineAppLovinPluginInterface _plugin, @NonNull MaxAppOpenAd _appOpenAd, MengineAppLovinMediationLoadedCallback _loadAdCallback) throws MengineServiceInvalidInitializeException;
 }

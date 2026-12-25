@@ -6,19 +6,19 @@
 
 @implementation iOSAdvertisementBasePoint
 
-- (instancetype)initWithName:(NSString *)name withJson:(NSDictionary *)json {
+- (instancetype)initWithName:(NSString *)_name withJson:(NSDictionary *)_json {
     self = [super init];
 
     if (self == nil) {
         return nil;
     }
 
-    self.m_name = name;
+    self.m_name = _name;
 
-    self.m_id = [self parseAdPointInteger:json key:@"id" required:NO defaultValue:1 minValue:nil maxValue:nil];
-    self.m_enabled = [self parseAdPointBoolean:json key:@"enable" required:YES defaultValue:NO];
+    self.m_id = [self parseAdPointInteger:_json key:@"id" required:NO defaultValue:1 minValue:nil maxValue:nil];
+    self.m_enabled = [self parseAdPointBoolean:_json key:@"enable" required:YES defaultValue:NO];
 
-    self.m_cooldownGroupName = [self parseAdPointString:json key:@"trigger_cooldown_group" required:NO defaultValue:nil];
+    self.m_cooldownGroupName = [self parseAdPointString:_json key:@"trigger_cooldown_group" required:NO defaultValue:nil];
 
     self.m_lastShowTime = 0;
 
@@ -37,16 +37,16 @@
     return self.m_enabled;
 }
 
-- (void)setAttempts:(iOSAdvertisementAttempts *)attempts {
-    self.m_attempts = attempts;
+- (void)setAttempts:(iOSAdvertisementAttempts *)_attempts {
+    self.m_attempts = _attempts;
 }
 
 - (iOSAdvertisementAttempts *)getAttempts {
     return self.m_attempts;
 }
 
-- (void)setCooldown:(iOSAdvertisementCooldown *)cooldown {
-    self.m_cooldown = cooldown;
+- (void)setCooldown:(iOSAdvertisementCooldown *)_cooldown {
+    self.m_cooldown = _cooldown;
 }
 
 - (iOSAdvertisementCooldown *)getCooldown {
@@ -57,21 +57,21 @@
     return self.m_cooldownGroupName;
 }
 
-- (BOOL)parseAdPointBoolean:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(BOOL)defaultValue {
-    id value = [json objectForKey:key];
+- (BOOL)parseAdPointBoolean:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(BOOL)_defaultValue {
+    id value = [_json objectForKey:_key];
 
     if (value == nil) {
-        if (required) {
-            IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] required key not found: %@", key);
+        if (_required) {
+            IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] required key not found: %@", _key);
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
     if ([value isKindOfClass:[NSNumber class]] == NO) {
-        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key NSNumber type: %@, %@", key, NSStringFromClass([value class]));
+        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key NSNumber type: %@, %@", _key, NSStringFromClass([value class]));
 
-        return defaultValue;
+        return _defaultValue;
     }
 
     BOOL result = [value boolValue];
@@ -79,24 +79,24 @@
     return result;
 }
 
-- (NSInteger)parseAdPointInteger:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(NSInteger)defaultValue minValue:(NSNumber *)minValue maxValue:(NSNumber *)maxValue {
-    id value = [json objectForKey:key];
+- (NSInteger)parseAdPointInteger:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(NSInteger)_defaultValue minValue:(NSNumber *)_minValue maxValue:(NSNumber *)_maxValue {
+    id value = [_json objectForKey:_key];
 
     if (value == nil) {
-        if (required) {
-            IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] required key not found: %@", key);
+        if (_required) {
+            IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] required key not found: %@", _key);
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
     if ([value isKindOfClass:[NSNumber class]] == NO) {
         Class valueClass = [value class];
         NSString * valueClassName = NSStringFromClass(valueClass);
 
-        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key NSNumber type: %@, %@", key, valueClassName);
+        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key NSNumber type: %@, %@", _key, valueClassName);
 
-        return defaultValue;
+        return _defaultValue;
     }
 
     CFTypeID valueTypeId = CFGetTypeID((__bridge CFTypeRef)value);
@@ -106,36 +106,36 @@
         Class valueClass = [value class];
         NSString * valueClassName = NSStringFromClass(valueClass);
 
-        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key integer type: %@, %@", key, valueClassName);
+        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key integer type: %@, %@", _key, valueClassName);
 
-        return defaultValue;
+        return _defaultValue;
     }
 
-    if (minValue != nil) {
-        if ([value compare:minValue] == NSOrderedAscending) {
+    if (_minValue != nil) {
+        if ([value compare:_minValue] == NSOrderedAscending) {
             IOS_LOGGER_ERROR(@"%@ attribute %@ must be >= %@, but got %@; using default %ld"
                 , self.m_name
-                , key
-                , minValue
+                , _key
+                , _minValue
                 , value
-                , (long)defaultValue
+                , (long)_defaultValue
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
     }
 
-    if (maxValue != nil) {
-        if ([value compare:maxValue] == NSOrderedDescending) {
+    if (_maxValue != nil) {
+        if ([value compare:_maxValue] == NSOrderedDescending) {
             IOS_LOGGER_ERROR(@"%@ attribute %@ must be <= %@, but got %@; using default %ld"
                 , self.m_name
-                , key
-                , maxValue
+                , _key
+                , _maxValue
                 , value
-                , (long)defaultValue
+                , (long)_defaultValue
             );
 
-            return defaultValue;
+            return _defaultValue;
         }
     }
 
@@ -144,29 +144,29 @@
     return result;
 }
 
-- (NSInteger)parseAdPointTimeInterval:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(NSInteger)defaultValue minValue:(NSNumber *)minValue maxValue:(NSNumber *)maxValue {
-    NSInteger resultSec = [self parseAdPointInteger:json key:key required:required defaultValue:defaultValue minValue:minValue maxValue:maxValue];
+- (NSInteger)parseAdPointTimeInterval:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(NSInteger)_defaultValue minValue:(NSNumber *)_minValue maxValue:(NSNumber *)_maxValue {
+    NSInteger resultSec = [self parseAdPointInteger:_json key:_key required:_required defaultValue:_defaultValue minValue:_minValue maxValue:_maxValue];
 
     NSInteger resultMillisec = resultSec * 1000;
 
     return resultMillisec;
 }
 
-- (NSString *)parseAdPointString:(NSDictionary *)json key:(NSString *)key required:(BOOL)required defaultValue:(NSString *)defaultValue {
-    id value = [json objectForKey:key];
+- (NSString *)parseAdPointString:(NSDictionary *)_json key:(NSString *)_key required:(BOOL)_required defaultValue:(NSString *)_defaultValue {
+    id value = [_json objectForKey:_key];
 
     if (value == nil) {
-        if (required) {
-            IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] required key not found: %@", key);
+        if (_required) {
+            IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] required key not found: %@", _key);
         }
 
-        return defaultValue;
+        return _defaultValue;
     }
 
     if ([value isKindOfClass:[NSString class]] == NO) {
-        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key NSString type: %@, %@", key, NSStringFromClass([value class]));
+        IOS_LOGGER_ERROR(@"[iOSAdvertisementBasePoint] invalid key NSString type: %@, %@", _key, NSStringFromClass([value class]));
 
-        return defaultValue;
+        return _defaultValue;
     }
 
     NSString * result = value;

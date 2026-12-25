@@ -44,8 +44,8 @@
     return YES;
 }
 
-- (void)updateTrackingStatus:(ATTrackingManagerAuthorizationStatus)status state:(iOSAppTrackingAuthorizationState)state {
-    switch (status) {
+- (void)updateTrackingStatus:(ATTrackingManagerAuthorizationStatus)_status state:(iOSAppTrackingAuthorizationState)_state {
+    switch (_status) {
         case ATTrackingManagerAuthorizationStatusAuthorized: {
             self.m_status = EAATA_AUTHORIZED;
 
@@ -65,7 +65,7 @@
         }break;
     }
 
-    self.m_authorizationState = state;
+    self.m_authorizationState = _state;
 
     iOSAppTrackingTransparencyParam * tracking = [[iOSAppTrackingTransparencyParam alloc] init];
     tracking.APPTRACKINGTRANSPARENCY_AUTHORIZATION = self.m_status;
@@ -120,17 +120,17 @@
     __weak iOSAppTrackingPlugin * weakSelf = self;
     self.m_requestInProgress = YES;
 
-    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull completion)(void)) {
+    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull _completion)(void)) {
         iOSAppTrackingPlugin * strongSelf = weakSelf;
 
         if (strongSelf == nil) {
-            completion();
+            _completion();
             return;
         }
 
         if ([strongSelf isAttributionAllowed] == NO) {
             strongSelf.m_requestInProgress = NO;
-            completion();
+            _completion();
 
             return;
         }
@@ -140,29 +140,29 @@
         if (status != ATTrackingManagerAuthorizationStatusNotDetermined) {
             strongSelf.m_requestInProgress = NO;
             [strongSelf updateTrackingStatus:status state:iOSAppTrackingAuthorizationStateCompleted];
-            completion();
+            _completion();
             return;
         }
 
-        [strongSelf requestAuthorizationWithCompletion:completion];
+        [strongSelf requestAuthorizationWithCompletion:_completion];
     }];
 }
 
-- (void)requestAuthorizationWithCompletion:(void (^ _Nonnull)(void))completion {
+- (void)requestAuthorizationWithCompletion:(void (^ _Nonnull)(void))_completion {
     IOS_LOGGER_MESSAGE( @"requesting ATT authorization dialog" );
 
-    [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus status) {
-        IOS_LOGGER_MESSAGE( @"app tracking authorization status: %lu", status );
+    [ATTrackingManager requestTrackingAuthorizationWithCompletionHandler:^(ATTrackingManagerAuthorizationStatus _status) {
+        IOS_LOGGER_MESSAGE( @"app tracking authorization status: %lu", _status );
 
         [AppleDetail addMainQueueOperation:^{
             self.m_requestInProgress = NO;
 
-            iOSAppTrackingAuthorizationState state = status == ATTrackingManagerAuthorizationStatusNotDetermined
+            iOSAppTrackingAuthorizationState state = _status == ATTrackingManagerAuthorizationStatusNotDetermined
                 ? iOSAppTrackingAuthorizationStateFailed
                 : iOSAppTrackingAuthorizationStateCompleted;
-            [self updateTrackingStatus:status state:state];
+            [self updateTrackingStatus:_status state:state];
 
-            completion();
+            _completion();
         }];
     }];
 }
@@ -197,11 +197,11 @@
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
-- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    if ([consent getConsentAttribution] == NO) {
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)_consent {
+    if ([_consent getConsentAttribution] == NO) {
         self.m_idfa = IDFA_NOT_DETERMINED;
 
-        if ([consent canRequestAds] == NO) {
+        if ([_consent canRequestAds] == NO) {
             return;
         }
 
@@ -229,7 +229,7 @@
 #endif
 }
 
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+- (BOOL)application:(UIApplication *)_application didFinishLaunchingWithOptions:(NSDictionary *)_launchOptions {
 
     return YES;
 }

@@ -11,111 +11,111 @@ public class MengineAnalyticsEventBuilder implements MengineAnalyticsEventBuilde
     private final Map<String, Object> m_bases;
     private final Map<String, Object> m_parameters;
 
-    MengineAnalyticsEventBuilder(Map<String, Object> bases, Map<String, Object> parameters, @NonNull @Size(min = 1, max = 40) String name) {
-        m_bases = bases;
-        m_parameters = parameters;
-        m_name = name;
+    MengineAnalyticsEventBuilder(Map<String, Object> _bases, Map<String, Object> _parameters, @NonNull @Size(min = 1, max = 40) String _name) {
+        m_bases = _bases;
+        m_parameters = _parameters;
+        m_name = _name;
     }
 
-    private void assertBases(@NonNull String key) {
+    private void assertBases(@NonNull String _key) {
         if (BuildConfig.DEBUG == false) {
             return;
         }
 
-        if (m_bases.containsKey(key)) {
+        if (m_bases.containsKey(_key)) {
             MengineUtils.throwAssertionError(MengineAnalytics.TAG, null
-                , "event builder: %s parameter: %s already exist in context", m_name, key
+                , "event builder: %s parameter: %s already exist in context", m_name, _key
             );
         }
     }
 
-    private void assertParameters(@NonNull String key) {
+    private void assertParameters(@NonNull String _key) {
         if (BuildConfig.DEBUG == false) {
             return;
         }
 
-        if (m_parameters.containsKey(key)) {
+        if (m_parameters.containsKey(_key)) {
             MengineUtils.throwAssertionError(MengineAnalytics.TAG, null
-                , "event builder: %s parameter: %s already exist in parameters", m_name, key
+                , "event builder: %s parameter: %s already exist in parameters", m_name, _key
             );
         }
     }
 
-    private void assertJSON(@NonNull String key, @NonNull String json) {
+    private void assertJSON(@NonNull String _key, @NonNull String _json) {
         if (BuildConfig.DEBUG == false) {
             return;
         }
 
-        if (MengineUtils.validateJSON(json) == false) {
+        if (MengineUtils.validateJSON(_json) == false) {
             MengineUtils.throwAssertionError(MengineAnalytics.TAG, null
-                , "event builder: %s parameter: %s invalid json: %s", m_name, key, json
+                , "event builder: %s parameter: %s invalid json: %s", m_name, _key, _json
             );
         }
     }
 
     @Override
-    public MengineAnalyticsEventBuilderInterface addParameterBoolean(@NonNull @Size(min = 1, max = 40) String key, boolean value) {
-        this.assertBases(key);
-        this.assertParameters(key);
+    public MengineAnalyticsEventBuilderInterface addParameterBoolean(@NonNull @Size(min = 1, max = 40) String _key, boolean _value) {
+        this.assertBases(_key);
+        this.assertParameters(_key);
 
-        m_parameters.put(key, value);
-
-        return this;
-    }
-
-    @Override
-    public MengineAnalyticsEventBuilderInterface addParameterString(@NonNull @Size(min = 1, max = 40) String key, @NonNull @Size(min = 0L,max = 100L) String value) {
-        this.assertBases(key);
-        this.assertParameters(key);
-
-        m_parameters.put(key, value);
+        m_parameters.put(_key, _value);
 
         return this;
     }
 
     @Override
-    public MengineAnalyticsEventBuilderInterface addParameterException(@NonNull @Size(min = 1, max = 40) String key, @Nullable Exception e) {
-        String message = e != null ? e.getMessage() : null;
+    public MengineAnalyticsEventBuilderInterface addParameterString(@NonNull @Size(min = 1, max = 40) String _key, @NonNull @Size(min = 0L,max = 100L) String _value) {
+        this.assertBases(_key);
+        this.assertParameters(_key);
 
-        this.addParameterString(key, message != null ? message : "null");
-
-        return this;
-    }
-
-    @Override
-    public MengineAnalyticsEventBuilderInterface addParameterThrowable(@NonNull @Size(min = 1, max = 40) String key, @NonNull Throwable e) {
-        String message = e.getMessage();
-
-        this.addParameterString(key, message != null ? message : "null");
+        m_parameters.put(_key, _value);
 
         return this;
     }
 
     @Override
-    public MengineAnalyticsEventBuilderInterface addParameterJSON(@NonNull @Size(min = 1, max = 40) String key, @NonNull @Size(min = 0L,max = 100L) String value) {
-        this.assertJSON(key, value);
+    public MengineAnalyticsEventBuilderInterface addParameterException(@NonNull @Size(min = 1, max = 40) String _key, @Nullable Exception _e) {
+        String message = _e != null ? _e.getMessage() : null;
 
-        this.addParameterString(key, value);
-
-        return this;
-    }
-
-    @Override
-    public MengineAnalyticsEventBuilderInterface addParameterLong(@NonNull @Size(min = 1, max = 40) String key, long value) {
-        this.assertBases(key);
-        this.assertParameters(key);
-
-        m_parameters.put(key, value);
+        this.addParameterString(_key, message != null ? message : "null");
 
         return this;
     }
 
     @Override
-    public MengineAnalyticsEventBuilderInterface addParameterDouble(@NonNull @Size(min = 1, max = 40) String key, double value) {
-        this.assertBases(key);
-        this.assertParameters(key);
+    public MengineAnalyticsEventBuilderInterface addParameterThrowable(@NonNull @Size(min = 1, max = 40) String _key, @NonNull Throwable _e) {
+        String message = _e.getMessage();
 
-        m_parameters.put(key, value);
+        this.addParameterString(_key, message != null ? message : "null");
+
+        return this;
+    }
+
+    @Override
+    public MengineAnalyticsEventBuilderInterface addParameterJSON(@NonNull @Size(min = 1, max = 40) String _key, @NonNull @Size(min = 0L,max = 100L) String _value) {
+        this.assertJSON(_key, _value);
+
+        this.addParameterString(_key, _value);
+
+        return this;
+    }
+
+    @Override
+    public MengineAnalyticsEventBuilderInterface addParameterLong(@NonNull @Size(min = 1, max = 40) String _key, long _value) {
+        this.assertBases(_key);
+        this.assertParameters(_key);
+
+        m_parameters.put(_key, _value);
+
+        return this;
+    }
+
+    @Override
+    public MengineAnalyticsEventBuilderInterface addParameterDouble(@NonNull @Size(min = 1, max = 40) String _key, double _value) {
+        this.assertBases(_key);
+        this.assertParameters(_key);
+
+        m_parameters.put(_key, _value);
 
         return this;
     }

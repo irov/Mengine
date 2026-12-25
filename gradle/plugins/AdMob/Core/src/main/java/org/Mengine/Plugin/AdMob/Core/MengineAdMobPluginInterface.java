@@ -14,7 +14,7 @@ public interface MengineAdMobPluginInterface extends MengineServiceInterface {
     @Nullable
     MengineAdMobRewardedAdInterface getRewardedAd();
 
-    boolean showInterstitial(String placement);
-    boolean showRewarded(String placement);
+    boolean showInterstitial(String _placement);
+    boolean showRewarded(String _placement);
 }
 

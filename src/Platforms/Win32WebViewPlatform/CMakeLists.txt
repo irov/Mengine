@@ -29,4 +29,4 @@ ELSE()
 ENDIF()
 TARGET_LINK_LIBRARIES(${PROJECT_NAME} Kernel WindowsEnvironment WebViewBridgeService
     ${menginewebview2sdk_SOURCE_DIR}/build/native/${WebView2Architecture}/WebView2LoaderStatic.lib
-    ole32 oleaut32 shlwapi version wininet)
+    ole32 oleaut32 shlwapi urlmon version wininet)

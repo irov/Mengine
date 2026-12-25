@@ -218,16 +218,15 @@
     }];
 }
 
-+ (void) transparencyConsent:(iOSTransparencyConsentParam *)consent {
-    [AppleDetail addMainQueueOperation:^{
-        NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
-
-        [delegate eventTransparencyConsent:consent];
-    }];
-}
-
 + (void) log:(AppleLogRecordParam *)record {
     [AppleLog withRecord:record];
+
+    if (record.LOG_LEVEL == Mengine::LM_FATAL && [NSThread isMainThread] == YES) {
+        NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
+        [delegate eventLog:record];
+
+        return;
+    }
 
     [AppleDetail addMainQueueOperation:^{
         NSObject<iOSUIMainApplicationDelegateInterface> *delegate = [iOSDetail getUIMainApplicationDelegate];
@@ -323,6 +322,56 @@
 
         [iOSToastView showInView:view message:message];
     }];
+}
+
++ (void)showFatalAlertWithMessage:(NSString *)_message {
+    NSSet<UIScene *> * connectedScenes = UIApplication.sharedApplication.connectedScenes;
+
+    for (UIScene * scene in connectedScenes) {
+        if ([iOSDetail showFatalAlertInScene:scene message:_message] == YES) {
+            return;
+        }
+    }
+
+    // The application can fail to launch before the system connects its scene.
+    __block id observer = nil;
+    observer = [NSNotificationCenter.defaultCenter addObserverForName:UISceneWillConnectNotification object:nil queue:nil usingBlock:^(NSNotification * notification) {
+        UIScene * scene = notification.object;
+
+        if ([iOSDetail showFatalAlertInScene:scene message:_message] == NO) {
+            return;
+        }
+
+        [NSNotificationCenter.defaultCenter removeObserver:observer];
+        observer = nil;
+    }];
+}
+
++ (BOOL)showFatalAlertInScene:(UIScene *)_scene message:(NSString *)_message {
+    if ([_scene.session.role isEqualToString:UIWindowSceneSessionRoleApplication] == NO) {
+        return NO;
+    }
+
+    UIViewController * viewController = [[UIViewController alloc] init];
+
+    UIWindowScene * windowScene = (UIWindowScene *)_scene;
+    UIWindow * window = [[UIWindow alloc] initWithWindowScene:windowScene];
+    window.windowLevel = UIWindowLevelAlert;
+    window.rootViewController = viewController;
+    [window makeKeyAndVisible];
+
+    [iOSDetail showOkAlertWithViewController:viewController
+                                       title:@"Mengine fatal error"
+                                     message:_message
+                                          ok:^{
+        window.hidden = YES;
+
+        [AppleDetail cancelAllQueueOperations];
+
+        ::exit( EXIT_FAILURE );
+    }];
+
+    return YES;
 }
 
 + (void) showOkAlertWithTitle:(NSString *)title message:(NSString *)message ok:(void (^)(void) _Nonnull)ok {

@@ -21,6 +21,7 @@ namespace Mengine
         : m_window( nullptr )
         , m_socket( INVALID_SOCKET )
         , m_outputOffset( 0 )
+        , m_winsockStarted( false )
         , m_connecting( false )
         , m_stopping( false )
         , m_logSequence( 0 )
@@ -74,6 +75,15 @@ namespace Mengine
         {
             return false;
         }
+
+        WORD winsockVersion = MAKEWORD( 2, 2 );
+        WSADATA winsockData;
+        if( ::WSAStartup( winsockVersion, &winsockData ) != 0 )
+        {
+            return false;
+        }
+
+        m_winsockStarted = true;
 
         if( this->connect_( host, port ) == false )
         {
@@ -155,6 +165,12 @@ namespace Mengine
         {
             ::closesocket( m_socket );
             m_socket = INVALID_SOCKET;
+        }
+
+        if( m_winsockStarted == true )
+        {
+            ::WSACleanup();
+            m_winsockStarted = false;
         }
 
         m_output.clear();
@@ -470,7 +486,7 @@ namespace Mengine
                 }
                 else
                 {
-                    platform->retryBrowser();
+                    platform->recreateBrowser();
                 }
 
                 jpp::object result = jpp::make_true();

@@ -1,9 +1,9 @@
 #import "AppleLog.h"
 
-#include "Kernel/LoggerMessage.h"
+#import "Environment/Apple/AppleString.h"
+
 #include "Kernel/LoggerHelper.h"
 
-#include "Config/StdString.h"
 #include "Config/StdArg.h"
 
 #define MENGINE_APPLE_LOG_MAX_MESSAGE 1024
@@ -102,6 +102,25 @@
     } else {
         NSLog(@"%@", [buffer substringFromIndex:buffer_packages * MENGINE_APPLE_LOG_MAX_MESSAGE]);
     }
+}
+
++ (AppleLogRecordParam *)getRecordFromMessage:(const Mengine::LoggerMessage &)_message {
+    AppleLogRecordParam * record = [[AppleLogRecordParam alloc] init];
+
+    record.LOG_TIMESTAMP = _message.timestamp;
+    record.LOG_CATEGORY = [NSString stringWithUTF8String:_message.category];
+    record.LOG_THREAD = [AppleString NSStringFromConstString:_message.thread];
+    record.LOG_LEVEL = _message.level;
+    record.LOG_FLAG = _message.flag;
+    record.LOG_FILTER = _message.filter;
+    record.LOG_COLOR = _message.color;
+    record.LOG_FILE = (_message.file != nullptr) ? [NSString stringWithUTF8String:_message.file] : nil;
+    record.LOG_LINE = _message.line;
+    record.LOG_FUNCTION = (_message.function != nullptr) ? [NSString stringWithUTF8String:_message.function] : nil;
+    // The logger can cut a long message in the middle of a UTF-8 character.
+    record.LOG_DATA = [AppleString NSStringFromString:_message.data withSize:_message.size] ?: @"[invalid UTF-8 message]";
+
+    return record;
 }
 
 @end

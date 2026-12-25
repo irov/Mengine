@@ -166,13 +166,7 @@ public class MengineActivity extends AppCompatActivity {
     }
 
     protected void finishWithAlertDialog(String format, Object ... args) {
-        if (BuildConfig.DEBUG == true) {
-            MengineUI.finishActivityWithAlertDialog(this, "MengineActivity", format, args);
-        } else {
-            MengineUtils.performOnMainThreadDelayed(()-> {
-                this.finishAndRemoveTask();
-            }, 0L);
-        }
+        m_activityContent.finishWithAlertDialog(format, args);
     }
 
     public void checkPermission(String permission) {
@@ -1030,6 +1024,8 @@ public class MengineActivity extends AppCompatActivity {
         if (m_engineActivityInitialized == false) {
             super.onDestroy();
 
+            m_activityContent.onActivityPostDestroy();
+
             return;
         }
 
@@ -1039,6 +1035,8 @@ public class MengineActivity extends AppCompatActivity {
             MengineLog.logMessage(TAG, "onDestroy: application invalid initialize");
 
             super.onDestroy();
+
+            m_activityContent.onActivityPostDestroy();
 
             return;
         }

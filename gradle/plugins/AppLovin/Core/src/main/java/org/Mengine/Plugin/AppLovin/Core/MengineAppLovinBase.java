@@ -52,7 +52,9 @@ public class MengineAppLovinBase implements MengineAppLovinAdInterface {
         m_adFormat = adFormat;
         m_adUnitId = adUnitId;
 
-        m_fullscreenAdShow = new MengineFullscreenAdShow(activity -> {
+        MengineAdResponseInterface response = adService.getAdResponse();
+        MengineAdFormat format = MengineAppLovinBase.getAdFormat(adFormat);
+        m_fullscreenAdShow = new MengineFullscreenAdShow(response, MengineAdMediation.ADMEDIATION_APPLOVINMAX, format, activity -> {
             MengineActivity currentActivity = m_plugin.getMengineActivity();
 
             if (MengineUtils.isCurrentActivity(activity, currentActivity) == false) {

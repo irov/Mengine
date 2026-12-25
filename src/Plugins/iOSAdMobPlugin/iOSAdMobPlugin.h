@@ -33,8 +33,6 @@
 @property (nonatomic, strong) iOSAdMobRewardedDelegate * m_rewardedAd;
 @property (nonatomic, strong) iOSAdMobRewardedInterstitialDelegate * m_rewardedInterstitialAd;
 @property (nonatomic, assign) BOOL m_initializationAttempted;
-@property (nonatomic, assign) BOOL m_consentCompleted;
-@property (nonatomic, assign) BOOL m_canRequestAds;
 @property (nonatomic, assign) BOOL m_appTrackingCompleted;
 
 @end

@@ -14,6 +14,7 @@ import org.Mengine.Base.MengineFatalErrorException;
 import org.Mengine.Base.MengineLog;
 import org.Mengine.Base.MengineParamLoggerException;
 import org.Mengine.Base.MengineParamLoggerMessage;
+import org.Mengine.Base.MengineParamTransparencyConsent;
 import org.Mengine.Base.MengineNative;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineListenerActivity;
@@ -21,6 +22,7 @@ import org.Mengine.Base.MengineListenerApplication;
 import org.Mengine.Base.MengineListenerEngine;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineListenerLogger;
+import org.Mengine.Base.MengineListenerTransparencyConsent;
 import org.Mengine.Base.MengineListenerUser;
 import org.Mengine.Base.MengineUI;
 import org.Mengine.Base.MengineUtils;
@@ -29,11 +31,12 @@ import org.json.JSONArray;
 import java.util.List;
 import java.util.Map;
 
-public class MengineFirebaseCrashlyticsPlugin extends MengineService implements MengineListenerLogger, MengineListenerApplication, MengineListenerActivity, MengineListenerEngine, MengineListenerUser {
+public class MengineFirebaseCrashlyticsPlugin extends MengineService implements MengineListenerLogger, MengineListenerApplication, MengineListenerActivity, MengineListenerEngine, MengineListenerUser, MengineListenerTransparencyConsent {
     public static final String SERVICE_NAME = "FBCrashlytics";
     public static final boolean SERVICE_EMBEDDING = true;
 
     private boolean m_previousExecutionExpectedExit;
+    private volatile boolean m_playerIdentificationAllowed = false;
 
     @Override
     public void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
@@ -54,6 +57,44 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
 
     @Override
     public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+        this.onMengineTransparencyConsent(application, tcParam);
+
+        long installTimestamp = application.getInstallTimestamp();
+        String installVersion = application.getInstallVersion();
+        long sessionIndex = application.getSessionIndex();
+        long sessionTimestamp = application.getSessionTimestamp();
+        long sessionRND = application.getSessionRND();
+
+        FirebaseCrashlytics.getInstance().setCustomKey("install_timestamp", installTimestamp);
+        FirebaseCrashlytics.getInstance().setCustomKey("install_version", installVersion);
+        FirebaseCrashlytics.getInstance().setCustomKey("session_index", sessionIndex);
+        FirebaseCrashlytics.getInstance().setCustomKey("session_timestamp", sessionTimestamp);
+        FirebaseCrashlytics.getInstance().setCustomKey("session_rnd", sessionRND);
+    }
+
+    // Crashes are reported in any case, but whose they are only with the consent of the player.
+    @Override
+    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        boolean ANALYTICS_STORAGE = tcParam.getConsentAnalyticsWithTCF();
+
+        m_playerIdentificationAllowed = ANALYTICS_STORAGE;
+
+        boolean attributionAllowed = ANALYTICS_STORAGE && tcParam.getConsentAttribution();
+        String acquisitionNetwork = attributionAllowed ? application.getAcquisitionNetwork() : "";
+        String acquisitionCampaign = attributionAllowed ? application.getAcquisitionCampaign() : "";
+
+        FirebaseCrashlytics.getInstance().setCustomKey("acquisition_network", acquisitionNetwork);
+        FirebaseCrashlytics.getInstance().setCustomKey("acquisition_campaign", acquisitionCampaign);
+
+        if (ANALYTICS_STORAGE == false) {
+            FirebaseCrashlytics.getInstance().setUserId("");
+            FirebaseCrashlytics.getInstance().setCustomKey("install_id", "");
+            FirebaseCrashlytics.getInstance().setCustomKey("install_rnd", "");
+
+            return;
+        }
+
         String userId = application.getUserId();
 
         if (userId != null) {
@@ -61,26 +102,10 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
         }
 
         String installId = application.getInstallId();
-        long installTimestamp = application.getInstallTimestamp();
-        String installVersion = application.getInstallVersion();
         long installRND = application.getInstallRND();
-        long sessionIndex = application.getSessionIndex();
-        long sessionTimestamp = application.getSessionTimestamp();
-        long sessionRND = application.getSessionRND();
 
         FirebaseCrashlytics.getInstance().setCustomKey("install_id", installId);
-        FirebaseCrashlytics.getInstance().setCustomKey("install_timestamp", installTimestamp);
-        FirebaseCrashlytics.getInstance().setCustomKey("install_version", installVersion);
         FirebaseCrashlytics.getInstance().setCustomKey("install_rnd", installRND);
-        FirebaseCrashlytics.getInstance().setCustomKey("session_index", sessionIndex);
-        FirebaseCrashlytics.getInstance().setCustomKey("session_timestamp", sessionTimestamp);
-        FirebaseCrashlytics.getInstance().setCustomKey("session_rnd", sessionRND);
-
-        String acquisitionNetwork = application.getAcquisitionNetwork();
-        String acquisitionCampaign = application.getAcquisitionCampaign();
-
-        FirebaseCrashlytics.getInstance().setCustomKey("acquisition_network", acquisitionNetwork);
-        FirebaseCrashlytics.getInstance().setCustomKey("acquisition_campaign", acquisitionCampaign);
     }
 
     @Override
@@ -142,6 +167,10 @@ public class MengineFirebaseCrashlyticsPlugin extends MengineService implements 
 
     @Override
     public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+        if (m_playerIdentificationAllowed == false) {
+            return;
+        }
+
         FirebaseCrashlytics.getInstance().setUserId(newUserId);
     }
 

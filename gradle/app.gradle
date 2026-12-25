@@ -44,10 +44,8 @@ final Boolean MENGINE_APP_PLUGIN_FIREBASE_ANALYTICS = Utils.existAppPlugin("MENG
 final Boolean MENGINE_APP_PLUGIN_FIREBASE_MESSAGING = Utils.existAppPlugin("MENGINE_APP_PLUGIN_FIREBASE_MESSAGING", ["MENGINE_APP_PLUGIN_FIREBASE"])
 final Boolean MENGINE_APP_PLUGIN_FIREBASE_REMOTECONFIG = Utils.existAppPlugin("MENGINE_APP_PLUGIN_FIREBASE_REMOTECONFIG", ["MENGINE_APP_PLUGIN_FIREBASE"])
 final Boolean MENGINE_APP_PLUGIN_FIREBASE_PERFORMANCEMONITORING = Utils.existAppPlugin("MENGINE_APP_PLUGIN_FIREBASE_PERFORMANCEMONITORING", ["MENGINE_APP_PLUGIN_FIREBASE"])
-final Boolean MENGINE_APP_PLUGIN_FLURRY = Utils.existAppPlugin("MENGINE_APP_PLUGIN_FLURRY")
 final Boolean MENGINE_APP_PLUGIN_APPMETRICA = Utils.existAppPlugin("MENGINE_APP_PLUGIN_APPMETRICA")
 final Boolean MENGINE_APP_PLUGIN_APPSFLYER = Utils.existAppPlugin("MENGINE_APP_PLUGIN_APPSFLYER")
-final Boolean MENGINE_APP_PLUGIN_DEVTODEV = Utils.existAppPlugin("MENGINE_APP_PLUGIN_DEVTODEV")
 final Boolean MENGINE_APP_PLUGIN_FACEBOOK = Utils.existAppPlugin("MENGINE_APP_PLUGIN_FACEBOOK")
 final Boolean MENGINE_APP_PLUGIN_SENTRY = Utils.existAppPlugin("MENGINE_APP_PLUGIN_SENTRY")
 final Boolean MENGINE_APP_PLUGIN_MAR = Utils.existAppPlugin("MENGINE_APP_PLUGIN_MAR")
@@ -336,6 +334,14 @@ android {
 }
 
 androidComponents {
+    if (MENGINE_APP_PLUGIN_APPSFLYER == true) {
+        final String backupManifest = rootProject.file('plugins/AppsFlyer/backup.xml').absolutePath
+
+        onVariants(selector().all()) { final variant ->
+            variant.sources.manifests.addStaticManifestFile(backupManifest)
+        }
+    }
+
     if (MENGINE_APP_PLUGIN_FIREBASE_CRASHLYTICS == true) {
         finalizeDsl { final androidDsl ->
             final def release = androidDsl.buildTypes.release
@@ -545,16 +551,6 @@ if (MENGINE_APP_PLUGIN_FIREBASE_PERFORMANCEMONITORING == true) {
     }
 }
 
-Utils.logAvailable("MENGINE_APP_PLUGIN_FLURRY", MENGINE_APP_PLUGIN_FLURRY)
-
-if (MENGINE_APP_PLUGIN_FLURRY == true) {
-    android.ext.plugins += 'org.Mengine.Plugin.Flurry.MengineFlurryPlugin'
-
-    dependencies {
-        implementation project(':plugins:Flurry')
-    }
-}
-
 Utils.logAvailable("MENGINE_APP_PLUGIN_APPMETRICA", MENGINE_APP_PLUGIN_APPMETRICA)
 
 if (MENGINE_APP_PLUGIN_APPMETRICA == true) {
@@ -572,16 +568,6 @@ if (MENGINE_APP_PLUGIN_APPSFLYER == true) {
 
     dependencies {
         implementation project(':plugins:AppsFlyer')
-    }
-}
-
-Utils.logAvailable("MENGINE_APP_PLUGIN_DEVTODEV", MENGINE_APP_PLUGIN_DEVTODEV)
-
-if (MENGINE_APP_PLUGIN_DEVTODEV == true) {
-    android.ext.plugins += 'org.Mengine.Plugin.DevToDev.MengineDevToDevPlugin'
-
-    dependencies {
-        implementation project(':plugins:DevToDev')
     }
 }
 

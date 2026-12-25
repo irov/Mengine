@@ -64,8 +64,11 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     private CallbackManager m_facebookCallbackManager;
     private AccessTokenTracker m_accessTokenTracker;
     private ProfileTracker m_profileTracker;
-    private AppEventsLogger m_logger;
+    private volatile AppEventsLogger m_logger;
     private boolean m_appEventsActivated = false;
+    private String m_pushToken;
+
+    private volatile boolean m_attributionAllowed;
 
     private void activateAppEvents(@NonNull MengineApplication application) {
         if (m_appEventsActivated == true) {
@@ -80,15 +83,11 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         }
     }
 
-    @Override
-    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        this.logInfo("Facebook SDK version: %s", FacebookSdk.getSdkVersion());
+    private void updateTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        boolean attributionAllowed = tcParam.getConsentAttribution();
 
-        MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
-        boolean AD_STORAGE = tcParam.getConsentAdStorage();
-
-        FacebookSdk.setAdvertiserIDCollectionEnabled(AD_STORAGE);
-        FacebookSdk.setAutoLogAppEventsEnabled(AD_STORAGE);
+        FacebookSdk.setAdvertiserIDCollectionEnabled(attributionAllowed);
+        FacebookSdk.setAutoLogAppEventsEnabled(attributionAllowed);
 
         boolean CCPADoNotSell = tcParam.isCCPADoNotSell();
 
@@ -98,20 +97,50 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
             FacebookSdk.setDataProcessingOptions(new String[] {});
         }
 
-        if (AD_STORAGE == true) {
-            this.activateAppEvents(application);
+        if (attributionAllowed == false) {
+            m_attributionAllowed = false;
+            AppEventsLogger.clearUserID();
+
+            return;
         }
+
+        String userId = application.getUserId();
+        if (userId != null) {
+            AppEventsLogger.setUserID(userId);
+        }
+
+        this.activateAppEvents(application);
+
+        if (m_pushToken != null) {
+            AppEventsLogger.setPushNotificationsRegistrationId(m_pushToken);
+        }
+
+        m_attributionAllowed = true;
+    }
+
+    private void updatePushToken(String token) {
+        m_pushToken = token;
+
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
+        AppEventsLogger.setPushNotificationsRegistrationId(token);
+    }
+
+    @Override
+    public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+        this.logInfo("Facebook SDK version: %s", FacebookSdk.getSdkVersion());
+
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+
+        this.updateTransparencyConsent(application, tcParam);
 
         if (BuildConfig.DEBUG == true) {
             FacebookSdk.setIsDebugEnabled(true);
 
             //FacebookSdk.addLoggingBehavior(LoggingBehavior.APP_EVENTS);
             FacebookSdk.addLoggingBehavior(LoggingBehavior.DEVELOPER_ERRORS);
-        }
-
-        String userId = application.getUserId();
-        if (userId != null) {
-            AppEventsLogger.setUserID(userId);
         }
 
         AppEventsLogger logger = AppEventsLogger.newLogger(application);
@@ -121,10 +150,14 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
     @Override
     public void onAppTerminate(@NonNull MengineApplication application) {
         if (m_logger != null) {
-            m_logger.flush();
+            if (m_attributionAllowed == true) {
+                m_logger.flush();
+            }
+
             m_logger = null;
         }
 
+        m_attributionAllowed = false;
         m_appEventsActivated = false;
     }
 
@@ -249,6 +282,10 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
     @Override
     public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
         AppEventsLogger.setUserID(newUserId);
     }
 
@@ -266,7 +303,7 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
     @Override
     public void onMengineChangePushToken(@NonNull MengineApplication application, String token) {
-        AppEventsLogger.setPushNotificationsRegistrationId(token);
+        this.updatePushToken(token);
     }
 
     private void updateBundle(@NonNull Bundle bundle, @NonNull Map<String, Object> parameters) {
@@ -301,7 +338,13 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
     @Override
     public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
-        if (m_logger == null) {
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
+        AppEventsLogger logger = m_logger;
+
+        if (logger == null) {
             return;
         }
 
@@ -314,21 +357,27 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         this.updateBundle(bundle, param.ANALYTICS_BASES);
         this.updateBundle(bundle, param.ANALYTICS_PARAMETERS);
 
-        m_logger.logEvent(param.ANALYTICS_NAME, bundle);
+        logger.logEvent(param.ANALYTICS_NAME, bundle);
     }
 
     @Override
     public void onMengineAnalyticsFlush(@NonNull MengineApplication application) {
-        if (m_logger == null) {
+        if (m_attributionAllowed == false) {
             return;
         }
 
-        m_logger.flush();
+        AppEventsLogger logger = m_logger;
+
+        if (logger == null) {
+            return;
+        }
+
+        logger.flush();
     }
 
     @Override
     public void onMengineRemoteMessageNewToken(@NonNull MengineApplication application, String token) {
-        AppEventsLogger.setPushNotificationsRegistrationId(token);
+        this.updatePushToken(token);
     }
 
     public boolean isLoggedIn() {
@@ -711,27 +760,18 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
 
     @Override
     public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean AD_STORAGE = tcParam.getConsentAdStorage();
-
-        FacebookSdk.setAdvertiserIDCollectionEnabled(AD_STORAGE);
-        FacebookSdk.setAutoLogAppEventsEnabled(AD_STORAGE);
-
-        if (AD_STORAGE == true) {
-            this.activateAppEvents(application);
-        }
-
-        boolean CCPADoNotSell = tcParam.isCCPADoNotSell();
-
-        if (CCPADoNotSell == true) {
-            FacebookSdk.setDataProcessingOptions(new String[] { "LDU" }, 0, 0);
-        } else {
-            FacebookSdk.setDataProcessingOptions(new String[] {});
-        }
+        this.updateTransparencyConsent(application, tcParam);
     }
 
     @Override
     public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
-        if (m_logger == null) {
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
+        AppEventsLogger logger = m_logger;
+
+        if (logger == null) {
             return;
         }
 
@@ -739,6 +779,6 @@ public class MengineFacebookPlugin extends MengineService implements MengineList
         params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, revenue.ADREVENUE_REVENUE_CURRENCY);
         params.putString(AppEventsConstants.EVENT_PARAM_AD_TYPE, revenue.ADREVENUE_FORMAT.getName());
 
-        m_logger.logEvent(AppEventsConstants.EVENT_NAME_AD_IMPRESSION, revenue.ADREVENUE_REVENUE_VALUE, params);
+        logger.logEvent(AppEventsConstants.EVENT_NAME_AD_IMPRESSION, revenue.ADREVENUE_REVENUE_VALUE, params);
     }
 }

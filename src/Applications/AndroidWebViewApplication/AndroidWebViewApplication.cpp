@@ -2,7 +2,6 @@
 
 #include "Interface/FileServiceInterface.h"
 #include "Interface/LifecycleServiceInterface.h"
-#include "Interface/ThreadSystemInterface.h"
 #include "Interface/LoggerServiceInterface.h"
 #include "Interface/WebViewBootstrapperInterface.h"
 #include "Interface/WebViewBridgeServiceInterface.h"
@@ -13,6 +12,7 @@
 #include "Environment/Android/AndroidHelper.h"
 #include "Environment/Android/AndroidJSONHelper.h"
 #include "Environment/Android/AndroidLogger.h"
+#include "Environment/Android/AndroidProxyLogger.h"
 #include "Environment/Android/AndroidWebViewPlatformServiceExtensionInterface.h"
 
 #include "Runtime/MengineRuntime.h"
@@ -43,10 +43,14 @@ namespace Mengine
 {
     //////////////////////////////////////////////////////////////////////////
     const uint32_t ANDROID_WEBVIEW_MAX_EVENTS_PER_TICK = 256;
+    const jlong ANDROID_WEBVIEW_EVENT_TIMEOUT = 100;
     //////////////////////////////////////////////////////////////////////////
     AndroidWebViewApplication::AndroidWebViewApplication()
+        : m_statusGeneration( 0 )
+        , m_statusDocumentReady( false )
+        , m_statusAppReady( false )
 #if defined(MENGINE_WEBVIEW_MCP)
-        : m_logSequence( 0 )
+        , m_logSequence( 0 )
 #endif
     {
     }
@@ -137,6 +141,17 @@ namespace Mengine
             return false;
         }
 
+        LoggerInterfacePtr proxyLogger = Helper::makeFactorableUnique<AndroidProxyLogger>( nullptr );
+        proxyLogger->setWriteHistory( true );
+
+        if( LOGGER_SERVICE()
+            ->registerLogger( proxyLogger ) == false )
+        {
+            return false;
+        }
+
+        m_proxyLogger = proxyLogger;
+
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
@@ -162,19 +177,6 @@ namespace Mengine
             return false;
         }
 
-        JNIEnv * env = Mengine_JNI_GetEnv();
-        jstring directory = (jstring)Helper::AndroidCallObjectPluginMethod( env, "AndroidWebViewPlugin", "getWebViewTemporaryDirectory", "()Ljava/lang/String;" );
-        const Char * path = env->GetStringUTFChars( directory, nullptr );
-        FilePath temporary = Helper::stringizeFilePath( path );
-        env->ReleaseStringUTFChars( directory, path );
-        env->DeleteLocalRef( directory );
-
-        if( FILE_SERVICE()
-            ->mountFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ), nullptr, nullptr, temporary, STRINGIZE_STRING_LOCAL( "global" ), nullptr, true, nullptr ) == false )
-        {
-            return false;
-        }
-
         if( FILE_SERVICE()
             ->mountFileGroup( STRINGIZE_STRING_LOCAL( "webview" ), nullptr, nullptr, STRINGIZE_FILEPATH_LOCAL( "WebView/" ), STRINGIZE_STRING_LOCAL( "dir" ), nullptr, false, nullptr ) == false )
         {
@@ -183,13 +185,19 @@ namespace Mengine
 
         if( API_MengineRun() == false )
         {
+            LOGGER_ERROR( "cannot run WebView runtime" );
+
             return false;
         }
 
         if( this->registerApplicationHandlers_() == false )
         {
+            LOGGER_ERROR( "cannot register WebView application handlers" );
+
             return false;
         }
+
+        JNIEnv * env = Mengine_JNI_GetEnv();
 
         Helper::AndroidCallVoidPluginMethod( env, "AndroidWebViewPlugin", "setWebViewAssetsEnabled", "(Z)V", JNI_TRUE );
 
@@ -217,7 +225,7 @@ namespace Mengine
 
         while( quit == false )
         {
-            bool changed = false;
+            jlong timeout = ANDROID_WEBVIEW_EVENT_TIMEOUT;
 
             for( uint32_t i = 0; i != ANDROID_WEBVIEW_MAX_EVENTS_PER_TICK; ++i )
             {
@@ -229,7 +237,7 @@ namespace Mengine
                     return false;
                 }
 
-                jobject javaEvent = Helper::AndroidCallObjectPluginMethod( _env, "AndroidWebViewPlugin", "pollWebViewEvent", "()Lorg/Mengine/Base/MengineWebViewEvent;" );
+                jobject javaEvent = Helper::AndroidCallObjectPluginMethod( _env, "AndroidWebViewPlugin", "waitWebViewEvent", "(J)Lorg/Mengine/Base/MengineWebViewEvent;", timeout );
 
                 if( javaEvent == nullptr )
                 {
@@ -257,7 +265,7 @@ namespace Mengine
                     return false;
                 }
 
-                changed = true;
+                timeout = 0;
             }
 
             if( quit == true )
@@ -271,13 +279,10 @@ namespace Mengine
             WEBVIEW_BOOTSTRAPPER_SERVICE()
                 ->tick( milliseconds );
 
-            if( changed == true )
+            if( this->updateStatus_() == true )
             {
                 this->publishStatus_();
             }
-
-            THREAD_SYSTEM()
-                ->sleep( 10 );
         }
 
         return true;
@@ -299,6 +304,8 @@ namespace Mengine
 
                 if( platform->openContent( content, STRINGIZE_FILEPATH_LOCAL( "index.html" ) ) == false )
                 {
+                    LOGGER_ERROR( "cannot open WebView content index.html" );
+
                     return false;
                 }
             }break;
@@ -494,19 +501,34 @@ namespace Mengine
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void AndroidWebViewApplication::publishStatus_()
+    bool AndroidWebViewApplication::updateStatus_()
     {
-        bool ready = WEBVIEW_BRIDGE_SERVICE()
+        uint64_t generation = WEBVIEW_BRIDGE_SERVICE()
+            ->getDocumentGeneration();
+        bool documentReady = WEBVIEW_BRIDGE_SERVICE()
             ->isDocumentReady();
         bool appReady = WEBVIEW_BRIDGE_SERVICE()
             ->isAppReady();
-        uint64_t generation = WEBVIEW_BRIDGE_SERVICE()
-            ->getDocumentGeneration();
+
+        if( m_statusGeneration == generation && m_statusDocumentReady == documentReady && m_statusAppReady == appReady )
+        {
+            return false;
+        }
+
+        m_statusGeneration = generation;
+        m_statusDocumentReady = documentReady;
+        m_statusAppReady = appReady;
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AndroidWebViewApplication::publishStatus_()
+    {
         jpp::object status = jpp::make_object();
         status.set( "kind", "status" );
-        status.set( "documentReady", ready );
-        status.set( "appReady", appReady );
-        String generationString = Helper::stringUInt64( generation );
+        status.set( "documentReady", m_statusDocumentReady );
+        status.set( "appReady", m_statusAppReady );
+        String generationString = Helper::stringUInt64( m_statusGeneration );
         status.set( "generation", generationString );
         status.set( "runtimeTimer", true );
         AndroidWebViewPlatformServiceExtensionInterface * platform = WEBVIEW_PLATFORM_SERVICE()
@@ -544,19 +566,20 @@ namespace Mengine
                 FILE_SERVICE()
                     ->unmountFileGroup( STRINGIZE_STRING_LOCAL( "webview" ) );
             }
-
-            if( FILE_SERVICE()
-                ->hasFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ), nullptr ) == true )
-            {
-                FILE_SERVICE()
-                    ->unmountFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ) );
-            }
         }
 
         SERVICE_FINALIZE( EnvironmentService );
         SERVICE_DESTROY( EnvironmentService );
         SERVICE_FINALIZE( AndroidAssetService );
         SERVICE_DESTROY( AndroidAssetService );
+
+        if( m_proxyLogger != nullptr )
+        {
+            LOGGER_SERVICE()
+                ->unregisterLogger( m_proxyLogger );
+            m_proxyLogger = nullptr;
+        }
+
         SERVICE_FINALIZE( AndroidKernelService );
         SERVICE_DESTROY( AndroidKernelService );
 

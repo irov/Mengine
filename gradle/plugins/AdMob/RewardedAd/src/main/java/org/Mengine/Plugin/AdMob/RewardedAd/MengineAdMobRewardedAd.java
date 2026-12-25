@@ -79,11 +79,11 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
             m_rewardedAd = null;
         }
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.cancelShow();
     }
 
     @Override
-    public void loadAd() {
+    protected void requestAd() {
         if (m_plugin.hasOption("admob.rewarded.disable") == true || m_plugin.hasOption("admob.ad.disable") == true) {
             return;
         }
@@ -121,8 +121,6 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
     }
 
     private void handleAdLoaded(@NonNull RewardedAd rewardedAd) {
-        MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
         this.destroyRewardedAd();
 
         m_rewardedAd = rewardedAd;
@@ -146,9 +144,7 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
                     MengineAdMobRewardedAd.this.setRewardedState("dismissed");
 
-                    String placement = m_fullscreenAdShow.finishShow();
-
-                    adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement);
+                    m_fullscreenAdShow.finishShow(null);
 
                     MengineAdMobRewardedAd.this.loadAd();
                 });
@@ -176,9 +172,7 @@ public class MengineAdMobRewardedAd extends MengineAdMobBase implements MengineA
 
                     MengineAdMobRewardedAd.this.setRewardedState("show_failed." + errorCode);
 
-                    String placement = m_fullscreenAdShow.finishShow();
-
-                    adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED, placement, errorCode);
+                    m_fullscreenAdShow.finishShow(errorCode);
 
                     MengineAdMobRewardedAd.this.loadAd();
                 });

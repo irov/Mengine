@@ -11,6 +11,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import java.util.Map;
 import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
@@ -186,7 +187,9 @@ public class MengineWebViewService extends MengineService implements MengineList
 
             if (content == null) {
                 MengineApplication application = this.getMengineApplication();
-                application.quit();
+                if (application.quit() == false) {
+                    application.terminateProcess();
+                }
 
                 return;
             }
@@ -213,7 +216,7 @@ public class MengineWebViewService extends MengineService implements MengineList
     }
 
     @Nullable
-    public MengineWebViewEvent pollWebViewEvent() {
+    public MengineWebViewEvent waitWebViewEvent(long _timeout) {
         boolean quitRequested = this.isWebViewQuitRequested();
 
         if (quitRequested == false) {
@@ -227,7 +230,14 @@ public class MengineWebViewService extends MengineService implements MengineList
             return event;
         }
 
-        MengineWebViewEvent event = m_events.poll();
+        MengineWebViewEvent event;
+        try {
+            event = m_events.poll(_timeout, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+
+            event = new MengineWebViewEvent(MengineWebViewEvent.QUIT, null);
+        }
 
         return event;
     }
@@ -308,20 +318,16 @@ public class MengineWebViewService extends MengineService implements MengineList
                 MengineServiceInvalidInitializeException error = new MengineServiceInvalidInitializeException("WebView runtime initialization failed");
                 Map<String, Object> properties = Map.of();
                 application.invalidInitialize(error, properties);
-                application.quit();
 
                 return;
             }
 
+            MengineTag tag = this.getServiceTag();
+            MengineLog.logErrorException(tag, "Cannot initialize the WebView runtime");
+
             MengineActivity activity = content.getMengineActivity();
             activity.finishWithAlertDialog("Cannot initialize the WebView runtime");
         });
-    }
-
-    public String getWebViewTemporaryDirectory() {
-        String directory = this.getMengineApplication().getCacheDir().getAbsolutePath() + "/";
-
-        return directory;
     }
 
     protected MengineWebViewActivityContent getWebViewContent() {

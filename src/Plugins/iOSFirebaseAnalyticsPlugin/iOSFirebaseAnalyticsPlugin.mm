@@ -34,17 +34,7 @@
 #pragma mark - iOSPluginInterface
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
-    self.m_analyticsEnabled = NO;
-    [FIRAnalytics setAnalyticsCollectionEnabled:NO];
-
-    iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initFromUserDefaults];
-
-    if ([consent isPending] == YES) {
-        IOS_LOGGER_MESSAGE( @"[FirebaseAnalytics] collection disabled: transparency consent pending" );
-
-        return YES;
-    }
-
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
     [self onTransparencyConsent:consent];
 
     return YES;
@@ -53,6 +43,10 @@
 #pragma mark - iOSPluginAttributionDelegateInterface
 
 - (void)onAttribution:(NSString *)name value:(id)value {
+    if (self.m_analyticsEnabled == NO) {
+        return;
+    }
+
     NSString * propertyName = [@"p_" stringByAppendingString:name];
     NSString * string = nil;
     if (value != nil && value != NSNull.null) {
@@ -127,33 +121,58 @@
 #pragma mark iOSPluginTransparencyConsentDelegateInterface
 
 - (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    BOOL AD_STORAGE = [consent getConsentAdStorage];
-    BOOL ANALYTICS_STORAGE = [consent getConsentAnalyticsStorage];
-    BOOL AD_PERSONALIZATION = [consent getConsentAdPersonalization];
-    BOOL AD_USER_DATA = [consent getConsentAdUserData];
+    @synchronized (self) {
+        [self applyConsent:consent];
+    }
+}
 
-    [FIRAnalytics setConsent:@{
-        FIRConsentTypeAdStorage : AD_STORAGE ? FIRConsentStatusGranted : FIRConsentStatusDenied,
-        FIRConsentTypeAnalyticsStorage : ANALYTICS_STORAGE ? FIRConsentStatusGranted : FIRConsentStatusDenied,
-        FIRConsentTypeAdPersonalization : AD_PERSONALIZATION ? FIRConsentStatusGranted : FIRConsentStatusDenied,
-        FIRConsentTypeAdUserData : AD_USER_DATA ? FIRConsentStatusGranted : FIRConsentStatusDenied,
-    }];
+- (FIRConsentStatus _Nullable)consentStatus:(iOSConsentDecision)decision {
+    if (decision == iOSConsentDecisionGranted) {
+        return FIRConsentStatusGranted;
+    }
 
-    self.m_analyticsEnabled = ANALYTICS_STORAGE;
-    [FIRAnalytics setAnalyticsCollectionEnabled:ANALYTICS_STORAGE];
+    if (decision == iOSConsentDecisionDenied) {
+        return FIRConsentStatusDenied;
+    }
 
-    IOS_LOGGER_MESSAGE( @"[FirebaseAnalytics] collection %@ [ad_storage: %@ ad_personalization: %@ ad_user_data: %@]"
-        , ANALYTICS_STORAGE == YES ? @"enabled" : @"disabled"
-        , AD_STORAGE == YES ? @"granted" : @"denied"
-        , AD_PERSONALIZATION == YES ? @"granted" : @"denied"
-        , AD_USER_DATA == YES ? @"granted" : @"denied"
+    return nil;
+}
+
+- (void)applyConsent:(iOSTransparencyConsentParam *)consent {
+    self.m_analyticsEnabled = NO;
+
+    iOSConsentDecision analyticsStorage = [consent getConsentDecision:iOSConsentPurposeAnalyticsStorage];
+
+    if (analyticsStorage != iOSConsentDecisionGranted) {
+        [FIRAnalytics setAnalyticsCollectionEnabled:NO];
+    }
+
+    iOSConsentDecision adStorage = [consent getConsentDecision:iOSConsentPurposeAdStorage];
+    iOSConsentDecision adUserData = [consent getConsentDecision:iOSConsentPurposeAdUserData];
+    iOSConsentDecision adPersonalization = [consent getConsentDecision:iOSConsentPurposeAdPersonalization];
+
+    // Firebase persists each supplied choice independently of the collection switch.
+    NSMutableDictionary<FIRConsentType, FIRConsentStatus> * values = [NSMutableDictionary dictionary];
+    values[FIRConsentTypeAnalyticsStorage] = [self consentStatus:analyticsStorage];
+    values[FIRConsentTypeAdStorage] = [self consentStatus:adStorage];
+    values[FIRConsentTypeAdUserData] = [self consentStatus:adUserData];
+    values[FIRConsentTypeAdPersonalization] = [self consentStatus:adPersonalization];
+
+    if (values.count != 0) {
+        [FIRAnalytics setConsent:values];
+    }
+
+    IOS_LOGGER_MESSAGE( @"[FirebaseAnalytics] consent %@"
+        , values
     );
 
-    if (ANALYTICS_STORAGE == NO) {
+    if (analyticsStorage != iOSConsentDecisionGranted) {
         return;
     }
 
+    [FIRAnalytics setAnalyticsCollectionEnabled:YES];
     [self setupUserProperties];
+    self.m_analyticsEnabled = YES;
 }
 
 #pragma mark - iOSPluginAnalyticDelegateInterface

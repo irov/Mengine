@@ -38,23 +38,19 @@
 }
 
 - (DDTrackingConsent *)getTrackingConsent:(iOSTransparencyConsentParam *)consent {
-    if ([iOSTransparencyConsentParam getConsentFlowUserGeography] == iOSConsentFlowUserGeographyOther) {
-        return [DDTrackingConsent granted];
-    }
+    DDTrackingConsent * trackingConsent;
 
     if (consent == nil) {
-        return [DDTrackingConsent granted];
+        trackingConsent = [DDTrackingConsent pending];
+    } else if ([consent isPending] == YES) {
+        trackingConsent = [DDTrackingConsent pending];
+    } else if ([consent getConsentDiagnostics] == YES) {
+        trackingConsent = [DDTrackingConsent granted];
+    } else {
+        trackingConsent = [DDTrackingConsent notGranted];
     }
 
-    if ([consent isPending] == YES) {
-        return [DDTrackingConsent pending];
-    }
-
-    if ([consent getConsentAdStorage] == YES) {
-        return [DDTrackingConsent granted];
-    }
-
-    return [DDTrackingConsent notGranted];
+    return trackingConsent;
 }
 
 #pragma mark - iOSPluginInterface
@@ -96,17 +92,15 @@
         return NO;
     }
 
-    iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initFromUserDefaults];
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
 
     DDTrackingConsent * trackingConsent = [self getTrackingConsent:consent];
 
     [DDDatadog initializeWithConfiguration:configuration
                            trackingConsent:trackingConsent];
 
-    NSString * userId = [[iOSApplication sharedInstance] getUserId];
-    NSString * installId = [[iOSApplication sharedInstance] getInstallId];
-
-    [DDDatadog setUserInfoWithUserId:userId name:nil email:nil extraInfo:@{@"install_id": installId}];
+    NSString * userId = [iOSApplication.sharedInstance getUserId];
+    [self updateUser:userId consent:consent];
 
     DDLogsConfiguration * logsConfiguration = [[DDLogsConfiguration alloc] initWithCustomEndpoint:nil];
 
@@ -128,7 +122,6 @@
         @"build.debug": MENGINE_DEBUG_VALUE(@(YES), @(NO)),
         @"version.code": [iOSDetail getBuildNumber],
         @"version.name": [iOSDetail getBuildVersion],
-        @"install.id": [[iOSApplication sharedInstance] getInstallId],
         @"install.timestamp": @([[iOSApplication sharedInstance] getInstallTimestamp]),
         @"install.version": [[iOSApplication sharedInstance] getInstallVersion],
         @"install.rnd": @([[iOSApplication sharedInstance] getInstallRND]),
@@ -148,9 +141,19 @@
 #pragma mark - iOSPluginUserIdDelegateInterface
 
 - (void)onUserId:(iOSUserParam *)user {
-    NSString * installId = [[iOSApplication sharedInstance] getInstallId];
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+    [self updateUser:user.USER_ID consent:consent];
+}
 
-    [DDDatadog setUserInfoWithUserId:user.USER_ID name:nil email:nil extraInfo:@{@"install_id": installId}];
+- (void)updateUser:(NSString *)userId consent:(iOSTransparencyConsentParam *)consent {
+    if ([consent getConsentDiagnostics] == NO || userId == nil) {
+        [DDDatadog setUserInfoWithUserId:@"" name:nil email:nil extraInfo:@{}];
+
+        return;
+    }
+
+    NSString * installId = [iOSApplication.sharedInstance getInstallId];
+    [DDDatadog setUserInfoWithUserId:userId name:nil email:nil extraInfo:@{@"install_id": installId}];
 }
 
 - (void)onRemoveUserData {
@@ -267,6 +270,9 @@
     DDTrackingConsent * trackingConsent = [self getTrackingConsent:consent];
 
     [DDDatadog setTrackingConsentWithConsent:trackingConsent];
+
+    NSString * userId = [iOSApplication.sharedInstance getUserId];
+    [self updateUser:userId consent:consent];
 }
 
 @end

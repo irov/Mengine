@@ -25,10 +25,10 @@
 #include "Environment/Android/AndroidFragmentHelper.h"
 #include "Environment/Android/AndroidSemaphoreListenerInterface.h"
 #include "Environment/Android/AndroidKernelServiceInterface.h"
+#include "Environment/Android/AndroidProxyLogger.h"
 
 #include "AndroidAnalyticsEventProvider.h"
 #include "AndroidAttributionProvider.h"
-#include "AndroidProxyLogger.h"
 #include "AndroidDynamicLibrary.h"
 
 #include "Kernel/FilePath.h"

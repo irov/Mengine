@@ -3,6 +3,8 @@
     const maxMessageBytes = 1024 * 1024;
     const maxPendingRequests = 128;
     const maxJSONDepth = 256;
+    const maxLogLength = 2048;
+    const maxLogMessages = 32;
     const encoder = new TextEncoder();
     const invalidJSONText = /[\u0000\uD800-\uDFFF]/u;
     const pending = new Map();
@@ -12,15 +14,158 @@
     let applicationReady = false;
 
     // The Apple user script also runs on external pages opened by the application.
-    const installGameInput = () => {
-        if (location.origin !== 'https://mengine.localhost') {
-            if (location.protocol !== 'mengine:') {
+    const isGamePage = () => {
+        if (location.origin === 'https://mengine.localhost') {
+            return true;
+        }
+
+        if (location.protocol !== 'mengine:') {
+            return false;
+        }
+
+        if (location.host !== 'localhost') {
+            return false;
+        }
+
+        return true;
+    };
+
+    const installGameLog = () => {
+        if (isGamePage() === false) {
+            return;
+        }
+
+        const queue = [];
+        // Frequent console messages must not displace exceptions.
+        const consoleLimit = {credit: maxLogMessages, time: performance.now()};
+        const exceptionLimit = {credit: maxLogMessages, time: performance.now()};
+        let skipped = 0;
+        let writing = false;
+
+        const describe = value => {
+            if (value instanceof Error) {
+                const title = String(value);
+
+                if (typeof value.stack !== 'string') {
+                    return title;
+                }
+
+                // Only V8 includes the title in the stack.
+                if (value.stack.startsWith(title) === true) {
+                    return value.stack;
+                }
+
+                return title + '\n' + value.stack;
+            }
+
+            if (value === null) {
+                return 'null';
+            }
+
+            if (typeof value !== 'object') {
+                return String(value);
+            }
+
+            try {
+                return JSON.stringify(value);
+            } catch {
+                return String(value);
+            }
+        };
+
+        const flush = () => {
+            if (connection.closed === true) {
                 return;
             }
 
-            if (location.host !== 'localhost') {
+            if (connection.generation === null) {
                 return;
             }
+
+            const records = queue.splice(0);
+
+            for (const record of records) {
+                const json = serialize({kind: 'log', generation: connection.generation, level: record.level, text: record.text});
+
+                try {
+                    post(json);
+                } catch {
+                    // A failed log must not prevent the bridge from becoming ready.
+                    ++skipped;
+                }
+            }
+        };
+
+        const write = (level, values) => {
+            // Describing a value can call the page code, which can write to the console again.
+            if (writing === true) {
+                return;
+            }
+
+            if (connection.closed === true) {
+                return;
+            }
+
+            const limit = level === 'exception' ? exceptionLimit : consoleLimit;
+
+            // The queue stays bounded because the credit is not renewed before the connection.
+            if (connection.generation !== null) {
+                const now = performance.now();
+                limit.credit = Math.min(maxLogMessages, limit.credit + (now - limit.time) / 1000);
+                limit.time = now;
+            }
+
+            if (limit.credit < 1) {
+                ++skipped;
+
+                return;
+            }
+
+            --limit.credit;
+            writing = true;
+
+            try {
+                const text = values.map(describe).join(' ').slice(0, maxLogLength).replace(/[\u0000\uD800-\uDFFF]/gu, '\uFFFD');
+
+                if (skipped !== 0) {
+                    queue.push({level: 'warning', text: `${skipped} messages skipped`});
+                    skipped = 0;
+                }
+
+                queue.push({level, text});
+            } catch {
+                ++skipped;
+            } finally {
+                writing = false;
+            }
+
+            flush();
+        };
+
+        for (const [method, level] of [['error', 'error'], ['warn', 'warning']]) {
+            const native = console[method].bind(console);
+
+            console[method] = (...values) => {
+                native(...values);
+                write(level, values);
+            };
+        }
+
+        window.addEventListener('error', event => {
+            const source = `${event.filename}:${event.lineno}:${event.colno}`;
+            write('exception', [event.error ?? event.message, source]);
+        });
+
+        window.addEventListener('unhandledrejection', event => {
+            write('exception', ['unhandled rejection:', event.reason]);
+        });
+
+        return flush;
+    };
+
+    const installGameInput = () => {
+        if (isGamePage() === false) {
+            return;
         }
 
         const applyStyles = () => {
@@ -395,6 +540,7 @@
             }
 
             state.generation = value;
+            flushGameLog?.();
             updateNativeInput?.();
             state.resolve();
 
@@ -567,6 +713,7 @@
     };
     const api = Object.freeze(bridge);
     Object.defineProperty(window, 'Mengine', {value: api});
+    const flushGameLog = installGameLog();
     const updateNativeInput = installGameInput();
     applySafeArea();
     document.addEventListener('DOMContentLoaded', applySafeArea, {once: true});

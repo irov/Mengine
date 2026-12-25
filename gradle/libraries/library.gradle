@@ -2,6 +2,7 @@ apply plugin: 'com.android.library'
 
 final String ANDROID_APP_MAIN_PROJECT = Utils.getStringProperty("ANDROID_APP_MAIN_PROJECT", "app")
 final String ANDROID_APP_GWP_ASAN_MODE = Utils.getStringProperty("ANDROID_APP_GWP_ASAN_MODE", "always")
+final Boolean MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED = project.MENGINE_RUNTIME == "NATIVE" && Utils.getBooleanProperty("MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED", true)
 
 if (["default", "always", "never"].contains(ANDROID_APP_GWP_ASAN_MODE) == false) {
     throw new GradleException("ANDROID_APP_GWP_ASAN_MODE must be default, always or never, but got '${ANDROID_APP_GWP_ASAN_MODE}'")
@@ -17,6 +18,8 @@ apply from: rootProject.projectDir.getAbsolutePath() + '/split.gradle'
 android {
     defaultConfig {
         manifestPlaceholders += [ANDROID_APP_GWP_ASAN_MODE: ANDROID_APP_GWP_ASAN_MODE]
+        buildConfigField "boolean", "MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED", "${MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED}"
+        externalNativeBuild.cmake.arguments "-DMENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED=" + (MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED ? "ON" : "OFF")
     }
 
     sourceSets {

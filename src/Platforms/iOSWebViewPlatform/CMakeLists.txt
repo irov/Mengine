@@ -7,4 +7,4 @@ src
 )
 
 ADD_MENGINE_LIBRARY(Platforms)
-TARGET_LINK_LIBRARIES(${PROJECT_NAME} Kernel WebViewBridgeService AppleWebViewPlatform "-framework UIKit" "-framework WebKit")
+TARGET_LINK_LIBRARIES(${PROJECT_NAME} Kernel AppleWebViewPlatform "-framework UIKit" "-framework WebKit")

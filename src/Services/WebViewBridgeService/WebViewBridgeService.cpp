@@ -1,6 +1,7 @@
 #include "WebViewBridgeService.h"
 
 #include "Kernel/AssertionMainThreadGuard.h"
+#include "Kernel/Logger.h"
 
 //////////////////////////////////////////////////////////////////////////
 SERVICE_FACTORY( WebViewBridgeService, Mengine::WebViewBridgeService );
@@ -10,6 +11,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     const size_t WEBVIEW_BRIDGE_MAX_PENDING_REQUESTS = 128;
     const size_t WEBVIEW_BRIDGE_MAX_IDENTIFIER_LENGTH = 128;
+    const size_t WEBVIEW_BRIDGE_MAX_LOG_LENGTH = 6144;
     //////////////////////////////////////////////////////////////////////////
     WebViewBridgeService::WebViewBridgeService()
         : m_generation( 0 )
@@ -157,6 +159,16 @@ namespace Mengine
             return true;
         }
 
+        if( kindValue == "log" )
+        {
+            if( this->receiveLog_( _message ) == false )
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         if( kindValue != "request" )
         {
             return false;
@@ -229,6 +241,10 @@ namespace Mengine
 
         if( it == m_handlers.end() )
         {
+            LOGGER_ERROR( "unknown WebView method '%s'"
+                , methodName.c_str()
+            );
+
             jpp::object result = jpp::make_null();
             if( this->completeRequest( _generation, requestId, result, "unknown_method" ) == false )
             {
@@ -240,6 +256,63 @@ namespace Mengine
 
         LambdaHandler handler = it->second;
         handler( _generation, requestId, arguments );
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool WebViewBridgeService::receiveLog_( const jpp::object & _message ) const
+    {
+        jpp::object level;
+        if( _message.exist( "level", &level ) == false )
+        {
+            return false;
+        }
+
+        if( level.is_type_string() == false )
+        {
+            return false;
+        }
+
+        jpp::object text;
+        if( _message.exist( "text", &text ) == false )
+        {
+            return false;
+        }
+
+        if( text.is_type_string() == false )
+        {
+            return false;
+        }
+
+        String levelValue = level;
+        String textValue = text;
+
+        if( textValue.size() > WEBVIEW_BRIDGE_MAX_LOG_LENGTH )
+        {
+            return false;
+        }
+
+        ELoggerLevel messageLevel = LM_ERROR;
+        uint32_t messageFilter = LFILTER_NONE;
+        uint32_t messageColor = LCOLOR_RED;
+
+        if( levelValue == "exception" )
+        {
+            messageFilter = LFILTER_EXCEPTION;
+        }
+        else if( levelValue == "warning" )
+        {
+            messageLevel = LM_WARNING;
+            messageColor = LCOLOR_RED | LCOLOR_GREEN;
+        }
+        else if( levelValue != "error" )
+        {
+            return false;
+        }
+
+        LOGGER_VERBOSE_LEVEL( "WebView", messageLevel, messageFilter, messageColor, nullptr, 0, nullptr, LFLAG_SHORT )("%s"
+            , textValue.c_str()
+        );
 
         return true;
     }

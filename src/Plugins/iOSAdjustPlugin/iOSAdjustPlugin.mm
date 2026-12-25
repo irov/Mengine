@@ -1,8 +1,12 @@
 #import "iOSAdjustPlugin.h"
 
 #import "Environment/Apple/AppleBundle.h"
+#import "Environment/Apple/AppleDetail.h"
+#import "Environment/iOS/iOSApplication.h"
 #import "Environment/iOS/iOSDetail.h"
 #import "Environment/iOS/iOSLog.h"
+
+#import "Plugins/iOSAppTrackingPlugin/iOSAppTrackingInterface.h"
 
 #include "Config/Char.h"
 
@@ -18,7 +22,10 @@
 
 #define PLUGIN_BUNDLE_NAME @"MengineiOSAdjustPlugin"
 
-@implementation iOSAdjustPlugin
+@implementation iOSAdjustPlugin {
+    BOOL m_attributionAllowed;
+    NSURL * m_pendingDeeplink;
+}
 
 + (instancetype)sharedInstance {
     static iOSAdjustPlugin * sharedInstance = nil;
@@ -48,6 +55,67 @@
         return NO;
     }
 
+    self.m_configured = YES;
+
+    return YES;
+}
+
+- (void)updateConsent:(iOSTransparencyConsentParam *)consent {
+    BOOL attributionAllowed = [consent getConsentAttribution];
+
+    IOS_LOGGER_MESSAGE(@"[Adjust] consent attributionAllowed: %@"
+        , attributionAllowed == YES ? @"YES" : @"NO"
+    );
+
+    if (attributionAllowed == NO) {
+        m_attributionAllowed = NO;
+
+        if ([consent isPending] == NO) {
+            m_pendingDeeplink = nil;
+        }
+
+        if (self.m_started == YES) {
+            [Adjust disable];
+        }
+
+        return;
+    }
+
+    // The SDK remembers that it was disabled between the launches.
+    [Adjust enable];
+
+    if (self.m_started == NO) {
+        self.m_started = YES;
+
+        [self startAdjust];
+    }
+
+    m_attributionAllowed = YES;
+
+    if (m_pendingDeeplink != nil) {
+        NSURL * url = m_pendingDeeplink;
+        m_pendingDeeplink = nil;
+
+        [self processDeeplink:url];
+    }
+
+    if (self.m_pushToken == nil) {
+        return;
+    }
+
+    [Adjust setPushToken:self.m_pushToken];
+}
+
+- (void)onUserId:(iOSUserParam *)user {
+    //Empty
+}
+
+- (void)onRemoveUserData {
+    self.m_pushToken = nil;
+    m_pendingDeeplink = nil;
+}
+
+- (void)startAdjust {
     NSString * appToken = [AppleBundle getPluginConfigString:PLUGIN_BUNDLE_NAME withKey:@"AppToken" withDefault:nil];
     double delayStart = [AppleBundle getPluginConfigDouble:PLUGIN_BUNDLE_NAME withKey:@"DelayStart" withDefault:0.0];
 
@@ -85,41 +153,47 @@
             [Adjust endFirstSessionDelay];
         } );
     }
-
-    [Adjust adidWithCompletionHandler:^(NSString * adid) {
-        const Mengine::Char * adidString = adid.UTF8String;
-
-        IOS_LOGGER_MESSAGE(@"[Adjust] adid: %s", adidString);
-    }];
-
-    [Adjust requestAppTrackingAuthorizationWithCompletionHandler:^(NSUInteger status) {
-        switch (status) {
-            case 0:
-                IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusNotDetermined");
-                break;
-            case 1:
-                IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusRestricted");
-                break;
-            case 2:
-                IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusDenied");
-                break;
-            case 3:
-                IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusAuthorized");
-                break;
-            default:
-                IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatus unknown: %lu", (unsigned long)status);
-                break;
-        }
-    }];
-
-    return YES;
 }
 
 - (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken {
+    self.m_pushToken = deviceToken;
+
+    // The SDK writes the token to the device even before the start.
+    if (m_attributionAllowed == NO) {
+        return;
+    }
+
     [Adjust setPushToken:deviceToken];
 }
 
 - (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<NSString *,id> *)options {
+    BOOL handled = [self processDeeplink:url];
+
+    return handled;
+}
+
+- (BOOL)processDeeplink:(NSURL *)url {
+    if (self.m_configured == NO) {
+        return NO;
+    }
+
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+
+    if ([consent isPending] == YES) {
+        m_pendingDeeplink = url;
+
+        return NO;
+    }
+
+    if ([consent getConsentAttribution] == NO) {
+        return NO;
+    }
+
+    if (m_attributionAllowed == NO) {
+        m_pendingDeeplink = url;
+
+        return NO;
+    }
 
     ADJDeeplink * deeplink = [[ADJDeeplink alloc] initWithDeeplink:url];
 
@@ -142,16 +216,85 @@
         return NO;
     }
 
-    ADJDeeplink * deeplink = [[ADJDeeplink alloc] initWithDeeplink:incomingUrl];
+    BOOL handled = [self processDeeplink:incomingUrl];
 
-    [Adjust processDeeplink:deeplink];
+    return handled;
+}
 
-    return YES;
+#pragma mark - iOSPluginTransparencyConsentDelegateInterface
+
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+    if (self.m_configured == NO) {
+        return;
+    }
+
+    if (self.m_started == NO) {
+        if ([consent isPending] == YES) {
+            IOS_LOGGER_MESSAGE(@"[Adjust] consent is pending, still waiting for the answer");
+
+            return;
+        }
+    }
+
+    [self updateConsent:consent];
+
+    id<iOSAppTrackingInterface> appTracking = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSAppTrackingInterface)];
+
+    if (appTracking != nil) {
+        return;
+    }
+
+    if (m_attributionAllowed == NO) {
+        IOS_LOGGER_MESSAGE(@"[Adjust] attribution consent is denied, skipping ATT authorization request");
+
+        return;
+    }
+
+    [self requestAppTrackingAuthorization];
+}
+
+- (void)requestAppTrackingAuthorization {
+    // The system shows the window only while the application is active.
+    [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull completion)(void)) {
+        if (m_attributionAllowed == NO) {
+            completion();
+
+            return;
+        }
+
+        [Adjust requestAppTrackingAuthorizationWithCompletionHandler:^(NSUInteger status) {
+            switch (status) {
+                case 0:
+                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusNotDetermined");
+                    break;
+                case 1:
+                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusRestricted");
+                    break;
+                case 2:
+                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusDenied");
+                    break;
+                case 3:
+                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatusAuthorized");
+                    break;
+                default:
+                    IOS_LOGGER_MESSAGE(@"[Adjust] ATTrackingManagerAuthorizationStatus unknown: %lu", (unsigned long)status);
+                    break;
+            }
+
+            [AppleDetail addMainQueueOperation:^{
+                completion();
+            }];
+        }];
+    }];
 }
 
 #pragma mark - iOSAdjustApi
 
 - (void)eventTraking:(NSString *)token {
+    if (m_attributionAllowed == NO) {
+        return;
+    }
+
     if (token == nil) {
         IOS_LOGGER_MESSAGE(@"[Adjust] eventTraking token is null");
         return;
@@ -165,6 +308,10 @@
 }
 
 - (void)revenueTracking:(NSString *)token amount:(double)amount currency:(NSString *)currency {
+    if (m_attributionAllowed == NO) {
+        return;
+    }
+
     if (token == nil) {
         IOS_LOGGER_MESSAGE(@"[Adjust] revenueTracking token is null");
         return;

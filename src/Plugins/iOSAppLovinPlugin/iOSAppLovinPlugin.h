@@ -1,6 +1,7 @@
 #pragma once
 
 #import "Environment/iOS/iOSPluginInterface.h"
+#import "Environment/iOS/iOSPluginTransparencyConsentProviderInterface.h"
 
 #import "Plugins/iOSAdvertisementPlugin/iOSAdvertisementInterface.h"
 
@@ -16,7 +17,7 @@
 
 #define PLUGIN_BUNDLE_NAME "MengineiOSAppLovinPlugin"
 
-@interface iOSAppLovinPlugin : NSObject<iOSPluginInterface, iOSAppLovinInterface, iOSAdvertisementProviderInterface>
+@interface iOSAppLovinPlugin : NSObject<iOSPluginInterface, iOSPluginTransparencyConsentProviderInterface, iOSAppLovinInterface, iOSAdvertisementProviderInterface>
 
 + (instancetype)sharedInstance;
 

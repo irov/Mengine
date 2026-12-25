@@ -7,6 +7,8 @@ import android.widget.RelativeLayout;
 import org.Mengine.Base.MengineActivity.ELifecycleState;
 
 public class MengineNativeActivityContent extends MengineActivityContent {
+    private static final MengineTag TAG = MengineTag.of("MNGActivity");
+
     private MengineSurfaceView m_surfaceView;
     private MengineSoftInput m_softInput;
 
@@ -80,6 +82,21 @@ public class MengineNativeActivityContent extends MengineActivityContent {
         }
 
         return true;
+    }
+
+    @Override
+    public void finishWithAlertDialog(String format, Object ... args) {
+        if (BuildConfig.DEBUG == true) {
+            MengineUI.finishActivityWithAlertDialog(m_activity, "MengineActivity", format, args);
+
+            return;
+        }
+
+        MengineLog.logError(TAG, format, args);
+
+        MengineUtils.performOnMainThreadDelayed(() -> {
+            m_activity.finishAndRemoveTask();
+        }, 0L);
     }
 
     @Override

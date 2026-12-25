@@ -211,8 +211,16 @@ namespace Mengine
                     return;
                 }
 
+                bool previousAppReady = WEBVIEW_BRIDGE_SERVICE()
+                    ->isAppReady();
+
                 WEBVIEW_BRIDGE_SERVICE()
                     ->receiveMessage( generation, message );
+
+                if( previousAppReady == true )
+                {
+                    return;
+                }
 
                 bool appReady = WEBVIEW_BRIDGE_SERVICE()
                     ->isAppReady();

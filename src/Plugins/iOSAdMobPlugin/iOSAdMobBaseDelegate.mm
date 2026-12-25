@@ -2,11 +2,14 @@
 
 #import "Environment/Apple/AppleDetail.h"
 
+#import "Environment/iOS/iOSApplication.h"
 #import "Environment/iOS/iOSDetail.h"
 #import "Environment/iOS/iOSAnalytics.h"
 #import "Environment/iOS/iOSLog.h"
 
-@implementation iOSAdMobBaseDelegate
+@implementation iOSAdMobBaseDelegate {
+    BOOL m_loadPending;
+}
 
 - (instancetype _Nullable) initWithAdUnitIdentifier:(NSString * _Nonnull)adUnitId
                                            adFormat:(NSString * _Nonnull)adFormat
@@ -111,10 +114,35 @@
 #endif
 }
 
-- (void) loadAd {
-    //Empty
+- (BOOL) canRequestAds {
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
 
+    if ([consent canRequestAds] == NO) {
+        return NO;
+    }
+
+    return YES;
+}
+
+- (void) loadAd {
+    if ([self canRequestAds] == NO) {
+        m_loadPending = YES;
+
+        return;
+    }
+
+    m_loadPending = NO;
+    [self requestAd];
+}
+
+- (void) requestAd {
     [AppleDetail raisePureVirtualMethodException:[self class] selector:_cmd];
+}
+
+- (void) onConsentChanged {
+    if (m_loadPending == YES) {
+        [self loadAd];
+    }
 }
 
 - (void) retryLoadAd {

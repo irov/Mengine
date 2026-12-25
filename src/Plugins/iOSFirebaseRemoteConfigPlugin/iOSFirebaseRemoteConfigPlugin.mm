@@ -80,6 +80,35 @@
     return YES;
 }
 
+#pragma mark - iOSPluginTransparencyConsentDelegateInterface
+
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+    NSObject * userId = [self getUserIdSignal:consent];
+    NSDictionary<NSString *, NSObject *> * signals = @{
+        @"user_id": userId
+    };
+
+    [[FIRRemoteConfig remoteConfig] setCustomSignals:signals withCompletion:^(NSError *error) {
+        if (error != nil) {
+            IOS_LOGGER_ERROR(@"Firebase Remote Config user id signal error: %@", [error description]);
+        }
+    }];
+}
+
+- (NSObject *)getUserIdSignal:(iOSTransparencyConsentParam *)consent {
+    if ([consent getConsentAnalyticsWithTCF] == YES) {
+        NSString * userId = [[iOSApplication sharedInstance] getUserId];
+
+        if (userId.length != 0) {
+            return userId;
+        }
+    }
+
+    NSNull * empty = [NSNull null];
+
+    return empty;
+}
+
 - (NSDictionary<NSString *, NSObject *> *)makeCustomSignals {
     iOSApplication * mengineApplication = [iOSApplication sharedInstance];
     NSInteger installTimestamp = [mengineApplication getInstallTimestamp];
@@ -94,15 +123,10 @@
     NSInteger sessionRND = [mengineApplication getSessionRND];
     NSInteger sessionGap = [mengineApplication getSessionGap];
 
-    NSString * userId = [mengineApplication getUserId];
-    NSObject * userIdSignal = userId;
-
-    if (userId.length == 0) {
-        userIdSignal = [NSNull null];
-    }
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
 
     NSDictionary<NSString *, NSObject *> * signals = @{
-        @"user_id": userIdSignal,
+        @"user_id": [self getUserIdSignal:consent],
         @"session_dateyear": @(sessionDateYear),
         @"session_datemonth": @(sessionDateMonth),
         @"session_dateday": @(sessionDateDay),

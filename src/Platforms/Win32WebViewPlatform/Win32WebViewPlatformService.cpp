@@ -1,5 +1,6 @@
 #include "Win32WebViewPlatformService.h"
 
+#include "Interface/LoggerServiceInterface.h"
 #include "Interface/SecureServiceInterface.h"
 #include "Interface/WebViewBridgeServiceInterface.h"
 
@@ -7,6 +8,7 @@
 
 #include "Environment/Windows/Win32UnicodeHelper.h"
 
+#include "Kernel/Crash.h"
 #include "Kernel/FileStreamHelper.h"
 #include "Kernel/JSONHelper.h"
 #include "Kernel/Logger.h"
@@ -15,7 +17,9 @@
 #include "Kernel/UnicodeHelper.h"
 
 #include "Config/StdAlgorithm.h"
+#include "Config/StdIO.h"
 #include "Config/StdInt.h"
+#include "Config/StdLib.h"
 #include "Config/StdString.h"
 
 //////////////////////////////////////////////////////////////////////////
@@ -29,6 +33,9 @@ namespace Mengine
         //////////////////////////////////////////////////////////////////////////
         typedef Microsoft::WRL::ComPtr<ICoreWebView2Settings> ICoreWebView2SettingsPtr;
         typedef Microsoft::WRL::ComPtr<ICoreWebView2Settings3> ICoreWebView2Settings3Ptr;
+        typedef Microsoft::WRL::ComPtr<ICoreWebView2NavigationStartingEventArgs3> ICoreWebView2NavigationStartingEventArgs3Ptr;
+        typedef Microsoft::WRL::ComPtr<ICoreWebView2ProcessFailedEventArgs2> ICoreWebView2ProcessFailedEventArgs2Ptr;
+        typedef Microsoft::WRL::ComPtr<IUri> IUriPtr;
         //////////////////////////////////////////////////////////////////////////
         static const size_t MAX_MESSAGE_SIZE = 1024 * 1024;
         static const size_t MAX_SNAPSHOTS = 128;
@@ -36,9 +43,6 @@ namespace Mengine
         static const int OVERLAY_HORIZONTAL_MARGIN = 16;
         static const int OVERLAY_VERTICAL_DIVISOR = 3;
         static const int OVERLAY_HEIGHT = 100;
-        static const int RETRY_WIDTH = 120;
-        static const int RETRY_HEIGHT = 36;
-        static const int RETRY_VERTICAL_GAP = 10;
         static const WChar LOCAL_CONTENT_HOST[] = L"mengine.localhost";
         static const WChar LOCAL_CONTENT_FILTER[] = L"https://mengine.localhost/*";
         //////////////////////////////////////////////////////////////////////////
@@ -112,6 +116,40 @@ namespace Mengine
             return true;
         }
         //////////////////////////////////////////////////////////////////////////
+        static bool isEqualURL( const WChar * _url, const WChar * _other )
+        {
+            IUriPtr url;
+            HRESULT urlResult = ::CreateUri( _url, Uri_CREATE_CANONICALIZE, 0, &url );
+
+            if( FAILED( urlResult ) == true )
+            {
+                return false;
+            }
+
+            IUriPtr other;
+            HRESULT otherResult = ::CreateUri( _other, Uri_CREATE_CANONICALIZE, 0, &other );
+
+            if( FAILED( otherResult ) == true )
+            {
+                return false;
+            }
+
+            BOOL equal = FALSE;
+            HRESULT result = url->IsEqual( other.Get(), &equal );
+
+            if( FAILED( result ) == true )
+            {
+                return false;
+            }
+
+            if( equal == FALSE )
+            {
+                return false;
+            }
+
+            return true;
+        }
+        //////////////////////////////////////////////////////////////////////////
         static bool isHTTPS( const WChar * _url, bool _local )
         {
             URL_COMPONENTSW components{};
@@ -168,13 +206,16 @@ namespace Mengine
     Win32WebViewPlatformService::Win32WebViewPlatformService()
         : m_window( nullptr )
         , m_overlay( nullptr )
-        , m_retry( nullptr )
+        , m_overlayFont( nullptr )
+        , m_overlayDPI( 0 )
+        , m_overlayVisible( false )
         , m_profile{L'\0'}
         , m_folder{L'\0'}
         , m_browserReady( false )
         , m_protectedContent( false )
         , m_localDocument( false )
-        , m_documentCommitted( false )
+        , m_localNavigation( false )
+        , m_navigationCommitted( false )
         , m_navigation( 0 )
         , m_snapshotSequence( 0 )
         , m_contentRequestToken{}
@@ -231,6 +272,8 @@ namespace Mengine
 
         if( Helper::Win32Utf8ToUnicode( bridge, bridgeSize, &m_bridge ) == false )
         {
+            LOGGER_FATAL( "cannot convert MengineWebViewBridge.js" );
+
             return false;
         }
 
@@ -244,33 +287,28 @@ namespace Mengine
         HINSTANCE instance = reinterpret_cast<HINSTANCE>(instanceValue);
         m_overlay = ::CreateWindowExW( 0, L"STATIC", L"Loading...", WS_CHILD | WS_VISIBLE | SS_CENTER, 0, 0, 0, 0, _window, nullptr, instance, nullptr );
 
-        UINT_PTR retryControlId = 1;
-        HMENU retryMenu = reinterpret_cast<HMENU>(retryControlId);
-        m_retry = ::CreateWindowExW( 0, L"BUTTON", L"Retry", WS_CHILD | BS_PUSHBUTTON, 0, 0, 0, 0, _window, retryMenu, instance, nullptr );
-
         if( m_overlay == nullptr )
         {
-            this->close();
+            LOGGER_FATAL( "cannot create WebView loading overlay" );
 
-            return false;
-        }
-
-        if( m_retry == nullptr )
-        {
             this->close();
 
             return false;
         }
 
         this->resizeBrowser();
-        this->createBrowser_();
+
+        if( this->createBrowser_() == false )
+        {
+            return false;
+        }
 
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32WebViewPlatformService::createBrowser_()
+    bool Win32WebViewPlatformService::createBrowser_()
     {
-        this->showOverlay_( L"Loading...", false );
+        this->showOverlay_();
 
         m_weak = Helper::makeWin32RuntimeClassWeak( this );
 
@@ -278,7 +316,7 @@ namespace Mengine
         {
             this->failBrowser_( E_OUTOFMEMORY );
 
-            return;
+            return false;
         }
 
         WeakPlatformServicePtr weak = m_weak;
@@ -300,7 +338,11 @@ namespace Mengine
         if( FAILED( result ) == true )
         {
             this->failBrowser_( result );
+
+            return false;
         }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::onEnvironmentCreated_( HRESULT _result, ICoreWebView2Environment * _environment )
@@ -481,7 +523,6 @@ namespace Mengine
             [weak]( ICoreWebView2 * _sender, ICoreWebView2ProcessFailedEventArgs * _arguments ) -> HRESULT
             {
                 MENGINE_UNUSED( _sender );
-                MENGINE_UNUSED( _arguments );
 
                 Win32WebViewPlatformService * platform = weak->get();
 
@@ -490,7 +531,7 @@ namespace Mengine
                     return S_OK;
                 }
 
-                platform->failBrowser_( E_FAIL, L"WebView2 browser process failed" );
+                platform->onProcessFailed_( _arguments );
 
                 return S_OK;
             } ).Get(), &token );
@@ -602,9 +643,48 @@ namespace Mengine
         }
     }
     //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::focusBrowser()
+    {
+        if( m_controller == nullptr )
+        {
+            return;
+        }
+
+        if( m_overlayVisible == true )
+        {
+            return;
+        }
+
+        if( ::GetFocus() != m_window )
+        {
+            return;
+        }
+
+        if( ::IsIconic( m_window ) == TRUE )
+        {
+            return;
+        }
+
+        HRESULT result = m_controller->MoveFocus( COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC );
+
+        if( FAILED( result ) == true )
+        {
+            LOGGER_WARNING( "cannot restore WebView2 focus (0x%08lX)"
+                , static_cast<ULONG>(result)
+            );
+        }
+    }
+    //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::resizeBrowser()
     {
         if( m_window == nullptr )
+        {
+            return;
+        }
+
+        this->updateBrowserVisibility_();
+
+        if( ::IsIconic( m_window ) == TRUE )
         {
             return;
         }
@@ -617,65 +697,142 @@ namespace Mengine
             m_controller->put_Bounds( bounds );
         }
 
-        int overlayX = Detail::OVERLAY_HORIZONTAL_MARGIN;
-        int overlayY = bounds.bottom / Detail::OVERLAY_VERTICAL_DIVISOR;
-        int overlayWidth = bounds.right - Detail::OVERLAY_HORIZONTAL_MARGIN * 2;
-        ::MoveWindow( m_overlay, overlayX, overlayY, overlayWidth, Detail::OVERLAY_HEIGHT, TRUE );
+        UINT dpi = ::GetDpiForWindow( m_window );
+        this->updateOverlayFont_( dpi );
 
-        int retryX = bounds.right / 2 - Detail::RETRY_WIDTH / 2;
-        int retryY = overlayY + Detail::OVERLAY_HEIGHT + Detail::RETRY_VERTICAL_GAP;
-        ::MoveWindow( m_retry, retryX, retryY, Detail::RETRY_WIDTH, Detail::RETRY_HEIGHT, TRUE );
+        int overlayX = ::MulDiv( Detail::OVERLAY_HORIZONTAL_MARGIN, dpi, USER_DEFAULT_SCREEN_DPI );
+        int overlayY = bounds.bottom / Detail::OVERLAY_VERTICAL_DIVISOR;
+        int overlayWidth = bounds.right - overlayX * 2;
+        int overlayHeight = ::MulDiv( Detail::OVERLAY_HEIGHT, dpi, USER_DEFAULT_SCREEN_DPI );
+        ::MoveWindow( m_overlay, overlayX, overlayY, overlayWidth, overlayHeight, TRUE );
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32WebViewPlatformService::showOverlay_( const WChar * _text, bool _retry )
+    void Win32WebViewPlatformService::showOverlay_()
     {
-        ::SetWindowTextW( m_overlay, _text );
         ::ShowWindow( m_overlay, SW_SHOW );
 
-        if( _retry == true )
+        m_overlayVisible = true;
+        this->updateBrowserVisibility_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::hideOverlay_()
+    {
+        if( m_overlayVisible == false )
         {
-            ::ShowWindow( m_retry, SW_SHOW );
-        }
-        else
-        {
-            ::ShowWindow( m_retry, SW_HIDE );
+            return;
         }
 
+        ::ShowWindow( m_overlay, SW_HIDE );
+
+        m_overlayVisible = false;
+        this->updateBrowserVisibility_();
+
+        this->focusBrowser();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::updateOverlayFont_( UINT _dpi )
+    {
+        if( m_overlayDPI == _dpi )
+        {
+            return;
+        }
+
+        NONCLIENTMETRICSW metrics{};
+        metrics.cbSize = sizeof( metrics );
+
+        if( ::SystemParametersInfoForDpi( SPI_GETNONCLIENTMETRICS, sizeof( metrics ), &metrics, 0, _dpi ) == FALSE )
+        {
+            return;
+        }
+
+        HFONT font = ::CreateFontIndirectW( &metrics.lfMessageFont );
+
+        if( font == nullptr )
+        {
+            return;
+        }
+
+        ::SendMessageW( m_overlay, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE );
+
+        if( m_overlayFont != nullptr )
+        {
+            ::DeleteObject( m_overlayFont );
+        }
+
+        m_overlayFont = font;
+        m_overlayDPI = _dpi;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::updateBrowserVisibility_()
+    {
         if( m_controller == nullptr )
         {
             return;
         }
 
-        m_controller->put_IsVisible( FALSE );
+        BOOL visible = TRUE;
+
+        if( m_overlayVisible == true )
+        {
+            visible = FALSE;
+        }
+
+        if( ::IsIconic( m_window ) == TRUE )
+        {
+            visible = FALSE;
+        }
+
+        m_controller->put_IsVisible( visible );
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32WebViewPlatformService::failBrowser_( HRESULT _error, const WChar * _reason )
+    void Win32WebViewPlatformService::failBrowser_( HRESULT _error )
     {
         this->closeBrowser_();
 
-        WChar reason[256];
-        UINT errorCode = static_cast<UINT>(_error);
-
         if( _error == HRESULT_FROM_WIN32( ERROR_FILE_NOT_FOUND ) )
         {
-            ::wsprintfW( reason, L"WebView2 Runtime was not found (0x%08X). Install Microsoft Edge WebView2 Runtime, then retry.", errorCode );
+            LOGGER_FATAL( "WebView2 Runtime was not found (0x%08lX). Install Microsoft Edge WebView2 Runtime."
+                , static_cast<ULONG>(_error)
+            );
         }
         else
         {
-            ::wsprintfW( reason, L"%s (0x%08X). Retry to reopen the application.", _reason, errorCode );
+            LOGGER_FATAL( "WebView2 initialization failed (0x%08lX)"
+                , static_cast<ULONG>(_error)
+            );
         }
 
-        LOGGER_ERROR( "WebView2 failure: %ls"
-            , reason
+        ::PostQuitMessage( EXIT_FAILURE );
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::failNavigation_( COREWEBVIEW2_WEB_ERROR_STATUS _status )
+    {
+        if( m_localNavigation == true )
+        {
+            this->closeBrowser_();
+
+            LOGGER_FATAL( "cannot load WebView content (status %d)"
+                , static_cast<int32_t>(_status)
+            );
+
+            ::PostQuitMessage( EXIT_FAILURE );
+
+            return;
+        }
+
+        LOGGER_WARNING( "cannot load external page (status %d)"
+            , static_cast<int32_t>(_status)
         );
 
-        this->showOverlay_( reason, true );
+        if( this->navigate_( m_contentURL ) == false )
+        {
+            this->failBrowser_( E_FAIL );
+        }
     }
     //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::cancelDocument_()
     {
         m_localDocument = false;
-        m_documentCommitted = false;
 
         WEBVIEW_BRIDGE_SERVICE()
             ->closeDocument();
@@ -719,7 +876,7 @@ namespace Mengine
 
         if( local == false )
         {
-            if( url != m_allowedURL )
+            if( this->isAllowedNavigation_( _arguments, address ) == false )
             {
                 _arguments->put_Cancel( TRUE );
 
@@ -741,29 +898,54 @@ namespace Mengine
             }
         }
 
-        BOOL enableAccelerators = local == true ? FALSE : TRUE;
-
-        result = Detail::setBrowserAcceleratorKeysEnabled( m_browser.Get(), enableAccelerators );
-
-        if( FAILED( result ) == true )
-        {
-            LOGGER_WARNING( "cannot configure WebView2 browser shortcuts (0x%08lX)"
-                , static_cast<ULONG>(result)
-            );
-        }
-
         m_allowedURL.clear();
 
         _arguments->get_NavigationId( &m_navigation );
+        m_localNavigation = local;
+        m_navigationCommitted = false;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool Win32WebViewPlatformService::isAllowedNavigation_( ICoreWebView2NavigationStartingEventArgs * _arguments, const WChar * _url ) const
+    {
+        const WChar * allowed = m_allowedURL.c_str();
 
-        this->cancelDocument_();
+        // WebView2 reports "https://example.com" as "https://example.com/".
+        if( Detail::isEqualURL( _url, allowed ) == true )
+        {
+            return true;
+        }
 
-        m_localDocument = local;
+        if( Detail::isHTTPS( _url, false ) == false )
+        {
+            return false;
+        }
 
-        WEBVIEW_BRIDGE_SERVICE()
-            ->beginDocument();
+        // Only an allowed navigation gets as far as its redirects.
+        BOOL redirected = FALSE;
+        _arguments->get_IsRedirected( &redirected );
 
-        this->showOverlay_( L"Loading...", false );
+        if( redirected == TRUE )
+        {
+            return true;
+        }
+
+        Detail::ICoreWebView2NavigationStartingEventArgs3Ptr arguments;
+        HRESULT queried = _arguments->QueryInterface( IID_PPV_ARGS( &arguments ) );
+
+        if( FAILED( queried ) == true )
+        {
+            return false;
+        }
+
+        COREWEBVIEW2_NAVIGATION_KIND kind = COREWEBVIEW2_NAVIGATION_KIND_NEW_DOCUMENT;
+        arguments->get_NavigationKind( &kind );
+
+        if( kind != COREWEBVIEW2_NAVIGATION_KIND_BACK_OR_FORWARD )
+        {
+            return false;
+        }
+
+        return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::onContentLoading_( ICoreWebView2ContentLoadingEventArgs * _arguments )
@@ -792,21 +974,47 @@ namespace Mengine
         if( errorPage == TRUE )
         {
             this->cancelDocument_();
+            this->showOverlay_();
 
             return;
         }
 
-        m_documentCommitted = true;
+        this->commitDocument_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::commitDocument_()
+    {
+        this->cancelDocument_();
+
+        m_navigationCommitted = true;
+        m_localDocument = m_localNavigation;
+
+        BOOL enableAccelerators = m_localDocument == true ? FALSE : TRUE;
+        HRESULT result = Detail::setBrowserAcceleratorKeysEnabled( m_browser.Get(), enableAccelerators );
+
+        if( FAILED( result ) == true )
+        {
+            LOGGER_WARNING( "cannot configure WebView2 browser shortcuts (0x%08lX)"
+                , static_cast<ULONG>(result)
+            );
+        }
+
+        if( m_localDocument == false )
+        {
+            this->hideOverlay_();
+
+            return;
+        }
+
+        WEBVIEW_BRIDGE_SERVICE()
+            ->beginDocument();
+
+        this->showOverlay_();
         this->connectDocument_();
     }
     //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::connectDocument_()
     {
-        if( m_documentCommitted == false )
-        {
-            return;
-        }
-
         if( m_localDocument == false )
         {
             return;
@@ -829,11 +1037,6 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::onWebMessageReceived_( ICoreWebView2WebMessageReceivedEventArgs * _arguments )
     {
-        if( m_documentCommitted == false )
-        {
-            return;
-        }
-
         if( m_localDocument == false )
         {
             return;
@@ -947,9 +1150,7 @@ namespace Mengine
             return;
         }
 
-        ::ShowWindow( m_overlay, SW_HIDE );
-        ::ShowWindow( m_retry, SW_HIDE );
-        m_controller->put_IsVisible( TRUE );
+        this->hideOverlay_();
     }
     //////////////////////////////////////////////////////////////////////////
     void Win32WebViewPlatformService::onNavigationCompleted_( ICoreWebView2NavigationCompletedEventArgs * _arguments )
@@ -967,24 +1168,95 @@ namespace Mengine
 
         if( success == FALSE )
         {
-            LOGGER_ERROR( "WebView2 navigation failed" );
+            COREWEBVIEW2_WEB_ERROR_STATUS status = COREWEBVIEW2_WEB_ERROR_STATUS_UNKNOWN;
+            _arguments->get_WebErrorStatus( &status );
 
-            this->cancelDocument_();
-            this->showOverlay_( L"Cannot load the page. Retry to reopen the application.", true );
+            if( status == COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED && m_allowedURL.empty() == false )
+            {
+                return;
+            }
+
+            // A stopped navigation can leave the previous page or an already running game intact.
+            if( m_overlayVisible == false )
+            {
+                if( status != COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED )
+                {
+                    LOGGER_WARNING( "WebView navigation stopped (status %d)"
+                        , static_cast<int32_t>(status)
+                    );
+                }
+
+                return;
+            }
+
+            this->failNavigation_( status );
 
             return;
         }
 
-        if( m_localDocument == true )
+        if( m_navigationCommitted == false )
         {
-            m_documentCommitted = true;
-            this->connectDocument_();
+            this->commitDocument_();
 
             return;
         }
 
-        ::ShowWindow( m_overlay, SW_HIDE );
-        m_controller->put_IsVisible( TRUE );
+        this->connectDocument_();
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewPlatformService::onProcessFailed_( ICoreWebView2ProcessFailedEventArgs * _arguments )
+    {
+        COREWEBVIEW2_PROCESS_FAILED_KIND kind = COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED;
+        _arguments->get_ProcessFailedKind( &kind );
+
+        COREWEBVIEW2_PROCESS_FAILED_REASON reason = COREWEBVIEW2_PROCESS_FAILED_REASON_UNEXPECTED;
+        INT32 exitCode = 0;
+
+        Detail::ICoreWebView2ProcessFailedEventArgs2Ptr details;
+        HRESULT queried = _arguments->QueryInterface( IID_PPV_ARGS( &details ) );
+
+        if( SUCCEEDED( queried ) == true )
+        {
+            details->get_Reason( &reason );
+            details->get_ExitCode( &exitCode );
+        }
+
+        switch( kind )
+        {
+        case COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE:
+            {
+                LOGGER_WARNING( "WebView2 renderer is unresponsive" );
+            }break;
+        case COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED:
+        case COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED:
+            {
+                constexpr size_t messageCapacity = 256;
+                Char message[messageCapacity] = {'\0'};
+                MENGINE_SNPRINTF( message, messageCapacity, "WebView2 process failed (kind %d reason %d exit code %d)"
+                    , static_cast<int32_t>(kind)
+                    , static_cast<int32_t>(reason)
+                    , static_cast<int32_t>(exitCode)
+                );
+
+                LOGGER_ERROR( "%s"
+                    , message
+                );
+
+                LOGGER_SERVICE()
+                    ->flushMessages();
+
+                Helper::crash( message );
+            }break;
+        default:
+            {
+                // The page is alive, WebView2 restarts the other processes itself.
+                LOGGER_WARNING( "WebView2 process failed (kind %d reason %d exit code %d)"
+                    , static_cast<int32_t>(kind)
+                    , static_cast<int32_t>(reason)
+                    , static_cast<int32_t>(exitCode)
+                );
+            }break;
+        }
     }
     //////////////////////////////////////////////////////////////////////////
     bool Win32WebViewPlatformService::openContent( const FileGroupInterfacePtr & _fileGroup, const FilePath & _entry )
@@ -1066,6 +1338,8 @@ namespace Mengine
 
         m_protectedContent = SECURE_SERVICE()
             ->hasProtectionHeader( header, size );
+
+        m_contentURL = url;
 
         if( this->navigate_( url ) == false )
         {
@@ -1205,6 +1479,8 @@ namespace Mengine
 
         if( FAILED( result ) == true )
         {
+            m_allowedURL.clear();
+
             return false;
         }
 
@@ -1261,7 +1537,12 @@ namespace Mengine
         m_allowedURL = source;
         ::CoTaskMemFree( source );
 
-        m_browser->Reload();
+        HRESULT reloaded = m_browser->Reload();
+
+        if( FAILED( reloaded ) == true )
+        {
+            m_allowedURL.clear();
+        }
     }
     //////////////////////////////////////////////////////////////////////////
     bool Win32WebViewPlatformService::goBack()
@@ -1464,6 +1745,7 @@ namespace Mengine
     void Win32WebViewPlatformService::closeBrowser_()
     {
         m_browserReady = false;
+        m_allowedURL.clear();
 
         if( m_weak != nullptr )
         {
@@ -1485,7 +1767,7 @@ namespace Mengine
         m_weak.Reset();
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32WebViewPlatformService::retryBrowser()
+    void Win32WebViewPlatformService::recreateBrowser()
     {
         if( m_window == nullptr )
         {
@@ -1507,12 +1789,15 @@ namespace Mengine
             m_overlay = nullptr;
         }
 
-        if( m_retry != nullptr )
+        if( m_overlayFont != nullptr )
         {
-            ::DestroyWindow( m_retry );
+            ::DeleteObject( m_overlayFont );
 
-            m_retry = nullptr;
+            m_overlayFont = nullptr;
         }
+
+        m_overlayDPI = 0;
+        m_overlayVisible = false;
 
         m_window = nullptr;
     }

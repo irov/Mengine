@@ -1,11 +1,12 @@
 #pragma once
 
 #import "Environment/iOS/iOSPluginInterface.h"
+#import "Environment/iOS/iOSPluginTransparencyConsentProviderInterface.h"
 #import "iOSUserMessagingPlatformInterface.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface iOSUserMessagingPlatformPlugin : NSObject<iOSPluginInterface, iOSUserMessagingPlatformInterface>
+@interface iOSUserMessagingPlatformPlugin : NSObject<iOSPluginInterface, iOSPluginTransparencyConsentProviderInterface, iOSUserMessagingPlatformInterface>
 
 + (instancetype)sharedInstance;
 

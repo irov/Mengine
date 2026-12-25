@@ -28,6 +28,8 @@ public abstract class MengineActivityContent implements MengineFactorable {
     public abstract void hideKeyboard();
     public abstract boolean isShowKeyboard();
 
+    public abstract void finishWithAlertDialog(String format, Object ... args);
+
     public abstract void onActivityCreate(RelativeLayout contentView);
     public abstract void onActivityDestroy();
     public abstract void onActivityPostDestroy();

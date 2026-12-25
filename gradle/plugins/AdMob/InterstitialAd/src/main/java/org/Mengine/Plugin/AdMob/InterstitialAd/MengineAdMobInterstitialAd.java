@@ -13,8 +13,6 @@ import com.google.android.libraries.ads.mobile.sdk.interstitial.InterstitialAdEv
 
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineAdFormat;
-import org.Mengine.Base.MengineAdMediation;
-import org.Mengine.Base.MengineAdResponseInterface;
 import org.Mengine.Base.MengineAdService;
 import org.Mengine.Base.MengineAnalyticsEventBuilderInterface;
 import org.Mengine.Base.MengineNetwork;
@@ -79,11 +77,11 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
             m_interstitialAd = null;
         }
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.cancelShow();
     }
 
     @Override
-    public void loadAd() {
+    protected void requestAd() {
         if (m_plugin.hasOption("admob.interstitial.disable") == true || m_plugin.hasOption("admob.ad.disable") == true) {
             return;
         }
@@ -144,11 +142,7 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
 
                     MengineAdMobInterstitialAd.this.setInterstitialState("dismissed");
 
-                    String placement = m_fullscreenAdShow.finishShow();
-
-                    MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
-                    adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_INTERSTITIAL, placement);
+                    m_fullscreenAdShow.finishShow(null);
 
                     MengineAdMobInterstitialAd.this.loadAd();
                 });
@@ -176,11 +170,7 @@ public class MengineAdMobInterstitialAd extends MengineAdMobBase implements Meng
 
                     MengineAdMobInterstitialAd.this.setInterstitialState("show_failed." + errorCode);
 
-                    String placement = m_fullscreenAdShow.finishShow();
-
-                    MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
-                    adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_INTERSTITIAL, placement, errorCode);
+                    m_fullscreenAdShow.finishShow(errorCode);
 
                     MengineAdMobInterstitialAd.this.loadAd();
                 });

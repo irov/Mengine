@@ -16,6 +16,7 @@ import com.google.firebase.remoteconfig.internal.DefaultsXmlParser;
 import com.google.firebase.remoteconfig.interop.rollouts.RolloutsState;
 
 import org.Mengine.Base.MengineParamAcquisition;
+import org.Mengine.Base.MengineParamTransparencyConsent;
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineApplication;
 import org.Mengine.Base.MengineFragmentRemoteConfig;
@@ -24,6 +25,7 @@ import org.Mengine.Base.MengineNetwork;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineListenerActivity;
 import org.Mengine.Base.MengineListenerApplication;
+import org.Mengine.Base.MengineListenerTransparencyConsent;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineUtils;
 
@@ -33,7 +35,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 
-public class MengineFirebaseRemoteConfigPlugin extends MengineService implements MengineListenerApplication, MengineListenerActivity, MengineListenerAcquisition {
+public class MengineFirebaseRemoteConfigPlugin extends MengineService implements MengineListenerApplication, MengineListenerActivity, MengineListenerAcquisition, MengineListenerTransparencyConsent {
     public static final String SERVICE_NAME = "FBRemoteConfig";
     public static final boolean SERVICE_EMBEDDING = true;
 
@@ -203,6 +205,21 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
         MengineFragmentRemoteConfig.INSTANCE.remoteConfigPropagate(updated);
     }
 
+    @Nullable
+    private static String getUserIdSignal(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        if (tcParam.getConsentAnalyticsWithTCF() == false) {
+            return null;
+        }
+
+        String userId = application.getUserId();
+
+        if (TextUtils.isEmpty(userId) == true) {
+            return null;
+        }
+
+        return userId;
+    }
+
     private CustomSignals makeCustomSignals(@NonNull MengineApplication application) {
         long installTimestamp = application.getInstallTimestamp();
         long sessionTimestamp = application.getSessionTimestamp();
@@ -216,14 +233,7 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
         long sessionRND = application.getSessionRND();
         long sessionGap = application.getSessionGap();
 
-        String userId = application.getUserId();
-
-        if (TextUtils.isEmpty(userId) == true) {
-            userId = null;
-        }
-
-        CustomSignals signals = new CustomSignals.Builder()
-            .put("user_id", userId)
+        CustomSignals.Builder builder = new CustomSignals.Builder()
             .put("session_dateyear", sessionDateYear)
             .put("session_datemonth", sessionDateMonth)
             .put("session_dateday", sessionDateDay)
@@ -232,8 +242,15 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
             .put("session_timestamp", sessionTimestamp)
             .put("session_rnd", sessionRND)
             .put("session_gap", sessionGap)
-            .put("install_age", installAgeSeconds)
-            .build();
+            .put("install_age", installAgeSeconds);
+
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+
+        String userId = MengineFirebaseRemoteConfigPlugin.getUserIdSignal(application, tcParam);
+
+        builder.put("user_id", userId);
+
+        CustomSignals signals = builder.build();
 
         return signals;
     }
@@ -308,6 +325,22 @@ public class MengineFirebaseRemoteConfigPlugin extends MengineService implements
                     .log();
 
                 this.logWarning("[WARNING] remote config invalid fetch and activate canceled");
+            });
+    }
+
+    @Override
+    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        String userId = MengineFirebaseRemoteConfigPlugin.getUserIdSignal(application, tcParam);
+
+        CustomSignals signals = new CustomSignals.Builder()
+            .put("user_id", userId)
+            .build();
+
+        FirebaseRemoteConfig.getInstance().setCustomSignals(signals)
+            .addOnFailureListener(e -> {
+                this.logError("[ERROR] remote config invalid set user id signal: %s"
+                    , e.getMessage()
+                );
             });
     }
 

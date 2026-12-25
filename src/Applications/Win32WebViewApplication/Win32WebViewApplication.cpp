@@ -12,12 +12,16 @@
 #include "Win32WebViewMCP.h"
 #endif
 
+#include "Environment/Windows/Win32MessageBoxLogger.h"
 #include "Environment/Windows/Win32UnicodeHelper.h"
 #include "Environment/Windows/Win32ResolutionHelper.h"
 #include "Environment/Windows/Win32WebViewPlatformServiceExtensionInterface.h"
 
 #include "Kernel/ConfigHelper.h"
 #include "Kernel/ConstStringHelper.h"
+#include "Kernel/ContentHelper.h"
+#include "Kernel/DocumentHelper.h"
+#include "Kernel/FileLogger.h"
 #include "Kernel/FilePathHelper.h"
 #include "Kernel/FactorableUnique.h"
 #include "Kernel/StdioLogger.h"
@@ -101,46 +105,18 @@ namespace Mengine
             return false;
         }
 
-        LoggerInterfacePtr logger = Helper::makeFactorableUnique<StdioLogger>( nullptr );
-        logger->setWriteHistory( true );
-
-        if( LOGGER_SERVICE()
-            ->registerLogger( logger ) == false )
+        if( this->initializeLoggerService_() == false )
         {
             return false;
         }
 
-        m_logger = logger;
-
-        WPath temporary = {L'\0'};
-        DWORD temporaryLength = ::GetTempPathW( MENGINE_MAX_PATH, temporary );
-
-        if( temporaryLength == 0 )
+        WPath profilePath = {L'\0'};
+        if( this->initializeProfilePath_( profilePath ) == false )
         {
-            LOGGER_ERROR( "cannot obtain temporary directory" );
-
             return false;
         }
 
-        if( temporaryLength >= MENGINE_MAX_PATH )
-        {
-            LOGGER_ERROR( "cannot obtain temporary directory" );
-
-            return false;
-        }
-
-        Path temporaryUTF8 = {'\0'};
-        if( Helper::Win32UnicodeToUtf8( temporary, temporaryUTF8, MENGINE_MAX_PATH ) == false )
-        {
-            LOGGER_ERROR( "invalid temporary directory encoding" );
-
-            return false;
-        }
-
-        FilePath temporaryPath = Helper::stringizeFilePath( temporaryUTF8 );
-
-        if( FILE_SERVICE()
-            ->mountFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ), nullptr, nullptr, temporaryPath, STRINGIZE_STRING_LOCAL( "global" ), nullptr, true, nullptr ) == false )
+        if( this->initializeFileLogger_( profilePath ) == false )
         {
             return false;
         }
@@ -150,19 +126,32 @@ namespace Mengine
         if( FILE_SERVICE()
             ->mountFileGroup( STRINGIZE_STRING_LOCAL( "webview" ), nullptr, nullptr, rootPath, STRINGIZE_STRING_LOCAL( "dir" ), nullptr, false, nullptr ) == false )
         {
+            LOGGER_FATAL( "cannot mount WebView content directory" );
+
             return false;
         }
 
         if( SERVICE_CREATE_SAFE( WebViewPlatformService, nullptr ) == false )
         {
+            LOGGER_FATAL( "cannot create WebView platform service" );
+
             return false;
         }
 
         if( API_MengineRun() == false )
         {
-            LOGGER_ERROR( "cannot run WebView runtime" );
+            LOGGER_FATAL( "cannot run WebView runtime" );
 
             return false;
+        }
+
+        if( ::SetProcessDpiAwarenessContext( DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 ) == FALSE )
+        {
+            DWORD error = ::GetLastError();
+
+            LOGGER_WARNING( "cannot enable per-monitor DPI awareness (error %lu)"
+                , error
+            );
         }
 
         WNDCLASSW windowClass{};
@@ -174,7 +163,7 @@ namespace Mengine
 
         if( ::RegisterClassW( &windowClass ) == 0 )
         {
-            LOGGER_ERROR( "cannot register WebView window class" );
+            LOGGER_FATAL( "cannot register WebView window class" );
 
             return false;
         }
@@ -185,12 +174,30 @@ namespace Mengine
 
         if( ::IsRectEmpty( &windowRect ) == TRUE )
         {
+            LOGGER_FATAL( "invalid WebView window size" );
+
             return false;
         }
 
-        if( ::AdjustWindowRectEx( &windowRect, WS_OVERLAPPEDWINDOW, FALSE, 0 ) == FALSE )
+        int left = configuration.hideWindow == true ? -32000 : CW_USEDEFAULT;
+        m_window = ::CreateWindowExW( 0, windowClass.lpszClassName, L"Mengine WebView", WS_OVERLAPPEDWINDOW,
+            left, left, windowRect.right, windowRect.bottom, nullptr, nullptr, _instance, this );
+
+        if( m_window == nullptr )
         {
-            LOGGER_ERROR( "cannot adjust WebView window size" );
+            LOGGER_FATAL( "cannot create WebView window" );
+
+            return false;
+        }
+
+        // The monitor, and so the DPI, is known only after the system has placed the window.
+        UINT dpi = ::GetDpiForWindow( m_window );
+        windowRect.right = ::MulDiv( windowRect.right, dpi, USER_DEFAULT_SCREEN_DPI );
+        windowRect.bottom = ::MulDiv( windowRect.bottom, dpi, USER_DEFAULT_SCREEN_DPI );
+
+        if( ::AdjustWindowRectExForDpi( &windowRect, WS_OVERLAPPEDWINDOW, FALSE, 0, dpi ) == FALSE )
+        {
+            LOGGER_FATAL( "cannot adjust WebView window size" );
 
             return false;
         }
@@ -198,45 +205,9 @@ namespace Mengine
         int windowWidth = windowRect.right - windowRect.left;
         int windowHeight = windowRect.bottom - windowRect.top;
 
-        int left = configuration.hideWindow == true ? -32000 : CW_USEDEFAULT;
-        m_window = ::CreateWindowExW( 0, windowClass.lpszClassName, L"Mengine WebView", WS_OVERLAPPEDWINDOW,
-            left, left, windowWidth, windowHeight, nullptr, nullptr, _instance, this );
-
-        if( m_window == nullptr )
+        if( ::SetWindowPos( m_window, nullptr, 0, 0, windowWidth, windowHeight, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE ) == FALSE )
         {
-            LOGGER_ERROR( "cannot create WebView window" );
-
-            return false;
-        }
-
-        PWSTR localData = nullptr;
-        HRESULT folderResult = ::SHGetKnownFolderPath( FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localData );
-
-        if( FAILED( folderResult ) == true )
-        {
-            LOGGER_ERROR( "cannot obtain LocalAppData directory" );
-
-            return false;
-        }
-
-        WPath profilePath = {L'\0'};
-        bool combined = ::PathCombineW( profilePath, localData, MENGINE_WEBVIEW_PROFILE_NAME ) != nullptr;
-        ::CoTaskMemFree( localData );
-
-        if( combined == false )
-        {
-            LOGGER_ERROR( "cannot combine WebView profile directory" );
-
-            return false;
-        }
-
-        Helper::pathCorrectForwardslashW( profilePath );
-
-        int created = ::SHCreateDirectoryExW( nullptr, profilePath, nullptr );
-
-        if( created != ERROR_SUCCESS && created != ERROR_ALREADY_EXISTS && created != ERROR_FILE_EXISTS )
-        {
-            LOGGER_ERROR( "cannot create WebView profile directory" );
+            LOGGER_FATAL( "cannot resize WebView window" );
 
             return false;
         }
@@ -247,7 +218,7 @@ namespace Mengine
 
         if( bridgeMemory == nullptr )
         {
-            LOGGER_ERROR( "cannot read MengineWebViewBridge.js" );
+            LOGGER_FATAL( "cannot read MengineWebViewBridge.js" );
 
             return false;
         }
@@ -257,14 +228,12 @@ namespace Mengine
 
         if( platform->attachWindow( m_window, profilePath, bridgeMemory ) == false )
         {
-            LOGGER_ERROR( "cannot attach WebView window" );
-
             return false;
         }
 
         if( platform->openContent( fileGroup, STRINGIZE_FILEPATH_LOCAL( "index.html" ) ) == false )
         {
-            LOGGER_ERROR( "cannot open WebView content index.html" );
+            LOGGER_FATAL( "cannot open WebView content index.html" );
 
             return false;
         }
@@ -273,7 +242,7 @@ namespace Mengine
 
         if( m_mcp->initialize( m_window, _argc, _argv ) == false )
         {
-            LOGGER_ERROR( "cannot initialize WebView MCP adapter" );
+            LOGGER_FATAL( "cannot initialize WebView MCP adapter" );
 
             return false;
         }
@@ -282,13 +251,14 @@ namespace Mengine
 
         if( ::SetTimer( m_window, 1, 10, nullptr ) == 0 )
         {
-            LOGGER_ERROR( "cannot start WebView runtime timer" );
+            LOGGER_FATAL( "cannot start WebView runtime timer" );
 
             return false;
         }
 
         m_running = true;
-        ::ShowWindow( m_window, SW_SHOWNOACTIVATE );
+        int show = configuration.hideWindow == true ? SW_SHOWNOACTIVATE : SW_SHOWNORMAL;
+        ::ShowWindow( m_window, show );
 
         return true;
     }
@@ -349,17 +319,27 @@ namespace Mengine
 
             switch( _message )
             {
+            case WM_SETFOCUS:
+                {
+                    platform->focusBrowser();
+
+                    return 0;
+                }
             case WM_SIZE:
                 {
                     platform->resizeBrowser();
                 }break;
-            case WM_COMMAND:
+            case WM_DPICHANGED:
                 {
-                    if( HIWORD( _wparam ) == BN_CLICKED )
-                    {
-                        platform->retryBrowser();
-                    }
-                }break;
+                    const RECT * bounds = reinterpret_cast<const RECT *>(_lparam);
+                    int width = bounds->right - bounds->left;
+                    int height = bounds->bottom - bounds->top;
+                    ::SetWindowPos( _window, nullptr, bounds->left, bounds->top, width, height, SWP_NOZORDER | SWP_NOACTIVATE );
+
+                    platform->resizeBrowser();
+
+                    return 0;
+                }
             case WM_TIMER:
                 {
                     ULONGLONG now = ::GetTickCount64();
@@ -415,6 +395,152 @@ namespace Mengine
         return result;
     }
     //////////////////////////////////////////////////////////////////////////
+    bool Win32WebViewApplication::initializeLoggerService_()
+    {
+        LoggerInterfacePtr loggerStdio = Helper::makeFactorableUnique<StdioLogger>( MENGINE_DOCUMENT_FUNCTION );
+
+        loggerStdio->setWriteHistory( true );
+
+        if( LOGGER_SERVICE()
+            ->registerLogger( loggerStdio ) == false )
+        {
+            return false;
+        }
+
+        m_loggerStdio = loggerStdio;
+
+        LoggerInterfacePtr loggerMessageBox = Helper::makeFactorableUnique<Win32MessageBoxLogger>( MENGINE_DOCUMENT_FUNCTION );
+
+        loggerMessageBox->setVerboseLevel( LM_FATAL );
+
+        if( LOGGER_SERVICE()
+            ->registerLogger( loggerMessageBox ) == false )
+        {
+            return false;
+        }
+
+        m_loggerMessageBox = loggerMessageBox;
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool Win32WebViewApplication::initializeProfilePath_( WChar * const _profilePath ) const
+    {
+        PWSTR localData = nullptr;
+        HRESULT folderResult = ::SHGetKnownFolderPath( FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &localData );
+
+        if( FAILED( folderResult ) == true )
+        {
+            LOGGER_FATAL( "cannot obtain LocalAppData directory" );
+
+            return false;
+        }
+
+        bool combined = ::PathCombineW( _profilePath, localData, MENGINE_WEBVIEW_PROFILE_NAME ) != nullptr;
+        ::CoTaskMemFree( localData );
+
+        if( combined == false )
+        {
+            LOGGER_FATAL( "cannot combine WebView profile directory" );
+
+            return false;
+        }
+
+        Helper::pathCorrectForwardslashW( _profilePath );
+
+        int created = ::SHCreateDirectoryExW( nullptr, _profilePath, nullptr );
+
+        if( created == ERROR_SUCCESS )
+        {
+            return true;
+        }
+
+        if( ::PathIsDirectoryW( _profilePath ) == FALSE )
+        {
+            LOGGER_FATAL( "cannot create WebView profile directory, error %d"
+                , created
+            );
+
+            return false;
+        }
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    bool Win32WebViewApplication::initializeFileLogger_( const WChar * _profilePath )
+    {
+        WPath unicodeUserPath = {L'\0'};
+        StdString::wcscpy_safe( unicodeUserPath, _profilePath, MENGINE_MAX_PATH );
+
+        ::PathAddBackslashW( unicodeUserPath );
+        Helper::pathCorrectBackslashW( unicodeUserPath );
+
+        Path utf8UserPath = {'\0'};
+        if( Helper::Win32UnicodeToUtf8( unicodeUserPath, utf8UserPath, MENGINE_MAX_PATH ) == false )
+        {
+            LOGGER_FATAL( "cannot convert WebView profile directory" );
+
+            return false;
+        }
+
+        FilePath userPath = Helper::stringizeFilePath( utf8UserPath );
+
+        FileGroupInterfacePtr userFileGroup;
+        if( FILE_SERVICE()
+            ->mountFileGroup( STRINGIZE_STRING_LOCAL( "user" ), nullptr, nullptr, userPath, STRINGIZE_STRING_LOCAL( "global" ), &userFileGroup, false, MENGINE_DOCUMENT_FUNCTION ) == false )
+        {
+            LOGGER_FATAL( "cannot mount WebView profile directory" );
+
+            return false;
+        }
+
+        ContentInterfacePtr content = Helper::makeFileContent( userFileGroup, STRINGIZE_FILEPATH_LOCAL( "Game.log" ), MENGINE_DOCUMENT_FUNCTION );
+
+        FileLoggerPtr loggerFile = Helper::makeFactorableUnique<FileLogger>( MENGINE_DOCUMENT_FUNCTION );
+
+        loggerFile->setContent( content );
+        loggerFile->setWriteHistory( true );
+
+        if( LOGGER_SERVICE()
+            ->registerLogger( loggerFile ) == false )
+        {
+            LOGGER_ERROR( "cannot register file logger 'Game.log'" );
+
+            return true;
+        }
+
+        m_loggerFile = loggerFile;
+
+        return true;
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void Win32WebViewApplication::finalizeLoggerService_()
+    {
+        if( m_loggerFile != nullptr )
+        {
+            LOGGER_SERVICE()
+                ->unregisterLogger( m_loggerFile );
+
+            m_loggerFile = nullptr;
+        }
+
+        if( m_loggerMessageBox != nullptr )
+        {
+            LOGGER_SERVICE()
+                ->unregisterLogger( m_loggerMessageBox );
+
+            m_loggerMessageBox = nullptr;
+        }
+
+        if( m_loggerStdio != nullptr )
+        {
+            LOGGER_SERVICE()
+                ->unregisterLogger( m_loggerStdio );
+
+            m_loggerStdio = nullptr;
+        }
+    }
+    //////////////////////////////////////////////////////////////////////////
     void Win32WebViewApplication::finalize()
     {
         m_running = false;
@@ -452,20 +578,18 @@ namespace Mengine
                     FILE_SERVICE()
                         ->unmountFileGroup( STRINGIZE_STRING_LOCAL( "webview" ) );
                 }
-
-                if( FILE_SERVICE()
-                    ->hasFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ), nullptr ) == true )
-                {
-                    FILE_SERVICE()
-                        ->unmountFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ) );
-                }
             }
 
-            if( m_logger != nullptr )
+            this->finalizeLoggerService_();
+
+            if( SERVICE_IS_INITIALIZE( FileServiceInterface ) == true )
             {
-                LOGGER_SERVICE()
-                    ->unregisterLogger( m_logger );
-                m_logger = nullptr;
+                if( FILE_SERVICE()
+                    ->hasFileGroup( STRINGIZE_STRING_LOCAL( "user" ), nullptr ) == true )
+                {
+                    FILE_SERVICE()
+                        ->unmountFileGroup( STRINGIZE_STRING_LOCAL( "user" ) );
+                }
             }
 
             API_MengineFinalize();

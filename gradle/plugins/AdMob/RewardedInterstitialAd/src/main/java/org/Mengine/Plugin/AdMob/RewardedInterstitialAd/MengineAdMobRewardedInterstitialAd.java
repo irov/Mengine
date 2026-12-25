@@ -79,11 +79,11 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
             m_rewardedInterstitialAd = null;
         }
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.cancelShow();
     }
 
     @Override
-    public void loadAd() {
+    protected void requestAd() {
         if (m_plugin.hasOption("admob.rewarded_interstitial.disable") == true || m_plugin.hasOption("admob.ad.disable") == true) {
             return;
         }
@@ -121,8 +121,6 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
     }
 
     private void handleAdLoaded(@NonNull RewardedInterstitialAd rewardedAd) {
-        MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
         this.destroyRewardedInterstitialAd();
 
         m_rewardedInterstitialAd = rewardedAd;
@@ -146,9 +144,7 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
 
                     MengineAdMobRewardedInterstitialAd.this.setRewardedInterstitialState("dismissed");
 
-                    String placement = m_fullscreenAdShow.finishShow();
-
-                    adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, placement);
+                    m_fullscreenAdShow.finishShow(null);
 
                     MengineAdMobRewardedInterstitialAd.this.loadAd();
                 });
@@ -176,9 +172,7 @@ public class MengineAdMobRewardedInterstitialAd extends MengineAdMobBase impleme
 
                     MengineAdMobRewardedInterstitialAd.this.setRewardedInterstitialState("show_failed." + errorCode);
 
-                    String placement = m_fullscreenAdShow.finishShow();
-
-                    adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_ADMOB, MengineAdFormat.ADFORMAT_REWARDED_INTERSTITIAL, placement, errorCode);
+                    m_fullscreenAdShow.finishShow(errorCode);
 
                     MengineAdMobRewardedInterstitialAd.this.loadAd();
                 });

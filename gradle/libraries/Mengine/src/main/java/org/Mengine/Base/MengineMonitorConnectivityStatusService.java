@@ -128,10 +128,6 @@ public class MengineMonitorConnectivityStatusService extends MengineService impl
 
         MengineFragmentConnectivity.INSTANCE.connectivityChanged(available);
 
-        if (BuildConfig.MENGINE_RUNTIME_NATIVE == false) {
-            return;
-        }
-
         if (available == true) {
             this.nativeCall("onAndroidNetworkAvailable");
         } else {

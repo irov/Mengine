@@ -16,6 +16,9 @@
                                       advertisement:(id<iOSAdvertisementInterface> _Nonnull)advertisement;
 
 - (void) loadAd;
+- (void) requestAd;
+- (BOOL) canRequestAds;
+- (void) onConsentChanged;
 - (void) retryLoadAd;
 - (NSInteger) increaseRequestId;
 - (NSInteger) getRequestTimeMillisec;

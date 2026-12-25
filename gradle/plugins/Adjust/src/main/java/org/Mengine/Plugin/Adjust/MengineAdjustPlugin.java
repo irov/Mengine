@@ -31,17 +31,24 @@ import org.Mengine.Base.MengineListenerApplication;
 import org.Mengine.Base.MengineListenerPushToken;
 import org.Mengine.Base.MengineListenerRemoteMessage;
 import org.Mengine.Base.MengineListenerTransparencyConsent;
+import org.Mengine.Base.MengineListenerUser;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineParamTransparencyConsent;
 import org.Mengine.Base.MengineUtils;
 
-public class MengineAdjustPlugin extends MengineService implements MengineListenerApplication, MengineListenerActivity, MengineListenerAdRevenue, MengineListenerTransparencyConsent, MengineListenerRemoteMessage, MengineListenerPushToken {
+public class MengineAdjustPlugin extends MengineService implements MengineListenerApplication, MengineListenerActivity, MengineListenerAdRevenue, MengineListenerTransparencyConsent, MengineListenerRemoteMessage, MengineListenerPushToken, MengineListenerUser {
     public static final String SERVICE_NAME = "Adjust";
     public static final boolean SERVICE_EMBEDDING = true;
     public static final int SAVE_VERSION = 1;
 
     public static final @StringRes int METADATA_APP_TOKEN = R.string.mengine_adjust_app_token;
+
+    private volatile boolean m_attributionAllowed;
+
+    private boolean m_started = false;
+    private String m_pushToken;
+    private Uri m_pendingDeeplink;
 
     private static final class AdjustLifecycleCallbacks implements Application.ActivityLifecycleCallbacks {
         @Override
@@ -82,6 +89,80 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
     @Override
     public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+
+        if (tcParam.isPending() == true) {
+            this.logInfo("start postponed: transparency consent pending");
+
+            return;
+        }
+
+        this.updateConsent(application, tcParam);
+    }
+
+    private void updateConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        boolean attributionAllowed = tcParam.getConsentAttribution();
+
+        this.logInfo("consent attributionAllowed: %s"
+            , attributionAllowed
+        );
+
+        if (attributionAllowed == false) {
+            m_attributionAllowed = false;
+
+            if (tcParam.isPending() == false) {
+                m_pendingDeeplink = null;
+            }
+
+            if (m_started == true) {
+                this.trackThirdPartySharing(tcParam);
+                Adjust.disable();
+            }
+
+            return;
+        }
+
+        // The SDK must receive sharing preferences before the first session.
+        this.trackThirdPartySharing(tcParam);
+
+        // The SDK remembers that it was disabled between the launches.
+        Adjust.enable();
+
+        if (m_started == false) {
+            m_started = true;
+
+            this.startAdjust(application);
+        }
+
+        m_attributionAllowed = true;
+
+        if (m_pendingDeeplink != null) {
+            Uri data = m_pendingDeeplink;
+            m_pendingDeeplink = null;
+
+            this.processDeeplink(application, data);
+        }
+
+        if (m_pushToken == null) {
+            return;
+        }
+
+        Context context = application.getApplicationContext();
+        Adjust.setPushToken(m_pushToken, context);
+    }
+
+    @Override
+    public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+        //Empty
+    }
+
+    @Override
+    public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+        m_pushToken = null;
+        m_pendingDeeplink = null;
+    }
+
+    private void startAdjust(@NonNull MengineApplication application) {
         String environment = (BuildConfig.DEBUG == true) ? AdjustConfig.ENVIRONMENT_SANDBOX : AdjustConfig.ENVIRONMENT_PRODUCTION;
 
         String MengineAdjustPlugin_AppToken = this.getResourceString(METADATA_APP_TOKEN);
@@ -98,6 +179,10 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         }
 
         Adjust.getAdid(adid -> {
+            if (m_attributionAllowed == false) {
+                return;
+            }
+
             this.logInfo("Adjust adid: %s"
                 , MengineUtils.getRedactedValue(adid)
             );
@@ -106,6 +191,10 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         });
 
         config.setOnAttributionChangedListener(attribution -> {
+            if (m_attributionAllowed == false) {
+                return;
+            }
+
             this.logInfo("Adjust attribution changed: %s"
                 , attribution
             );
@@ -167,6 +256,10 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
     @Override
     public void onCreate(@NonNull MengineActivity activity, Bundle savedInstanceState) throws MengineServiceInvalidInitializeException {
+        if (savedInstanceState != null) {
+            return;
+        }
+
         Intent intent = activity.getIntent();
         if (intent != null) {
             this.onNewIntent(activity, intent);
@@ -176,12 +269,30 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
     @Override
     public void onNewIntent(@NonNull MengineActivity activity, Intent intent) {
         Uri data = intent.getData();
-        if (data != null) {
-            AdjustDeeplink deeplink = new AdjustDeeplink(data);
-            Context context = activity.getApplicationContext();
-
-            Adjust.processDeeplink(deeplink, context);
+        if (data == null) {
+            return;
         }
+
+        MengineApplication application = this.getMengineApplication();
+
+        if (m_attributionAllowed == false) {
+            MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+
+            if (consent.isPending() == true) {
+                m_pendingDeeplink = data;
+            }
+
+            return;
+        }
+
+        this.processDeeplink(application, data);
+    }
+
+    private void processDeeplink(@NonNull MengineApplication application, @NonNull Uri data) {
+        AdjustDeeplink deeplink = new AdjustDeeplink(data);
+        Context context = application.getApplicationContext();
+
+        Adjust.processDeeplink(deeplink, context);
     }
 
     private static String getAdjustMediation(@NonNull MengineAdMediation adMediation) {
@@ -192,15 +303,30 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
         return "publisher_sdk";
     }
 
-    @Override
-    public void onMengineChangePushToken(@NonNull MengineApplication application, String token) {
-        final Context context = application.getApplicationContext();
+    // The SDK writes the token to the device even before the start.
+    private void updatePushToken(@NonNull MengineApplication application, String token) {
+        m_pushToken = token;
+
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
+        Context context = application.getApplicationContext();
 
         Adjust.setPushToken(token, context);
     }
 
     @Override
+    public void onMengineChangePushToken(@NonNull MengineApplication application, String token) {
+        this.updatePushToken(application, token);
+    }
+
+    @Override
     public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
         MengineAdMediation mediation = revenue.ADREVENUE_MEDIATION;
         String AdjustMediation = MengineAdjustPlugin.getAdjustMediation(mediation);
         String network = revenue.ADREVENUE_NETWORK;
@@ -222,7 +348,12 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
     @Override
     public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean EEA = tcParam.isEEA();
+        this.updateConsent(application, tcParam);
+    }
+
+    private void trackThirdPartySharing(@NonNull MengineParamTransparencyConsent tcParam) {
+        // Here it is the region itself, the player may be asked outside of it too.
+        boolean EEA = tcParam.isEEA() == true && tcParam.TRANSPARENCYCONSENT_GDPRAPPLIES == 1;
         boolean AD_PERSONALIZATION = tcParam.getConsentAdPersonalization();
         boolean AD_USER_DATA = tcParam.getConsentAdUserData();
 
@@ -240,21 +371,28 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
     @Override
     public void onMengineRemoteMessageNewToken(@NonNull MengineApplication application, String token) {
-        final Context context = application.getApplicationContext();
-
-        Adjust.setPushToken(token, context);
+        this.updatePushToken(application, token);
     }
 
     public void eventTracking(String token) {
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
         this.logInfo("eventTracking token: %s"
             , token
         );
 
         AdjustEvent adjustEvent = new AdjustEvent(token);
+
         Adjust.trackEvent(adjustEvent);
     }
 
     public void revenueTracking(String token, double amount, String currency) {
+        if (m_attributionAllowed == false) {
+            return;
+        }
+
         this.logInfo("revenueTracking token: %s amount: %f currency: %s"
             , token
             , amount
@@ -263,6 +401,7 @@ public class MengineAdjustPlugin extends MengineService implements MengineListen
 
         AdjustEvent adjustEvent = new AdjustEvent(token);
         adjustEvent.setRevenue(amount, currency);
+
         Adjust.trackEvent(adjustEvent);
     }
 }

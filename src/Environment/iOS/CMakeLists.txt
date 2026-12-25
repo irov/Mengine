@@ -50,12 +50,16 @@ src
     iOSNetwork.mm
     
     iOSUIMainApplicationDelegateInterface.h
+
+    iOSUIBaseApplicationDelegate.h
+    iOSUIBaseApplicationDelegate.mm
     
     iOSPluginUserIdDelegateInterface.h
     iOSPluginAdRevenueDelegateInterface.h
     iOSPluginInterface.h
     iOSPluginAppTrackingTransparencyDelegateInterface.h
     iOSPluginTransparencyConsentDelegateInterface.h
+    iOSPluginTransparencyConsentProviderInterface.h
     iOSPluginLoggerDelegateInterface.h
 	iOSPluginConfigDelegateInterface.h
     iOSPluginAnalyticDelegateInterface.h

@@ -6,11 +6,10 @@
     private static native int unprotectAsset_(byte[]);
     public void setWebViewAssetsEnabled(boolean);
     public boolean isWebViewQuitRequested();
-    public org.Mengine.Base.MengineWebViewEvent pollWebViewEvent();
+    public org.Mengine.Base.MengineWebViewEvent waitWebViewEvent(long);
     public byte[] getWebViewHandlerNames();
     public void postWebViewCommand(byte[]);
     public void onWebViewRuntimeFailed();
-    public java.lang.String getWebViewTemporaryDirectory();
 }
 
 -keep public class org.Mengine.Base.MengineWebViewEvent {

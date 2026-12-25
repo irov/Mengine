@@ -60,4 +60,8 @@ public class MengineFragmentEngine extends MengineFragment<MengineListenerEngine
 
         this.propagate(MengineListenerEngine::onMengineCaughtException, throwable);
     }
+
+    public void abort(String message) {
+        this.propagate(MengineListenerEngine::onMengineAbort, message);
+    }
 }

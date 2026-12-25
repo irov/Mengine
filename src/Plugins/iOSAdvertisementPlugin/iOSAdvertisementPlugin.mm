@@ -9,6 +9,7 @@
 #import "Environment/Apple/AppleSemaphoreService.h"
 #import "Environment/Apple/AppleString.h"
 
+#import "Environment/iOS/iOSApplication.h"
 #import "Environment/iOS/iOSDetail.h"
 #import "Environment/iOS/iOSLog.h"
 
@@ -286,7 +287,7 @@
 }
 
 - (BOOL)canYouShowInterstitial:(NSString *)placement {
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -320,7 +321,7 @@
 }
 
 - (BOOL)showInterstitial:(NSString *)placement {
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -384,20 +385,26 @@
     return YES;
 }
 
-- (BOOL)isShowingFullscreenAd_ {
+- (BOOL)canShowFullscreenAd {
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+
+    if ([consent canRequestAds] == NO) {
+        return NO;
+    }
+
     if ([self.m_provider isShowingInterstitial] == YES) {
-        return YES;
+        return NO;
     }
 
     if ([self.m_provider isShowingRewarded] == YES) {
-        return YES;
+        return NO;
     }
 
     if ([self.m_provider isShowingRewardedInterstitial] == YES) {
-        return YES;
+        return NO;
     }
 
-    return NO;
+    return YES;
 }
 
 - (BOOL)canOfferRewarded:(NSString *)placement {
@@ -415,7 +422,7 @@
         return NO;
     }
 
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -435,7 +442,7 @@
         return NO;
     }
 
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -459,7 +466,7 @@
         return NO;
     }
 
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -506,7 +513,7 @@
 }
 
 - (BOOL)canYouShowRewardedInterstitial:(NSString *)placement {
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -527,7 +534,7 @@
 }
 
 - (BOOL)showRewardedInterstitial:(NSString *)placement {
-    if ([self isShowingFullscreenAd_] == YES) {
+    if ([self canShowFullscreenAd] == NO) {
         return NO;
     }
 
@@ -583,7 +590,8 @@
     iOSAdvertisementAttempts * attempts = [self.m_attempts objectForKey:name];
 
     if (attempts == nil) {
-        attempts = [[iOSAdvertisementAttempts alloc] init];
+        NSString * preferenceKey = [@"mengine.ad.attempts." stringByAppendingString:name];
+        attempts = [[iOSAdvertisementAttempts alloc] initWithPreferenceKey:preferenceKey];
 
         [self.m_attempts setObject:attempts forKey:name];
     }
@@ -715,6 +723,10 @@
     MENGINE_UNUSED( application );
 
     @synchronized (self) {
+        for (iOSAdvertisementAttempts * attempts in [self.m_attempts objectEnumerator]) {
+            [attempts save];
+        }
+
         for (iOSAdvertisementCooldown * cooldown in [self.m_cooldowns objectEnumerator]) {
             [cooldown save];
         }

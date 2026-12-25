@@ -5,6 +5,7 @@
 #include "Kernel/ContentHelper.h"
 #include "Kernel/Data.h"
 #include "Kernel/HttpCode.h"
+#include "Kernel/Logger.h"
 #include "Kernel/Magic.h"
 #include "Kernel/WString.h"
 
@@ -48,12 +49,7 @@ namespace Mengine
                 {L".ico", L"image/x-icon", false},
                 {L".woff", L"font/woff", false},
                 {L".woff2", L"font/woff2", false},
-                {L".wasm", L"application/wasm", false},
-                {L".mp3", L"audio/mpeg", false},
-                {L".ogg", L"audio/ogg", false},
-                {L".wav", L"audio/wav", false},
-                {L".mp4", L"video/mp4", false},
-                {L".webm", L"video/webm", false}
+                {L".wasm", L"application/wasm", false}
             };
             //////////////////////////////////////////////////////////////////////////
             static const ContentTypeDesc BINARY_CONTENT_TYPE = {nullptr, L"application/octet-stream", false};
@@ -392,13 +388,19 @@ namespace Mengine
                 return result;
             }
 
-            WString path;
-            bool valid = Detail::getContentPath( url, &path );
+            WString address = url;
 
             ::CoTaskMemFree( url );
 
-            if( valid == false )
+            const WChar * requestUrl = address.c_str();
+
+            WString path;
+            if( Detail::getContentPath( requestUrl, &path ) == false )
             {
+                LOGGER_ERROR( "WebView content '%ls' has invalid path"
+                    , requestUrl
+                );
+
                 result = Detail::respond( _environment, _arguments, nullptr, HTTP_NotFound, L"Not Found", Detail::CONTENT_HEADERS );
 
                 return result;
@@ -413,6 +415,10 @@ namespace Mengine
             Detail::IStreamPtr source;
             if( Detail::openContentStream( filePath, &source ) == false )
             {
+                LOGGER_ERROR( "WebView content '%ls' not found"
+                    , requestUrl
+                );
+
                 result = Detail::respond( _environment, _arguments, nullptr, HTTP_NotFound, L"Not Found", Detail::CONTENT_HEADERS );
 
                 return result;
@@ -432,6 +438,11 @@ namespace Mengine
 
                 if( FAILED( result ) == true )
                 {
+                    LOGGER_ERROR( "WebView content '%ls' cannot be read (0x%08lX)"
+                        , requestUrl
+                        , static_cast<ULONG>(result)
+                    );
+
                     result = Detail::respond( _environment, _arguments, nullptr, HTTP_InternalServerError, L"Cannot read WebView content", Detail::CONTENT_HEADERS );
 
                     return result;

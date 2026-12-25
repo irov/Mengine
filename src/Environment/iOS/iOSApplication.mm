@@ -5,9 +5,14 @@
 #import "Environment/Apple/AppleDetail.h"
 
 #import "Environment/iOS/iOSDetail.h"
+#import "Environment/iOS/iOSPluginTransparencyConsentProviderInterface.h"
 
 static NSString * const kMengineAccountDeletionRestartKey = @"mengine.app.account_deletion_restart";
 static NSString * const kMenginePlayTimeKey = @"mengine.app.play_time";
+
+@interface iOSApplication ()
+@property (atomic, strong) iOSTransparencyConsentParam * m_transparencyConsent;
+@end
 
 @implementation iOSApplication {
     NSInteger m_playTime;
@@ -26,6 +31,11 @@ static NSString * const kMenginePlayTimeKey = @"mengine.app.play_time";
 }
 
 - (BOOL)didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions {
+    iOSTransparencyConsentState consentState = [self hasTransparencyConsentProvider] == YES
+        ? iOSTransparencyConsentStatePending
+        : iOSTransparencyConsentStateNoProvider;
+    [self updateTransparencyConsent:consentState];
+
     NSInteger session_timestamp = [AppleDetail getTimestamp];
     //ToDo remove install_key
     NSString * old_install_id = [AppleKeyChain getStringForKey:@"mengine.app.install_key" defaultValue:nil];
@@ -94,6 +104,57 @@ static NSString * const kMenginePlayTimeKey = @"mengine.app.play_time";
     self.m_userId = user_id;
     
     return YES;
+}
+
+- (iOSTransparencyConsentParam *)getTransparencyConsent {
+    return self.m_transparencyConsent;
+}
+
+- (BOOL)hasTransparencyConsentProvider {
+    NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
+
+    if ([delegate conformsToProtocol:@protocol(iOSPluginTransparencyConsentProviderInterface)] == YES) {
+        return YES;
+    }
+
+    id<iOSPluginTransparencyConsentProviderInterface> provider = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSPluginTransparencyConsentProviderInterface)];
+
+    return provider != nil;
+}
+
+- (void)updateCachedTransparencyConsent:(iOSTransparencyConsentState)state {
+    iOSTransparencyConsentParam * current = self.m_transparencyConsent;
+
+    if ([current isPending] == NO) {
+        return;
+    }
+
+    if (state == iOSTransparencyConsentStateNotRequired && [current isEEA] == YES) {
+        state = iOSTransparencyConsentStateAdsOnly;
+    }
+
+    [self updateTransparencyConsent:state];
+}
+
+- (void)updateTransparencyConsent:(iOSTransparencyConsentState)state {
+    iOSConsentFlowUserGeography previous = (iOSConsentFlowUserGeography)[AppleKeyChain getIntegerForKey:@"mengine.consent.user_geography" defaultValue:iOSConsentFlowUserGeographyUnknown];
+    iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initWithState:state previousGeography:previous];
+    iOSConsentFlowUserGeography geography = [consent getConsentFlowUserGeography];
+
+    if (geography != previous) {
+        [AppleKeyChain setIntegerForKey:@"mengine.consent.user_geography" value:geography];
+    }
+
+    self.m_transparencyConsent = consent;
+
+    [AppleDetail addMainQueueOperation:^{
+        if (self.m_transparencyConsent != consent) {
+            return;
+        }
+
+        NSObject<iOSUIMainApplicationDelegateInterface> * delegate = [iOSDetail getUIMainApplicationDelegate];
+        [delegate eventTransparencyConsent:consent];
+    }];
 }
 
 - (void)setUserId:(NSString * _Nonnull)userId {

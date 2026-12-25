@@ -5,7 +5,6 @@
 #import "Environment/Apple/AppleBundle.h"
 
 #include "Kernel/Assertion.h"
-#include "Kernel/FilePathHelper.h"
 #include "Kernel/PathHelper.h"
 
 #include "Config/Path.h"
@@ -122,14 +121,6 @@
     size_t length = Mengine::StdString::strlen( _temporaryPath );
 
     return length;
-}
-
-+ (Mengine::FilePath)getTemporaryDirectoryFilePath {
-    Mengine::Path path = {'\0'};
-    size_t length = [AppleDetail getTemporaryDirectoryPath:path];
-    Mengine::FilePath filePath = Mengine::Helper::stringizeFilePathSize( path, length );
-
-    return filePath;
 }
 
 static volatile BOOL OPERATION_QUEUES_WORKING = YES;

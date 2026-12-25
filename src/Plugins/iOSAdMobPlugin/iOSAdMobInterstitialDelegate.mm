@@ -94,7 +94,7 @@
     return self.m_showing;
 }
 
-- (void) loadAd {
+- (void) requestAd {
     if (self.m_adUnitId == nil) {
         return;
     }

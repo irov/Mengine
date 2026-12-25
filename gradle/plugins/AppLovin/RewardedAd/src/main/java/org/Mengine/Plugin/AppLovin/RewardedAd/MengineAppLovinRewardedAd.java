@@ -81,7 +81,7 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
         MaxRewardedAd ad = m_rewardedAd;
         m_rewardedAd = null;
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.cancelShow();
 
         if (ad == null) {
             return;
@@ -295,13 +295,9 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
         this.setRewardedState("hidden." + placement + "." + ad.getNetworkName());
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.finishShow(null);
 
         MengineUtils.performOnMainThread(() -> {
-            MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
-            adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_APPLOVINMAX, MengineAdFormat.ADFORMAT_REWARDED, placement);
-
             this.loadAd();
         });
     }
@@ -353,13 +349,9 @@ public class MengineAppLovinRewardedAd extends MengineAppLovinBase implements Me
 
         this.setRewardedState("display_failed." + placement + "." + ad.getNetworkName() + "." + errorCode);
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.finishShow(errorCode);
 
         MengineUtils.performOnMainThread(() -> {
-            MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
-            adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_APPLOVINMAX, MengineAdFormat.ADFORMAT_REWARDED, placement, errorCode);
-
             this.loadAd();
         });
     }

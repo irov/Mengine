@@ -24,6 +24,8 @@ import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineListenerUser;
 import org.Mengine.Base.MengineListenerTransparencyConsent;
 import org.Mengine.Base.MengineParamTransparencyConsent;
+import org.Mengine.Base.MengineParamTransparencyConsent.EConsentDecision;
+import org.Mengine.Base.MengineParamTransparencyConsent.EConsentPurpose;
 import org.Mengine.Base.MengineUtils;
 
 import java.util.EnumMap;
@@ -36,9 +38,20 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
 
     FirebaseAnalytics m_firebaseAnalytics;
 
+    private volatile boolean m_analyticsEnabled;
+    private volatile boolean m_attributionEnabled;
+
+    private void logEvent(@NonNull String name, @NonNull Bundle params) {
+        if (m_analyticsEnabled == false) {
+            return;
+        }
+
+        m_firebaseAnalytics.logEvent(name, params);
+    }
+
     @Override
     public void onMengineAttribution(@NonNull MengineApplication application, @NonNull @Size(min = 1L, max = 22L) String name, @Nullable Object value) {
-        if (m_firebaseAnalytics == null) {
+        if (m_analyticsEnabled == false) {
             return;
         }
 
@@ -54,8 +67,13 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
 
         m_firebaseAnalytics = firebaseAnalytics;
 
-        MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+
         this.onMengineTransparencyConsent(application, tcParam);
+    }
+
+    private void setupUserProperties(@NonNull MengineApplication application) {
+        FirebaseAnalytics firebaseAnalytics = m_firebaseAnalytics;
 
         String userId = application.getUserId();
         if (userId != null) {
@@ -80,8 +98,8 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
 
         firebaseAnalytics.setUserProperty("session_timestamp", null);
 
-        String acquisitionNetwork = application.getAcquisitionNetwork();
-        String acquisitionCampaign = application.getAcquisitionCampaign();
+        String acquisitionNetwork = m_attributionEnabled ? application.getAcquisitionNetwork() : null;
+        String acquisitionCampaign = m_attributionEnabled ? application.getAcquisitionCampaign() : null;
 
         firebaseAnalytics.setUserProperty("acquisition_network", acquisitionNetwork);
         firebaseAnalytics.setUserProperty("acquisition_campaign", acquisitionCampaign);
@@ -93,12 +111,18 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
     }
 
     @Override
-    public void onAppTerminate(@NonNull MengineApplication application) {
+    public synchronized void onAppTerminate(@NonNull MengineApplication application) {
+        m_analyticsEnabled = false;
+        m_attributionEnabled = false;
         m_firebaseAnalytics = null;
     }
 
     @Override
     public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+        if (m_analyticsEnabled == false) {
+            return;
+        }
+
         m_firebaseAnalytics.setUserId(newUserId);
     }
 
@@ -148,7 +172,7 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
         this.updateBundle(bundle, param.ANALYTICS_BASES);
         this.updateBundle(bundle, param.ANALYTICS_PARAMETERS);
 
-        m_firebaseAnalytics.logEvent(param.ANALYTICS_NAME, bundle);
+        this.logEvent(param.ANALYTICS_NAME, bundle);
     }
 
     @Override
@@ -158,7 +182,7 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
         params.putString(FirebaseAnalytics.Param.SCREEN_CLASS, screenType);
         params.putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName);
 
-        m_firebaseAnalytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, params);
+        this.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, params);
     }
 
     private static String getAdFormat(MengineAdFormat adType) {
@@ -214,30 +238,62 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
         params.putDouble(FirebaseAnalytics.Param.VALUE, revenueValue);
         params.putString(FirebaseAnalytics.Param.CURRENCY, revenueCurrency);
 
-        m_firebaseAnalytics.logEvent(FirebaseAnalytics.Event.AD_IMPRESSION, params);
+        this.logEvent(FirebaseAnalytics.Event.AD_IMPRESSION, params);
     }
 
     @Override
-    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean AD_STORAGE = tcParam.getConsentAdStorage();
-        boolean ANALYTICS_STORAGE =  tcParam.getConsentAnalyticsStorage();
-        boolean AD_USER_DATA = tcParam.getConsentAdUserData();
-        boolean AD_PERSONALIZATION = tcParam.getConsentAdPersonalization();
+    public synchronized void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        this.applyConsent(application, tcParam);
+    }
 
-        Map<FirebaseAnalytics.ConsentType, FirebaseAnalytics.ConsentStatus> consentMap = new EnumMap<>(FirebaseAnalytics.ConsentType.class);
-        consentMap.put(FirebaseAnalytics.ConsentType.AD_STORAGE, AD_STORAGE ? FirebaseAnalytics.ConsentStatus.GRANTED : FirebaseAnalytics.ConsentStatus.DENIED);
-        consentMap.put(FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE, ANALYTICS_STORAGE ? FirebaseAnalytics.ConsentStatus.GRANTED : FirebaseAnalytics.ConsentStatus.DENIED);
-        consentMap.put(FirebaseAnalytics.ConsentType.AD_USER_DATA, AD_USER_DATA ? FirebaseAnalytics.ConsentStatus.GRANTED : FirebaseAnalytics.ConsentStatus.DENIED);
-        consentMap.put(FirebaseAnalytics.ConsentType.AD_PERSONALIZATION, AD_PERSONALIZATION ? FirebaseAnalytics.ConsentStatus.GRANTED : FirebaseAnalytics.ConsentStatus.DENIED);
+    private static void putConsent(@NonNull Map<FirebaseAnalytics.ConsentType, FirebaseAnalytics.ConsentStatus> values, @NonNull FirebaseAnalytics.ConsentType type, @NonNull EConsentDecision decision) {
+        if (decision == EConsentDecision.GRANTED) {
+            values.put(type, FirebaseAnalytics.ConsentStatus.GRANTED);
+        } else if (decision == EConsentDecision.DENIED) {
+            values.put(type, FirebaseAnalytics.ConsentStatus.DENIED);
+        }
+    }
 
-        this.logInfo("setConsent AD_STORAGE: %s ANALYTICS_STORAGE: %s AD_USER_DATA: %s AD_PERSONALIZATION: %s"
-            , AD_STORAGE
-            , ANALYTICS_STORAGE
-            , AD_USER_DATA
-            , AD_PERSONALIZATION
+    private void applyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        m_analyticsEnabled = false;
+        m_attributionEnabled = false;
+
+        EConsentDecision analyticsStorage = tcParam.getConsentDecision(EConsentPurpose.ANALYTICS_STORAGE);
+
+        if (analyticsStorage != EConsentDecision.GRANTED) {
+            m_firebaseAnalytics.setAnalyticsCollectionEnabled(false);
+        }
+
+        EConsentDecision adStorage = tcParam.getConsentDecision(EConsentPurpose.AD_STORAGE);
+        EConsentDecision adUserData = tcParam.getConsentDecision(EConsentPurpose.AD_USER_DATA);
+        EConsentDecision adPersonalization = tcParam.getConsentDecision(EConsentPurpose.AD_PERSONALIZATION);
+
+        // Firebase persists each supplied choice independently of the collection switch.
+        Map<FirebaseAnalytics.ConsentType, FirebaseAnalytics.ConsentStatus> values = new EnumMap<>(FirebaseAnalytics.ConsentType.class);
+        MengineFirebaseAnalyticsPlugin.putConsent(values, FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE, analyticsStorage);
+        MengineFirebaseAnalyticsPlugin.putConsent(values, FirebaseAnalytics.ConsentType.AD_STORAGE, adStorage);
+        MengineFirebaseAnalyticsPlugin.putConsent(values, FirebaseAnalytics.ConsentType.AD_USER_DATA, adUserData);
+        MengineFirebaseAnalyticsPlugin.putConsent(values, FirebaseAnalytics.ConsentType.AD_PERSONALIZATION, adPersonalization);
+
+        if (values.isEmpty() == false) {
+            m_firebaseAnalytics.setConsent(values);
+        }
+
+        this.logInfo("analytics_storage: %s ad_storage: %s ad_user_data: %s ad_personalization: %s"
+            , analyticsStorage
+            , adStorage
+            , adUserData
+            , adPersonalization
         );
 
-        m_firebaseAnalytics.setConsent(consentMap);
+        if (analyticsStorage != EConsentDecision.GRANTED) {
+            return;
+        }
+
+        m_firebaseAnalytics.setAnalyticsCollectionEnabled(true);
+        m_attributionEnabled = tcParam.getConsentAttribution();
+        this.setupUserProperties(application);
+        m_analyticsEnabled = true;
     }
 
     @Override
@@ -245,7 +301,7 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
         Bundle params = new Bundle();
         params.putString(FirebaseAnalytics.Param.ACHIEVEMENT_ID, achievementId);
 
-        m_firebaseAnalytics.logEvent(FirebaseAnalytics.Event.UNLOCK_ACHIEVEMENT, params);
+        this.logEvent(FirebaseAnalytics.Event.UNLOCK_ACHIEVEMENT, params);
     }
 
     @Override
@@ -264,7 +320,7 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
         params.putLong(FirebaseAnalytics.Param.SCORE, score);
         params.putString(FirebaseAnalytics.Param.CHARACTER, "LEADERBOARD_" + leaderboardId);
 
-        m_firebaseAnalytics.logEvent(FirebaseAnalytics.Event.POST_SCORE, params);
+        this.logEvent(FirebaseAnalytics.Event.POST_SCORE, params);
     }
 
     @Override
@@ -274,6 +330,10 @@ public class MengineFirebaseAnalyticsPlugin extends MengineService implements Me
 
     @Override
     public void onAcquisitionChange(@NonNull MengineApplication application, @NonNull MengineParamAcquisition acquisition) {
+        if (m_attributionEnabled == false) {
+            return;
+        }
+
         m_firebaseAnalytics.setUserProperty("acquisition_network", acquisition.ACQUISITION_NETWORK);
         m_firebaseAnalytics.setUserProperty("acquisition_campaign", acquisition.ACQUISITION_CAMPAIGN);
     }

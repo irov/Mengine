@@ -13,6 +13,7 @@ namespace Mengine
     public:
         virtual bool attachWindow( HWND _window, const WChar * _profile, const MemoryInterfacePtr & _bridge ) = 0;
         virtual void resizeBrowser() = 0;
-        virtual void retryBrowser() = 0;
+        virtual void focusBrowser() = 0;
+        virtual void recreateBrowser() = 0;
     };
 }

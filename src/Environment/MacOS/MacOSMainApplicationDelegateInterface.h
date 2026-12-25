@@ -6,6 +6,7 @@
 
 @protocol MacOSMainApplicationDelegateInterface <NSObject>
 
+@optional
 - (void)eventLog:(AppleLogRecordParam * _Nonnull)_record;
 
 @end

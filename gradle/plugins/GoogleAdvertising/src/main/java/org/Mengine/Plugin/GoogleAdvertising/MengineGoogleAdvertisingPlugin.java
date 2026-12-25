@@ -73,34 +73,25 @@ public class MengineGoogleAdvertisingPlugin extends MengineService implements Me
 
     @Override
     public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
-        if (application.hasTransparencyConsentProvider() == true) {
-            this.logInfo("AdvertisingId waiting for transparency consent");
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
 
-            this.updateAdvertisingConsent(application, false);
-
-            return;
-        }
-
-        MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
-        boolean consentAdStorage = tcParam.getConsentAdStorage();
-
-        this.updateAdvertisingConsent(application, consentAdStorage);
+        this.onMengineTransparencyConsent(application, tcParam);
     }
 
     @Override
     public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        boolean consentAdStorage = tcParam.getConsentAdStorage();
+        boolean attributionAllowed = tcParam.getConsentAttribution();
 
-        this.updateAdvertisingConsent(application, consentAdStorage);
+        this.updateAdvertisingConsent(application, attributionAllowed);
     }
 
-    private void updateAdvertisingConsent(@NonNull MengineApplication application, boolean consentAdStorage) {
+    private void updateAdvertisingConsent(@NonNull MengineApplication application, boolean attributionAllowed) {
         synchronized (m_synchronizationAdvertising) {
-            m_advertisingConsentGranted = consentAdStorage;
+            m_advertisingConsentGranted = attributionAllowed;
         }
 
-        if (consentAdStorage == false) {
-            this.logInfo("AdvertisingId disabled by consent ad storage");
+        if (attributionAllowed == false) {
+            this.logInfo("AdvertisingId disabled by attribution consent");
 
             synchronized (m_synchronizationAdvertising) {
                 m_advertisingRequestId += 1L;

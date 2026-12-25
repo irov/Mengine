@@ -1,7 +1,5 @@
 #import "iOSWebViewSceneDelegate.h"
 
-#include "Interface/LifecycleServiceInterface.h"
-
 #import "iOSWebViewApplicationDelegate.h"
 
 @implementation iOSWebViewSceneDelegate
@@ -18,11 +16,7 @@
 
     iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)UIApplication.sharedApplication.delegate;
     UIWindowScene * scene = (UIWindowScene *)_scene;
-    if ([delegate connectScene:scene] == NO) {
-        [delegate stopApplication];
-
-        return;
-    }
+    [delegate connectScene:scene];
 }
 
 - (void)sceneDidDisconnect:(UIScene *)_scene {
@@ -37,35 +31,17 @@
 - (void)sceneDidBecomeActive:(UIScene *)_scene {
     MENGINE_UNUSED( _scene );
 
-    if (SERVICE_PROVIDER_EXIST() == false) {
-        return;
-    }
-
-    LIFECYCLE_SERVICE()
-        ->onApplicationDidBecomeActive();
-
-    iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)UIApplication.sharedApplication.delegate;
-    [delegate resumeRuntime];
+    UIApplication * application = UIApplication.sharedApplication;
+    iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)application.delegate;
+    [delegate handleApplicationDidBecomeActive:application];
 }
 
 - (void)sceneWillResignActive:(UIScene *)_scene {
     MENGINE_UNUSED( _scene );
 
-    if (SERVICE_PROVIDER_EXIST() == false) {
-        return;
-    }
-
-    iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)UIApplication.sharedApplication.delegate;
-
-    const Mengine::Configuration & configuration = SERVICE_PROVIDER_GET()
-        ->getConfiguration();
-
-    if (configuration.nopause == false) {
-        [delegate pauseRuntime];
-    }
-
-    LIFECYCLE_SERVICE()
-        ->onApplicationWillResignActive();
+    UIApplication * application = UIApplication.sharedApplication;
+    iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)application.delegate;
+    [delegate handleApplicationWillResignActive:application];
 }
 
 #pragma mark - Foreground
@@ -73,23 +49,17 @@
 - (void)sceneWillEnterForeground:(UIScene *)_scene {
     MENGINE_UNUSED( _scene );
 
-    if (SERVICE_PROVIDER_EXIST() == false) {
-        return;
-    }
-
-    LIFECYCLE_SERVICE()
-        ->onApplicationWillEnterForeground();
+    UIApplication * application = UIApplication.sharedApplication;
+    iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)application.delegate;
+    [delegate handleApplicationWillEnterForeground:application];
 }
 
 - (void)sceneDidEnterBackground:(UIScene *)_scene {
     MENGINE_UNUSED( _scene );
 
-    if (SERVICE_PROVIDER_EXIST() == false) {
-        return;
-    }
-
-    LIFECYCLE_SERVICE()
-        ->onApplicationDidEnterBackground();
+    UIApplication * application = UIApplication.sharedApplication;
+    iOSWebViewApplicationDelegate * delegate = (iOSWebViewApplicationDelegate *)application.delegate;
+    [delegate handleApplicationDidEnterBackground:application];
 }
 
 @end

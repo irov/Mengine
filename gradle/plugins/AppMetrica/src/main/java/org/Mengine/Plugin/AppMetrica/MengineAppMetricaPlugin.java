@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import org.Mengine.Base.BuildConfig;
+import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineAdFormat;
 import org.Mengine.Base.MengineAdMediation;
 import org.Mengine.Base.MengineParamAdRevenue;
@@ -19,10 +20,12 @@ import org.Mengine.Base.MengineListenerAnalytics;
 import org.Mengine.Base.MengineListenerApplication;
 import org.Mengine.Base.MengineListenerEngine;
 import org.Mengine.Base.MengineListenerLogger;
+import org.Mengine.Base.MengineListenerTransparencyConsent;
 import org.Mengine.Base.MengineListenerUser;
 import org.Mengine.Base.MengineLog;
 import org.Mengine.Base.MengineParamLoggerException;
 import org.Mengine.Base.MengineParamLoggerMessage;
+import org.Mengine.Base.MengineParamTransparencyConsent;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineUtils;
@@ -36,7 +39,7 @@ import io.appmetrica.analytics.AdType;
 import io.appmetrica.analytics.AppMetrica;
 import io.appmetrica.analytics.AppMetricaConfig;
 
-public class MengineAppMetricaPlugin extends MengineService implements MengineListenerLogger, MengineListenerAnalytics, MengineListenerAdRevenue, MengineListenerApplication, MengineListenerEngine, MengineListenerUser {
+public class MengineAppMetricaPlugin extends MengineService implements MengineListenerLogger, MengineListenerAnalytics, MengineListenerAdRevenue, MengineListenerApplication, MengineListenerEngine, MengineListenerUser, MengineListenerTransparencyConsent {
     public static final String SERVICE_NAME = "AppMetrica";
     public static final boolean SERVICE_EMBEDDING = true;
 
@@ -48,8 +51,24 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
     public static final @BoolRes int METADATA_LOGS = R.bool.mengine_appmetrica_logs;
     public static final @BoolRes int METADATA_HANDLE_FIRST_ACTIVATION_AS_UPDATE = R.bool.mengine_appmetrica_handle_first_activation_as_update;
 
+    private volatile boolean m_analyticsAllowed;
+
+    private boolean m_activated = false;
+
     @Override
     public void onAppInit(@NonNull MengineApplication application, boolean isMainProcess) throws MengineServiceInvalidInitializeException {
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+
+        if (tcParam.isPending() == true) {
+            this.logInfo("activation postponed: transparency consent pending");
+
+            return;
+        }
+
+        this.onMengineTransparencyConsent(application, tcParam);
+    }
+
+    private void activateAppMetrica(@NonNull MengineApplication application) {
         String MengineAppMetricaPlugin_ApiKey = this.getResourceString(METADATA_API_KEY);
 
         this.logInfo("%s: %s"
@@ -75,6 +94,8 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
                 .withLocationTracking(MengineAppMetricaPlugin_LocationTracking)
                 .handleFirstActivationAsUpdate(MengineAppMetricaPlugin_HandleFirstActivationAsUpdate)
                 .withRevenueAutoTrackingEnabled(false)
+                // The SDK keeps the switch of the last launch, and the player may have refused then.
+                .withDataSendingEnabled(true)
                 ;
 
         if (MengineAppMetricaPlugin_Logs == true) {
@@ -87,27 +108,82 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
 
         AppMetrica.activate(context, config);
         AppMetrica.enableActivityAutoTracking(application);
+
+        m_activated = true;
+    }
+
+    @Override
+    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        boolean analyticsAllowed = tcParam.getConsentAnalyticsWithTCF();
+
+        this.logInfo("consent ANALYTICS_STORAGE: %s"
+            , analyticsAllowed
+        );
+
+        if (analyticsAllowed == false) {
+            m_analyticsAllowed = false;
+
+            if (m_activated == true) {
+                AppMetrica.setDataSendingEnabled(false);
+            }
+
+            return;
+        }
+
+        if (m_activated == true) {
+            AppMetrica.setDataSendingEnabled(true);
+        } else {
+            this.activateAppMetrica(application);
+
+            // The activity is resumed before the player answers, the SDK has missed it.
+            MengineActivity activity = MengineActivity.INSTANCE;
+
+            if (activity != null) {
+                AppMetrica.resumeSession(activity);
+            }
+        }
+
+        String userId = application.getUserId();
+        AppMetrica.setUserProfileID(userId);
+
+        m_analyticsAllowed = true;
     }
 
     @Override
     public void onAppPrepare(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         String userId = application.getUserId();
         AppMetrica.setUserProfileID(userId);
     }
 
     @Override
     public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         AppMetrica.setUserProfileID(newUserId);
     }
 
     @Override
     public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+        if (m_activated == false) {
+            return;
+        }
+
         AppMetrica.setUserProfileID(null);
         AppMetrica.clearAppEnvironment();
     }
 
     @Override
     public void onMengineAnalyticsEvent(@NonNull MengineApplication application, @NonNull MengineParamAnalyticsEvent param) {
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         if (param.ANALYTICS_CATEGORY == MengineAnalyticsEventCategory.MengineAnalyticsEventCategory_System) {
             return;
         }
@@ -122,6 +198,10 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
 
     @Override
     public void onMengineAnalyticsFlush(@NonNull MengineApplication application) {
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         AppMetrica.sendEventsBuffer();
     }
 
@@ -147,6 +227,10 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
 
     @Override
     public void onMengineAdRevenue(@NonNull MengineApplication application, @NonNull MengineParamAdRevenue revenue) {
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         MengineAdMediation mediation = revenue.ADREVENUE_MEDIATION;
         String networkName = revenue.ADREVENUE_NETWORK;
         MengineAdFormat adFormat = revenue.ADREVENUE_FORMAT;
@@ -176,6 +260,10 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             return;
         }
 
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         AppMetrica.reportError("Exception", throwable);
     }
 
@@ -185,10 +273,12 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
             return;
         }
 
+        if (m_analyticsAllowed == false) {
+            return;
+        }
+
         switch (message.MESSAGE_LEVEL) {
             case MengineLog.LM_ERROR:
-                AppMetrica.reportError(message.MESSAGE_CATEGORY.toString(), message.MESSAGE_DATA);
-                break;
             case MengineLog.LM_FATAL:
                 AppMetrica.reportError(message.MESSAGE_CATEGORY.toString(), message.MESSAGE_DATA);
                 break;
@@ -198,6 +288,10 @@ public class MengineAppMetricaPlugin extends MengineService implements MengineLi
     @Override
     public void onMengineException(@NonNull MengineApplication application, @NonNull MengineParamLoggerException exception) {
         if (BuildConfig.DEBUG == true) {
+            return;
+        }
+
+        if (m_analyticsAllowed == false) {
             return;
         }
 

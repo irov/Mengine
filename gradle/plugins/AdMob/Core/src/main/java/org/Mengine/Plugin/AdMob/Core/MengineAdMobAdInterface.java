@@ -12,5 +12,6 @@ public interface MengineAdMobAdInterface extends MengineFactorable {
     void onActivityDestroy(@NonNull MengineActivity activity);
 
     void loadAd();
+    void onConsentChanged();
 }
 

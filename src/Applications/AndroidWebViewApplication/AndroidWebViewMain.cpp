@@ -43,7 +43,7 @@ extern "C"
         if( result == false )
         {
             Mengine::Helper::AndroidCallVoidPluginMethod( _env, "AndroidWebViewPlugin", "onWebViewRuntimeFailed", "()V" );
-            useconds_t quitPollInterval = 10000;
+            useconds_t quitPollInterval = 100000;
 
             while( true )
             {

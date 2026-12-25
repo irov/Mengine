@@ -1,0 +1,9 @@
+#import "Environment/Apple/AppleApplicationConfig.h"
+
+@implementation AppleApplicationConfig
+
++ (NSArray<NSString *> *)getDelegateClassNames {
+    return @[@MENGINE_APPLE_APPLICATION_DELEGATE_STRING@];
+}
+
+@end

@@ -117,19 +117,45 @@
     [self event:[@"mng_admob_banner_" stringByAppendingString:eventName] params:params];
 }
 
+- (BOOL) shouldShowBanner {
+    if (self.m_bannerShowRequested == NO) {
+        return NO;
+    }
+
+    if (self.m_bannerLoaded == NO) {
+        return NO;
+    }
+
+    if ([self canRequestAds] == NO) {
+        return NO;
+    }
+
+    return YES;
+}
+
+- (void) updateVisible {
+    self.m_bannerView.hidden = [self shouldShowBanner] == NO;
+}
+
+- (void) onConsentChanged {
+    [super onConsentChanged];
+
+    [self updateVisible];
+}
+
 - (void) show {
     [self log:@"show" withParams:@{@"loaded": @(self.m_bannerLoaded)}];
     self.m_bannerShowRequested = YES;
-    self.m_bannerView.hidden = self.m_bannerLoaded == NO;
+    [self updateVisible];
 }
 
 - (void) hide {
     [self log:@"hide"];
     self.m_bannerShowRequested = NO;
-    self.m_bannerView.hidden = YES;
+    [self updateVisible];
 }
 
-- (void) loadAd {
+- (void) requestAd {
     if (self.m_bannerView == nil) {
         return;
     }
@@ -192,7 +218,7 @@
 
 - (void)bannerViewDidReceiveAd:(GADBannerView *)bannerView {
     self.m_bannerLoaded = YES;
-    self.m_bannerView.hidden = self.m_bannerShowRequested == NO;
+    [self updateVisible];
 
     NSDictionary<NSString *, id> * responseParams = [self getGADResponseInfoParams:bannerView.responseInfo];
 
@@ -207,7 +233,7 @@
 
 - (void)bannerView:(GADBannerView *)bannerView didFailToReceiveAdWithError:(NSError *)error {
     self.m_bannerLoaded = NO;
-    self.m_bannerView.hidden = YES;
+    [self updateVisible];
 
     [self log:@"bannerView:didFailToReceiveAdWithError" withError:error];
 

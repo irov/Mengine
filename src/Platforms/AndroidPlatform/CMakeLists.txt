@@ -16,9 +16,6 @@ src
     AndroidAttributionProvider.h
     AndroidAttributionProvider.cpp
     
-    AndroidProxyLogger.h
-    AndroidProxyLogger.cpp
-    
     AndroidDynamicLibrary.h
     AndroidDynamicLibrary.cpp
 )

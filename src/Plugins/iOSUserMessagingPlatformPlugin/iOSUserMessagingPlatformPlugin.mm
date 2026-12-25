@@ -5,7 +5,7 @@
 #import "Environment/iOS/iOSDetail.h"
 #import "Environment/iOS/iOSLog.h"
 #import "Environment/iOS/iOSTransparencyConsentParam.h"
-#import "Environment/iOS/iOSConsentFlowUserGeography.h"
+#import "Environment/iOS/iOSApplication.h"
 
 #include "Kernel/ScriptEmbeddingHelper.h"
 
@@ -47,27 +47,10 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
 
 - (void)completedConsent:(NSError * _Nullable)_error {
     BOOL successful = _error == nil;
-    BOOL canRequestAds = UMPConsentInformation.sharedInstance.canRequestAds;
-
     self.m_completed = YES;
     self.m_consentState = successful == YES ? iOSUserMessagingPlatformConsentStateCompleted : iOSUserMessagingPlatformConsentStateFailed;
 
-    BOOL notifyConsent = successful;
-
-    if (canRequestAds == YES) {
-        notifyConsent = YES;
-    }
-
-    if (notifyConsent == YES) {
-        iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initFromUserDefaults];
-        consent.TRANSPARENCYCONSENT_CANREQUESTADS = canRequestAds;
-
-        if (successful == NO) {
-            IOS_LOGGER_MESSAGE(@"[UMP] using consent from a previous session: canRequestAds=YES");
-        }
-
-        [iOSDetail transparencyConsent:consent];
-    }
+    [self notifyTransparencyConsent:_error];
 
     if (successful == YES) {
         self.m_retryAttempt = 0;
@@ -83,6 +66,39 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
             completion();
         }
     }];
+}
+
+- (void)notifyTransparencyConsent:(NSError * _Nullable)error {
+    UMPConsentInformation * information = UMPConsentInformation.sharedInstance;
+    iOSApplication * application = iOSApplication.sharedInstance;
+
+    if (information.canRequestAds == NO) {
+        [application updateTransparencyConsent:iOSTransparencyConsentStatePending];
+
+        return;
+    }
+
+    iOSTransparencyConsentState state;
+
+    switch (information.consentStatus) {
+        case UMPConsentStatusNotRequired:
+            state = iOSTransparencyConsentStateNotRequired;
+            break;
+        case UMPConsentStatusObtained:
+            state = iOSTransparencyConsentStateObtained;
+            break;
+        default:
+            state = error != nil ? iOSTransparencyConsentStateAdsOnly : iOSTransparencyConsentStatePending;
+            break;
+    }
+
+    if (error != nil) {
+        [application updateCachedTransparencyConsent:state];
+
+        return;
+    }
+
+    [application updateTransparencyConsent:state];
 }
 
 - (void)scheduleRetryConsent:(NSError *)_error {
@@ -146,7 +162,7 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
 - (void)showConsentFlow {
     UMPPrivacyOptionsRequirementStatus privacyOptionsRequirementStatus = UMPConsentInformation.sharedInstance.privacyOptionsRequirementStatus;
 
-    if (privacyOptionsRequirementStatus == UMPPrivacyOptionsRequirementStatusNotRequired) {
+    if (privacyOptionsRequirementStatus != UMPPrivacyOptionsRequirementStatusRequired) {
         IOS_LOGGER_MESSAGE(@"[UMP] privacy options form not required");
 
         return;
@@ -160,13 +176,11 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
                 IOS_LOGGER_MESSAGE(@"[UMP] presentPrivacyOptionsFormFromViewController error: %@", error);
             } else {
                 IOS_LOGGER_MESSAGE(@"[UMP] presentPrivacyOptionsFormFromViewController completed");
+
+                self.m_consentState = iOSUserMessagingPlatformConsentStateCompleted;
+                self.m_retryAttempt = 0;
+                [self notifyTransparencyConsent:nil];
             }
-
-            // UMP writes IABTCF_* values to NSUserDefaults after dismissal.
-            iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initFromUserDefaults];
-            consent.TRANSPARENCYCONSENT_CANREQUESTADS = UMPConsentInformation.sharedInstance.canRequestAds;
-
-            [iOSDetail transparencyConsent:consent];
 
             completion();
         }];
@@ -174,9 +188,13 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
 }
 
 - (BOOL)isConsentFlowUserGeographyGDPR {
-    iOSConsentFlowUserGeography userGeography = [iOSTransparencyConsentParam getConsentFlowUserGeography];
+    UMPPrivacyOptionsRequirementStatus status = UMPConsentInformation.sharedInstance.privacyOptionsRequirementStatus;
 
-    return userGeography == iOSConsentFlowUserGeographyGDPR;
+    if (status != UMPPrivacyOptionsRequirementStatusRequired) {
+        return NO;
+    }
+
+    return YES;
 }
 
 #pragma mark - iOSPluginInterface
@@ -201,6 +219,14 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
     [self requestConsentInfoUpdate];
 
     return YES;
+}
+
+- (void)applicationDidBecomeActive:(UIApplication *)application {
+    if (self.m_retryAttempt < MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS) {
+        return;
+    }
+
+    [self retryConsent];
 }
 
 - (void)requestConsentInfoUpdate {
@@ -235,15 +261,8 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
             return;
         }
 
-        UMPPrivacyOptionsRequirementStatus privacyOptionsRequirementStatus = UMPConsentInformation.sharedInstance.privacyOptionsRequirementStatus;
-
-        if (privacyOptionsRequirementStatus == UMPPrivacyOptionsRequirementStatusNotRequired) {
-            IOS_LOGGER_MESSAGE(@"[UMP] privacyOptionsRequirementStatus not required");
-
-            [iOSTransparencyConsentParam setConsentFlowUserGeography:iOSConsentFlowUserGeographyOther];
-
-        } else {
-            [iOSTransparencyConsentParam setConsentFlowUserGeography:iOSConsentFlowUserGeographyGDPR];
+        if (UMPConsentInformation.sharedInstance.consentStatus == UMPConsentStatusRequired) {
+            [strongSelf notifyTransparencyConsent:nil];
         }
 
         [iOSDetail addDidBecomeActiveOperationWithCompletion:^(void (^ _Nonnull completion)(void)) {
@@ -268,7 +287,6 @@ static const NSInteger MENGINE_UMP_MAX_CONSENT_RETRY_ATTEMPTS = 6;
 
                 IOS_LOGGER_MESSAGE(@"[UMP] loadAndPresentIfRequiredFromViewController completed");
 
-                // After form dismissal, UMP writes IABTCF_* to NSUserDefaults. Broadcast updated consent.
                 [strongSelf2 completedConsent:nil];
                 completion();
             }];

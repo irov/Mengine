@@ -21,6 +21,7 @@ import org.Mengine.Base.MengineFragmentAdRevenue;
 import org.Mengine.Base.MengineFullscreenAdShow;
 import org.Mengine.Base.MengineLog;
 import org.Mengine.Base.MengineParamAdRevenue;
+import org.Mengine.Base.MengineParamTransparencyConsent;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineUtils;
 
@@ -29,7 +30,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-public class MengineAdMobBase implements MengineAdMobAdInterface {
+public abstract class MengineAdMobBase implements MengineAdMobAdInterface {
     protected final MengineAdService m_adService;
     protected final MengineAdMobPluginInterface m_plugin;
     protected final MengineAdFormat m_adFormat;
@@ -37,6 +38,7 @@ public class MengineAdMobBase implements MengineAdMobAdInterface {
     protected final String m_adUnitId;
     protected final MengineFullscreenAdShow m_fullscreenAdShow;
 
+    private boolean m_loadPending;
     private Handler m_retryHandler;
     private Map<Runnable, Handler> m_mainThreadTasks;
 
@@ -51,8 +53,23 @@ public class MengineAdMobBase implements MengineAdMobAdInterface {
         m_adFormat = adFormat;
         m_adUnitId = adUnitId;
 
-        m_fullscreenAdShow = new MengineFullscreenAdShow(activity -> {
-            return m_mainThreadTasks != null;
+        MengineAdResponseInterface response = adService.getAdResponse();
+        m_fullscreenAdShow = new MengineFullscreenAdShow(response, MengineAdMediation.ADMEDIATION_ADMOB, adFormat, activity -> {
+            if (m_mainThreadTasks == null) {
+                return false;
+            }
+
+            MengineActivity currentActivity = m_plugin.getMengineActivity();
+
+            if (MengineUtils.isCurrentActivity(activity, currentActivity) == false) {
+                return false;
+            }
+
+            if (this.canRequestAds() == false) {
+                return false;
+            }
+
+            return true;
         }, this::performOnMainThread);
 
         m_enumeratorRequest = 0;
@@ -96,8 +113,35 @@ public class MengineAdMobBase implements MengineAdMobAdInterface {
         }
     }
 
-    public void loadAd() {
-        // Empty
+    protected boolean canRequestAds() {
+        MengineParamTransparencyConsent consent = m_plugin.getMengineApplication().getTransparencyConsent();
+
+        if (consent.canRequestAds() == false) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    public final void loadAd() {
+        if (this.canRequestAds() == false) {
+            m_loadPending = true;
+
+            return;
+        }
+
+        m_loadPending = false;
+        this.requestAd();
+    }
+
+    protected abstract void requestAd();
+
+    @Override
+    public void onConsentChanged() {
+        if (m_loadPending == true) {
+            this.loadAd();
+        }
     }
 
     protected boolean performOnMainThread(@NonNull Runnable runnable) {

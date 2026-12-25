@@ -182,11 +182,7 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
 
         this.setBannerState("loaded." + m_placement);
 
-        if (m_visible == true) {
-            if (m_adView != null) {
-                this.enableAdView(m_adView);
-            }
-        }
+        this.updateVisible();
     }
 
     private int logBannerLoadError(@NonNull String callback, @NonNull LoadAdError error) {
@@ -211,11 +207,7 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
 
         this.setBannerState("load_failed." + m_placement + "." + errorCode);
 
-        if (m_visible == true) {
-            if (m_adView != null) {
-                this.disableAdView(m_adView);
-            }
-        }
+        this.updateVisible();
 
         this.retryLoadAd();
     }
@@ -300,7 +292,7 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
     }
 
     @Override
-    public void loadAd() {
+    protected void requestAd() {
         if (m_adView == null) {
             return;
         }
@@ -386,19 +378,40 @@ public class MengineAdMobBannerAd extends MengineAdMobBase implements MengineAdM
         adView.requestLayout();
     }
 
+    @Override
+    public void onConsentChanged() {
+        super.onConsentChanged();
+
+        this.updateVisible();
+    }
+
+    private boolean shouldShowBanner() {
+        if (m_visible == false) {
+            return false;
+        }
+
+        if (m_loaded == false) {
+            return false;
+        }
+
+        if (this.canRequestAds() == false) {
+            return false;
+        }
+
+        return true;
+    }
+
     private void updateVisible() {
         this.log("updateVisible", Map.of("show", m_visible));
 
-        if (m_visible == true) {
-            if (m_loaded == true) {
-                if (m_adView != null) {
-                    this.enableAdView(m_adView);
-                }
-            }
+        if (m_adView == null) {
+            return;
+        }
+
+        if (this.shouldShowBanner() == true) {
+            this.enableAdView(m_adView);
         } else {
-            if (m_adView != null) {
-                this.disableAdView(m_adView);
-            }
+            this.disableAdView(m_adView);
         }
     }
 

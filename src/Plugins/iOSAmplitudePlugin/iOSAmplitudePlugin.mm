@@ -4,6 +4,7 @@
 #import "Environment/Apple/AppleDetail.h"
 
 #import "Environment/iOS/iOSApplication.h"
+#import "Environment/iOS/iOSDetail.h"
 #import "Environment/iOS/iOSAdRevenueParam.h"
 #import "Environment/iOS/iOSLog.h"
 #import "Environment/iOS/iOSUserParam.h"
@@ -13,7 +14,9 @@
 
 #define PLUGIN_BUNDLE_NAME "MengineiOSAmplitudePlugin"
 
-@implementation iOSAmplitudePlugin
+@implementation iOSAmplitudePlugin {
+    BOOL m_analyticsAllowed;
+}
 
 #pragma mark - UIApplicationDelegate
 
@@ -35,9 +38,52 @@
         return NO;
     }
 
+    self.m_apiKey = apiKey;
+
+    return YES;
+}
+
+#pragma mark - iOSPluginTransparencyConsentDelegateInterface
+
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+    if (self.m_apiKey == nil) {
+        return;
+    }
+
+    BOOL analyticsAllowed = [consent getConsentAnalyticsWithTCF];
+
+    IOS_LOGGER_MESSAGE( @"[iOSAmplitude] consent ANALYTICS_STORAGE: %@"
+        , analyticsAllowed == YES ? @"YES" : @"NO"
+    );
+
+    if (analyticsAllowed == NO) {
+        m_analyticsAllowed = NO;
+
+        if (self.m_started == YES) {
+            [[Amplitude instance] setOptOut:YES];
+        }
+
+        return;
+    }
+
+    if (self.m_started == YES) {
+        [[Amplitude instance] setOptOut:NO];
+    } else {
+        [self startAmplitude];
+    }
+
+    m_analyticsAllowed = YES;
+}
+
+- (void)startAmplitude {
+    self.m_started = YES;
+
+    // The SDK remembers the refusal between the launches.
+    [[Amplitude instance] setOptOut:NO];
+
     NSString * userId = [iOSApplication.sharedInstance getUserId];
 
-    [[Amplitude instance] initializeApiKey:apiKey userId:userId];
+    [[Amplitude instance] initializeApiKey:self.m_apiKey userId:userId];
 
     NSString * installId = [iOSApplication.sharedInstance getInstallId];
 
@@ -66,17 +112,23 @@
     [identify set:@"life_time" value:@(lifeTime)];
 
     [[Amplitude instance] identify:identify];
-
-    return YES;
 }
 
 #pragma mark - iOSPluginUserIdDelegateInterface
 
 - (void)onUserId:(iOSUserParam *)user {
+    if (self.m_started == NO) {
+        return;
+    }
+
     [[Amplitude instance] setUserId:user.USER_ID];
 }
 
 - (void)onRemoveUserData {
+    if (self.m_started == NO) {
+        return;
+    }
+
     Amplitude * amplitude = [Amplitude instance];
 
     [amplitude setUserId:nil];
@@ -86,6 +138,10 @@
 #pragma mark - iOSPluginAdRevenueDelegateInterface
 
 - (void)onAdRevenue:(iOSAdRevenueParam *)revenue {
+    if (m_analyticsAllowed == NO) {
+        return;
+    }
+
     AMPRevenue * ampRevenue = [AMPRevenue revenue];
 
     [ampRevenue setQuantity:1];
@@ -139,6 +195,10 @@
 #pragma mark - iOSPluginAnalyticDelegateInterface
 
 - (void)onAnalyticEvent:(NSString *)event category:(iOSAnalyticsEventCategory)category params:(NSDictionary *)params {
+    if (m_analyticsAllowed == NO) {
+        return;
+    }
+
     if (category == iOSAnalyticsEventCategory_System) {
         return;
     }
@@ -147,6 +207,10 @@
 }
 
 - (void)onAnalyticScreen:(NSString *)screen type:(NSString *)type {
+    if (m_analyticsAllowed == NO) {
+        return;
+    }
+
     [[Amplitude instance] logEvent:@"screen_view" withEventProperties:@{
         @"screen_name": screen,
         @"screen_type": type
@@ -154,6 +218,10 @@
 }
 
 - (void)onAnalyticFlush {
+    if (m_analyticsAllowed == NO) {
+        return;
+    }
+
     [[Amplitude instance] uploadEvents];
 }
 

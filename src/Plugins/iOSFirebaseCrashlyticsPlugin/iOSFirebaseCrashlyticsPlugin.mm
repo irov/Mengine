@@ -66,9 +66,9 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     [[FIRCrashlytics crashlytics] setCrashlyticsCollectionEnabled:MENGINE_DEBUG_VALUE(NO, YES)];
 
-    NSString * userId = [iOSApplication.sharedInstance getUserId];
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
 
-    [[FIRCrashlytics crashlytics] setUserID:userId];
+    [self onTransparencyConsent:consent];
 
     [[iOSFirebaseCrashlyticsANRMonitor sharedInstance] runANRMainWatcher];
 
@@ -85,7 +85,30 @@
     [[iOSFirebaseCrashlyticsANRMonitor sharedInstance] stopANRWatcher];
 }
 
+#pragma mark - iOSPluginTransparencyConsentDelegateInterface
+
+// Crashes are reported in any case, but whose they are only with the consent of the player.
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+    self.m_userIdAllowed = [consent getConsentAnalyticsWithTCF];
+
+    if (self.m_userIdAllowed == NO) {
+        [[FIRCrashlytics crashlytics] setUserID:nil];
+
+        return;
+    }
+
+    NSString * userId = [iOSApplication.sharedInstance getUserId];
+
+    [[FIRCrashlytics crashlytics] setUserID:userId];
+}
+
+#pragma mark - iOSPluginUserIdDelegateInterface
+
 - (void)onUserId:(iOSUserParam *)user {
+    if (self.m_userIdAllowed == NO) {
+        return;
+    }
+
     [[FIRCrashlytics crashlytics] setUserID:user.USER_ID];
 }
 
@@ -93,6 +116,8 @@
     [[FIRCrashlytics crashlytics] deleteUnsentReports];
     [[FIRCrashlytics crashlytics] setUserID:nil];
 }
+
+#pragma mark - iOSPluginLoggerDelegateInterface
 
 - (void)onLogger:(AppleLogRecordParam *)record {
     switch (record.LOG_LEVEL) {

@@ -5,7 +5,6 @@
 
 #import "Environment/iOS/iOSAdRevenueParam.h"
 #import "Environment/iOS/iOSAppTrackingTransparencyParam.h"
-#import "Environment/iOS/iOSTransparencyConsentParam.h"
 #import "Environment/iOS/iOSUIMainApplicationDelegateInterface.h"
 
 #import <UIKit/UIKit.h>
@@ -39,7 +38,6 @@
 + (void)removeUserData;
 + (void)adRevenue:(iOSAdRevenueParam * _Nonnull)revenue;
 + (void)appTrackingTransparency:(iOSAppTrackingTransparencyParam * _Nonnull)tracking;
-+ (void)transparencyConsent:(iOSTransparencyConsentParam * _Nonnull)consent;
 + (void)log:(AppleLogRecordParam * _Nonnull)record;
 + (void)config:(NSDictionary * _Nonnull)config ids:(NSDictionary * _Nonnull)ids;
 
@@ -50,6 +48,8 @@
 + (NSString * _Nonnull)pathForTemporaryFileWithPrefix:(NSString * _Nonnull)prefix ext:(NSString * _Nonnull)ext;
 
 + (void)showToast:(NSString * _Nonnull)message;
+
++ (void)showFatalAlertWithMessage:(NSString * _Nonnull)_message;
 
 + (void)showOkAlertWithTitle:(NSString * _Nonnull)title
                     message:(NSString * _Nonnull)message

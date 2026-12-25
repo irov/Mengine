@@ -1,20 +1,17 @@
 #import "AppleWebViewController.h"
 
+#import "Environment/Apple/AppleDetail.h"
 #import "Environment/Apple/AppleFile.h"
 #import "Environment/Apple/AppleString.h"
-
-#if defined(MENGINE_PLATFORM_MACOS)
-#   import "Environment/MacOS/MacOSLog.h"
-#else
-#   import "Environment/iOS/iOSLog.h"
-#endif
 
 #include "Interface/WebViewBridgeServiceInterface.h"
 
 #include "Kernel/ContentHelper.h"
+#include "Kernel/Crash.h"
 #include "Kernel/FilePath.h"
 #include "Kernel/HttpCode.h"
 #include "Kernel/JSONHelper.h"
+#include "Kernel/Logger.h"
 
 #include "Config/StdIntTypes.h"
 
@@ -53,11 +50,7 @@ typedef UIImage AppleWebViewSnapshotImage;
     NSString * script = [NSString stringWithContentsOfURL:scriptURL encoding:NSUTF8StringEncoding error:&error];
 
     if (script == nil) {
-#if defined(MENGINE_PLATFORM_MACOS)
-        MACOS_LOGGER_ERROR( @"WebView bridge script is unavailable" );
-#else
-        IOS_LOGGER_ERROR( @"WebView bridge script is unavailable" );
-#endif
+        LOGGER_ERROR( "WebView bridge script is unavailable" );
 
         return NO;
     }
@@ -127,6 +120,7 @@ typedef UIImage AppleWebViewSnapshotImage;
 #endif
 
     m_documentCommitted = false;
+    m_redirectAllowed = false;
     m_generation = 0;
     m_snapshotRevision = 0;
 
@@ -140,7 +134,9 @@ typedef UIImage AppleWebViewSnapshotImage;
         ->closeDocument();
 
     m_externalNavigation = nullptr;
+    m_contentFailure = nullptr;
     m_allowedNavigationURL = nil;
+    m_redirectAllowed = false;
     m_navigation = nil;
 
     WKWebView * browser = self.m_webView;
@@ -222,9 +218,11 @@ typedef UIImage AppleWebViewSnapshotImage;
     }
 
     NSURLRequest * request = [NSURLRequest requestWithURL:url];
-    m_allowedNavigationURL = url;
     WKWebView * browser = self.m_webView;
     [browser loadRequest:request];
+
+    // WebKit reports "https://example.com" as "https://example.com/".
+    m_allowedNavigationURL = browser.URL;
 
     return YES;
 }
@@ -265,6 +263,10 @@ typedef UIImage AppleWebViewSnapshotImage;
 
 - (void)setExternalNavigation:(const Mengine::WebViewPlatformExtensionInterface::LambdaExternalNavigation &)_callback {
     m_externalNavigation = _callback;
+}
+
+- (void)setContentFailure:(const Mengine::AppleWebViewPlatformServiceExtensionInterface::LambdaContentFailure &)_callback {
+    m_contentFailure = _callback;
 }
 
 #pragma mark - URL validation
@@ -361,9 +363,7 @@ typedef UIImage AppleWebViewSnapshotImage;
         return NO;
     }
 
-    NSURL * url = browser.URL;
-
-    if ([self isTrustedURL:url] == NO) {
+    if (m_documentCommitted == false) {
         return NO;
     }
 
@@ -490,6 +490,13 @@ typedef UIImage AppleWebViewSnapshotImage;
 
 #pragma mark - WKURLSchemeHandler
 
+- (void)failURLSchemeTask:(id<WKURLSchemeTask>)_task code:(NSInteger)_code {
+    NSURL * url = _task.request.URL;
+    NSError * error = [NSError errorWithDomain:NSURLErrorDomain code:_code userInfo:@{NSURLErrorFailingURLErrorKey: url}];
+
+    [_task didFailWithError:error];
+}
+
 - (void)webView:(WKWebView *)_webView startURLSchemeTask:(id<WKURLSchemeTask>)_task {
     MENGINE_UNUSED( _webView );
 
@@ -498,15 +505,17 @@ typedef UIImage AppleWebViewSnapshotImage;
     BOOL valid = [self isReadableContentURL:url];
 
     if (valid == NO) {
-        NSError * error = [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorNoPermissionsToReadFile userInfo:nil];
-        [_task didFailWithError:error];
+        LOGGER_ERROR( "WebView content '%s' has invalid path"
+            , path.UTF8String
+        );
+
+        [self failURLSchemeTask:_task code:NSURLErrorNoPermissionsToReadFile];
 
         return;
     }
 
     if (m_fileGroup == nullptr) {
-        NSError * error = [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorNoPermissionsToReadFile userInfo:nil];
-        [_task didFailWithError:error];
+        [self failURLSchemeTask:_task code:NSURLErrorNoPermissionsToReadFile];
 
         return;
     }
@@ -516,8 +525,11 @@ typedef UIImage AppleWebViewSnapshotImage;
     Mengine::FilePath filePath( relativePathString );
 
     if (m_fileGroup->existFile( filePath, false ) == false) {
-        NSError * error = [NSError errorWithDomain:NSURLErrorDomain code:NSURLErrorFileDoesNotExist userInfo:nil];
-        [_task didFailWithError:error];
+        LOGGER_ERROR( "WebView content '%s' not found"
+            , filePath.c_str()
+        );
+
+        [self failURLSchemeTask:_task code:NSURLErrorFileDoesNotExist];
 
         return;
     }
@@ -526,7 +538,12 @@ typedef UIImage AppleWebViewSnapshotImage;
     NSMutableData * data = [AppleFile getNSDataFromFileGroup:m_fileGroup filePath:filePath error:&error];
 
     if (data == nil) {
-        [_task didFailWithError:error];
+        LOGGER_ERROR( "WebView content '%s' cannot be read: %s"
+            , filePath.c_str()
+            , error.localizedDescription.UTF8String
+        );
+
+        [self failURLSchemeTask:_task code:NSURLErrorCannotOpenFile];
 
         return;
     }
@@ -549,11 +566,6 @@ typedef UIImage AppleWebViewSnapshotImage;
         @"woff": @"font/woff",
         @"woff2": @"font/woff2",
         @"wasm": @"application/wasm",
-        @"mp3": @"audio/mpeg",
-        @"ogg": @"audio/ogg",
-        @"wav": @"audio/wav",
-        @"mp4": @"video/mp4",
-        @"webm": @"video/webm",
         @"ico": @"image/x-icon"
     };
 
@@ -695,20 +707,18 @@ typedef UIImage AppleWebViewSnapshotImage;
 - (void)webView:(WKWebView *)_webView didStartProvisionalNavigation:(WKNavigation *)_navigation {
     MENGINE_UNUSED( _webView );
 
-    m_documentCommitted = false;
+    m_redirectAllowed = true;
     m_navigation = _navigation;
-    [self cancelSnapshot];
-
-    m_generation = WEBVIEW_BRIDGE_SERVICE()
-        ->beginDocument();
-
-    self.m_overlay.hidden = NO;
 }
 
 - (void)webView:(WKWebView *)_webView didCommitNavigation:(WKNavigation *)_navigation {
     if (_navigation != m_navigation) {
         return;
     }
+
+    m_documentCommitted = false;
+    m_redirectAllowed = false;
+    [self cancelSnapshot];
 
     NSURL * url = _webView.URL;
     BOOL local = [self isTrustedURL:url];
@@ -724,6 +734,11 @@ typedef UIImage AppleWebViewSnapshotImage;
         return;
     }
 
+    m_generation = WEBVIEW_BRIDGE_SERVICE()
+        ->beginDocument();
+
+    self.m_overlay.hidden = NO;
+
     m_documentCommitted = true;
     [self connectWebViewBridge];
 }
@@ -736,7 +751,7 @@ typedef UIImage AppleWebViewSnapshotImage;
     NSString * scheme = url.scheme;
     BOOL https = [scheme isEqualToString:@"https"];
     BOOL allowedNavigation = [url isEqual:m_allowedNavigationURL];
-    BOOL explicitHTTPS = https == YES && allowedNavigation == YES;
+    BOOL explicitHTTPS = https == YES && (allowedNavigation == YES || m_redirectAllowed == true);
     WKFrameInfo * targetFrame = _action.targetFrame;
     BOOL mainFrame = targetFrame.mainFrame;
 
@@ -773,27 +788,91 @@ typedef UIImage AppleWebViewSnapshotImage;
     callback( value );
 }
 
-- (void)webView:(WKWebView *)_webView didFailProvisionalNavigation:(WKNavigation *)_navigation withError:(NSError *)_error {
+- (NSInteger)externalHTTPStatus:(WKNavigationResponse *)_navigationResponse {
+    if (_navigationResponse.forMainFrame == NO) {
+        return 0;
+    }
+
+    NSURLResponse * response = _navigationResponse.response;
+
+    if ([response isKindOfClass:NSHTTPURLResponse.class] == NO) {
+        return 0;
+    }
+
+    if ([self isTrustedURL:response.URL] == YES) {
+        return 0;
+    }
+
+    NSHTTPURLResponse * httpResponse = static_cast<NSHTTPURLResponse *>(response);
+
+    return httpResponse.statusCode;
+}
+
+- (void)webView:(WKWebView *)_webView decidePolicyForNavigationResponse:(WKNavigationResponse *)_navigationResponse decisionHandler:(void (^)(WKNavigationResponsePolicy))_decisionHandler {
     MENGINE_UNUSED( _webView );
 
+    NSInteger status = [self externalHTTPStatus:_navigationResponse];
+
+    if (status >= 400) {
+        // The failure caused by this cancellation is not reported again.
+        m_navigation = nil;
+        m_redirectAllowed = false;
+        _decisionHandler( WKNavigationResponsePolicyCancel );
+
+        NSURL * url = _navigationResponse.response.URL;
+        NSString * reason = [NSString stringWithFormat:@"HTTP %ld", static_cast<long>(status)];
+        [self failExternalNavigation:url reason:reason];
+
+        return;
+    }
+
+    BOOL canShow = _navigationResponse.canShowMIMEType;
+    WKNavigationResponsePolicy policy = canShow == YES ? WKNavigationResponsePolicyAllow : WKNavigationResponsePolicyCancel;
+    _decisionHandler( policy );
+}
+
+- (void)failExternalNavigation:(NSURL *)_url reason:(NSString *)_reason {
+    LOGGER_CATEGORY_VERBOSE_LEVEL( Mengine::LM_ERROR, Mengine::LFILTER_EXCEPTION, Mengine::LCOLOR_RED, Mengine::LFLAG_FULL )("cannot load external page: %s"
+        , _reason.UTF8String
+    );
+
+    WKWebView * browser = self.m_webView;
+    NSURL * currentURL = browser.backForwardList.currentItem.URL;
+
+    // The page was reloaded after the loss of its process, there is no document to stay on.
+    if ([_url isEqual:currentURL] == YES) {
+        [self goBack];
+    }
+}
+
+- (void)webView:(WKWebView *)_webView didFailProvisionalNavigation:(WKNavigation *)_navigation withError:(NSError *)_error {
     if (_navigation != m_navigation) {
         return;
     }
 
-    m_documentCommitted = false;
+    m_redirectAllowed = false;
 
-    WEBVIEW_BRIDGE_SERVICE()
-        ->closeDocument();
+    NSInteger code = _error.code;
 
-#if defined(MENGINE_PLATFORM_MACOS)
-    MACOS_LOGGER_ERROR( @"WebView navigation failed: %@"
-        , _error.localizedDescription
-    );
-#else
-    IOS_LOGGER_ERROR( @"WebView navigation failed: %@"
-        , _error.localizedDescription
-    );
-#endif
+    if (code == NSURLErrorCancelled) {
+        return;
+    }
+
+    NSString * description = _error.localizedDescription;
+    NSString * reason = [NSString stringWithFormat:@"%@ (code %ld)", description, static_cast<long>(code)];
+    NSURL * url = _error.userInfo[NSURLErrorFailingURLErrorKey];
+    WKBackForwardListItem * currentItem = _webView.backForwardList.currentItem;
+
+    if ([self isTrustedURL:url] == NO) {
+        if (currentItem != nil) {
+            [self failExternalNavigation:url reason:reason];
+
+            return;
+        }
+    }
+
+    Mengine::AppleWebViewPlatformServiceExtensionInterface::LambdaContentFailure callback = m_contentFailure;
+    callback( reason );
 }
 
 - (void)webView:(WKWebView *)_webView didFailNavigation:(WKNavigation *)_navigation withError:(NSError *)_error {
@@ -803,12 +882,32 @@ typedef UIImage AppleWebViewSnapshotImage;
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)_webView {
     MENGINE_UNUSED( _webView );
 
-    m_documentCommitted = false;
+#if defined(MENGINE_PLATFORM_IOS)
+    UIApplicationState state = UIApplication.sharedApplication.applicationState;
 
-    WEBVIEW_BRIDGE_SERVICE()
-        ->closeDocument();
+    // The system ends the page process of an inactive application to free memory.
+    if (state != UIApplicationStateActive) {
+        LOGGER_WARNING( "WebView process was terminated in the background" );
 
-    [self reload];
+        m_documentCommitted = false;
+
+        WEBVIEW_BRIDGE_SERVICE()
+            ->closeDocument();
+
+        self.m_overlay.hidden = NO;
+
+        [self reload];
+
+        return;
+    }
+#endif
+
+    LOGGER_FATAL( "WebView process terminated" );
+
+    // The log subscribers receive messages in the main queue.
+    [AppleDetail addMainQueueOperation:^{
+        Mengine::Helper::crash( "WebView process terminated" );
+    }];
 }
 
 @end

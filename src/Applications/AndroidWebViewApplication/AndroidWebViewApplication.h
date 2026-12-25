@@ -27,10 +27,16 @@ namespace Mengine
         bool loop_( JNIEnv * _env );
         bool processEvent_( JNIEnv * _env, EAndroidWebViewEvent _id, jobject _event );
         bool registerApplicationHandlers_();
+        bool updateStatus_();
         void publishStatus_();
 
     protected:
         LoggerInterfacePtr m_logger;
+        LoggerInterfacePtr m_proxyLogger;
+
+        uint64_t m_statusGeneration;
+        bool m_statusDocumentReady;
+        bool m_statusAppReady;
 
 #if defined(MENGINE_WEBVIEW_MCP)
         LoggerInterfacePtr m_logCollector;

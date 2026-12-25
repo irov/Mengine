@@ -364,7 +364,7 @@ namespace Mengine
         sentry_close();
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32SentryService::notifyAssertion_( const Char * _category, EAssertionLevel _level, const Char * _test, const Char * _file, int32_t _line, const Char * _message )
+    void Win32SentryService::notifyAssertion_( const Char * _category, EAssertionLevel _level, const Char * _test, const Char * _file, int32_t _line, const Char * _function, const Char * _message )
     {
         MENGINE_UNUSED( _category );
 
@@ -373,22 +373,24 @@ namespace Mengine
             return;
         }
 
-        sentry_set_extra( "Assetion Test", sentry_value_new_string( _test ) );
-        sentry_set_extra( "Assetion Function", sentry_value_new_string( _file ) );
-        sentry_set_extra( "Assetion Line", sentry_value_new_int32( _line ) );
+        sentry_set_extra( "Assertion Test", sentry_value_new_string( _test ) );
+        sentry_set_extra( "Assertion File", sentry_value_new_string( _file ) );
+        sentry_set_extra( "Assertion Line", sentry_value_new_int32( _line ) );
+        sentry_set_extra( "Assertion Function", sentry_value_new_string( _function ) );
 
         sentry_value_t event = sentry_value_new_message_event( SENTRY_LEVEL_WARNING, "Assertion", _message );
 
         sentry_capture_event( event );
     }
     //////////////////////////////////////////////////////////////////////////
-    void Win32SentryService::notifyError_( const Char * _category, EErrorLevel _level, const Char * _file, int32_t _line, const Char * _message )
+    void Win32SentryService::notifyError_( const Char * _category, EErrorLevel _level, const Char * _file, int32_t _line, const Char * _function, const Char * _message )
     {
         MENGINE_UNUSED( _category );
 
         sentry_set_extra( "Error Level", sentry_value_new_int32( _level ) );
-        sentry_set_extra( "Error Function", sentry_value_new_string( _file ) );
+        sentry_set_extra( "Error File", sentry_value_new_string( _file ) );
         sentry_set_extra( "Error Line", sentry_value_new_int32( _line ) );
+        sentry_set_extra( "Error Function", sentry_value_new_string( _function ) );
 
         sentry_value_t event = sentry_value_new_message_event( SENTRY_LEVEL_ERROR, "Error", _message );
 

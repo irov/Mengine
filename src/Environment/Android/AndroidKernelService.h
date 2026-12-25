@@ -47,6 +47,9 @@ namespace Mengine
         void _update() override;
 
     protected:
+        void notifyAbort_( const Char * _doc );
+
+    protected:
         ThreadMutexInterfacePtr m_semaphoresMutex;
         ThreadMutexInterfacePtr m_callbacksMutex;
         ThreadMutexInterfacePtr m_pluginsMutex;

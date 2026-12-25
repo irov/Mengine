@@ -16,8 +16,6 @@
 - (BOOL) show:(NSString * _Nonnull) placement;
 - (BOOL) isShowing;
 
-- (void) loadAd;
-
 @property (nonatomic, strong) GADInterstitialAd * _Nullable m_interstitialAd;
 @property (nonatomic, strong) NSString * _Nullable m_placement;
 

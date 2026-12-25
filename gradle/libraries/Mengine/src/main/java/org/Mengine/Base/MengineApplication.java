@@ -69,7 +69,7 @@ public abstract class MengineApplication extends Application {
     private boolean m_invalidInitialize = false;
     private Throwable m_invalidInitializeException = null;
 
-    private boolean m_transparencyConsentResolved = false;
+    private volatile MengineParamTransparencyConsent m_transparencyConsent;
 
     private MengineMain m_main;
 
@@ -522,14 +522,8 @@ public abstract class MengineApplication extends Application {
         return true;
     }
 
-    public MengineParamTransparencyConsent makeTransparencyConsentParam() {
-        MengineParamTransparencyConsent tcParam = new MengineParamTransparencyConsent();
-
-        Context context = this.getApplicationContext();
-        tcParam.initFromDefaultSharedPreferences(context);
-        tcParam.setConsentState(this.hasTransparencyConsentProvider(), m_transparencyConsentResolved);
-
-        return tcParam;
+    public MengineParamTransparencyConsent getTransparencyConsent() {
+        return m_transparencyConsent;
     }
 
     public boolean hasTransparencyConsentProvider() {
@@ -548,11 +542,37 @@ public abstract class MengineApplication extends Application {
         return false;
     }
 
-    public void checkTransparencyConsentServices() {
-        m_transparencyConsentResolved = true;
+    private MengineParamTransparencyConsent createTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState state) {
+        MengineConsentFlowUserGeography previous = MenginePreferences.getPreferenceEnum("mengine.consent.user_geography", MengineConsentFlowUserGeography.class, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_Unknown);
+        MengineParamTransparencyConsent consent = new MengineParamTransparencyConsent(this, state, previous);
+        MengineConsentFlowUserGeography geography = consent.getConsentFlowUserGeography();
 
-        MengineParamTransparencyConsent tcParam = this.makeTransparencyConsentParam();
-        MengineFragmentTransparencyConsent.INSTANCE.transparencyConsent(tcParam);
+        if (geography != previous) {
+            MenginePreferences.setPreferenceEnum("mengine.consent.user_geography", geography);
+        }
+
+        return consent;
+    }
+
+    public void updateCachedTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState state) {
+        MengineParamTransparencyConsent current = m_transparencyConsent;
+
+        if (current.isPending() == false) {
+            return;
+        }
+
+        if (state == MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED && current.isEEA() == true) {
+            state = MengineParamTransparencyConsent.EConsentState.ADS_ONLY;
+        }
+
+        this.updateTransparencyConsent(state);
+    }
+
+    public void updateTransparencyConsent(@NonNull MengineParamTransparencyConsent.EConsentState state) {
+        MengineParamTransparencyConsent consent = this.createTransparencyConsent(state);
+        m_transparencyConsent = consent;
+
+        MengineFragmentTransparencyConsent.INSTANCE.transparencyConsent(consent);
     }
 
     public boolean isInvalidInitialize() {
@@ -697,6 +717,10 @@ public abstract class MengineApplication extends Application {
     }
 
     public void setADID(String adid) {
+        if (m_transparencyConsent.getConsentAttribution() == false) {
+            return;
+        }
+
         if (Objects.equals(m_adid, adid) == true) {
             return;
         }
@@ -709,10 +733,18 @@ public abstract class MengineApplication extends Application {
     }
 
     public String getADID() {
+        if (m_transparencyConsent.getConsentAttribution() == false) {
+            return "";
+        }
+
         return m_adid;
     }
 
     public void setAcquisitionCampaign(String network, String campaign) {
+        if (m_transparencyConsent.getConsentAttribution() == false) {
+            return;
+        }
+
         if (Objects.equals(m_acquisitionNetwork, network) == true && Objects.equals(m_acquisitionCampaign, campaign) == true) {
             return;
         }
@@ -731,10 +763,18 @@ public abstract class MengineApplication extends Application {
     }
 
     public String getAcquisitionNetwork() {
+        if (m_transparencyConsent.getConsentAttribution() == false) {
+            return "";
+        }
+
         return m_acquisitionNetwork;
     }
 
     public String getAcquisitionCampaign() {
+        if (m_transparencyConsent.getConsentAttribution() == false) {
+            return "";
+        }
+
         return m_acquisitionCampaign;
     }
 
@@ -810,6 +850,15 @@ public abstract class MengineApplication extends Application {
             , isMainProcess
         );
 
+        if (isMainProcess == true) {
+            MenginePreferences.initialize(this, TAG);
+        }
+
+        MengineParamTransparencyConsent.EConsentState consentState = this.hasTransparencyConsentProvider() == true
+            ? MengineParamTransparencyConsent.EConsentState.PENDING
+            : MengineParamTransparencyConsent.EConsentState.NO_PROVIDER;
+        m_transparencyConsent = this.createTransparencyConsent(consentState);
+
         List<MengineListenerApplication> applicationListeners = this.getApplicationListeners();
 
         if (isMainProcess == false) {
@@ -834,8 +883,6 @@ public abstract class MengineApplication extends Application {
 
             return;
         }
-
-        MenginePreferences.initialize(this, TAG);
 
         m_playTime = MenginePreferences.getPreferenceLong(PREFERENCE_PLAY_TIME, 0);
 
@@ -974,15 +1021,9 @@ public abstract class MengineApplication extends Application {
         MengineAnalytics.addContextParameterLong("session_timestamp", m_sessionTimestamp);
         MengineAnalytics.addContextParameterLong("session_rnd", m_sessionRND);
         MengineAnalytics.addContextParameterString("session_id", m_sessionId);
-        MengineAnalytics.addContextGetterParameterString("adid", () -> {
-            return m_adid;
-        });
-        MengineAnalytics.addContextGetterParameterString("acquisition_network", () -> {
-            return m_acquisitionNetwork;
-        });
-        MengineAnalytics.addContextGetterParameterString("acquisition_campaign", () -> {
-            return m_acquisitionCampaign;
-        });
+        MengineAnalytics.addContextGetterParameterString("adid", this::getADID);
+        MengineAnalytics.addContextGetterParameterString("acquisition_network", this::getAcquisitionNetwork);
+        MengineAnalytics.addContextGetterParameterString("acquisition_campaign", this::getAcquisitionCampaign);
 
         MengineAnalytics.addContextGetterParameterBoolean("network_available", () -> {
             boolean networkAvailable = MengineNetwork.isNetworkAvailable();

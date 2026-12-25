@@ -20,7 +20,7 @@ android {
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=c++_static', '-DMENGINE_DEPENDENCIES_PROJECT=Depends_Android',
-                    '-DMENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED=OFF', '-DMENGINE_USE_PRECOMPILED_HEADER=OFF',
+                    '-DMENGINE_USE_PRECOMPILED_HEADER=OFF',
                     "-DMENGINE_SECURE_VALUE:STRING=${MENGINE_APP_SECURE_VALUE}",
                     "-DMENGINE_WEBVIEW_MCP=${MENGINE_WEBVIEW_MCP ? 'ON' : 'OFF'}"
                 targets 'AndroidWebViewApplication'

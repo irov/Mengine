@@ -2,16 +2,19 @@
 
 #include "Interface/ThreadSystemInterface.h"
 #include "Interface/PluginServiceInterface.h"
+#include "Interface/NotificationServiceInterface.h"
 
 #include "Environment/Android/AndroidEnv.h"
 #include "Environment/Android/AndroidHelper.h"
 #include "Environment/Android/AndroidDeclaration.h"
 #include "Environment/Android/AndroidApplicationHelper.h"
+#include "Environment/Android/AndroidFragmentHelper.h"
 
 #include "Kernel/ThreadMutexHelper.h"
 #include "Kernel/ThreadMutexScope.h"
 #include "Kernel/AssertionMemoryPanic.h"
 #include "Kernel/ThreadHelper.h"
+#include "Kernel/NotificationHelper.h"
 #include "Kernel/Logger.h"
 
 #include "Config/StdAlgorithm.h"
@@ -93,7 +96,8 @@ namespace Mengine
     const ServiceRequiredList & AndroidKernelService::requiredServices() const
     {
         static const ServiceRequiredList required = {
-            SERVICE_ID( ThreadSystemInterface )
+            SERVICE_ID( ThreadSystemInterface ),
+            SERVICE_ID( NotificationServiceInterface )
         };
 
         return required;
@@ -105,11 +109,17 @@ namespace Mengine
         m_callbacksMutex = Helper::createThreadMutex( MENGINE_DOCUMENT_FACTORABLE );
         m_pluginsMutex = Helper::createThreadMutex( MENGINE_DOCUMENT_FACTORABLE );
 
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_ABORT, &AndroidKernelService::notifyAbort_, MENGINE_DOCUMENT_FACTORABLE );
+        NOTIFICATION_ADDOBSERVERMETHOD_THIS( NOTIFICATOR_CRASH, &AndroidKernelService::notifyAbort_, MENGINE_DOCUMENT_FACTORABLE );
+
         return true;
     }
     //////////////////////////////////////////////////////////////////////////
     void AndroidKernelService::_finalizeService()
     {
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_ABORT );
+        NOTIFICATION_REMOVEOBSERVER_THIS( NOTIFICATOR_CRASH );
+
         JNIEnv * jenv = Mengine_JNI_GetEnv();
 
         MENGINE_ASSERTION_MEMORY_PANIC( jenv, "invalid get jenv" );
@@ -342,6 +352,7 @@ namespace Mengine
     //////////////////////////////////////////////////////////////////////////
     void AndroidKernelService::_update()
     {
+#if defined(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
         JNIEnv * jenv = Mengine_JNI_GetEnv();
 
         MENGINE_ASSERTION_MEMORY_PANIC( jenv, "invalid get jenv" );
@@ -353,6 +364,24 @@ namespace Mengine
         Helper::AndroidCallVoidStaticClassMethod( jenv, "org/Mengine/Base/MengineNativeCallQueue", "processCalls", "(Lorg/Mengine/Base/MengineApplication;)V", jobject_MengineApplication );
 
         Mengine_JNI_DeleteLocalRef( jenv, jobject_MengineApplication );
+#endif
+    }
+    //////////////////////////////////////////////////////////////////////////
+    void AndroidKernelService::notifyAbort_( const Char * _doc )
+    {
+        JNIEnv * jenv = Mengine_JNI_GetEnv();
+
+        // a fatal assertion here would notify about abort again
+        if( jenv == nullptr )
+        {
+            return;
+        }
+
+        jstring jstring_message = Helper::AndroidMakeJObjectString( jenv, _doc );
+
+        Helper::AndroidCallVoidFragmentMethod( jenv, "MengineFragmentEngine", "abort", "(Ljava/lang/String;)V", jstring_message );
+
+        Mengine_JNI_DeleteLocalRef( jenv, jstring_message );
     }
     //////////////////////////////////////////////////////////////////////////
 }

@@ -7,12 +7,41 @@ import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 
-public class MengineParamTransparencyConsent {
-    private static final MengineTag TAG = MengineTag.of("MNGPTransparencyConsent");
+public final class MengineParamTransparencyConsent {
+    public enum EConsentState {
+        PENDING,
+        NOT_REQUIRED,
+        OBTAINED,
+        NO_PROVIDER,
+        ADS_ONLY
+    }
 
-    public static MengineConsentFlowUserGeography TRANSPARENCYCONSENT_USERGEOGRAPHY = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_Unknown;
+    public enum EConsentPurpose {
+        AD_STORAGE(0),
+        AD_USER_DATA(1),
+        AD_PERSONALIZATION(2),
+        ANALYTICS_STORAGE(3);
+
+        private final int m_index;
+
+        EConsentPurpose(int index) {
+            m_index = index;
+        }
+    }
+
+    public enum EConsentDecision {
+        UNKNOWN,
+        GRANTED,
+        DENIED
+    }
+
+    private static final int TCF_PURPOSE_COUNT = 11;
+
+    private final EConsentState m_consentState;
+    private final String m_consentModeValues;
+    private final MengineConsentFlowUserGeography m_userGeography;
 
     //  Purposes
     // 1 - Store and/or access information on a device
@@ -57,133 +86,155 @@ public class MengineParamTransparencyConsent {
     //   'N' — Not covered.
     //   '-' — Not applicable or unknown.
 
-    public boolean TRANSPARENCYCONSENT_PENDING;
-    public int TRANSPARENCYCONSENT_CMPSDKID;
-    public int TRANSPARENCYCONSENT_CMPSDKVERSION;
-    public int TRANSPARENCYCONSENT_POLICYVERSION;
-    public int TRANSPARENCYCONSENT_GDPRAPPLIES;
-    public String TRANSPARENCYCONSENT_PUBLISHERCC;
-    public int TRANSPARENCYCONSENT_PURPOSEONETREATMENT;
-    public int TRANSPARENCYCONSENT_USENONSTANDARDSTACKS;
-    public String TRANSPARENCYCONSENT_TCSTRING;
-    public String TRANSPARENCYCONSENT_VENDORCONSENTS;
-    public String TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS;
-    public String TRANSPARENCYCONSENT_PURPOSECONSENTS;
-    public String TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS;
-    public String TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS;
-    public String TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS;
-    public String TRANSPARENCYCONSENT_PUBLISHERCONSENTS;
-    public String TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS;
-    public String TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS;
-    public String TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS;
+    public final int TRANSPARENCYCONSENT_CMPSDKID;
+    public final int TRANSPARENCYCONSENT_CMPSDKVERSION;
+    public final int TRANSPARENCYCONSENT_POLICYVERSION;
+    public final int TRANSPARENCYCONSENT_GDPRAPPLIES;
+    public final String TRANSPARENCYCONSENT_PUBLISHERCC;
+    public final int TRANSPARENCYCONSENT_PURPOSEONETREATMENT;
+    public final int TRANSPARENCYCONSENT_USENONSTANDARDSTACKS;
+    public final String TRANSPARENCYCONSENT_TCSTRING;
+    public final String TRANSPARENCYCONSENT_VENDORCONSENTS;
+    public final String TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS;
+    public final String TRANSPARENCYCONSENT_PURPOSECONSENTS;
+    public final String TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS;
+    public final String TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS;
+    public final String TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS;
+    public final String TRANSPARENCYCONSENT_PUBLISHERCONSENTS;
+    public final String TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS;
+    public final String TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS;
+    public final String TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS;
 
-    public String TRANSPARENCYCONSENT_USPRIVACYSTRING;
+    public final String TRANSPARENCYCONSENT_USPRIVACYSTRING;
 
-    private boolean m_consentRequired = false;
-    private boolean m_consentResolved = true;
+    private static String readConsentString(@NonNull Map<String, ?> preferences, @NonNull String key) {
+        Object value = preferences.get(key);
 
-    public void setConsentState(boolean required, boolean resolved) {
-        m_consentRequired = required;
-        m_consentResolved = resolved;
+        return value instanceof String text ? text : "";
     }
 
-    public static void setConsentFlowUserGeography(@NonNull Context context, MengineConsentFlowUserGeography userGeography) {
-        if (MengineParamTransparencyConsent.TRANSPARENCYCONSENT_USERGEOGRAPHY == userGeography) {
-            return;
+    private static int readConsentInteger(@NonNull Map<String, ?> preferences, @NonNull String key) {
+        Object value = preferences.get(key);
+
+        if (value == null) {
+            return 0;
         }
 
-        MengineParamTransparencyConsent.TRANSPARENCYCONSENT_USERGEOGRAPHY = userGeography;
-
-        MenginePreferences.setPreferenceEnum("mengine.consent.user_geography", userGeography);
+        // A malformed region must not be treated as an explicit non-GDPR result.
+        return value instanceof Integer number ? number : -1;
     }
 
-    public static MengineConsentFlowUserGeography getTransparencyconsentUsergeography() {
-        return MengineParamTransparencyConsent.TRANSPARENCYCONSENT_USERGEOGRAPHY;
+    MengineParamTransparencyConsent(@NonNull Context context, @NonNull EConsentState state, @NonNull MengineConsentFlowUserGeography previous) {
+        m_consentState = state;
+
+        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(context);
+        Map<String, ?> preferences = defaults.getAll();
+
+        Object publisherCC = preferences.get("IABTCF_PublisherCC");
+        String purposes = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PurposeConsents");
+        String values = MengineParamTransparencyConsent.readConsentString(preferences, "UMP_consentModeValues");
+
+        if (preferences.containsKey("UMP_consentModeValues") == false) {
+            m_consentModeValues = "";
+        } else {
+            // An invalid signal is unresolved even when the provider does not require a form.
+            m_consentModeValues = values.matches("[0-4]{4}") ? values : "0000";
+        }
+
+        TRANSPARENCYCONSENT_CMPSDKID = MengineParamTransparencyConsent.readConsentInteger(preferences, "IABTCF_CmpSdkID");
+        TRANSPARENCYCONSENT_CMPSDKVERSION = MengineParamTransparencyConsent.readConsentInteger(preferences, "IABTCF_CmpSdkVersion");
+        TRANSPARENCYCONSENT_POLICYVERSION = MengineParamTransparencyConsent.readConsentInteger(preferences, "IABTCF_PolicyVersion");
+        TRANSPARENCYCONSENT_GDPRAPPLIES = MengineParamTransparencyConsent.readConsentInteger(preferences, "IABTCF_gdprApplies");
+        TRANSPARENCYCONSENT_PUBLISHERCC = publisherCC instanceof String code ? code : "AA";
+        TRANSPARENCYCONSENT_PURPOSEONETREATMENT = MengineParamTransparencyConsent.readConsentInteger(preferences, "IABTCF_PurposeOneTreatment");
+        TRANSPARENCYCONSENT_USENONSTANDARDSTACKS = MengineParamTransparencyConsent.readConsentInteger(preferences, "IABTCF_UseNonStandardStacks");
+        TRANSPARENCYCONSENT_TCSTRING = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_TCString");
+        TRANSPARENCYCONSENT_VENDORCONSENTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_VendorConsents");
+        TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_VendorLegitimateInterests");
+        TRANSPARENCYCONSENT_PURPOSECONSENTS = purposes.matches("[01]+") ? purposes : "";
+        TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PurposeLegitimateInterests");
+        TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_SpecialFeaturesOptins");
+        TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PublisherRestrictions");
+        TRANSPARENCYCONSENT_PUBLISHERCONSENTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PublisherConsent");
+        TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PublisherLegitimateInterests");
+        TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PublisherCustomPurposesConsents");
+        TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PublisherCustomPurposesLegitimateInterests");
+
+        TRANSPARENCYCONSENT_USPRIVACYSTRING = MengineParamTransparencyConsent.readConsentString(preferences, "IABUSPrivacy_String");
+
+        if (state == EConsentState.NOT_REQUIRED) {
+            m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA;
+        } else if (state == EConsentState.OBTAINED) {
+            if (TRANSPARENCYCONSENT_GDPRAPPLIES == 1) {
+                m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA;
+            } else if (TRANSPARENCYCONSENT_TCSTRING.isEmpty() == false) {
+                m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA;
+            } else {
+                m_userGeography = MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA;
+            }
+        } else {
+            m_userGeography = previous;
+        }
     }
 
-    private boolean isTransparencyConsentPending(@NonNull SharedPreferences preferences) {
-        String tcString = preferences.getString("IABTCF_TCString", "");
-        String purposeConsents = preferences.getString("IABTCF_PurposeConsents", "");
+    public static EConsentState getTCFConsentState(@NonNull Context context) {
+        SharedPreferences defaults = PreferenceManager.getDefaultSharedPreferences(context);
+        Map<String, ?> preferences = defaults.getAll();
+        String tcString = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_TCString");
+        String purposes = MengineParamTransparencyConsent.readConsentString(preferences, "IABTCF_PurposeConsents");
 
-        if (tcString.isEmpty()) {
-            return true;
+        if (tcString.isEmpty() == true) {
+            return EConsentState.PENDING;
         }
 
-        if (purposeConsents.isEmpty()) {
-            return true;
+        if (purposes.matches("[01]+") == false) {
+            return EConsentState.PENDING;
         }
 
-        if (preferences.contains("IABTCF_gdprApplies") == false) {
-            return true;
-        }
-
-        return false;
+        return EConsentState.OBTAINED;
     }
 
-    public void initFromDefaultSharedPreferences(@NonNull Context context) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+    public EConsentState getConsentState() {
+        return m_consentState;
+    }
 
-        MengineParamTransparencyConsent.TRANSPARENCYCONSENT_USERGEOGRAPHY = MenginePreferences.getPreferenceEnum("mengine.consent.user_geography", MengineConsentFlowUserGeography.class, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_Unknown);
-
-        TRANSPARENCYCONSENT_PENDING = this.isTransparencyConsentPending(preferences);
-
-        TRANSPARENCYCONSENT_CMPSDKID = preferences.getInt("IABTCF_CmpSdkID", 0);
-        TRANSPARENCYCONSENT_CMPSDKVERSION = preferences.getInt("IABTCF_CmpSdkVersion", 0);
-        TRANSPARENCYCONSENT_POLICYVERSION = preferences.getInt("IABTCF_PolicyVersion", 0);
-        TRANSPARENCYCONSENT_GDPRAPPLIES = preferences.getInt("IABTCF_gdprApplies", 0);
-        TRANSPARENCYCONSENT_PUBLISHERCC = preferences.getString("IABTCF_PublisherCC", "AA");
-        TRANSPARENCYCONSENT_PURPOSEONETREATMENT = preferences.getInt("IABTCF_PurposeOneTreatment", 0);
-        TRANSPARENCYCONSENT_USENONSTANDARDSTACKS = preferences.getInt("IABTCF_UseNonStandardStacks", 0);
-        TRANSPARENCYCONSENT_TCSTRING = preferences.getString("IABTCF_TCString", "");
-        TRANSPARENCYCONSENT_VENDORCONSENTS = preferences.getString("IABTCF_VendorConsents", "");
-        TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS = preferences.getString("IABTCF_VendorLegitimateInterests", "");
-        TRANSPARENCYCONSENT_PURPOSECONSENTS = preferences.getString("IABTCF_PurposeConsents", "");
-        TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS = preferences.getString("IABTCF_PurposeLegitimateInterests", "");
-        TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS = preferences.getString("IABTCF_SpecialFeaturesOptins", "");
-        TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS = preferences.getString("IABTCF_PublisherRestrictions", "");
-        TRANSPARENCYCONSENT_PUBLISHERCONSENTS = preferences.getString("IABTCF_PublisherConsents", "");
-        TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS = preferences.getString("IABTCF_PublisherLegitimateInterests", "");
-        TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS = preferences.getString("IABTCF_PublisherCustomPurposesConsents", "");
-        TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS = preferences.getString("IABTCF_PublisherCustomPurposesLegitimateInterests", "");
-
-        TRANSPARENCYCONSENT_USPRIVACYSTRING = preferences.getString("IABUSPrivacy_String", "");
+    public MengineConsentFlowUserGeography getConsentFlowUserGeography() {
+        return m_userGeography;
     }
 
     public boolean isPending() {
-        if (m_consentRequired == false) {
-            return false;
-        }
-
-        if (m_consentResolved == false) {
+        if (m_consentState == EConsentState.ADS_ONLY) {
             return true;
         }
 
-        MengineConsentFlowUserGeography geography = MengineParamTransparencyConsent.getTransparencyconsentUsergeography();
+        return m_consentState == EConsentState.PENDING;
+    }
 
-        if (geography == MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA) {
-            return false;
-        }
-
-        return TRANSPARENCYCONSENT_PENDING;
+    public boolean canRequestAds() {
+        return m_consentState != EConsentState.PENDING;
     }
 
     public boolean isEEA() {
-        if (m_consentRequired == false) {
-            return false;
-        }
-
-        MengineConsentFlowUserGeography geography = MengineParamTransparencyConsent.getTransparencyconsentUsergeography();
-
-        if (geography == MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA) {
+        if (m_userGeography == MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA) {
             return true;
         }
 
-        if (geography == MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA) {
+        if (m_consentState == EConsentState.NOT_REQUIRED) {
             return false;
         }
 
-        if (TRANSPARENCYCONSENT_GDPRAPPLIES == 0) {
+        if (TRANSPARENCYCONSENT_GDPRAPPLIES != 0) {
+            return true;
+        }
+
+        if (TRANSPARENCYCONSENT_TCSTRING.isEmpty() == true) {
             return false;
+        }
+
+        if (m_consentState == EConsentState.NO_PROVIDER) {
+            if (m_userGeography == MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA) {
+                return false;
+            }
         }
 
         return true;
@@ -198,6 +249,10 @@ public class MengineParamTransparencyConsent {
     }
 
     public boolean getPurposeConsentArgument(int index) {
+        if (index < 0 || index >= TCF_PURPOSE_COUNT) {
+            return false;
+        }
+
         if (this.isPending() == true) {
             return false;
         }
@@ -206,11 +261,19 @@ public class MengineParamTransparencyConsent {
             return true;
         }
 
+        if (m_consentState != EConsentState.OBTAINED) {
+            return false;
+        }
+
+        if (TRANSPARENCYCONSENT_TCSTRING.isEmpty() == true) {
+            return false;
+        }
+
         if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= index) {
             return false;
         }
 
-        if (TRANSPARENCYCONSENT_PURPOSECONSENTS.charAt(index) == '0') {
+        if (TRANSPARENCYCONSENT_PURPOSECONSENTS.charAt(index) != '1') {
             return false;
         }
 
@@ -218,12 +281,8 @@ public class MengineParamTransparencyConsent {
     }
 
     public boolean getPurposeConsentArguments(List<Integer> arguments) {
-        if (this.isPending() == true) {
+        if (arguments.isEmpty() == true) {
             return false;
-        }
-
-        if (this.isEEA() == false) {
-            return true;
         }
 
         for (Integer argument : arguments) {
@@ -235,16 +294,94 @@ public class MengineParamTransparencyConsent {
         return true;
     }
 
-    public boolean getConsentAdStorage() {
+    private char getConsentModeValue(@NonNull EConsentPurpose purpose) {
         if (this.isPending() == true) {
-            return false;
+            return '0';
         }
+
+        // An absent key is equivalent to Consent Mode being unconfigured for each purpose.
+        char value = m_consentModeValues.isEmpty() ? '4' : m_consentModeValues.charAt(purpose.m_index);
 
         if (this.isEEA() == false) {
-            return true;
+            if (value == '3' || value == '4') {
+                return '1';
+            }
+
+            return value;
         }
 
-        if (this.getPurposeConsentArgument(0) == false) {
+        if (m_consentState != EConsentState.OBTAINED) {
+            return '0';
+        }
+
+        return value;
+    }
+
+    public EConsentDecision getConsentDecision(@NonNull EConsentPurpose purpose) {
+        char value = this.getConsentModeValue(purpose);
+
+        if (value == '1') {
+            return EConsentDecision.GRANTED;
+        }
+
+        if (value == '2') {
+            return EConsentDecision.DENIED;
+        }
+
+        // Only advertising purposes have a TCF fallback.
+        if (value != '4' || purpose == EConsentPurpose.ANALYTICS_STORAGE) {
+            return EConsentDecision.UNKNOWN;
+        }
+
+        if (TRANSPARENCYCONSENT_TCSTRING.isEmpty() == true) {
+            return EConsentDecision.UNKNOWN;
+        }
+
+        int deviceStorageIndex = 0;
+        int adProfileIndex = 2;
+        int personalizedAdsIndex = 3;
+        int adMeasurementIndex = 6;
+
+        switch (purpose) {
+            case AD_STORAGE:
+                if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= deviceStorageIndex) {
+                    return EConsentDecision.UNKNOWN;
+                }
+
+                if (this.getPurposeConsentArgument(deviceStorageIndex) == false) {
+                    return EConsentDecision.DENIED;
+                }
+
+                return EConsentDecision.GRANTED;
+            case AD_USER_DATA:
+                if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= adMeasurementIndex) {
+                    return EConsentDecision.UNKNOWN;
+                }
+
+                if (this.getPurposeConsentArgument(deviceStorageIndex) == false || this.getPurposeConsentArgument(adMeasurementIndex) == false) {
+                    return EConsentDecision.DENIED;
+                }
+
+                EConsentDecision storage = this.getConsentDecision(EConsentPurpose.AD_STORAGE);
+
+                return storage;
+            case AD_PERSONALIZATION:
+                if (TRANSPARENCYCONSENT_PURPOSECONSENTS.length() <= personalizedAdsIndex) {
+                    return EConsentDecision.UNKNOWN;
+                }
+
+                if (this.getPurposeConsentArgument(adProfileIndex) == false || this.getPurposeConsentArgument(personalizedAdsIndex) == false) {
+                    return EConsentDecision.DENIED;
+                }
+
+                return EConsentDecision.GRANTED;
+            default:
+                return EConsentDecision.UNKNOWN;
+        }
+    }
+
+    public boolean getConsentAdStorage() {
+        if (this.getConsentDecision(EConsentPurpose.AD_STORAGE) != EConsentDecision.GRANTED) {
             return false;
         }
 
@@ -252,19 +389,50 @@ public class MengineParamTransparencyConsent {
     }
 
     public boolean getConsentAnalyticsStorage() {
-        if (this.isPending() == true) {
+        if (this.getConsentDecision(EConsentPurpose.ANALYTICS_STORAGE) != EConsentDecision.GRANTED) {
             return false;
         }
 
-        if (this.isEEA() == false) {
-            return true;
+        return true;
+    }
+
+    public boolean getConsentDiagnostics() {
+        char value = this.getConsentModeValue(EConsentPurpose.ANALYTICS_STORAGE);
+
+        if (value != '4') {
+            return value == '1';
         }
 
-        if (this.getPurposeConsentArgument(6) == false) {
+        if (this.hasAnalyticsPurposes() == false) {
             return false;
         }
 
-        if (this.getPurposeConsentArgument(9) == false) {
+        return true;
+    }
+
+    public boolean getConsentAnalyticsWithTCF() {
+        char value = this.getConsentModeValue(EConsentPurpose.ANALYTICS_STORAGE);
+
+        if (value != '1' && value != '4') {
+            return false;
+        }
+
+        if (this.hasAnalyticsPurposes() == false) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private boolean hasAnalyticsPurposes() {
+        int deviceStorageIndex = 0;
+        int productImprovementIndex = 9;
+
+        if (this.getPurposeConsentArgument(deviceStorageIndex) == false) {
+            return false;
+        }
+
+        if (this.getPurposeConsentArgument(productImprovementIndex) == false) {
             return false;
         }
 
@@ -272,19 +440,7 @@ public class MengineParamTransparencyConsent {
     }
 
     public boolean getConsentAdPersonalization() {
-        if (this.isPending() == true) {
-            return false;
-        }
-
-        if (this.isEEA() == false) {
-            return true;
-        }
-
-        if (this.getPurposeConsentArgument(2) == false) {
-            return false;
-        }
-
-        if (this.getPurposeConsentArgument(3) == false) {
+        if (this.getConsentDecision(EConsentPurpose.AD_PERSONALIZATION) != EConsentDecision.GRANTED) {
             return false;
         }
 
@@ -292,93 +448,35 @@ public class MengineParamTransparencyConsent {
     }
 
     public boolean getConsentAdUserData() {
-        if (this.isPending() == true) {
-            return false;
-        }
-
-        if (this.isEEA() == false) {
-            return true;
-        }
-
-        if (this.getPurposeConsentArgument(0) == false) {
-            return false;
-        }
-
-        if (this.getPurposeConsentArgument(6) == false) {
+        if (this.getConsentDecision(EConsentPurpose.AD_USER_DATA) != EConsentDecision.GRANTED) {
             return false;
         }
 
         return true;
     }
 
-    public boolean getConsentMeasurement() {
-        if (this.isPending() == true) {
+    public boolean getConsentAttribution() {
+        if (this.getConsentAdStorage() == false) {
             return false;
         }
 
-        if (this.isEEA() == false) {
-            return true;
+        char value = this.getConsentModeValue(EConsentPurpose.AD_USER_DATA);
+
+        if (value != '1' && value != '4') {
+            return false;
         }
 
-        if (this.getPurposeConsentArgument(8) == false) {
+        int deviceStorageIndex = 0;
+        int adMeasurementIndex = 6;
+
+        if (this.getPurposeConsentArgument(deviceStorageIndex) == false) {
+            return false;
+        }
+
+        if (this.getPurposeConsentArgument(adMeasurementIndex) == false) {
             return false;
         }
 
         return true;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-
-        MengineParamTransparencyConsent dst = (MengineParamTransparencyConsent) o;
-
-        return TRANSPARENCYCONSENT_PENDING == dst.TRANSPARENCYCONSENT_PENDING &&
-                TRANSPARENCYCONSENT_CMPSDKID == dst.TRANSPARENCYCONSENT_CMPSDKID &&
-                TRANSPARENCYCONSENT_CMPSDKVERSION == dst.TRANSPARENCYCONSENT_CMPSDKVERSION &&
-                TRANSPARENCYCONSENT_POLICYVERSION == dst.TRANSPARENCYCONSENT_POLICYVERSION &&
-                TRANSPARENCYCONSENT_GDPRAPPLIES == dst.TRANSPARENCYCONSENT_GDPRAPPLIES &&
-                TRANSPARENCYCONSENT_PURPOSEONETREATMENT == dst.TRANSPARENCYCONSENT_PURPOSEONETREATMENT &&
-                TRANSPARENCYCONSENT_USENONSTANDARDSTACKS == dst.TRANSPARENCYCONSENT_USENONSTANDARDSTACKS &&
-                Objects.equals(TRANSPARENCYCONSENT_PUBLISHERCC, dst.TRANSPARENCYCONSENT_PUBLISHERCC) &&
-                Objects.equals(TRANSPARENCYCONSENT_TCSTRING, dst.TRANSPARENCYCONSENT_TCSTRING) &&
-                Objects.equals(TRANSPARENCYCONSENT_VENDORCONSENTS, dst.TRANSPARENCYCONSENT_VENDORCONSENTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS, dst.TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PURPOSECONSENTS, dst.TRANSPARENCYCONSENT_PURPOSECONSENTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS, dst.TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS, dst.TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS, dst.TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PUBLISHERCONSENTS, dst.TRANSPARENCYCONSENT_PUBLISHERCONSENTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS, dst.TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS, dst.TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS, dst.TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS) &&
-                Objects.equals(TRANSPARENCYCONSENT_USPRIVACYSTRING, dst.TRANSPARENCYCONSENT_USPRIVACYSTRING);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(
-                TRANSPARENCYCONSENT_PENDING,
-                TRANSPARENCYCONSENT_CMPSDKID,
-                TRANSPARENCYCONSENT_CMPSDKVERSION,
-                TRANSPARENCYCONSENT_POLICYVERSION,
-                TRANSPARENCYCONSENT_GDPRAPPLIES,
-                TRANSPARENCYCONSENT_PUBLISHERCC,
-                TRANSPARENCYCONSENT_PURPOSEONETREATMENT,
-                TRANSPARENCYCONSENT_USENONSTANDARDSTACKS,
-                TRANSPARENCYCONSENT_TCSTRING,
-                TRANSPARENCYCONSENT_VENDORCONSENTS,
-                TRANSPARENCYCONSENT_VENDORLEGITIMATEINTERESTS,
-                TRANSPARENCYCONSENT_PURPOSECONSENTS,
-                TRANSPARENCYCONSENT_PURPOSELEGITIMATEINTERESTS,
-                TRANSPARENCYCONSENT_SPECIALFEATURESOPTINS,
-                TRANSPARENCYCONSENT_PUBLISHERRESTRICTIONS,
-                TRANSPARENCYCONSENT_PUBLISHERCONSENTS,
-                TRANSPARENCYCONSENT_PUBLISHERLEGITIMATEINTERESTS,
-                TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESCONSENTS,
-                TRANSPARENCYCONSENT_PUBLISHERCUSTOMPURPOSESLEGITIMATEINTERESTS,
-                TRANSPARENCYCONSENT_USPRIVACYSTRING
-        );
     }
 }

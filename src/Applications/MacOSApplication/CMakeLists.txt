@@ -11,14 +11,6 @@ if(POLICY CMP0179)
     cmake_policy(SET CMP0179 NEW)
 endif()
 
-SET(MENGINE_APPLE_APPLICATION_DELEGATE_STRING "")
-
-foreach(DELEGATE ${APPLICATION_APPLE_APPLICATION_DELEGATE})
-    STRING(APPEND MENGINE_APPLE_APPLICATION_DELEGATE_STRING "@\"${DELEGATE}\", ")
-endforeach()
-
-configure_file(${CMAKE_CURRENT_SOURCE_DIR}/MacOSApplicationDelegates.mm.in ${MENGINE_SOLUTIONS_CONFIG_DIR}/src/Configuration/MacOSApplicationDelegates.mm @ONLY)
-
 ADD_FILTER(
 src
     MacOSApplication.mm
@@ -31,12 +23,6 @@ src
 
     MacOSMessageBoxLogger.mm
     MacOSMessageBoxLogger.h
-
-    ${MENGINE_SOLUTIONS_CONFIG_DIR}/src/Configuration/MacOSApplicationDelegates.mm
-    MacOSApplicationDelegates.h
-
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Environment/Apple/AppleGameControllerInput.mm
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Environment/Apple/AppleGameControllerInput.h
 )
 
 INCLUDE_DIRECTORIES(${CMAKE_CURRENT_SOURCE_DIR})
@@ -160,7 +146,7 @@ MESSAGE("Bundle Version: ${MENGINE_BUILD_VERSION} [${MENGINE_BUILD_NUMBER}]")
 
 SET(SRC_FILES ${SRC_FILES} ${MENGINE_APPLE_RESOURCES})
 
-ADD_MENGINE_EXECUTABLE_MACOSX()
+ADD_MENGINE_EXECUTABLE_APPLE()
 
 if(POLICY CMP0179)
     set_target_properties(
@@ -286,7 +272,6 @@ ADD_MENGINE_APPLE_FRAMEWORK(ForceFeedback)
 ADD_MENGINE_APPLE_FRAMEWORK(Foundation)
 ADD_MENGINE_APPLE_FRAMEWORK(Security)
 ADD_MENGINE_APPLE_FRAMEWORK(SystemConfiguration)
-ADD_MENGINE_APPLE_FRAMEWORK(GameController)
 
 ADD_MENGINE_APPLE_FRAMEWORK(Metal)
 ADD_MENGINE_APPLE_FRAMEWORK(QuartzCore)

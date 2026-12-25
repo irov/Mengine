@@ -1,6 +1,7 @@
 #import "iOSAppTrackingPlugin.h"
 
 #import "Environment/Apple/AppleDetail.h"
+#import "Environment/iOS/iOSApplication.h"
 #import "Environment/iOS/iOSDetail.h"
 #import "Environment/iOS/iOSLog.h"
 #import "Environment/iOS/iOSAppTrackingTransparencyParam.h"
@@ -33,12 +34,22 @@
     return self;
 }
 
-- (void)updateTrackingStatus:(ATTrackingManagerAuthorizationStatus)status {
+- (BOOL)isAttributionAllowed {
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+
+    if ([consent getConsentAttribution] == NO) {
+        return NO;
+    }
+
+    return YES;
+}
+
+- (void)updateTrackingStatus:(ATTrackingManagerAuthorizationStatus)status state:(iOSAppTrackingAuthorizationState)state {
     switch (status) {
         case ATTrackingManagerAuthorizationStatusAuthorized: {
             self.m_status = EAATA_AUTHORIZED;
 
-            self.m_idfa = [iOSAppTrackingPlugin makeIDFA];
+            self.m_idfa = [self isAttributionAllowed] == YES ? [iOSAppTrackingPlugin makeIDFA] : IDFA_NOT_DETERMINED;
         }break;
         case ATTrackingManagerAuthorizationStatusDenied: {
             self.m_status = EAATA_DENIED;
@@ -54,12 +65,13 @@
         }break;
     }
 
+    self.m_authorizationState = state;
+
     iOSAppTrackingTransparencyParam * tracking = [[iOSAppTrackingTransparencyParam alloc] init];
     tracking.APPTRACKINGTRANSPARENCY_AUTHORIZATION = self.m_status;
     tracking.APPTRACKINGTRANSPARENCY_IDFA = self.m_idfa;
 
     [iOSDetail appTrackingTransparency:tracking];
-    self.m_authorizationState = iOSAppTrackingAuthorizationStateCompleted;
 }
 
 #pragma mark - iOSAppTrackingInterface
@@ -86,6 +98,10 @@
 }
 
 - (void)authorization {
+    if ([self isAttributionAllowed] == NO) {
+        return;
+    }
+
     if (self.m_requestInProgress == YES) {
         return;
     }
@@ -96,7 +112,7 @@
     ATTrackingManagerAuthorizationStatus currentStatus = [ATTrackingManager trackingAuthorizationStatus];
 
     if (currentStatus != ATTrackingManagerAuthorizationStatusNotDetermined) {
-        [self updateTrackingStatus:currentStatus];
+        [self updateTrackingStatus:currentStatus state:iOSAppTrackingAuthorizationStateCompleted];
 
         return;
     }
@@ -112,11 +128,18 @@
             return;
         }
 
+        if ([strongSelf isAttributionAllowed] == NO) {
+            strongSelf.m_requestInProgress = NO;
+            completion();
+
+            return;
+        }
+
         ATTrackingManagerAuthorizationStatus status = [ATTrackingManager trackingAuthorizationStatus];
 
         if (status != ATTrackingManagerAuthorizationStatusNotDetermined) {
             strongSelf.m_requestInProgress = NO;
-            [strongSelf updateTrackingStatus:status];
+            [strongSelf updateTrackingStatus:status state:iOSAppTrackingAuthorizationStateCompleted];
             completion();
             return;
         }
@@ -134,11 +157,10 @@
         [AppleDetail addMainQueueOperation:^{
             self.m_requestInProgress = NO;
 
-            if (status == ATTrackingManagerAuthorizationStatusNotDetermined) {
-                self.m_authorizationState = iOSAppTrackingAuthorizationStateFailed;
-            } else {
-                [self updateTrackingStatus:status];
-            }
+            iOSAppTrackingAuthorizationState state = status == ATTrackingManagerAuthorizationStatusNotDetermined
+                ? iOSAppTrackingAuthorizationStateFailed
+                : iOSAppTrackingAuthorizationStateCompleted;
+            [self updateTrackingStatus:status state:state];
 
             completion();
         }];
@@ -154,62 +176,42 @@
 }
 
 - (NSString *)getIDFA {
+    if ([self isTrackingAllowed] == NO) {
+        return IDFA_NOT_DETERMINED;
+    }
+
     return self.m_idfa;
 }
 
 - (BOOL)isTrackingAllowed {
-    switch (ATTrackingManager.trackingAuthorizationStatus) {
-        case ATTrackingManagerAuthorizationStatusAuthorized: {
-            return YES;
-        }break;
-        case ATTrackingManagerAuthorizationStatusDenied: {
-            return NO;
-        }break;
-        case ATTrackingManagerAuthorizationStatusNotDetermined: {
-            return NO;
-        }break;
-        case ATTrackingManagerAuthorizationStatusRestricted: {
-            return NO;
-        }break;
+    if ([self isAttributionAllowed] == NO) {
+        return NO;
     }
 
-    return NO;
+    if (ATTrackingManager.trackingAuthorizationStatus != ATTrackingManagerAuthorizationStatusAuthorized) {
+        return NO;
+    }
+
+    return YES;
 }
 
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
 - (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    IOS_LOGGER_MESSAGE(@"UMP consent received, checking if ATT authorization should be requested");
+    if ([consent getConsentAttribution] == NO) {
+        self.m_idfa = IDFA_NOT_DETERMINED;
 
-    // Check if consent is still pending - don't request ATT if pending
-    if ([consent isPending] == YES) {
-        IOS_LOGGER_MESSAGE(@"Consent is pending, skipping ATT authorization request");
-        return;
-    }
+        if ([consent canRequestAds] == NO) {
+            return;
+        }
 
-    // Check if user granted consent for ad storage - if NO, user denied tracking in GDPR prompt
-    // According to Apple guidelines, we should NOT request ATT if user denied tracking in GDPR
-    BOOL adStorageConsent = [consent getConsentAdStorage];
-    if (adStorageConsent == NO) {
-        IOS_LOGGER_MESSAGE(@"User denied ad storage consent in GDPR prompt, skipping ATT authorization request");
-
-        // Update tracking status based on current system status (but don't request ATT dialog)
+        // AdMob also waits for the ATT callback when it can only request ads without tracking.
         ATTrackingManagerAuthorizationStatus status = [ATTrackingManager trackingAuthorizationStatus];
-        [self updateTrackingStatus:status];
+        [self updateTrackingStatus:status state:iOSAppTrackingAuthorizationStateCompleted];
 
         return;
     }
 
-    // User granted consent for ad storage, now check ATT status
-    ATTrackingManagerAuthorizationStatus status = [ATTrackingManager trackingAuthorizationStatus];
-
-    if (status != ATTrackingManagerAuthorizationStatusNotDetermined) {
-        [self updateTrackingStatus:status];
-        return;
-    }
-
-    // User granted GDPR consent and ATT is not determined, request ATT authorization
-    IOS_LOGGER_MESSAGE(@"User granted GDPR consent for ad storage, requesting ATT authorization");
     [self authorization];
 }
 

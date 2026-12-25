@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Interface/WebViewPlatformExtensionInterface.h"
+#include "AppleWebViewPlatformServiceExtensionInterface.h"
 
 #if defined(MENGINE_PLATFORM_MACOS)
 #import <AppKit/AppKit.h>
@@ -18,6 +18,7 @@
     Mengine::FileGroupInterfacePtr m_fileGroup;
 
     Mengine::WebViewPlatformExtensionInterface::LambdaExternalNavigation m_externalNavigation;
+    Mengine::AppleWebViewPlatformServiceExtensionInterface::LambdaContentFailure m_contentFailure;
     Mengine::WebViewPlatformExtensionInterface::LambdaSnapshot m_snapshot;
 
     bool m_documentCommitted;
@@ -25,6 +26,7 @@
     uint64_t m_snapshotRevision;
 
     NSURL * m_allowedNavigationURL;
+    bool m_redirectAllowed;
     WKNavigation * m_navigation;
 }
 
@@ -44,6 +46,7 @@
 - (BOOL)sendJSON:(const jpp::object &)_message;
 - (void)takeSnapshot:(const Mengine::WebViewPlatformExtensionInterface::LambdaSnapshot &)_callback;
 - (void)setExternalNavigation:(const Mengine::WebViewPlatformExtensionInterface::LambdaExternalNavigation &)_callback;
+- (void)setContentFailure:(const Mengine::AppleWebViewPlatformServiceExtensionInterface::LambdaContentFailure &)_callback;
 - (void)close;
 
 @end

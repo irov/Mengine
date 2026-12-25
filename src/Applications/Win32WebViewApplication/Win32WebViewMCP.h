@@ -45,6 +45,7 @@ namespace Mengine
         MCPFrameDecoder m_decoder;
         Data m_output;
         size_t m_outputOffset;
+        bool m_winsockStarted;
         bool m_connecting;
         bool m_stopping;
 

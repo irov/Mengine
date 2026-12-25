@@ -42,6 +42,9 @@ src
     
     AndroidLogger.h
     AndroidLogger.cpp
+
+    AndroidProxyLogger.h
+    AndroidProxyLogger.cpp
     
     AndroidRemoteConfig.h
     AndroidRemoteConfig.cpp

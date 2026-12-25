@@ -333,6 +333,10 @@ public class MengineService implements MengineServiceInterface {
 
     @Override
     public void nativeCall(@NonNull String method, Object ... args) {
+        if (BuildConfig.MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED == false) {
+            return;
+        }
+
         String name = this.getEmbeddingName();
 
         MengineNativeCallQueue.pushCall(name, method, args);

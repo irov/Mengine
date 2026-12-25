@@ -62,7 +62,7 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
             return TrackingConsent.PENDING;
         }
 
-        if (consentParam.getConsentAdStorage() == true) {
+        if (consentParam.getConsentDiagnostics() == true) {
             return TrackingConsent.GRANTED;
         }
 
@@ -110,7 +110,7 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
         boolean is_publish = application.isBuildPublish();
 
         String clientToken = MengineDataDogPlugin_ClientToken;
-        String envName = (is_publish == true) ? "dev" : "prod";
+        String envName = (is_publish == true) ? "prod" : "dev";
         String variant = "";
 
         Configuration config = new Configuration.Builder(clientToken, envName, variant)
@@ -120,7 +120,7 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
 
         Context context = application.getApplicationContext();
 
-        MengineParamTransparencyConsent consentParam = application.makeTransparencyConsentParam();
+        MengineParamTransparencyConsent consentParam = application.getTransparencyConsent();
 
         TrackingConsent consent = this.getTrackingConsent(consentParam);
 
@@ -136,13 +136,8 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
             Datadog.setVerbosity(Log.INFO);
         }
 
-        String installId = application.getInstallId();
-
         String userId = application.getUserId();
-
-        if (userId != null && consent == TrackingConsent.GRANTED) {
-            Datadog.setUserInfo(userId, null, null, Map.of("install_id", installId));
-        }
+        this.updateUser_(application, consent, userId);
 
         LogsConfiguration logsConfig = new LogsConfiguration.Builder()
             .build();
@@ -164,8 +159,6 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
 
             String versionName = application.getVersionName();
             attributes.put("version.name", versionName);
-
-            attributes.put("install.id", installId);
 
             long installTimestamp = application.getInstallTimestamp();
             attributes.put("install.timestamp", installTimestamp);
@@ -224,27 +217,38 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
 
     @Override
     public void onMengineChangeUserId(@NonNull MengineApplication application, String oldUserId, String newUserId) {
-        MengineParamTransparencyConsent consentParam = application.makeTransparencyConsentParam();
+        MengineParamTransparencyConsent consentParam = application.getTransparencyConsent();
 
         TrackingConsent consent = this.getTrackingConsent(consentParam);
 
-        if (consent != TrackingConsent.GRANTED) {
+        this.updateUser_(application, consent, newUserId);
+    }
+
+    private void updateUser_(@NonNull MengineApplication application, TrackingConsent consent, String userId) {
+        if (consent != TrackingConsent.GRANTED || userId == null) {
+            Datadog.clearUserInfo();
+
             return;
         }
 
         String installId = application.getInstallId();
 
-        Datadog.setUserInfo(newUserId, null, null, Map.of("install_id", installId));
+        Datadog.setUserInfo(userId, null, null, Map.of("install_id", installId));
     }
 
     @Override
     public void onMengineRemoveUserData(@NonNull MengineApplication application) {
+        Datadog.clearUserInfo();
         Datadog.clearAllData();
     }
 
     @Override
     public void onMengineLog(@NonNull MengineApplication application, @NonNull MengineParamLoggerMessage message) {
         if (m_loggerDataDog == null) {
+            return;
+        }
+
+        if (MengineLog.isFilter(message.MESSAGE_FILTER, MengineLog.LFILTER_PROTECTED) == true) {
             return;
         }
 
@@ -326,5 +330,8 @@ public class MengineDataDogPlugin extends MengineService implements MengineListe
         TrackingConsent consent = this.getTrackingConsent(tcParam);
 
         Datadog.setTrackingConsent(consent);
+
+        String userId = application.getUserId();
+        this.updateUser_(application, consent, userId);
     }
 }

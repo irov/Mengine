@@ -1,7 +1,8 @@
 #import "iOSOneSignalPlugin.h"
 
 #import "Environment/Apple/AppleBundle.h"
-#include "Environment/iOS/iOSDetail.h"
+#import "Environment/iOS/iOSApplication.h"
+#import "Environment/iOS/iOSLog.h"
 
 #import <OneSignalFramework/OneSignalFramework.h>
 
@@ -24,9 +25,25 @@
         return YES;
     }
 
+    [OneSignal setConsentRequired:YES];
     [OneSignal initialize:MengineiOSOneSignalPlugin_AppId withLaunchOptions:launchOptions];
 
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+    [self onTransparencyConsent:consent];
+
     return YES;
+}
+
+#pragma mark - iOSPluginTransparencyConsentDelegateInterface
+
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+    BOOL consentGiven = [consent getPurposeConsentArgument:0] == YES && [consent getPurposeConsentArgument:3] == YES && [consent getPurposeConsentArgument:4] == YES;
+
+    IOS_LOGGER_MESSAGE( @"[OneSignal] consent given: %@"
+        , consentGiven == YES ? @"YES" : @"NO"
+    );
+
+    [OneSignal setConsentGiven:consentGiven];
 }
 
 @end

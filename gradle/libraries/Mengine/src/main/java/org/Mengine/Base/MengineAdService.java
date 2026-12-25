@@ -633,7 +633,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -676,7 +676,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -733,7 +733,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -770,7 +770,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -807,7 +807,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -876,7 +876,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -913,7 +913,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -958,16 +958,23 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
         return showing;
     }
 
-    private boolean isShowingFullscreenAd() {
+    private boolean canShowFullscreenAd() {
+        MengineApplication application = this.getMengineApplication();
+        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+
+        if (consent.canRequestAds() == false) {
+            return false;
+        }
+
         if (this.isShowingInterstitial() == true) {
-            return true;
+            return false;
         }
 
         if (this.isShowingRewarded() == true) {
-            return true;
+            return false;
         }
 
-        return false;
+        return true;
     }
 
     @Override
@@ -991,7 +998,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 
@@ -1034,7 +1041,7 @@ public class MengineAdService extends MengineService implements DefaultLifecycle
             return false;
         }
 
-        if (this.isShowingFullscreenAd() == true) {
+        if (this.canShowFullscreenAd() == false) {
             return false;
         }
 

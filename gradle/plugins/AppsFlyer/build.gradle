@@ -8,5 +8,4 @@ android {
 
 dependencies {
     implementation 'com.appsflyer:af-android-sdk:7.0.4'
-    implementation 'com.appsflyer:adrevenue:6.9.1'
 }

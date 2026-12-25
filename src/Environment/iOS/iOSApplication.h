@@ -1,6 +1,7 @@
 #pragma once
 
 #import "Environment/Apple/AppleIncluder.h"
+#import "Environment/iOS/iOSTransparencyConsentParam.h"
 
 #import <UIKit/UIKit.h>
 
@@ -9,6 +10,11 @@
 + (instancetype _Nonnull)sharedInstance;
 
 - (BOOL)didFinishLaunchingWithOptions:(nullable NSDictionary<UIApplicationLaunchOptionsKey, id> *)launchOptions;
+
+- (iOSTransparencyConsentParam * _Nonnull)getTransparencyConsent;
+- (BOOL)hasTransparencyConsentProvider;
+- (void)updateCachedTransparencyConsent:(iOSTransparencyConsentState)state;
+- (void)updateTransparencyConsent:(iOSTransparencyConsentState)state;
 
 - (void)setUserId:(NSString * _Nonnull)userId;
 - (void)removeUserData;

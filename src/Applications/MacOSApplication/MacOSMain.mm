@@ -1,8 +1,8 @@
-#import "Environment/MacOS/MacOSProxyApplicationDelegateInterface.h"
+#import "Environment/Apple/AppleApplicationConfig.h"
 #import "Environment/MacOS/MacOSApplication.h"
+#import "Environment/MacOS/MacOSDetail.h"
 #import "Environment/MacOS/MacOSUtils.h"
 
-#import "MacOSApplicationDelegates.h"
 #import "MacOSApplicationDelegate.h"
 
 #import "MacOSApplication.h"
@@ -54,48 +54,23 @@ int main(int argc, char * argv[]) {
             return EXIT_FAILURE;
         }
 
-        NSMutableArray * proxyDelegates = [NSMutableArray array];
-        NSArray * proxysClassed = [MacOSApplicationDelegates getApplicationDelegates];
+        NSMutableArray<id<MacOSProxyApplicationDelegateInterface>> * proxyDelegates = [NSMutableArray array];
+        NSArray<NSString *> * proxyClassNames = [AppleApplicationConfig getDelegateClassNames];
+        NSString * proxyError = nil;
 
-        for (NSString * className in proxysClassed) {
-            Class clazz = NSClassFromString( className );
+        if ([MacOSDetail createProxyDelegates:proxyDelegates classNames:proxyClassNames error:&proxyError] == NO) {
+            NSLog( @"[ERROR] %@"
+                , proxyError
+            );
 
-            if (clazz == nil) {
-                NSLog( @"[ERROR] Invalid found application delegate: %@"
-                    , className
-                );
-
-                NSString * message = [NSString stringWithFormat:@"Invalid found application delegate: %@", className];
-                if (configuration.silentDialog == false) {
-                    Mengine::Helper::MacOSShowFatalAlert( "Mengine initialize", [message UTF8String] );
-                }
-
-                [proxyDelegates removeAllObjects];
-                application.finalize();
-
-                return EXIT_FAILURE;
+            if (configuration.silentDialog == false) {
+                Mengine::Helper::MacOSShowFatalAlert( "Mengine initialize", [proxyError UTF8String] );
             }
 
-            id<MacOSProxyApplicationDelegateInterface> delegate = [[clazz alloc] init];
+            [proxyDelegates removeAllObjects];
+            application.finalize();
 
-            if (delegate == nil || [delegate application] == NO) {
-                NSLog( @"[ERROR] Invalid initialize application delegate: %@"
-                    , className
-                );
-
-                NSString * message = [NSString stringWithFormat:@"Invalid initialize application delegate: %@", className];
-                if (configuration.silentDialog == false) {
-                    Mengine::Helper::MacOSShowFatalAlert( "Mengine initialize", [message UTF8String] );
-                }
-
-                delegate = nil;
-                [proxyDelegates removeAllObjects];
-                application.finalize();
-
-                return EXIT_FAILURE;
-            }
-
-            [proxyDelegates addObject:delegate];
+            return EXIT_FAILURE;
         }
 
         if (application.initialize() == false) {

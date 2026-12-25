@@ -7,11 +7,13 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -53,6 +55,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
     private long m_document;
     private boolean m_safeAreaFallback;
     private boolean m_documentCommitted;
+    private boolean m_navigationFailed;
 
     public MengineWebViewActivityContent(MengineActivity activity) {
         super(activity);
@@ -185,6 +188,13 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         }
 
         return true;
+    }
+
+    @Override
+    public void finishWithAlertDialog(String format, Object ... args) {
+        String title = this.getProjectName();
+
+        MengineUI.finishActivityWithAlertDialog(m_activity, title, format, args);
     }
 
     @Override
@@ -347,6 +357,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
             this.initializeBrowser(contentView);
         } catch (RuntimeException error) {
             this.destroyBrowser();
+            MengineLog.logException(TAG, error, Map.of());
             String message = error.getMessage();
             m_activity.finishWithAlertDialog("Cannot initialize Android WebView: %s", message);
         }
@@ -357,6 +368,16 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
 
         if (response == null) {
             return null;
+        }
+
+        InputStream input = response.getData();
+
+        if (input == null) {
+            MengineLog.logError(TAG, "WebView asset '%s' not found"
+                , _path
+            );
+
+            return response;
         }
 
         if (_path.startsWith("WebView/") == false) {
@@ -383,12 +404,6 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         };
 
         if (mime == null) {
-            return response;
-        }
-
-        InputStream input = response.getData();
-
-        if (input == null) {
             return response;
         }
 
@@ -429,6 +444,8 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         boolean webMessageSupported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER);
 
         if (webMessageSupported == false) {
+            MengineLog.logErrorException(TAG, "Android System WebView does not support origin-aware messages");
+
             m_activity.finishWithAlertDialog("Android System WebView must support origin-aware messages. Update WebView and restart the application.");
 
             return;
@@ -437,6 +454,8 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         boolean documentStartSupported = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
 
         if (documentStartSupported == false) {
+            MengineLog.logErrorException(TAG, "Android System WebView does not support document-start scripts");
+
             m_activity.finishWithAlertDialog("Android System WebView must support document-start scripts. Update WebView and restart the application.");
 
             return;
@@ -447,6 +466,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         try (InputStream stream = assets.open("MengineWebViewBridge.js")) {
             bridge = MengineUtils.inputStreamToString(stream);
         } catch (IOException error) {
+            MengineLog.logException(TAG, error, Map.of());
             String message = error.getMessage();
             m_activity.finishWithAlertDialog("Cannot load the WebView bridge: %s", message);
 
@@ -470,6 +490,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setTextZoom(100);
         MengineWebViewService webViewService = this.getWebViewService();
         WebViewAssetLoader.AssetsPathHandler pathHandler = new WebViewAssetLoader.AssetsPathHandler(m_activity);
         WebViewAssetLoader.Builder loaderBuilder = new WebViewAssetLoader.Builder();
@@ -517,6 +538,15 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                     return false;
                 }
 
+                String scheme = url.getScheme();
+
+                // loadUrl skips this callback, so only a page that the application opened gets as far as its redirects.
+                if (request.isRedirect() == true) {
+                    if ("https".equals(scheme) == true) {
+                        return false;
+                    }
+                }
+
                 if (request.isForMainFrame() == true) {
                     String externalUrl = url.toString();
                     MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.EXTERNAL, "url", externalUrl);
@@ -532,9 +562,16 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 }
 
                 m_documentCommitted = false;
+
+                Uri uri = Uri.parse(url);
+
+                // An HTTP error arrives before the start of the page it belongs to.
+                if (MengineWebViewActivityContent.trusted(uri) == true) {
+                    m_navigationFailed = false;
+                }
+
                 MengineWebViewService service = MengineWebViewActivityContent.this.getWebViewService();
                 m_document = service.nextWebViewDocument();
-                m_overlay.setText("Loading…");
                 m_overlay.setVisibility(View.VISIBLE);
                 MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.NAVIGATION, "url", url);
             }
@@ -549,6 +586,10 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
 
                 if (MengineWebViewActivityContent.trusted(uri) == false) {
                     view.setOnLongClickListener(null);
+
+                    if (m_navigationFailed == true) {
+                        view.goBack();
+                    }
 
                     return;
                 }
@@ -568,7 +609,7 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
 
                 if (MengineWebViewActivityContent.trusted(uri) == true) {
                     MengineWebViewActivityContent.this.updateSafeArea_();
-                } else {
+                } else if (m_navigationFailed == false) {
                     m_overlay.setVisibility(View.GONE);
                 }
 
@@ -596,18 +637,9 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 }
 
                 Uri uri = request.getUrl();
-                String url = uri.toString();
-                String currentUrl = view.getUrl();
-
-                if (url.equals(currentUrl) == false) {
-                    return;
-                }
-
                 CharSequence description = error.getDescription();
-                String message = "Cannot load the page: " + description;
-                m_overlay.setText(message);
-                m_overlay.setVisibility(View.VISIBLE);
-                MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.FAILED, "url", url);
+                String reason = description.toString();
+                MengineWebViewActivityContent.this.failNavigation_(uri, reason);
             }
 
             @Override
@@ -621,18 +653,19 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                 }
 
                 Uri uri = request.getUrl();
-                String url = uri.toString();
-                String currentUrl = view.getUrl();
-
-                if (url.equals(currentUrl) == false) {
-                    return;
-                }
-
                 int status = response.getStatusCode();
-                String message = "Cannot load the page: HTTP " + status;
-                m_overlay.setText(message);
-                m_overlay.setVisibility(View.VISIBLE);
-                MengineWebViewActivityContent.this.queueEvent(MengineWebViewEvent.FAILED, "url", url);
+                String reason = "HTTP " + status;
+                MengineWebViewActivityContent.this.failNavigation_(uri, reason);
+            }
+
+            @Override
+            public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
+                handler.cancel();
+
+                MengineLog.logErrorException(TAG, "WebView certificate error %d: %s"
+                    , error.getPrimaryError()
+                    , error.getUrl()
+                );
             }
 
             @Override
@@ -641,6 +674,13 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
                     return true;
                 }
 
+                if (detail.didCrash() == true) {
+                    String message = "WebView render process crashed";
+                    MengineLog.logFatal(TAG, "%s", message);
+                    MengineUtils.throwRuntimeException(message, null);
+                }
+
+                MengineLog.logWarning(TAG, "WebView render process was killed by the system");
                 MengineWebViewActivityContent.this.destroyBrowser();
                 ViewGroup viewGroup = m_activity.getContentViewGroup();
                 MengineWebViewActivityContent.this.createBrowser(viewGroup);
@@ -739,6 +779,32 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         ViewGroup.LayoutParams overlayLayoutParams = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         contentView.addView(m_overlay, overlayLayoutParams);
         webViewService.attachWebView(this);
+    }
+
+    private void failNavigation_(Uri _uri, String _reason) {
+        if (m_navigationFailed == true) {
+            return;
+        }
+
+        m_navigationFailed = true;
+
+        String url = _uri.toString();
+        this.queueEvent(MengineWebViewEvent.FAILED, "url", url);
+
+        if (MengineWebViewActivityContent.trusted(_uri) == true) {
+            MengineLog.logErrorException(TAG, "Cannot load the WebView content '%s': %s"
+                , url
+                , _reason
+            );
+
+            m_activity.finishWithAlertDialog("Cannot load the WebView content '%s': %s", url, _reason);
+
+            return;
+        }
+
+        MengineLog.logWarning(TAG, "Cannot load the external page: %s"
+            , _reason
+        );
     }
 
     protected void queueEvent(int id, String key, Object value) {
@@ -881,7 +947,9 @@ public class MengineWebViewActivityContent extends MengineActivityContent {
         }
 
         MengineApplication application = (MengineApplication)m_activity.getApplication();
-        application.quit();
+        if (application.quit() == false) {
+            application.terminateProcess();
+        }
     }
 
     @Override

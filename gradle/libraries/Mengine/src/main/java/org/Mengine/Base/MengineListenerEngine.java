@@ -22,4 +22,8 @@ public interface MengineListenerEngine extends MengineServiceInterface {
     default void onMengineCaughtException(@NonNull MengineApplication application, Throwable e) {
         //Empty
     }
+
+    default void onMengineAbort(@NonNull MengineApplication application, @NonNull String message) {
+        //Empty
+    }
 }

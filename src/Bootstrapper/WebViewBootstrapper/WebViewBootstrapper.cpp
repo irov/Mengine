@@ -1,14 +1,12 @@
 #include "WebViewBootstrapper.h"
 
 #include "Interface/LifecycleServiceInterface.h"
-#include "Interface/FileServiceInterface.h"
 #include "Interface/NotificationServiceInterface.h"
 #include "Interface/PluginServiceInterface.h"
 #include "Interface/ThreadServiceInterface.h"
 #include "Interface/TimepipeServiceInterface.h"
 
 #include "Kernel/DocumentHelper.h"
-#include "Kernel/ConstStringHelper.h"
 #include "Kernel/AssertionMainThreadGuard.h"
 #include "Kernel/NotificationHelper.h"
 
@@ -49,18 +47,6 @@ SERVICE_EXTERN( FileSystem );
 #endif
 #if defined(MENGINE_SYSTEM_CRYPTOGRAPHY)
 SERVICE_EXTERN( CryptographySystem );
-#endif
-#if defined(MENGINE_SYSTEM_HTTP)
-SERVICE_EXTERN( HttpSystem );
-#endif
-#if defined(MENGINE_SYSTEM_HTTP)
-SERVICE_EXTERN( HttpService );
-#endif
-#if defined(MENGINE_SYSTEM_SOCKET)
-SERVICE_EXTERN( SocketSystem );
-#endif
-#if defined(MENGINE_SYSTEM_SOCKET)
-SERVICE_EXTERN( SocketService );
 #endif
 //////////////////////////////////////////////////////////////////////////
 namespace Mengine
@@ -117,23 +103,8 @@ namespace Mengine
             return false;
         }
 
-#if defined(MENGINE_SYSTEM_HTTP)
-        if( FILE_SERVICE()
-            ->hasFileGroup( STRINGIZE_STRING_LOCAL( "temporary" ), nullptr ) == false )
-        {
-            return false;
-        }
-#endif
-
         THREAD_SERVICE()
             ->updateMainThread();
-
-        if( this->createNetworkServices_() == false )
-        {
-            this->stop();
-
-            return false;
-        }
 
         if( PLUGIN_SERVICE()
             ->startPlugins() == false )
@@ -321,21 +292,6 @@ namespace Mengine
 
 #if defined(MENGINE_PLATFORM_WINDOWS)
         MENGINE_ADD_SERVICE( EnvironmentService, MENGINE_DOCUMENT_FACTORABLE );
-#endif
-
-        return true;
-    }
-    //////////////////////////////////////////////////////////////////////////
-    bool WebViewBootstrapper::createNetworkServices_()
-    {
-#if defined(MENGINE_SYSTEM_HTTP)
-        MENGINE_ADD_SERVICE( HttpSystem, MENGINE_DOCUMENT_FACTORABLE );
-        MENGINE_ADD_SERVICE( HttpService, MENGINE_DOCUMENT_FACTORABLE );
-#endif
-
-#if defined(MENGINE_SYSTEM_SOCKET)
-        MENGINE_ADD_SERVICE( SocketSystem, MENGINE_DOCUMENT_FACTORABLE );
-        MENGINE_ADD_SERVICE( SocketService, MENGINE_DOCUMENT_FACTORABLE );
 #endif
 
         return true;

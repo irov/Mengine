@@ -30,7 +30,6 @@ namespace Mengine
 
     protected:
         bool createServices_();
-        bool createNetworkServices_();
 
     protected:
         typedef Vector<const Char *> VectorServiceNames;

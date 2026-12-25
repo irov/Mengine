@@ -4,8 +4,11 @@
 #import "Environment/iOS/iOSPluginLoggerDelegateInterface.h"
 #import "Environment/iOS/iOSPluginAnalyticDelegateInterface.h"
 #import "Environment/iOS/iOSPluginAdRevenueDelegateInterface.h"
+#import "Environment/iOS/iOSPluginTransparencyConsentDelegateInterface.h"
 
-@interface iOSOpButtonPlugin : NSObject<iOSPluginInterface, iOSPluginLoggerDelegateInterface, iOSPluginAnalyticDelegateInterface, iOSPluginAdRevenueDelegateInterface>
+@interface iOSOpButtonPlugin : NSObject<iOSPluginInterface, iOSPluginLoggerDelegateInterface, iOSPluginAnalyticDelegateInterface, iOSPluginAdRevenueDelegateInterface, iOSPluginTransparencyConsentDelegateInterface>
+
+@property (atomic, assign) BOOL m_playerAllowed;
 
 + (instancetype)sharedInstance;
 

@@ -40,20 +40,11 @@ public class MengineOneSignalPlugin extends MengineService implements MengineLis
             OneSignal.getDebug().setLogLevel(LogLevel.ERROR);
         }
 
-        MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
-        boolean consentPending = tcParam.isPending();
-        boolean consentEEA = tcParam.isEEA();
-
-        OneSignal.setConsentRequired(consentPending == true || consentEEA == true);
-
-        if (consentPending == false && (consentEEA == false || tcParam.getPurposeConsentArguments(List.of(0, 3, 4)) == true)) {
-            OneSignal.setConsentGiven(true);
-        }
-
+        OneSignal.setConsentRequired(true);
         OneSignal.initWithContext(application, MengineOneSignalPlugin_AppId);
 
-        String userId = application.getUserId();
-        OneSignal.login(userId);
+        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+        this.onMengineTransparencyConsent(application, consent);
     }
 
     @Override
@@ -63,11 +54,14 @@ public class MengineOneSignalPlugin extends MengineService implements MengineLis
 
     @Override
     public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent consent) {
-        boolean consentPending = consent.isPending();
-        boolean consentEEA = consent.isEEA();
-        boolean consentGiven = consentPending == false && (consentEEA == false || consent.getPurposeConsentArguments(List.of(0, 3, 4)) == true);
-
-        OneSignal.setConsentRequired(consentPending == true || consentEEA == true);
+        boolean consentGiven = consent.getPurposeConsentArguments(List.of(0, 3, 4));
         OneSignal.setConsentGiven(consentGiven);
+
+        if (consentGiven == false) {
+            return;
+        }
+
+        String userId = application.getUserId();
+        OneSignal.login(userId);
     }
 }

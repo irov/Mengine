@@ -20,7 +20,6 @@ import com.applovin.sdk.AppLovinTermsAndPrivacyPolicyFlowSettings;
 import org.Mengine.Base.MengineActivity;
 import org.Mengine.Base.MengineAdProviderInterface;
 import org.Mengine.Base.MengineAdService;
-import org.Mengine.Base.MengineConsentFlowUserGeography;
 import org.Mengine.Base.MengineFragmentAdvertisingId;
 import org.Mengine.Base.MengineFragmentRemoteConfig;
 import org.Mengine.Base.MengineListenerApplication;
@@ -57,6 +56,11 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
 
     @Override
     public boolean isTransparencyConsentProvider() {
+        // AppLovin geography must not overwrite a pending or completed UMP decision.
+        if (BuildConfig.MENGINE_APP_PLUGIN_GOOGLE_CONSENT == true) {
+            return false;
+        }
+
         return BuildConfig.MENGINE_APP_PLUGIN_APPLOVIN_CONSENT_FLOW;
     }
 
@@ -283,7 +287,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
                 termsAndPrivacyPolicyFlowSettings.setDebugUserGeography(AppLovinSdkConfiguration.ConsentFlowUserGeography.OTHER);
             }
         } else {
-            MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
+            MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
 
             boolean CCPADoNotSell = tcParam.isCCPADoNotSell();
             AppLovinPrivacySettings.setDoNotSell(CCPADoNotSell);
@@ -365,7 +369,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
 
             this.logInfo("[AppLovin SDK] initialized TestMode: %b", testModeEnabled);
 
-            if (BuildConfig.MENGINE_APP_PLUGIN_APPLOVIN_CONSENT_FLOW == true) {
+            if (this.isTransparencyConsentProvider() == true) {
                 AppLovinCmpService cmpService = appLovinSdk.getCmpService();
                 boolean supportedCmp = cmpService.hasSupportedCmp();
                 String countryCode = configuration.getCountryCode();
@@ -378,19 +382,7 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
                     , consentFlowUserGeography.toString()
                 );
 
-                switch (consentFlowUserGeography) {
-                    case UNKNOWN:
-                        MengineParamTransparencyConsent.setConsentFlowUserGeography(application, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_Unknown);
-                        break;
-                    case GDPR:
-                        MengineParamTransparencyConsent.setConsentFlowUserGeography(application, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA);
-                        break;
-                    case OTHER:
-                        MengineParamTransparencyConsent.setConsentFlowUserGeography(application, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA);
-                        break;
-                }
-
-                application.checkTransparencyConsentServices();
+                this.updateConsent(application, consentFlowUserGeography);
             }
 
             MengineActivity activity = this.getMengineActivity();
@@ -1131,6 +1123,16 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
         return heightPx;
     }
 
+    private void updateConsent(@NonNull MengineApplication application, AppLovinSdkConfiguration.ConsentFlowUserGeography geography) {
+        MengineParamTransparencyConsent.EConsentState state = switch (geography) {
+            case GDPR -> MengineParamTransparencyConsent.getTCFConsentState(application);
+            case OTHER -> MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED;
+            default -> MengineParamTransparencyConsent.EConsentState.PENDING;
+        };
+
+        application.updateTransparencyConsent(state);
+    }
+
     public boolean isConsentFlowUserGeographyGDPR() {
         AppLovinSdk appLovinSdk = this.getAppLovinSdkInstance();
 
@@ -1183,6 +1185,14 @@ public class MengineAppLovinPlugin extends MengineService implements MengineAppL
             }
 
             this.logInfo("Consent dialog was shown");
+
+            MengineApplication application = this.getMengineApplication();
+            if (this.isTransparencyConsentProvider() == true) {
+                AppLovinSdkConfiguration configuration = appLovinSdk.getConfiguration();
+                AppLovinSdkConfiguration.ConsentFlowUserGeography geography = configuration.getConsentFlowUserGeography();
+
+                this.updateConsent(application, geography);
+            }
 
             this.nativeCall("onAndroidAppLovinConsentFlowCompleted");
         });

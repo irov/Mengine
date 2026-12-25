@@ -95,7 +95,7 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
     public void onAppPost(@NonNull MengineApplication application) {
         m_applicationReady = true;
 
-        MengineParamTransparencyConsent consent = application.makeTransparencyConsentParam();
+        MengineParamTransparencyConsent consent = application.getTransparencyConsent();
 
         this.onMengineTransparencyConsent(application, consent);
     }
@@ -860,21 +860,31 @@ public class MengineAdMobPlugin extends MengineService implements MengineAdMobPl
 
     @Override
     public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
-        if (tcParam.isPending() == true) {
-            return;
-        }
-
-        if (m_applicationReady == false) {
-            return;
-        }
-
-        MengineAdService adService = application.getService(MengineAdService.class);
-
-        if (adService == null) {
-            return;
-        }
-
         MengineUtils.performOnMainThread(() -> {
+            if (m_applicationReady == false) {
+                return;
+            }
+
+            if (m_adMobSdkInitialized == true) {
+                for (MengineAdMobAdInterface ad : m_ads) {
+                    ad.onConsentChanged();
+                }
+
+                return;
+            }
+
+            MengineParamTransparencyConsent consent = application.getTransparencyConsent();
+
+            if (consent.canRequestAds() == false) {
+                return;
+            }
+
+            MengineAdService adService = application.getService(MengineAdService.class);
+
+            if (adService == null) {
+                return;
+            }
+
             this.initializeAdMob(application, adService);
         });
     }

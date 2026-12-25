@@ -4,11 +4,10 @@
 
 @interface iOSAdvertisementAttempts : NSObject
 
-@property (nonatomic) NSInteger m_attempts;
-
-- (instancetype)init;
+- (instancetype)initWithPreferenceKey:(NSString *)_preferenceKey;
 
 - (NSInteger)getAttempts;
 - (NSInteger)incrementAttempts;
+- (void)save;
 
 @end

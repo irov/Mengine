@@ -19,8 +19,6 @@
 - (void)show;
 - (void)hide;
 
-- (void)loadAd;
-
 - (CGSize)getSize;
 - (CGRect)getRect;
 

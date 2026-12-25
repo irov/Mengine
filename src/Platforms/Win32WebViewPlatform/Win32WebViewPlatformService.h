@@ -40,7 +40,8 @@ namespace Mengine
     public:
         bool attachWindow( HWND _window, const WChar * _profile, const MemoryInterfacePtr & _bridge ) override;
         void resizeBrowser() override;
-        void retryBrowser() override;
+        void focusBrowser() override;
+        void recreateBrowser() override;
 
     public:
         bool openContent( const FileGroupInterfacePtr & _fileGroup, const FilePath & _entry ) override;
@@ -67,16 +68,22 @@ namespace Mengine
         typedef Map<uint64_t, LambdaSnapshot> MapSnapshots;
 
     protected:
-        void createBrowser_();
+        bool createBrowser_();
         void closeBrowser_();
         HRESULT configureBrowser_();
         HRESULT configureContentRequests_( ICoreWebView2_3 * _mapping );
         void removeContentRequests_();
-        void failBrowser_( HRESULT _error, const WChar * _reason = L"WebView2 initialization failed" );
+        void failBrowser_( HRESULT _error );
+        void failNavigation_( COREWEBVIEW2_WEB_ERROR_STATUS _status );
         void cancelDocument_();
+        void commitDocument_();
         void connectDocument_();
-        void showOverlay_( const WChar * _text, bool _retry );
+        void showOverlay_();
+        void hideOverlay_();
+        void updateOverlayFont_( UINT _dpi );
+        void updateBrowserVisibility_();
         bool navigate_( const WString & _url );
+        bool isAllowedNavigation_( ICoreWebView2NavigationStartingEventArgs * _arguments, const WChar * _url ) const;
 
     protected:
         void onEnvironmentCreated_( HRESULT _result, ICoreWebView2Environment * _environment );
@@ -87,22 +94,27 @@ namespace Mengine
         void onContentLoading_( ICoreWebView2ContentLoadingEventArgs * _arguments );
         void onWebMessageReceived_( ICoreWebView2WebMessageReceivedEventArgs * _arguments );
         void onNavigationCompleted_( ICoreWebView2NavigationCompletedEventArgs * _arguments );
+        void onProcessFailed_( ICoreWebView2ProcessFailedEventArgs * _arguments );
 
     protected:
         HWND m_window;
         HWND m_overlay;
-        HWND m_retry;
+        HFONT m_overlayFont;
+        UINT m_overlayDPI;
+        bool m_overlayVisible;
 
         WPath m_profile;
         WString m_bridge;
         WPath m_folder;
+        WString m_contentURL;
         WString m_url;
         WString m_allowedURL;
 
         bool m_browserReady;
         bool m_protectedContent;
         bool m_localDocument;
-        bool m_documentCommitted;
+        bool m_localNavigation;
+        bool m_navigationCommitted;
         uint64_t m_navigation;
         uint64_t m_snapshotSequence;
         EventRegistrationToken m_contentRequestToken;

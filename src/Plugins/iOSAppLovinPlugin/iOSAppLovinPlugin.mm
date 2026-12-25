@@ -12,6 +12,7 @@
 
 #import "Plugins/iOSAdvertisementPlugin/iOSAdvertisementInterface.h"
 #import "Plugins/iOSFirebaseRemoteConfigPlugin/iOSFirebaseRemoteConfigInterface.h"
+#import "Plugins/iOSUserMessagingPlatformPlugin/iOSUserMessagingPlatformInterface.h"
 
 #if defined(MENGINE_BUILD_MENGINE_SCRIPT_EMBEDDED)
 #   include "iOSAppLovinScriptEmbedding.h"
@@ -105,6 +106,29 @@
     return YES;
 }
 
+- (void)updateConsent:(ALConsentFlowUserGeography)geography {
+    id<iOSUserMessagingPlatformInterface> messagingPlatform = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSUserMessagingPlatformInterface)];
+
+    if (messagingPlatform != nil) {
+        return;
+    }
+
+    iOSTransparencyConsentState state = iOSTransparencyConsentStatePending;
+
+    switch (geography) {
+        case ALConsentFlowUserGeographyGDPR:
+            state = [iOSTransparencyConsentParam getTCFConsentState];
+            break;
+        case ALConsentFlowUserGeographyOther:
+            state = iOSTransparencyConsentStateNotRequired;
+            break;
+        default:
+            break;
+    }
+
+    [iOSApplication.sharedInstance updateTransparencyConsent:state];
+}
+
 - (BOOL)isConsentFlowUserGeographyGDPR {
     ALSdkConfiguration * configuration = [ALSdk shared].configuration;
 
@@ -136,9 +160,14 @@
         IOS_LOGGER_MESSAGE( @"AppLovin CMP show success" );
 
         [AppleDetail addMainQueueOperation:^{
+            ALSdkConfiguration * configuration = [ALSdk shared].configuration;
+            [self updateConsent:configuration.consentFlowUserGeography];
+
             [provider oniOSAppLovinConsentFlowShowSuccess];
         }];
     }];
+
+    return YES;
 }
 
 - (void)showMediationDebugger {
@@ -355,20 +384,7 @@
             IOS_LOGGER_MESSAGE(@"[AppLovin] app tracking transparency status: %ld", appTrackingTransparencyStatus);
             IOS_LOGGER_MESSAGE(@"[AppLovin] test mode enabled: %d", testModeEnabled);
 
-            switch (consentFlowUserGeography) {
-                case ALConsentFlowUserGeographyGDPR:
-                    [iOSTransparencyConsentParam setConsentFlowUserGeography:iOSConsentFlowUserGeographyGDPR];
-                    break;
-                case ALConsentFlowUserGeographyOther:
-                    [iOSTransparencyConsentParam setConsentFlowUserGeography:iOSConsentFlowUserGeographyOther];
-                    break;
-                default:
-                    break;
-            }
-
-            iOSTransparencyConsentParam * consent = [[iOSTransparencyConsentParam alloc] initFromUserDefaults];
-
-            [iOSDetail transparencyConsent:consent];
+            [self updateConsent:consentFlowUserGeography];
 
 #if defined(MENGINE_PLUGIN_IOS_APPLOVIN_MEDIATION_META)
             BOOL ATTAllowed = [iOSDetail isAppTrackingTransparencyAllowed];

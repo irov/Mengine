@@ -1,12 +1,7 @@
 #import "MacOSDetail.h"
 
-#include "Interface/LoggerServiceInterface.h"
-
 #import "Environment/Apple/AppleDetail.h"
 #import "Environment/Apple/AppleLog.h"
-#import "Environment/Apple/AppleString.h"
-
-#include "Config/StdString.h"
 
 #import <AppKit/AppKit.h>
 
@@ -18,44 +13,48 @@
     return delegate;
 }
 
++ (BOOL)createProxyDelegates:(NSMutableArray<id<MacOSProxyApplicationDelegateInterface>> *)_delegates classNames:(NSArray<NSString *> *)_classNames error:(NSString **)_error {
+    for (NSString * className in _classNames) {
+        Class clazz = NSClassFromString( className );
+
+        if (clazz == nil) {
+            *_error = [NSString stringWithFormat:@"Invalid found application delegate: %@", className];
+
+            return NO;
+        }
+
+        id<MacOSProxyApplicationDelegateInterface> delegate = [[clazz alloc] init];
+
+        if (delegate == nil) {
+            *_error = [NSString stringWithFormat:@"Invalid create application delegate: %@", className];
+
+            return NO;
+        }
+
+        if ([delegate application] == NO) {
+            *_error = [NSString stringWithFormat:@"Invalid initialize application delegate: %@", className];
+
+            return NO;
+        }
+
+        [_delegates addObject:delegate];
+    }
+
+    return YES;
+}
+
 + (void)log:(AppleLogRecordParam *)_record {
     [AppleLog withRecord:_record];
 
     [AppleDetail addMainQueueOperation:^{
         id<MacOSMainApplicationDelegateInterface> delegate = [MacOSDetail getMainApplicationDelegate];
 
+        if ([delegate respondsToSelector:@selector(eventLog:)] == NO) {
+            return;
+        }
+
         [delegate eventLog:_record];
     }];
-}
-
-+ (void)forwardLogToEngine:(AppleLogRecordParam *)_record {
-    if (SERVICE_PROVIDER_EXIST() == false) {
-        return;
-    }
-
-    if (SERVICE_IS_INITIALIZE( Mengine::LoggerServiceInterface ) == false) {
-        return;
-    }
-
-    NSString * threadName = _record.LOG_THREAD ?: @"Unknown";
-    Mengine::ConstString thread = [AppleString NSStringToConstString:threadName];
-
-    Mengine::LoggerMessage message;
-    message.timestamp = _record.LOG_TIMESTAMP;
-    message.category = _record.LOG_CATEGORY.UTF8String;
-    message.thread = thread;
-    message.level = _record.LOG_LEVEL;
-    message.flag = _record.LOG_FLAG;
-    message.filter = _record.LOG_FILTER;
-    message.color = _record.LOG_COLOR;
-    message.file = _record.LOG_FILE.UTF8String;
-    message.line = _record.LOG_LINE;
-    message.function = _record.LOG_FUNCTION.UTF8String;
-    message.data = _record.LOG_DATA.UTF8String;
-    message.size = Mengine::StdString::strlen( message.data );
-
-    LOGGER_SERVICE()
-        ->logMessage( message );
 }
 
 @end

@@ -166,13 +166,11 @@ if (MENGINE_RUNTIME == "NATIVE") {
 / * - MENGINE_APP_PLUGIN_FIREBASE_PERFORMANCEMONITORING [https://firebase.google.com/docs/perf-mon]
 / * - MENGINE_APP_PLUGIN_APPMETRICA [https://yandex.ru/dev/appmetrica]
 / * - MENGINE_APP_PLUGIN_APPSFLYER [https://dev.appsflyer.com]
-/ * - MENGINE_APP_PLUGIN_FLURRY [https://www.flurry.com]
 / * - MENGINE_APP_PLUGIN_ADMOB [https://admob.google.com]
 / * - MENGINE_APP_PLUGIN_AMAZON [https://developer.amazon.com]
 / * - MENGINE_APP_PLUGIN_APPLOVIN [https://www.applovin.com]
 / * - MENGINE_APP_PLUGIN_SENTRY [https://sentry.io]
 / * - MENGINE_APP_PLUGIN_FACEBOOK [https://developers.facebook.com]
-/ * - MENGINE_APP_PLUGIN_DEVTODEV [https://www.devtodev.com]
 / * - MENGINE_APP_PLUGIN_GOOGLE_SERVICE [https://developers.google.com]
 / * - MENGINE_APP_PLUGIN_GOOGLE_PLAY_BILLING [https://developer.android.com/google/play/billing]
 / * - MENGINE_APP_PLUGIN_GOOGLE_GAME_SOCIAL [https://developers.google.com/games/services]
@@ -206,7 +204,6 @@ includePlugin("MENGINE_APP_PLUGIN_FIREBASE_REMOTECONFIG", ":plugins:FirebaseRemo
 includePlugin("MENGINE_APP_PLUGIN_FIREBASE_PERFORMANCEMONITORING", ":plugins:FirebasePerformanceMonitoring", listOf("MENGINE_APP_PLUGIN_FIREBASE"))
 includePlugin("MENGINE_APP_PLUGIN_APPMETRICA", ":plugins:AppMetrica")
 includePlugin("MENGINE_APP_PLUGIN_APPSFLYER", ":plugins:AppsFlyer")
-includePlugin("MENGINE_APP_PLUGIN_FLURRY", ":plugins:Flurry")
 includePlugin("MENGINE_APP_PLUGIN_ADMOB", ":plugins:AdMob", listOf("MENGINE_APP_PLUGIN_GOOGLE_SERVICE"))
 includePlugin("MENGINE_APP_PLUGIN_ADMOB", ":plugins:AdMob:Core", listOf("MENGINE_APP_PLUGIN_ADMOB"))
 includePlugin("MENGINE_APP_PLUGIN_ADMOB_BANNERAD", ":plugins:AdMob:BannerAd", listOf("MENGINE_APP_PLUGIN_ADMOB"))
@@ -229,7 +226,6 @@ includePlugin("MENGINE_APP_PLUGIN_APPLOVIN_MRECAD", ":plugins:AppLovin:MRECAd", 
 includePlugin("MENGINE_APP_PLUGIN_APPLOVIN_NATIVEAD", ":plugins:AppLovin:NativeAd", listOf("MENGINE_APP_PLUGIN_APPLOVIN"))
 includePlugin("MENGINE_APP_PLUGIN_SENTRY", ":plugins:Sentry")
 includePlugin("MENGINE_APP_PLUGIN_FACEBOOK", ":plugins:Facebook")
-includePlugin("MENGINE_APP_PLUGIN_DEVTODEV", ":plugins:DevToDev")
 includePlugin("MENGINE_APP_PLUGIN_MAR", ":plugins:MAR")
 includePlugin("MENGINE_APP_PLUGIN_ADJUST", ":plugins:Adjust")
 includePlugin("MENGINE_APP_PLUGIN_HELPSHIFT", ":plugins:Helpshift")

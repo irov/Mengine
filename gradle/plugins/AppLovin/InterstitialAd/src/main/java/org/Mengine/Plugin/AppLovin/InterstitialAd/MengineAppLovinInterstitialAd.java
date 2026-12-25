@@ -14,9 +14,6 @@ import com.applovin.mediation.MaxError;
 import com.applovin.mediation.ads.MaxInterstitialAd;
 
 import org.Mengine.Base.MengineActivity;
-import org.Mengine.Base.MengineAdFormat;
-import org.Mengine.Base.MengineAdMediation;
-import org.Mengine.Base.MengineAdResponseInterface;
 import org.Mengine.Base.MengineAdService;
 import org.Mengine.Base.MengineAnalyticsEventBuilderInterface;
 import org.Mengine.Base.MengineNetwork;
@@ -79,7 +76,7 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
         MaxInterstitialAd ad = m_interstitialAd;
         m_interstitialAd = null;
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.cancelShow();
 
         if (ad == null) {
             return;
@@ -249,13 +246,9 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
 
         this.setInterstitialState("hidden." + placement + "." + ad.getNetworkName());
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.finishShow(null);
 
         MengineUtils.performOnMainThread(() -> {
-            MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
-            adResponse.onAdShowSuccess(MengineAdMediation.ADMEDIATION_APPLOVINMAX, MengineAdFormat.ADFORMAT_INTERSTITIAL, placement);
-
             this.loadAd();
         });
     }
@@ -307,13 +300,9 @@ public class MengineAppLovinInterstitialAd extends MengineAppLovinBase implement
 
         this.setInterstitialState("display_failed." + placement + "." + ad.getNetworkName() + "." + errorCode);
 
-        m_fullscreenAdShow.finishShow();
+        m_fullscreenAdShow.finishShow(errorCode);
 
         MengineUtils.performOnMainThread(() -> {
-            MengineAdResponseInterface adResponse = m_adService.getAdResponse();
-
-            adResponse.onAdShowFailed(MengineAdMediation.ADMEDIATION_APPLOVINMAX, MengineAdFormat.ADFORMAT_INTERSTITIAL, placement, errorCode);
-
             this.loadAd();
         });
     }

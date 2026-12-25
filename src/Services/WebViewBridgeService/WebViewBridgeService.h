@@ -34,6 +34,9 @@ namespace Mengine
         bool completeRequest( uint64_t _generation, const String & _id, const jpp::object & _result, const String & _error ) override;
 
     protected:
+        bool receiveLog_( const jpp::object & _message ) const;
+
+    protected:
         typedef Map<String, LambdaHandler> MapHandlers;
         typedef Set<String> SetRequestIds;
 

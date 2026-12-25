@@ -12,6 +12,7 @@
 #import "Environment/iOS/iOSLog.h"
 
 #import "Plugins/iOSAdvertisementPlugin/iOSAdvertisementInterface.h"
+#import "Plugins/iOSAppTrackingPlugin/iOSAppTrackingInterface.h"
 #import "Plugins/iOSFirebaseRemoteConfigPlugin/iOSFirebaseRemoteConfigInterface.h"
 
 #include "Kernel/Hexadecimal.h"
@@ -36,8 +37,6 @@
     self.m_rewardedAd = nil;
     self.m_rewardedInterstitialAd = nil;
     self.m_initializationAttempted = NO;
-    self.m_consentCompleted = NO;
-    self.m_canRequestAds = NO;
     self.m_appTrackingCompleted = NO;
 
     return self;
@@ -101,8 +100,15 @@
 #pragma mark - iOSPluginTransparencyConsentDelegateInterface
 
 - (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
-    self.m_consentCompleted = YES;
-    self.m_canRequestAds = [consent canRequestAds];
+    if (self.m_initializationAttempted == YES) {
+        [self.m_bannerAd onConsentChanged];
+        [self.m_topperAd onConsentChanged];
+        [self.m_interstitialAd onConsentChanged];
+        [self.m_rewardedAd onConsentChanged];
+        [self.m_rewardedInterstitialAd onConsentChanged];
+
+        return;
+    }
 
     [self tryInitializeAdMob];
 }
@@ -112,7 +118,9 @@
         return;
     }
 
-    if (self.m_consentCompleted == NO) {
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+
+    if ([consent canRequestAds] == NO) {
         return;
     }
 
@@ -120,19 +128,9 @@
         return;
     }
 
-    if (self.m_canRequestAds == NO) {
-        IOS_LOGGER_MESSAGE(@"[AdMob] consent does not allow ad requests, skipping initialization");
-
-        self.m_initializationAttempted = YES;
-
-        id<iOSAdvertisementInterface> advertisement = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSAdvertisementInterface)];
-        [advertisement readyAdProvider:NO];
-
-        return;
-    }
-
     IOS_LOGGER_MESSAGE(@"[AdMob] consent and ATT flow completed, initializing AdMob");
 
+    self.m_initializationAttempted = YES;
     [self initializeAdMob];
 }
 
@@ -145,16 +143,13 @@
         return NO;
     }
 
+    id<iOSAppTrackingInterface> tracking = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSAppTrackingInterface)];
+    self.m_appTrackingCompleted = tracking == nil;
+
     return YES;
 }
 
 - (void)initializeAdMob {
-    if (self.m_initializationAttempted == YES) {
-        return;
-    }
-
-    self.m_initializationAttempted = YES;
-
     id<iOSAdvertisementInterface> advertisement = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSAdvertisementInterface)];
 
     id<iOSFirebaseRemoteConfigInterface> remoteConfig = [iOSDetail getPluginDelegateOfProtocol:@protocol(iOSFirebaseRemoteConfigInterface)];

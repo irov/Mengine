@@ -6,9 +6,9 @@ import org.Mengine.Base.MengineOperation;
 import org.Mengine.Base.MenginePlatformEventQueue;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineListenerActivity;
+import org.Mengine.Base.MengineListenerConnectivity;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
 import org.Mengine.Base.MengineParamTransparencyConsent;
-import org.Mengine.Base.MengineConsentFlowUserGeography;
 import org.Mengine.Base.MengineTransparencyConsentProviderInterface;
 import org.Mengine.Base.MengineUtils;
 
@@ -16,6 +16,7 @@ import android.os.Bundle;
 
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.google.android.ump.ConsentDebugSettings;
 import com.google.android.ump.ConsentForm;
@@ -26,7 +27,7 @@ import com.google.android.ump.UserMessagingPlatform;
 
 import java.util.function.Consumer;
 
-public class MengineGoogleConsentPlugin extends MengineService implements MengineListenerActivity, MengineTransparencyConsentProviderInterface {
+public class MengineGoogleConsentPlugin extends MengineService implements MengineListenerActivity, MengineListenerConnectivity, MengineTransparencyConsentProviderInterface {
     public static final String SERVICE_NAME = "GConsent";
     public static final boolean SERVICE_EMBEDDING = true;
 
@@ -44,13 +45,36 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
         this.cancelConsentForm();
 
         this.m_consentRequestInProgress = false;
-        this.m_consentResolved = false;
-
-        this.requestConsentInfoUpdate(activity);
+        this.retryConsent(activity);
     }
 
     @Override
     public void onResume(@NonNull MengineActivity activity) {
+        this.retryConsent(activity);
+    }
+
+    @Override
+    public void onMengineConnectivityChanged(@NonNull MengineApplication application, boolean available) {
+        if (available == false) {
+            return;
+        }
+
+        MengineUtils.performOnMainThread(() -> {
+            MengineActivity activity = this.getMengineActivity();
+
+            if (activity == null) {
+                return;
+            }
+
+            if (activity.getLifecycleState() != MengineActivity.ELifecycleState.ACTIVITY_RESUME) {
+                return;
+            }
+
+            this.retryConsent(activity);
+        });
+    }
+
+    private void retryConsent(@NonNull MengineActivity activity) {
         if (this.m_consentResolved == true) {
             return;
         }
@@ -144,30 +168,37 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
                 );
 
                 this.m_consentRequestInProgress = false;
-                this.notifyTransparencyConsent(application, consentInformation);
+                this.notifyTransparencyConsent(application, consentInformation, formError);
             });
     }
 
-    private boolean notifyTransparencyConsent(@NonNull MengineApplication application, @NonNull ConsentInformation consentInformation) {
+    private boolean notifyTransparencyConsent(@NonNull MengineApplication application, @NonNull ConsentInformation consentInformation, @Nullable FormError error) {
         boolean canRequestAds = consentInformation.canRequestAds();
+        int status = consentInformation.getConsentStatus();
 
-        this.logInfo("Google Consent canRequestAds: %b", canRequestAds);
+        this.logInfo("Google Consent canRequestAds: %b status: %d", canRequestAds, status);
 
         if (canRequestAds == false) {
+            application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
+
             return false;
         }
 
-        MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
+        MengineParamTransparencyConsent.EConsentState state = switch (status) {
+            case ConsentInformation.ConsentStatus.NOT_REQUIRED -> MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED;
+            case ConsentInformation.ConsentStatus.OBTAINED -> MengineParamTransparencyConsent.EConsentState.OBTAINED;
+            default -> error != null ? MengineParamTransparencyConsent.EConsentState.ADS_ONLY : MengineParamTransparencyConsent.EConsentState.PENDING;
+        };
 
-        if (tcParam.TRANSPARENCYCONSENT_GDPRAPPLIES == 1) {
-            MengineParamTransparencyConsent.setConsentFlowUserGeography(application, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_EEA);
-        } else {
-            MengineParamTransparencyConsent.setConsentFlowUserGeography(application, MengineConsentFlowUserGeography.MengineConsentFlowUserGeography_NonEEA);
+        if (error != null) {
+            application.updateCachedTransparencyConsent(state);
+
+            return false;
         }
 
-        application.checkTransparencyConsentServices();
+        application.updateTransparencyConsent(state);
 
-        return true;
+        return state == MengineParamTransparencyConsent.EConsentState.NOT_REQUIRED || state == MengineParamTransparencyConsent.EConsentState.OBTAINED;
     }
 
     private boolean isCurrentConsentActivity(@NonNull MengineApplication application, @NonNull MengineActivity activity) {
@@ -208,7 +239,7 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
             }
 
             this.m_consentRequestInProgress = false;
-            boolean canRequestAds = this.notifyTransparencyConsent(application, consentInformation);
+            boolean canRequestAds = this.notifyTransparencyConsent(application, consentInformation, formError);
 
             if (formError != null) {
                 return;
@@ -222,6 +253,8 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
 
             return;
         }
+
+        application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
 
         UserMessagingPlatform.loadConsentForm(activity
             , consentForm -> {
@@ -327,17 +360,38 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
     }
 
     public void resetConsentInformation() {
-        MengineActivity activity = this.getMengineActivity();
-
-        if (activity == null) {
-            this.logWarning("reset consent information invalid activity");
-
+        if (BuildConfig.DEBUG == false) {
             return;
         }
 
-        ConsentInformation consentInformation = UserMessagingPlatform.getConsentInformation(activity);
-        consentInformation.reset();
-        this.m_consentResolved = false;
+        MengineUtils.performOnMainThread(() -> {
+            if (this.m_consentRequestInProgress == true) {
+                return;
+            }
+
+            if (m_consentForm != null) {
+                return;
+            }
+
+            MengineActivity activity = this.getMengineActivity();
+
+            if (activity == null) {
+                this.logWarning("reset consent information invalid activity");
+
+                return;
+            }
+
+            ConsentInformation consentInformation = UserMessagingPlatform.getConsentInformation(activity);
+            consentInformation.reset();
+            this.m_consentResolved = false;
+
+            MengineApplication application = this.getMengineApplication();
+            application.updateTransparencyConsent(MengineParamTransparencyConsent.EConsentState.PENDING);
+
+            if (activity.getLifecycleState() == MengineActivity.ELifecycleState.ACTIVITY_RESUME) {
+                this.retryConsent(activity);
+            }
+        });
     }
 
     public void showConsentFlow() {
@@ -375,7 +429,7 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
                 MengineApplication application = this.getMengineApplication();
                 ConsentInformation consentInformation = UserMessagingPlatform.getConsentInformation(activity);
 
-                this.m_consentResolved = this.notifyTransparencyConsent(application, consentInformation);
+                this.m_consentResolved = this.notifyTransparencyConsent(application, consentInformation, null);
 
                 this.nativeCall("onAndroidGoogleConsentFlowCompleted");
             });
@@ -384,9 +438,13 @@ public class MengineGoogleConsentPlugin extends MengineService implements Mengin
 
     public boolean isConsentFlowUserGeographyGDPR() {
         MengineApplication application = this.getMengineApplication();
-        MengineParamTransparencyConsent tcParam = application.makeTransparencyConsentParam();
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
 
-        return tcParam.isEEA();
+        if (tcParam.isEEA() == false) {
+            return false;
+        }
+
+        return true;
     }
 
     public boolean isPrivacyOptionsRequired() {

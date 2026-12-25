@@ -113,6 +113,10 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
 
     IOS_LOGGER_MESSAGE(@"Initializing OpButton SDK v%@", [OpButtonBridge sdkVersion]);
 
+    iOSTransparencyConsentParam * consent = [iOSApplication.sharedInstance getTransparencyConsent];
+
+    [self onTransparencyConsent:consent];
+
     NSString * installId = [[iOSApplication sharedInstance] getInstallId];
     NSInteger installTimestamp = [[iOSApplication sharedInstance] getInstallTimestamp];
     NSString * installVersion = [[iOSApplication sharedInstance] getInstallVersion];
@@ -125,17 +129,21 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     [sessionAttrs put:@"is_publish" value:publishAttribute];
     NSNumber * debugAttribute = @(MENGINE_DEBUG_VALUE(YES, NO));
     [sessionAttrs put:@"is_debug" value:debugAttribute];
-    [sessionAttrs put:@"install_id" value:installId];
     NSNumber * installTimestampAttribute = @(installTimestamp);
     [sessionAttrs put:@"install_timestamp" value:installTimestampAttribute];
     [sessionAttrs put:@"install_version" value:installVersion];
-    NSNumber * installRNDAttribute = @(installRND);
-    [sessionAttrs put:@"install_rnd" value:installRNDAttribute];
     NSNumber * sessionIndexAttribute = @(sessionIndex);
     [sessionAttrs put:@"session_index" value:sessionIndexAttribute];
     NSNumber * sessionTimestampAttribute = @(sessionTimestamp);
     [sessionAttrs put:@"session_timestamp" value:sessionTimestampAttribute];
-    [sessionAttrs putProvider:@"user_id" provider:^id _Nullable {
+    [self putPlayerProvider:sessionAttrs key:@"install_id" provider:^id _Nullable {
+        return installId;
+    }];
+    NSNumber * installRNDAttribute = @(installRND);
+    [self putPlayerProvider:sessionAttrs key:@"install_rnd" provider:^id _Nullable {
+        return installRNDAttribute;
+    }];
+    [self putPlayerProvider:sessionAttrs key:@"user_id" provider:^id _Nullable {
         NSString * userId = [[iOSApplication sharedInstance] getUserId];
 
         return userId;
@@ -161,6 +169,27 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     m_commandTabs = [NSMutableDictionary dictionary];
 
     return YES;
+}
+
+// The attribute is empty until the player agrees, and becomes empty again after the refusal.
+- (void)putPlayerProvider:(OpButtonSessionAttributeBuilder *)sessionAttrs key:(NSString *)key provider:(id _Nullable (^)(void))provider {
+    __weak iOSOpButtonPlugin * weakSelf = self;
+
+    [sessionAttrs putProvider:key provider:^id _Nullable {
+        iOSOpButtonPlugin * strongSelf = weakSelf;
+
+        if (strongSelf == nil) {
+            return nil;
+        }
+
+        if (strongSelf.m_playerAllowed == NO) {
+            return nil;
+        }
+
+        id value = provider();
+
+        return value;
+    }];
 }
 
 - (void)onRunBegin {
@@ -284,6 +313,12 @@ static int64_t const MENGINE_OPBUTTON_METRIC_SAMPLE_INTERVAL_MILLISECONDS = 200;
     };
 
     [OpButtonBridge sendRevenue:@"ad_impression" metadata:metadata];
+}
+
+#pragma mark - iOSPluginTransparencyConsentDelegateInterface
+
+- (void)onTransparencyConsent:(iOSTransparencyConsentParam *)consent {
+    self.m_playerAllowed = [consent getConsentAnalyticsWithTCF];
 }
 
 #pragma mark - OpButtonObjCSessionDelegate

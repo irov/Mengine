@@ -16,6 +16,7 @@ import org.Mengine.Base.MengineListenerAnalytics;
 import org.Mengine.Base.MengineListenerEngine;
 import org.Mengine.Base.MengineListenerInAppPurchase;
 import org.Mengine.Base.MengineListenerLogger;
+import org.Mengine.Base.MengineListenerTransparencyConsent;
 import org.Mengine.Base.MengineLog;
 import org.Mengine.Base.MengineParamAdRevenue;
 import org.Mengine.Base.MengineParamAnalyticsEvent;
@@ -23,6 +24,7 @@ import org.Mengine.Base.MengineParamInAppProduct;
 import org.Mengine.Base.MengineParamInAppPurchase;
 import org.Mengine.Base.MengineParamLoggerException;
 import org.Mengine.Base.MengineParamLoggerMessage;
+import org.Mengine.Base.MengineParamTransparencyConsent;
 import org.Mengine.Base.MenginePluginExtensionManager;
 import org.Mengine.Base.MengineService;
 import org.Mengine.Base.MengineServiceInvalidInitializeException;
@@ -48,6 +50,7 @@ import org.opbutton.sdk.OpButtonSessionAttributeBuilder;
 import org.opbutton.sdk.OpButtonSessionListener;
 import org.opbutton.sdk.OpButtonTab;
 import org.opbutton.sdk.OpButtonUI;
+import org.opbutton.sdk.OpButtonValueProvider;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -57,7 +60,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class MengineOpButtonPlugin extends MengineService implements MengineListenerApplication, MengineListenerEngine, MengineListenerLogger, MengineListenerAnalytics, MengineListenerAdRevenue, MengineListenerInAppPurchase, OpButtonSessionListener, OpButtonActionListener, OpButtonLoggerListener {
+public class MengineOpButtonPlugin extends MengineService implements MengineListenerApplication, MengineListenerEngine, MengineListenerLogger, MengineListenerAnalytics, MengineListenerAdRevenue, MengineListenerInAppPurchase, MengineListenerTransparencyConsent, OpButtonSessionListener, OpButtonActionListener, OpButtonLoggerListener {
     public static final String SERVICE_NAME = "OpButton";
     public static final boolean SERVICE_EMBEDDING = true;
 
@@ -67,6 +70,9 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
     private static final long METRIC_SAMPLE_INTERVAL_MILLIS = 200;
 
     private final Set<String> m_commandTabs = new LinkedHashSet<>();
+
+    // The SDK reads the attributes on its own thread.
+    private volatile boolean m_playerAllowed = false;
 
     @Override
     public void onAppCreate(@NonNull MengineApplication application) throws MengineServiceInvalidInitializeException {
@@ -97,25 +103,26 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
 
         this.logInfo("Initializing OpButton SDK v%s", OpButton.VERSION);
 
+        MengineParamTransparencyConsent tcParam = application.getTransparencyConsent();
+        this.onMengineTransparencyConsent(application, tcParam);
+
         OpButtonSessionAttributeBuilder sessionAttrs = new OpButtonSessionAttributeBuilder();
         boolean publish = application.isBuildPublish();
         sessionAttrs.put("is_publish", publish);
         sessionAttrs.put("is_debug", BuildConfig.DEBUG);
-        String installId = application.getInstallId();
-        sessionAttrs.put("install_id", installId);
         long installTimestamp = application.getInstallTimestamp();
         sessionAttrs.put("install_timestamp", installTimestamp);
         String installVersion = application.getInstallVersion();
         sessionAttrs.put("install_version", installVersion);
-        long installRND = application.getInstallRND();
-        sessionAttrs.put("install_rnd", installRND);
         long sessionIndex = application.getSessionIndex();
         sessionAttrs.put("session_index", sessionIndex);
         long sessionTimestamp = application.getSessionTimestamp();
         sessionAttrs.put("session_timestamp", sessionTimestamp);
-        sessionAttrs.putProvider("user_id", application::getUserId)
-            .putProvider("acquisition_network", application::getAcquisitionNetwork)
-            .putProvider("acquisition_campaign", application::getAcquisitionCampaign);
+        this.putPlayerProvider(sessionAttrs, "install_id", application::getInstallId);
+        this.putPlayerProvider(sessionAttrs, "install_rnd", application::getInstallRND);
+        this.putPlayerProvider(sessionAttrs, "user_id", application::getUserId);
+        this.putPlayerProvider(sessionAttrs, "acquisition_network", application::getAcquisitionNetwork);
+        this.putPlayerProvider(sessionAttrs, "acquisition_campaign", application::getAcquisitionCampaign);
 
         OpButtonLogConfigBuilder logConfig = new OpButtonLogConfigBuilder()
             .setEnabled(true)
@@ -136,6 +143,30 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
 
         Context applicationContext = application.getApplicationContext();
         OpButton.initialize(config, applicationContext);
+    }
+
+    // The attribute is empty until the player agrees, and becomes empty again after the refusal.
+    private void putPlayerProvider(@NonNull OpButtonSessionAttributeBuilder sessionAttrs, @NonNull String key, @NonNull OpButtonValueProvider provider) {
+        sessionAttrs.putProvider(key, () -> {
+            if (m_playerAllowed == false) {
+                return null;
+            }
+
+            Object value = provider.getValue();
+
+            return value;
+        });
+    }
+
+    @Override
+    public void onMengineTransparencyConsent(@NonNull MengineApplication application, @NonNull MengineParamTransparencyConsent tcParam) {
+        boolean ANALYTICS_STORAGE = tcParam.getConsentAnalyticsWithTCF();
+
+        this.logInfo("consent ANALYTICS_STORAGE: %s"
+            , ANALYTICS_STORAGE
+        );
+
+        m_playerAllowed = ANALYTICS_STORAGE;
     }
 
     @Override
@@ -362,6 +393,14 @@ public class MengineOpButtonPlugin extends MengineService implements MengineList
         Map<String, Object> metadata = new LinkedHashMap<>();
         MengineOpButtonPlugin.putAllIfNotNull(metadata, param.ANALYTICS_BASES);
         MengineOpButtonPlugin.putAllIfNotNull(metadata, param.ANALYTICS_PARAMETERS);
+
+        if (m_playerAllowed == false) {
+            metadata.remove("install_id");
+            metadata.remove("install_rnd");
+            metadata.remove("user_id");
+            metadata.remove("acquisition_network");
+            metadata.remove("acquisition_campaign");
+        }
 
         OpButton.event(param.ANALYTICS_NAME, metadata);
     }

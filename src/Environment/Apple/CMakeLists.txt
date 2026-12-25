@@ -44,4 +44,16 @@ src
     AppleFactorablePtr.mm
 )
 
+if(MENGINE_RUNTIME_NATIVE AND MENGINE_PLATFORM)
+    ADD_FILTER(
+    src
+        AppleGameControllerInput.h
+        AppleGameControllerInput.mm
+    )
+endif()
+
 ADD_MENGINE_LIBRARY(Environment)
+
+if(MENGINE_RUNTIME_NATIVE AND MENGINE_PLATFORM)
+    ADD_MENGINE_APPLE_FRAMEWORK(GameController)
+endif()

@@ -6,7 +6,6 @@
 
 #include "Kernel/Params.h"
 #include "Kernel/Data.h"
-#include "Kernel/FilePath.h"
 #include "Kernel/Resolution.h"
 #include "Kernel/VectorString.h"
 #include "Kernel/VectorConstString.h"
@@ -34,7 +33,6 @@
 + (CGSize)CGSizeFromResolution:(const Mengine::Resolution &)_resolution;
 
 + (size_t)getTemporaryDirectoryPath:(Mengine::Char * const _Nonnull)_temporaryPath;
-+ (Mengine::FilePath)getTemporaryDirectoryFilePath;
 
 + (void)addMainQueueOperation:(dispatch_block_t _Nonnull)block;
 + (void)addMainQueueOperation:(dispatch_block_t _Nonnull)block afterSeconds:(NSTimeInterval)seconds;
